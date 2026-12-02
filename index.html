@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Golden's Wasteland Component Trade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a dusty frontier outpost's trade terminal: blunt, practical, a little rugged.
+   IDEA: the trading counter at a desert outpost: drop your blueprint on the counter, get the bill.
+   PICTURE: layered dune ridges at sunset with a rover, an astronaut and a crane silhouette.
+   COLOUR and TYPE: sand #e8c48a, dusk haze, burnt sienna ground, tail-light red accent; Saira Condensed headings + Saira body.
+   LAYOUT: scene band with title, tab rail, then full-width working panels: dropzone left, live bill right. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f3e3c4,#1b140f);--panel:light-dark(#fbf1de,#261c15);--panel2:light-dark(#ecd5ad,#30241a);
+ --ink:light-dark(#2a1c10,#f1e2c8);--mute:light-dark(#6f5639,#b89c7a);--line:light-dark(#d6b888,#4a3826);
+ --sand:#e8c48a;--sienna:light-dark(#9c4f1c,#e08a4a);--red:light-dark(#c42a1f,#ff5a45);--ok:light-dark(#3f6b2a,#8fc76a);
+ --sky1:light-dark(#f6d9a0,#3b2a2a);--sky2:light-dark(#e9b873,#5b3626);--r1:light-dark(#c9955d,#4a2f20);--r2:light-dark(#b07a45,#3a241a);--r3:light-dark(#8d5a2e,#2b1a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Saira,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed",sans-serif;line-height:1.05;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}h2{font-size:clamp(26px,3vw,34px);font-weight:800}h3{font-size:21px;font-weight:600}
+a{color:var(--sienna)}
+.band{padding:clamp(24px,3.5vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{position:relative;min-height:300px;color:#2a1508;overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;padding-top:clamp(28px,5vw,64px)}
+.hero p{max-width:56ch;margin:0;font-weight:500}
+:root:not([data-theme=light]) .hero{color:light-dark(#2a1508,#f6e6cc)}
+.tabs{position:sticky;top:0;z-index:5;background:var(--ink);display:flex;gap:2px;overflow-x:auto;padding:0 max(5vw,16px)}
+.tabs a{flex:none;color:var(--bg);text-decoration:none;font:600 17px "Saira Condensed",sans-serif;padding:12px 16px;min-height:44px;border-bottom:3px solid transparent}
+.tabs a[aria-current=page]{border-color:var(--red)}
+.view{display:none}.view.on{display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+.drop{border:2px dashed var(--sienna);border-radius:10px;padding:26px 18px;text-align:center;background:var(--panel2);cursor:pointer}
+.drop.hot{background:var(--sand);color:#2a1508}
+.drop strong{display:block;font:800 24px "Saira Condensed",sans-serif}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,select,textarea{width:100%;font:16px Saira,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;min-height:44px}
+textarea{min-height:110px;font-size:14px;font-family:ui-monospace,Consolas,monospace}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--red);vertical-align:middle;margin:0 8px 0 0}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{font:600 17px "Saira Condensed",sans-serif;background:var(--red);color:#fff;border:0;border-radius:6px;padding:10px 18px;min-height:44px;cursor:pointer}
+.btn.alt{background:var(--ink);color:var(--bg)}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.muted{color:var(--mute);font-size:14px}
+.total{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;padding:16px 0;border-bottom:2px solid var(--ink);margin-bottom:12px}
+.big{font:800 clamp(40px,6vw,64px)/1 "Saira Condensed",sans-serif}
+.stat b{display:block;font:800 26px/1 "Saira Condensed",sans-serif}.stat{font-size:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.fee td{font-weight:600;color:var(--red)}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:20px;background:var(--panel2);border:1px solid var(--line)}
+.tag.est{border-color:var(--sienna);color:var(--sienna)}.tag.unk{border-color:var(--red);color:var(--red)}
+.warn{border-left:4px solid var(--red);background:var(--panel2);padding:10px 14px;border-radius:0 6px 6px 0;margin:10px 0}
+.good{border-left:4px solid var(--ok);background:var(--panel2);padding:10px 14px;border-radius:0 6px 6px 0;margin:10px 0}
+.empty{text-align:center;padding:40px 10px;color:var(--mute)}
+.rules{counter-reset:r;list-style:none;padding:0;margin:0;display:grid;gap:12px;max-width:820px}
+.rules li{counter-increment:r;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px 14px 64px;position:relative}
+.rules li::before{content:counter(r);position:absolute;left:16px;top:10px;font:800 34px/1 "Saira Condensed",sans-serif;color:var(--red)}
+.steps{display:grid;gap:8px}.steps label{display:flex;align-items:center;font-weight:500;font-size:16px;margin:0;min-height:44px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.cm{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.cm label{margin:0;font-weight:500}
+pre{white-space:pre-wrap;background:var(--panel2);border-radius:6px;padding:12px;font-size:13px;max-height:340px;overflow:auto}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+footer{border-top:1px solid var(--line)}
+.tabs .s{display:none}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0 0;padding:0;list-style:none;counter-reset:h}
+.howto li{counter-increment:h;background:var(--panel2);border-radius:10px;padding:12px 14px}.howto li::before{content:counter(h);display:block;font:800 28px/1 "Saira Condensed",sans-serif;color:var(--red)}
+@media(max-width:600px){
+ .tabs{position:fixed;top:auto;bottom:0;left:0;right:0;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:visible;box-shadow:0 -4px 16px #0004}
+ .tabs a{flex:1 1 0;padding:12px 2px 10px;font-size:15px;text-align:center;border-bottom:0;border-top:3px solid transparent}
+ .tabs a[aria-current=page]{border-top-color:var(--red)}.tabs .l,.tabs .cfgtab{display:none}.tabs .s{display:inline}
+ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+ .hero{min-height:190px}.hero .wrap{padding-top:8px}.card{padding:16px}
+ .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+ .row .btn{flex:1 1 auto}
+ .total{gap:12px 22px}
+}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}.hero .dust{animation:none!important}}
+@keyframes drift{to{transform:translateX(-60px)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="hero band">
+<svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+  <radialGradient id="sun" cx="0.84" cy="0.55" r="0.35"><stop offset="0" stop-color="#fff6d8" stop-opacity=".95"/><stop offset=".25" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+ </defs>
+ <rect width="1200" height="300" fill="url(#sky)"/><rect width="1200" height="300" fill="url(#sun)"/>
+ <circle cx="1010" cy="165" r="26" fill="#fff4d0"/>
+ <path d="M0 190 Q150 150 300 175 T620 160 T900 180 T1200 165 V300 H0Z" style="fill:var(--r1)" opacity=".7"/>
+ <g style="fill:var(--r2)"><rect x="180" y="150" width="8" height="40"/><rect x="194" y="140" width="6" height="50"/><rect x="206" y="146" width="6" height="44"/><rect x="1080" y="120" width="7" height="80"/><rect x="1093" y="112" width="7" height="88"/><rect x="1106" y="124" width="7" height="76"/><rect x="1070" y="190" width="56" height="16"/></g>
+ <path d="M0 225 Q200 195 420 215 T820 205 T1200 215 V300 H0Z" style="fill:var(--r2)"/>
+ <path d="M0 262 Q260 240 560 255 T1200 250 V300 H0Z" style="fill:var(--r3)"/>
+ <g transform="translate(860 196)" style="fill:var(--r3)">
+  <rect x="0" y="10" width="120" height="34" rx="6"/><rect x="18" y="-4" width="70" height="18" rx="4"/><rect x="46" y="-22" width="44" height="12" rx="2"/><rect x="60" y="-30" width="10" height="10"/>
+  <circle cx="22" cy="46" r="14"/><circle cx="98" cy="46" r="14"/><rect x="116" y="20" width="6" height="6" fill="#ff4a30"/>
+ </g>
+ <g transform="translate(1012 214)" style="fill:var(--r3)"><circle cx="0" cy="0" r="7"/><rect x="-7" y="6" width="14" height="22" rx="4"/><rect x="-6" y="27" width="5" height="16"/><rect x="1" y="27" width="5" height="16"/></g>
+ <g class="dust" style="animation:drift 14s linear infinite alternate" fill="#fff" opacity=".18"><ellipse cx="300" cy="240" rx="180" ry="6"/><ellipse cx="760" cy="232" rx="140" ry="5"/></g>
+</svg>
+<div class="wrap">
+ <h1 id="srvName">Golden's Wasteland</h1>
+ <h2 style="font-size:clamp(22px,2.6vw,30px);font-weight:600">Component Trade Depot</h2>
+ <p id="heroLine">Drop in a blueprint and get the bill: components at 120%, plus 100 Uranium Ingots per request.</p>
+</div>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+ <a href="#request"><span class="l">Request a grid</span><span class="s">Request</span></a><a href="#quote"><span class="l">Price a blueprint</span><span class="s">Price</span></a><a href="#rules"><span class="l">Rules</span><span class="s">Rules</span></a><a href="#my-requests"><span class="l">My requests</span><span class="s">Mine</span></a><a href="#admin"><span class="l">Admin desk</span><span class="s">Admin</span></a><a href="#server-config" class="cfgtab"><span class="l">Server config</span><span class="s">Config</span></a>
+</nav>
+
+<main>
+<!-- REQUEST -->
+<section id="v-request" class="view band"><div class="wrap" style="max-width:820px">
+ <div id="demoBanner" class="warn" hidden style="margin-top:0"><b>Test mode.</b> Nothing is downloaded or sent anywhere. The "bot" prices one of three sample blueprints, picked from your link, so you can try the whole flow. A link with "private" in it shows what happens with a private blueprint; Steam links show the Steam failure.</div>
+ <h2>Request a grid</h2>
+ <p class="muted" style="margin-top:0">Works from your phone or console, no files needed. Your blueprint gets downloaded from mod.io and priced, and you get the bill back here and in Discord.</p>
+ <div class="card">
+  <label for="r_bp">Blueprint name</label><input id="r_bp" autocomplete="off" placeholder="e.g. Dune Crawler Mk2">
+  <label for="r_ws">mod.io link (or Steam Workshop)</label><input id="r_ws" inputmode="url" autocomplete="off" placeholder="https://…">
+  <div class="warn" style="margin:8px 0 0;font-size:15px"><b>Your blueprint must be set to Public.</b> The bot can't see blueprints that are <b>private</b> or <b>hidden</b>, or that are still waiting for mod.io to approve them. It will fail to price them. On mod.io, open your blueprint → <b>Edit</b> → set Visibility to <b>Public</b>, then check the link opens while you're logged out.</div>
+  <p class="muted" style="margin:6px 0 0">Not published at all? Put in the notes how you'll get it to the admin, e.g. sending it in-game.</p>
+  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px">
+   <div><label for="r_fac">Faction</label><input id="r_fac" autocomplete="off"></div>
+   <div><label for="r_ign">Your in-game name</label><input id="r_ign" autocomplete="off"></div>
+   <div><label for="r_pl">You play on</label><select id="r_pl"><option>Xbox</option><option>PlayStation</option><option>PC</option></select></div>
+   <div><label for="r_sp">Spawn preference</label><select id="r_sp"><option>Planet surface</option><option>Moon</option><option>Space</option><option>No preference</option></select></div>
+  </div>
+  <label for="r_note">Notes (optional)</label><input id="r_note" autocomplete="off">
+  <div class="steps" style="margin-top:12px">
+   <label><input type="checkbox" id="r1">I can pay the full price plus the fee once it's quoted.</label>
+   <label><input type="checkbox" id="r2">I understand a screenshot and the GPS of my spawned grid get posted publicly.</label>
+   <label><input type="checkbox" id="r3">No sneaky stuff. Abuse gets me barred until next season.</label>
+  </div>
+  <div id="passBox" hidden><label for="r_pass">Server password (pinned in Discord)</label><input id="r_pass" autocomplete="off"></div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="relayGo" hidden>Get my price</button><button class="btn" id="mkReq">Build my request</button><span class="muted" id="reqMsg"></span></div>
+  <div id="relayOut" aria-live="polite"></div>
+  <pre id="rpost" hidden></pre>
+  <div class="row" id="rpostBtns" hidden><button class="btn alt" id="copyReq">Copy post</button><button class="btn ghost" id="saveReq2">Save to My requests</button></div>
+ </div>
+ <div class="card" id="botCard" hidden style="margin-top:18px">
+  <h3>Check a price</h3>
+  <div id="ghBot"><p class="muted" style="margin-top:0">Got a Workshop or mod.io link? The price bot downloads the blueprint and replies with your bill in a few minutes, no admin needed. Fill in the form above first, and make sure the blueprint is <b>public</b>. You'll need a free GitHub account to send it.</p>
+  <div class="row"><a class="btn" id="botGo" href="#request" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Send to the price bot</a><span class="muted" id="botMsg"></span></div></div>
+  <label for="botNum">Your request number</label>
+  <div class="row"><input id="botNum" inputmode="numeric" autocomplete="off" placeholder="e.g. 42" style="flex:1 1 140px"><button class="btn alt" id="botCheck">Check price</button></div>
+  <div id="botOut"></div>
+ </div>
+ <ol class="howto">
+  <li>Set your blueprint to <b>Public</b> on mod.io. Private or hidden blueprints can't be priced.</li>
+  <li>Paste the post into your faction's forum thread in <b class="chan">#component-trade</b> and ping the admin once.</li>
+  <li>The admin downloads the blueprint in-game, puts it in a projector, and replies with your exact bill.</li>
+  <li>Bring every component plus the fee. The admin takes them and spawns your grid 10–20 km from known bases.</li>
+ </ol>
+</div></section>
+
+<!-- QUOTE -->
+<section id="v-quote" class="view band"><div class="wrap grid2">
+ <div class="card">
+  <div class="good" style="margin-top:0">Needs the blueprint file, so it's for PC. On phone or Xbox? Use <a href="#request">Request a grid</a> instead (your mod.io blueprint must be public).</div>
+  <details id="forBox"><summary>Admin: pricing someone's request?</summary>
+   <label for="fromCode">Paste their request post or code</label><textarea id="fromCode" style="min-height:70px" placeholder="GWCT:…"></textarea>
+   <div class="row" style="margin-top:8px"><button class="btn alt" id="fromLoad">Load request</button></div>
+  </details>
+  <div id="forMsg"></div>
+  <h3 style="margin-top:14px">1. Workshop blueprint</h3>
+  <label for="ws">Steam Workshop link</label>
+  <input id="ws" placeholder="https://steamcommunity.com/sharedfiles/filedetails/?id=…" inputmode="url">
+  <div id="wsHelp" class="muted" style="margin-top:6px">Paste the link and we'll tell you where its blueprint file lives on your PC.</div>
+  <h3 style="margin-top:18px">2. Drop the bp.sbc file</h3>
+  <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose blueprint file">
+   <strong>Drop bp.sbc here</strong>
+   <span class="muted">or tap to choose. A .sbb or .zip with the blueprint inside works too.</span>
+  </div>
+  <input id="file" type="file" accept=".sbc,.sbb,.zip,.xml" hidden>
+  <details style="margin-top:10px"><summary>Where do I find bp.sbc?</summary>
+   <div class="muted">
+   <p><b>Subscribed workshop blueprint:</b> <code>Steam\steamapps\workshop\content\244850\&lt;workshop id&gt;\bp.sbc</code></p>
+   <p><b>Your own local blueprint:</b> <code>%AppData%\SpaceEngineers\Blueprints\local\&lt;name&gt;\bp.sbc</code></p>
+   <p>Use <code>bp.sbc</code>, not <code>bp.sbcB5</code> (that one is a binary cache). If only the B5 is there, open the blueprint in-game once and re-save it locally.</p></div>
+  </details>
+  <div id="fileMsg"></div>
+ </div>
+
+ <div class="card" id="bill" aria-live="polite">
+  <div class="empty" id="billEmpty"><h3>Your bill shows up here</h3>Load a blueprint to get the full component list, the trade markup and the fee.</div>
+  <div id="billBody" hidden></div>
+ </div>
+</div>
+
+<div class="wrap" id="reqWrap" hidden style="margin-top:24px">
+ <div class="card">
+  <h3>3. Make your request post</h3>
+  <p class="muted" style="margin-top:0">Fill this in, copy the post, and put it in your faction's forum thread in <span class="chan">#component-trade</span>. Ping the admin once.</p>
+  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+   <div><label for="fac">Faction</label><input id="fac" autocomplete="off"></div>
+   <div><label for="ign">Your in-game name</label><input id="ign" autocomplete="off"></div>
+   <div><label for="where">Spawn preference</label><select id="where"><option>Planet surface</option><option>Moon</option><option>Space</option><option>No preference</option></select></div>
+  </div>
+  <label for="note">Notes for the admin (optional)</label><input id="note" placeholder="e.g. paint colour, which planet, anything odd about the grid">
+  <div class="steps" id="agBox" style="margin-top:12px">
+   <label><input type="checkbox" id="ag1">I have every component and the fee in hand right now.</label>
+   <label><input type="checkbox" id="ag2">I understand a screenshot and the GPS of my spawned grid get posted publicly.</label>
+   <label><input type="checkbox" id="ag3">No sneaky stuff. Abuse gets me barred until next season.</label>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="mkPost">Build my post</button><span class="muted" id="postMsg"></span></div>
+  <pre id="post" hidden></pre>
+  <div class="row" id="postBtns" hidden><button class="btn alt" id="copyPost">Copy post</button><button class="btn ghost" id="saveReq">Save to My requests</button></div>
+ </div>
+</div>
+</section>
+
+<!-- RULES -->
+<section id="v-rules" class="view band"><div class="wrap">
+ <h2>How component trading works</h2>
+ <p class="muted" style="max-width:70ch">You hand over the parts, the admin spawns the grid. It saves you the welding time on huge, labour-heavy builds. It isn't a shortcut around the rest of the game.</p>
+ <ol class="rules" id="rulesList"></ol>
+ <div class="warn" style="max-width:820px;margin-top:18px"><b>The admin is a college student and isn't on 24/7.</b> One ping is plenty. Requests get handled when there's free time.</div>
+</div></section>
+
+<!-- MY REQUESTS -->
+<section id="v-my-requests" class="view band"><div class="wrap">
+ <h2>My requests</h2>
+ <p class="muted">Saved in this browser only. Use it to keep track of what you've asked for and to re-copy a post.</p>
+ <div id="myList"></div>
+</div></section>
+
+<!-- ADMIN -->
+<section id="v-admin" class="view band"><div class="wrap">
+ <h2>Admin desk</h2>
+ <p class="muted" style="margin-top:0">Pricing, spawn checks and the barred list. Change prices and mods in <a href="#server-config">Server config</a>.</p>
+ <div class="grid2">
+  <div class="card">
+   <h3>Open a request</h3>
+   <label for="code">Paste the request code from the player's post (starts with GWCT:)</label>
+   <textarea id="code" placeholder="Paste the whole post or just the GWCT: code"></textarea>
+   <div class="row" style="margin-top:10px"><button class="btn" id="openCode">Open request</button></div>
+   <div id="adminReq"></div>
+  </div>
+  <div class="card">
+   <h3>Spawn site check</h3>
+   <p class="muted" style="margin-top:0">Paste known player base GPS lines, then the spot you plan to spawn at. Distances are straight-line, in km.</p>
+   <label for="bases">Known player bases (one GPS per line)</label>
+   <textarea id="bases" placeholder="GPS:Red Faction HQ:12345.6:-2345.1:56789.0:#FF75C9F1:"></textarea>
+   <label for="spot">Planned spawn GPS</label>
+   <input id="spot" placeholder="GPS:Spawn:…">
+   <div class="row" style="margin-top:10px"><button class="btn" id="chkSpot">Check distance</button></div>
+   <div id="spotOut"></div>
+  </div>
+ </div>
+ <div class="card" style="margin-top:24px">
+  <h3>Barred until next season</h3>
+  <div class="row"><input id="barName" placeholder="Player or faction" style="flex:2 1 200px"><input id="barWhy" placeholder="Reason" style="flex:3 1 240px"><button class="btn alt" id="barAdd">Add</button></div>
+  <div id="barList" style="margin-top:10px"></div>
+  <p class="muted">Saved in this browser. Requests from anyone on this list get flagged when you open them.</p>
+ </div>
+</div></section>
+
+<!-- CONFIG -->
+<section id="v-server-config" class="view band"><div class="wrap">
+ <h2>Server config</h2>
+ <p class="muted" style="max-width:72ch">Any server can run this depot with its own numbers. Changes save in this browser right away. To make them the default for everyone, use <b>Copy config</b> and replace the <code>DEFAULTS</code> block at the bottom of the page source (or ask whoever hosts the page).</p>
+ <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+  <div class="card">
+   <h3>Pricing</h3>
+   <label for="c_mult">Component multiplier (%)</label><input id="c_mult" type="number" min="1" step="1">
+   <label for="c_feeItem">Request fee item</label><input id="c_feeItem">
+   <label for="c_feeAmt">Fee amount</label><input id="c_feeAmt" type="number" min="0" step="1">
+   <label><input type="checkbox" id="c_round">Round each component up to a whole number</label>
+  </div>
+  <div class="card">
+   <h3>Server &amp; spawning</h3>
+   <label for="c_name">Server name</label><input id="c_name">
+   <label for="c_season">Current season label</label><input id="c_season">
+   <label for="c_chan">Discord channel</label><input id="c_chan">
+   <label for="c_min">Spawn distance from bases, min (km)</label><input id="c_min" type="number" min="0" step="1">
+   <label for="c_max">Spawn distance target, max (km)</label><input id="c_max" type="number" min="0" step="1">
+   <label for="c_repo">GitHub repo for the price bot (owner/name, blank = off)</label><input id="c_repo" placeholder="yourname/goldens-trade" autocomplete="off">
+   <label for="c_relay">Price relay URL (Cloudflare Worker, blank = off)</label><input id="c_relay" placeholder="https://gw-price.yourname.workers.dev" autocomplete="off" inputmode="url">
+   <label><input type="checkbox" id="c_rpass">Relay asks players for a server password</label>
+   <label for="c_minBlocks">Minimum block count to qualify (0 = off)</label><input id="c_minBlocks" type="number" min="0" step="1">
+  </div>
+  <div class="card">
+   <h3>Banned blocks</h3>
+   <label for="c_banned">Subtype IDs that can't be traded in, one per line</label>
+   <textarea id="c_banned" placeholder="LargeJumpDrive"></textarea>
+   <p class="muted">A blueprint containing these gets flagged on the bill.</p>
+  </div>
+ </div>
+ <div class="card" style="margin-top:24px">
+  <h3>Per-component multipliers</h3>
+  <p class="muted" style="margin-top:0">Stacks on top of the main multiplier. 1 = normal, 2 = double. Handy for making rare parts like Thruster Components cost more.</p>
+  <div class="cm" id="cmGrid"></div>
+ </div>
+ <div class="card" style="margin-top:24px">
+  <h3>Block recipes &amp; mods</h3>
+  <p class="muted" style="margin-top:0">Built-in recipes cover vanilla blocks. For modded blocks (or mods that change vanilla blocks, like an armor mod), load the mods themselves. The depot reads every block recipe inside, and mod recipes win over vanilla.</p>
+  <ol class="muted" style="padding-left:20px">
+   <li><b>Import world config</b>: your server's <code>Sandbox_config.sbc</code>. It lists your mods so you can see which ones still need loading, and sets the assembler efficiency.</li>
+   <li><b>Load mod files</b>: the <code>.sbm</code> files from the server's mods folder (named by mod ID, e.g. <code>6483494.sbm</code>), or a mod's <code>Data\*.sbc</code> files. For exact vanilla numbers, add the game's <code>Content\Data\CubeBlocks\*.sbc</code> too. Select as many as you like at once.</li>
+   <li><b>Copy recipe pack</b> and send it to whoever hosts this page, so players get the same prices. Until then the loaded recipes only live in your browser.</li>
+  </ol>
+  <div class="row"><button class="btn alt" id="worldBtn">Import world config</button><button class="btn alt" id="defBtn">Load mod / .sbc files</button><button class="btn" id="packCopy">Copy recipe pack</button><button class="btn ghost" id="defClear">Clear loaded recipes</button></div>
+  <p class="muted" id="defMsg"></p>
+  <div id="modList"></div>
+  <label for="c_asm">Assembler efficiency multiplier (for the raw-ingot estimate)</label><input id="c_asm" type="number" min="0.01" step="0.1" style="max-width:200px">
+  <label for="c_custom">Custom recipes: one block per line, <code>Type/Subtype = Component:count …</code></label>
+  <textarea id="c_custom" placeholder="CubeBlock/LargeHeavyBlockArmorBlock = SteelPlate:180 MetalGrid:60"></textarea>
+  <input type="file" id="worldFile" accept=".sbc,.xml,.txt" hidden>
+  <input type="file" id="defFile" accept=".sbc,.sbm,.zip,.xml" multiple hidden>
+ </div>
+ <div class="card" style="margin-top:24px">
+  <h3>Share or restore config</h3>
+  <div class="row"><button class="btn" id="cfgCopy">Copy config</button><button class="btn ghost" id="cfgReset">Reset to defaults</button></div>
+  <label for="cfgIn">Paste a config to import</label><textarea id="cfgIn"></textarea>
+  <div class="row" style="margin-top:10px"><button class="btn alt" id="cfgImport">Import</button><span class="muted" id="cfgMsg"></span></div>
+ </div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap muted">Prices are worked out from the blueprint file. The admin double-checks every request in a projector before anything is spawned, and the projector's count is final. Recipes marked <span class="tag est">est.</span> are approximations.</div></footer>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="pricing.js"></script>
+<script>
+{
+/* ===== DEFAULTS: other servers edit this block ===== */
+const DEFAULTS={githubRepo:"",relayUrl:"",relayNeedsPass:false,serverName:"Golden's Wasteland",season:"Season 3",asmEff:6,customText:"",channel:"#component-trade",multiplier:120,feeItem:"Uranium Ingot",feeAmount:100,roundUp:true,spawnMin:10,spawnMax:20,minBlocks:0,banned:[],compMult:{}};
+
+/* component code: [subtypeId, display name, ingots per 1 (vanilla assembler)] */
+const {COMP,BYID}=GWP;
+let defs={recipes:{},names:{},compNames:{},mods:[]},pack={recipes:{},names:{},compNames:{},mods:[]};
+const compName=id=>GWP.compName(id,[defs,pack]);
+
+/* built-in vanilla recipes. key = SubtypeId, or "T:TypeId" when the subtype is empty */
+/* ===== storage ===== */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let cfg=Object.assign({},DEFAULTS,LS.get("gwct-cfg",{}));
+{const d=LS.get("gwct-defs2",null);if(d&&d.recipes)defs=Object.assign(defs,d);}
+const saveDefs=()=>LS.set("gwct-defs2",defs);
+let barred=LS.get("gwct-barred",[]);
+let myReqs=LS.get("gwct-reqs",[]);
+const saveCfg=()=>{LS.set("gwct-cfg",cfg);applyCfg()};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Math.round(n).toLocaleString();
+const fmt1=n=>n>=100?fmt(n):(Math.round(n*10)/10).toLocaleString();
+let tT;const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("on"),1800)};
+const copy=async(txt)=>{try{await navigator.clipboard.writeText(txt);toast("Copied")}catch(e){toast("Copy blocked: select the text and copy it")}};
+
+/* ===== routing ===== */
+const VIEWS=["request","quote","rules","my-requests","admin","server-config"];
+const route=()=>{const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:"request";
+ for(const n of VIEWS)$("v-"+n).classList.toggle("on",n===v);
+ document.querySelectorAll(".tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ if(v==="my-requests")renderMine();scrollTo(0,0);};
+addEventListener("hashchange",route);
+
+/* ===== config UI ===== */
+const applyCfg=()=>{
+ $("srvName").textContent=cfg.serverName;document.title=cfg.serverName+" Component Trade";
+ $("heroLine").textContent=`Trade components for big, labour-heavy grids: ${cfg.multiplier}% of the parts plus ${fmt(cfg.feeAmount)} ${cfg.feeItem}s per request.`;
+ document.querySelectorAll(".chan").forEach(e=>e.textContent=cfg.channel);
+ const relayOn=DEMO||/^https:\/\//.test(cfg.relayUrl||"");$("relayGo").hidden=!relayOn;$("mkReq").className=relayOn?"btn ghost":"btn";$("passBox").hidden=!(relayOn&&(cfg.relayNeedsPass||DEMO));$("demoBanner").hidden=!DEMO;
+ const gh=/^[\w.-]+\/[\w.-]+$/.test(cfg.githubRepo||"");$("ghBot").hidden=!gh;$("botCard").hidden=!gh&&!relayOn;if(gh)botLink();
+ const rules=[
+  `<b>Post in your faction's forum.</b> Make a thread for your faction in <b>${esc(cfg.channel)}</b>, put your request post in it (build it on the Price tab) and ping the admin once.`,
+  `<b>Big builds only.</b> Trading is for grids that are genuinely complicated and labour-heavy.${cfg.minBlocks?` Blueprints need at least <b>${fmt(cfg.minBlocks)}</b> blocks.`:""}`,
+  `<b>The price:</b> <b>${cfg.multiplier}%</b> of every component the grid needs, plus <b>${fmt(cfg.feeAmount)} ${esc(cfg.feeItem)}s</b> per request.`,
+  `<b>Admin checks it in a projector.</b> Your blueprint goes into a projector to confirm the price. The admin then takes the components and fee and deletes them.`,
+  `<b>Spawned away from bases.</b> Grids are placed at least <b>${cfg.spawnMin}–${cfg.spawnMax} km</b> from known player bases so nobody can abuse it.`,
+  `<b>There's a drawback.</b> A screenshot of your grid and its spawn coordinates get posted in ${esc(cfg.channel)} for everyone to see.`,
+  `<b>Can't afford it? Don't ask.</b> Only request once you actually have everything.`,
+  `<b>No sneaky stuff.</b> Anyone caught gaming the system is barred from trading until next season.`];
+ $("rulesList").innerHTML=rules.map(r=>`<li>${r}</li>`).join("");
+ if(lastQuote)renderBill();
+};
+const cfgFields=[["c_repo","githubRepo"],["c_relay","relayUrl"],["c_mult","multiplier",1],["c_feeItem","feeItem"],["c_feeAmt","feeAmount",1],["c_name","serverName"],["c_season","season"],["c_chan","channel"],["c_min","spawnMin",1],["c_max","spawnMax",1],["c_minBlocks","minBlocks",1]];
+const fillCfgUI=()=>{for(const [id,k] of cfgFields)$(id).value=cfg[k];$("c_round").checked=cfg.roundUp;$("c_rpass").checked=!!cfg.relayNeedsPass;$("c_banned").value=(cfg.banned||[]).join("\n");
+ $("cmGrid").innerHTML=Object.values(COMP).map(([id,name])=>`<label>${esc(name)}<input type="number" step="0.1" min="0" data-cm="${id}" value="${cfg.compMult[id]??1}"></label>`).join("");
+ const nl=Object.keys(defs.recipes).length,np=Object.keys(pack.recipes).length;$("defMsg").textContent=(nl?`${fmt(nl)} recipes loaded in this browser`:"")+(np?`${nl?" · ":""}${fmt(np)} from the server's recipe pack`:"")||"Using built-in vanilla recipes";
+ $("c_asm").value=cfg.asmEff;$("c_custom").value=cfg.customText||"";renderMods();};
+for(const [id,k,num] of cfgFields)$(id).addEventListener("change",e=>{let v=e.target.value;if(num){v=Math.max(0,+v||0)}else if(!v.trim())v=DEFAULTS[k];cfg[k]=v;saveCfg()});
+$("c_asm").addEventListener("change",e=>{cfg.asmEff=Math.max(.01,+e.target.value||1);saveCfg()});
+$("c_custom").addEventListener("change",e=>{cfg.customText=e.target.value;saveCfg();if(lastQuote)runQuote(lastQuote.raw)});
+$("c_rpass").addEventListener("change",e=>{cfg.relayNeedsPass=e.target.checked;saveCfg()});
+$("c_round").addEventListener("change",e=>{cfg.roundUp=e.target.checked;saveCfg()});
+$("c_banned").addEventListener("change",e=>{cfg.banned=e.target.value.split(/\s*\n\s*/).map(s=>s.trim()).filter(Boolean);saveCfg()});
+$("cmGrid").addEventListener("change",e=>{const id=e.target.dataset.cm;if(!id)return;const v=+e.target.value;cfg.compMult=Object.assign({},cfg.compMult);if(!v||v===1)delete cfg.compMult[id];else cfg.compMult[id]=v;saveCfg()});
+$("cfgCopy").addEventListener("click",()=>copy(JSON.stringify({...cfg},null,1)));
+$("cfgReset").addEventListener("click",()=>{cfg=Object.assign({},DEFAULTS);saveCfg();fillCfgUI();toast("Back to defaults")});
+$("cfgImport").addEventListener("click",()=>{try{const o=JSON.parse($("cfgIn").value);const c={};for(const k in DEFAULTS)if(k in o)c[k]=o[k];cfg=Object.assign({},DEFAULTS,c);saveCfg();fillCfgUI();$("cfgMsg").textContent="Imported"}catch(e){$("cfgMsg").textContent="That isn't valid config JSON"}});
+
+/* definition import */
+$("defBtn").addEventListener("click",()=>$("defFile").click());
+$("defClear").addEventListener("click",()=>{defs={recipes:{},names:{},compNames:{},mods:defs.mods.map(m=>({...m,count:0}))};saveDefs();fillCfgUI();if(lastQuote)runQuote(lastQuote.raw)});
+function readDefs(text,src){return GWP.readDefs(text,DOMParser,src,defs)}
+const modLabel=fname=>{const id=(fname.match(/(\d{4,})/)||[])[1];const m=id&&defs.mods.find(x=>x.id===id);return{id,label:m?m.name:fname.replace(/\.(sbm|zip|sbc)$/i,"")}};
+$("defFile").addEventListener("change",async e=>{let n=0,bad=[];$("defMsg").textContent="Reading…";
+ for(const f of e.target.files){const {id,label}=modLabel(f.name);let got=0;
+  try{if(/\.(sbm|zip)$/i.test(f.name)){if(!window.JSZip){bad.push(f.name);continue}
+    const z=await JSZip.loadAsync(f);for(const en of Object.values(z.files))if(!en.dir&&/\.sbc$/i.test(en.name))got+=readDefs(await en.async("string"),label)}
+   else got=readDefs(await f.text(),/CubeBlocks/i.test(f.name)?"":label)}catch(err){bad.push(f.name)}
+  n+=got;if(id){const m=defs.mods.find(x=>x.id===id);if(m)m.count=(m.count||0)+got;else defs.mods.push({id,name:label,count:got})}}
+ saveDefs();fillCfgUI();toast(`Loaded ${n} block recipes`+(bad.length?`, ${bad.length} file(s) failed`:""));e.target.value="";if(lastQuote)runQuote(lastQuote.raw)});
+$("worldBtn").addEventListener("click",()=>$("worldFile").click());
+$("worldFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const w=GWP.readWorldConfig(await f.text(),DOMParser);e.target.value="";
+ if(!w||(!w.mods.length&&!w.asmEff)){toast("No mod list found in that file");return}
+ for(const it of w.mods){const m=defs.mods.find(x=>x.id===it.id);if(m)m.name=it.name;else defs.mods.push({id:it.id,name:it.name,count:0})}
+ if(w.asmEff){cfg.asmEff=w.asmEff;saveCfg()}saveDefs();fillCfgUI();toast(`Found ${w.mods.length} mods`)});
+$("packCopy").addEventListener("click",()=>copy(JSON.stringify({config:cfg,recipes:{...pack.recipes,...defs.recipes},names:{...pack.names,...defs.names},compNames:{...pack.compNames,...defs.compNames},mods:defs.mods})));
+const renderMods=()=>{const M=defs.mods;$("modList").innerHTML=M.length?`<table class="stack"><thead><tr><th>Mod</th><th>ID</th><th class="n">Recipes loaded</th></tr></thead><tbody>${M.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.id)}</td><td class="n">${m.count?fmt(m.count):'<span class="tag unk">not loaded</span>'}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">No mod list yet. Import your world config (Sandbox_config.sbc) to see which mods still need loading.</p>`};
+
+/* ===== workshop link ===== */
+$("ws").addEventListener("input",()=>{const m=$("ws").value.match(/[?&]id=(\d+)/)||$("ws").value.match(/^(\d{6,})$/);
+ $("wsHelp").innerHTML=m?`Workshop ID <b>${esc(m[1])}</b>. Subscribe to it in Steam, then grab <code>steamapps\\workshop\\content\\244850\\${esc(m[1])}\\bp.sbc</code>. <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=${esc(m[1])}" target="_blank" rel="noopener">Open on Steam</a>`:"Paste the link and we'll tell you where its blueprint file lives on your PC."});
+
+/* ===== blueprint parsing ===== */
+const drop=$("drop");
+drop.addEventListener("click",()=>$("file").click());drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click()}});
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("hot")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("hot")}));
+drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)loadFile(f)});
+$("file").addEventListener("change",e=>{const f=e.target.files[0];if(f)loadFile(f);e.target.value=""});
+
+const fileMsg=(html,bad)=>$("fileMsg").innerHTML=`<div class="${bad?"warn":"good"}">${html}</div>`;
+async function loadFile(f){
+ try{let text;
+  if(/\.(sbb|zip)$/i.test(f.name)){if(!window.JSZip)return fileMsg("Couldn't open archives right now. Unzip it and drop the bp.sbc instead.",1);
+   const z=await JSZip.loadAsync(f);const e=Object.values(z.files).find(x=>/bp\.sbc$/i.test(x.name))||Object.values(z.files).find(x=>/\.sbc$/i.test(x.name));
+   if(!e)return fileMsg("No bp.sbc inside that archive.",1);text=await e.async("string")}
+  else{if(/B5$/i.test(f.name))return fileMsg("That's bp.sbcB5, a binary cache. Use the bp.sbc file next to it.",1);text=await f.text()}
+  runQuote(text,f.name)}catch(err){fileMsg("Couldn't read that file.",1)}}
+
+let lastQuote=null;
+const cur=()=>GWP.quote(lastQuote.bp,cfg,[defs,pack]);
+function runQuote(text,fname){const bp=GWP.parseBlueprint(text,DOMParser);if(bp.error)return fileMsg(bp.error,1);
+ if(bp.name==="Blueprint"&&fname)bp.name=fname;lastQuote={raw:text,bp};
+ fileMsg(`Loaded <b>${esc(bp.name)}</b>: ${fmt(bp.total)} blocks across ${bp.grids} grid${bp.grids>1?"s":""}.`);
+ renderBill();$("reqWrap").hidden=false;$("post").hidden=true;$("postBtns").hidden=true;}
+
+function renderBill(){const q=cur();const rows=q.rows,totalParts=q.parts,ing=q.ingots,modC=q.modC,bannedHit=q.banned;
+ let warns="";
+ if(bannedHit.length)warns+=`<div class="warn"><b>Contains banned blocks:</b> ${[...new Set(bannedHit)].map(esc).join(", ")}. This blueprint can't be traded as-is.</div>`;
+ if(q.tooSmall)warns+=`<div class="warn">This grid has ${fmt(q.total)} blocks. Trades are for big builds of at least ${fmt(cfg.minBlocks)} blocks.</div>`;
+ if(q.unk)warns+=`<div class="warn"><b>${fmt(q.unk)} block${q.unk>1?"s":""} with no recipe</b> (probably modded). They aren't in the price below; the admin will add them from the projector.<details><summary>Block IDs</summary><code>${Object.values(q.blocks).filter(b=>b.how==="unk").map(b=>esc(b.type+"/"+b.sub)).join("<br>")}</code><p class="muted">Admins: load the mod in Server config, or add these under Custom recipes.</p></details></div>`;
+ if(q.est)warns+=`<div class="muted" style="margin:6px 0">${fmt(q.est)} blocks use estimated recipes (armor shapes, decor and similar). The projector count is final.</div>`;
+ const bl=Object.values(q.blocks).sort((a,b)=>b.count-a.count);
+ $("billEmpty").hidden=true;const B=$("billBody");B.hidden=false;
+ B.innerHTML=`<h3 style="margin:0">${esc(q.name)}</h3>
+ <div class="total"><div><div class="big">${fmt(totalParts)}</div><div class="muted">components at ${esc(cfg.multiplier)}%</div></div>
+ <div class="stat"><b>+ ${fmt(cfg.feeAmount)}</b>${esc(cfg.feeItem)}s</div><div class="stat"><b>${fmt(q.total)}</b>blocks</div><div class="stat"><b>${q.grids}</b>grid${q.grids>1?"s":""} (${q.large} large, ${q.small} small)</div></div>
+ ${warns}
+ <div class="scroll"><table><thead><tr><th>Component</th><th class="n">Grid needs</th><th class="n">You pay</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr><td>${esc(compName(r.id))}${cfg.compMult[r.id]?` <span class="tag">×${esc(cfg.compMult[r.id])}</span>`:""}</td><td class="n">${fmt1(r.base)}</td><td class="n"><b>${fmt1(r.need)}</b></td></tr>`).join("")}
+ <tr class="fee"><td>${esc(cfg.feeItem)} (request fee)</td><td class="n">–</td><td class="n">${fmt(cfg.feeAmount)}</td></tr></tbody></table></div>
+ <details><summary>Raw ingots to build those components</summary><div class="scroll"><table><thead><tr><th>Ingot</th><th class="n">Amount</th></tr></thead><tbody>
+ ${Object.entries(ing).sort((a,b)=>b[1]-a[1]).map(([m,v])=>`<tr><td>${esc(m)}${m==="Gravel"?"":" Ingot"}</td><td class="n">${fmt(v)}</td></tr>`).join("")}</tbody></table></div><p class="muted">Vanilla assembler recipes at this server's ${esc(cfg.asmEff)}× assembler efficiency, no yield modules.${modC?` ${modC} modded component type${modC>1?"s":""} not included.`:""} The fee is extra on top.</p></details>
+ <details><summary>Block breakdown (${bl.length} types)</summary><table class="stack"><thead><tr><th>Block</th><th>Grid</th><th class="n">Count</th><th>Recipe</th></tr></thead><tbody>
+ ${bl.map(b=>{const nm=defs.names[b.type+"/"+b.sub]||pack.names[b.type+"/"+b.sub];return`<tr><td>${nm?esc(nm)+"<br>":""}<code>${esc(b.sub||b.type)}</code></td><td>${esc(b.size)}</td><td class="n">${fmt(b.count)}</td><td>${b.how==="exact"?'<span class="tag">game/mod file</span>':b.how==="custom"?'<span class="tag">custom</span>':b.how==="built"?'<span class="tag">built-in</span>':b.how==="est"?'<span class="tag est">est.</span>':'<span class="tag unk">unknown</span>'}</td></tr>`}).join("")}</tbody></table></details>`;}
+
+/* ===== request post ===== */
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s))));
+function buildReq(){const q=cur();const rows=q.rows;const P=pendingReq;
+ return{v:1,id:P?P.id:Date.now().toString(36).toUpperCase(),pl:P?.pl,reply:P?1:0,t:Date.now(),bp:P?.bp||q.name,f:$("fac").value.trim(),p:$("ign").value.trim(),w:$("ws").value.trim(),sp:$("where").value,n:$("note").value.trim(),
+  b:q.total,g:q.grids,u:q.unk,m:cfg.multiplier,fee:[cfg.feeItem,cfg.feeAmount],c:Object.fromEntries(rows.map(r=>[r.id,r.need]))}}
+function postText(r){return `**${r.reply?"Price for "+r.p+"'s request":"Component Trade Request"}: ${r.bp}**  (#${r.id})
+Faction: ${r.f||"–"} | Player: ${r.p||"–"}
+Blocks: ${r.b.toLocaleString()} across ${r.g} grid(s)${r.u?` | ${r.u} modded/unknown blocks to price in projector`:""}
+Spawn preference: ${r.sp}${r.n?`\nNotes: ${r.n}`:""}
+
+**Payment (${r.m}% + fee)**
+${Object.entries(r.c).map(([id,n])=>`- ${compName(id)} × ${n.toLocaleString()}`).join("\n")}
+- ${r.fee[0]} × ${r.fee[1].toLocaleString()} (fee)
+
+${r.reply?"Bring all of this and ping me when you're ready. Anything modded the projector shows on top gets added.":"I have everything ready and accept the public screenshot + GPS post."}
+\`GWCT:${enc(r)}\``}
+let curReq=null,pendingReq=null;
+const getCode=t=>{const m=String(t).match(/GWCT:([A-Za-z0-9+/=]+)/);if(!m)return null;try{return dec(m[1])}catch(e){return null}};
+function reqText(r){return `**Component Trade Request: ${r.bp}**  (#${r.id})
+Faction: ${r.f} | Player: ${r.p} | Plays on: ${r.pl}
+Blueprint: ${r.w?"link is in the request code":"not published, see notes"}
+Spawn preference: ${r.sp}${r.n?`\nNotes: ${r.n}`:""}
+
+Price: waiting for the admin to download and price it in-game.
+I can pay ${r.m}% of the components + ${r.fee[1].toLocaleString()} ${r.fee[0]}s, and I accept the public screenshot + GPS post.
+\`GWCT:${enc(r)}\``}
+const anyText=r=>r.c?postText(r):reqText(r);
+function botLink(){const repo=cfg.githubRepo;const v=id=>$(id).value.trim();const ok=GWP.parseLink(v("r_ws"));
+ const q=new URLSearchParams({template:"price-request.yml",title:"Price: "+(v("r_bp")||"my blueprint"),link:v("r_ws"),faction:v("r_fac"),ign:v("r_ign"),notes:v("r_note")});
+ $("botGo").href=`https://github.com/${repo}/issues/new?${q}`;$("botMsg").textContent=ok?"":"Needs a Steam Workshop or mod.io link in the form above."}
+["r_bp","r_ws","r_fac","r_ign","r_note"].forEach(id=>$(id).addEventListener("input",()=>{if(!$("ghBot").hidden)botLink()}));
+$("botGo").addEventListener("click",e=>{if(!GWP.parseLink($("r_ws").value)){e.preventDefault();$("botMsg").textContent="Add a Steam Workshop or mod.io link first."}});
+function showQuote(j,o){const Q=j.quote;const link=cfg.githubRepo?`https://github.com/${cfg.githubRepo}/actions`:"";
+ if(j.failed){o.innerHTML=`<div class="warn"><b>The price bot couldn't price this one.</b><br>${esc(j.failed)}<br>The admin has been flagged and will price it by hand.</div>`;return}
+ const img=/^quotes\/[A-Za-z0-9]+\.(png|jpg|webp|gif)$/.test(j.meta.image||"")?j.meta.image:"";
+ o.innerHTML=`${img?`<img src="${esc(img)}" alt="" style="display:block;width:100%;max-width:560px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-top:14px;background:var(--panel2)" onerror="this.remove()">`:""}<h3 style="margin-top:14px">${esc(Q.name)} <span class="muted">#${esc(j.meta.id)}</span></h3><p class="muted" style="margin-top:0">${fmt(Q.total)} blocks · priced ${esc(new Date(j.meta.t).toLocaleString())}</p>
+  ${Q.unk?`<div class="warn">${esc(Q.unk)} modded block${Q.unk>1?"s":""} without a recipe. The admin adds ${Q.unk>1?"those":"it"} from the projector.</div>`:""}
+  ${Q.banned&&Q.banned.length?`<div class="warn">Contains banned blocks: ${[...new Set(Q.banned)].map(esc).join(", ")}</div>`:""}
+  <div class="total" style="padding:8px 0"><div><div class="big" style="font-size:44px">${fmt(Q.parts)}</div><div class="muted">components</div></div><div class="stat"><b>+ ${fmt(Q.fee[1])}</b>${esc(Q.fee[0])}s</div></div>
+  <table><tbody>${Q.rows.map(x=>`<tr><td>${esc(GWP.compName(x.id,[j,defs,pack]))}</td><td class="n"><b>${fmt1(x.need)}</b></td></tr>`).join("")}<tr class="fee"><td>${esc(Q.fee[0])} (fee)</td><td class="n">${fmt(Q.fee[1])}</td></tr></tbody></table>
+  <div class="row" style="margin-top:10px"><button class="btn alt" data-copyq>Copy post for Discord</button></div>`;
+ o.querySelector("[data-copyq]").addEventListener("click",()=>copy(j.post))}
+async function loadQuote(id){if(DEMO)return demoQuotes[id]||null;
+ try{const r=await fetch(`quotes/${encodeURIComponent(id)}.json`,{cache:"no-store"});return r.ok?await r.json():null}catch(e){return null}}
+$("botCheck").addEventListener("click",async()=>{const n=$("botNum").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");const o=$("botOut");if(!n)return;
+ o.innerHTML=`<p class="muted">Looking up #${esc(n)}…</p>`;const j=await loadQuote(n);
+ if(j)showQuote(j,o);else o.innerHTML=`<p class="muted">No price for #${esc(n)} yet. Pricing takes a few minutes; try again shortly.${cfg.githubRepo?` <a href="https://github.com/${esc(cfg.githubRepo)}/issues/${esc(n)}" target="_blank" rel="noopener">Open on GitHub</a>`:""}</p>`});
+
+/* relay: website -> Cloudflare Worker -> GitHub Actions price bot. No GitHub account needed. */
+let pollT=null;
+function pollQuote(id,o,started){clearTimeout(pollT);
+ const tick=async()=>{const j=await loadQuote(id);const mins=(Date.now()-started)/60000;
+  if(j){showQuote(j,o);const r=myReqs.find(x=>x.id===id);if(r&&j.quote){r.c=Object.fromEntries(j.quote.rows.map(x=>[x.id,x.need]));r.b=j.quote.total;r.status="Priced";LS.set("gwct-reqs",myReqs)}return}
+  if(mins>12){o.querySelector(".pstat").textContent=`Still nothing after 12 minutes. Check Discord, or look it up later with #${id} under "Check price".`;return}
+  pollT=setTimeout(tick,DEMO?1500:20000)};
+ pollT=setTimeout(tick,DEMO?2500:30000)}
+$("relayGo").addEventListener("click",async()=>{const v=id=>$(id).value.trim();const msg=$("reqMsg"),o=$("relayOut");
+ if(!v("r_ws")||!GWP.parseLink(v("r_ws"))){msg.textContent="The bot needs a mod.io or Steam Workshop link.";return}
+ if(!v("r_fac")||!v("r_ign")){msg.textContent="Add your faction and in-game name.";return}
+ if(!($("r1").checked&&$("r2").checked&&$("r3").checked)){msg.textContent="Tick all three boxes first.";return}
+ if(!$("passBox").hidden&&!v("r_pass")){msg.textContent="Enter the server password from Discord.";return}
+ msg.textContent="";$("relayGo").disabled=true;o.innerHTML=`<p class="muted">Sending…</p>`;
+ const body={link:v("r_ws"),blueprint:v("r_bp"),faction:v("r_fac"),player:v("r_ign"),platform:$("r_pl").value,spawn:$("r_sp").value,notes:v("r_note"),password:v("r_pass")};
+ try{const res=DEMO?await demoRelay(body):await fetch(cfg.relayUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(async r=>({ok:r.ok,...(await r.json().catch(()=>({error:"The price relay didn't answer properly."})))}));
+  if(!res.ok||!res.id)throw new Error(res.error||"The price relay is down. Use Build my request instead.");
+  const id=res.id;myReqs.unshift({v:1,k:"req",id,t:Date.now(),bp:v("r_bp")||"Blueprint",f:body.faction,p:body.player,w:body.link,pl:body.platform,sp:body.spawn,n:body.notes,m:cfg.multiplier,fee:[cfg.feeItem,cfg.feeAmount],status:"Waiting on bot"});LS.set("gwct-reqs",myReqs);
+  o.innerHTML=`<div class="good"><b>Sent! Your request number is #${esc(id)}.</b><br><span class="pstat">The bot is downloading and pricing it. This usually takes ${DEMO?"a few seconds in test mode":"2–5 minutes"}. You can close this page; the price also gets posted in ${esc(cfg.channel)}.</span></div>`;
+  pollQuote(id,o,Date.now())}
+ catch(e){o.innerHTML=`<div class="warn">${esc(e.message)}</div>`}
+ finally{$("relayGo").disabled=false}});
+
+/* ===== test mode: simulated relay + bot with sample blueprints ===== */
+const PRIVATE_MSG="Couldn't find that blueprint on mod.io. It's probably set to private or hidden, or mod.io hasn't approved it yet. Set it to Public, then send the request again.";
+const DEMO=!!window.GW_DEMO;const demoQuotes={};
+/* test mode mirrors a set-up server: the recipe bot has already loaded your mods */
+if(DEMO&&!Object.keys(pack.recipes).length){pack.recipes["SmallGatlingGun/GoldenCannon"]={SteelPlate:100,MetalGrid:20,LargeTube:10,Motor:6,Computer:10};pack.names["SmallGatlingGun/GoldenCannon"]="Golden Cannon (Cannons part 2 - Golden's take)"}
+const SAMPLES=[
+ {name:"Dune Crawler Mk2",grids:3,large:1,small:2,parts:{"CubeBlock/LargeBlockArmorBlock|Large":180,"CubeBlock/LargeBlockArmorSlope|Large":64,"CubeBlock/LargeHeavyBlockArmorBlock|Large":40,"Reactor/LargeBlockSmallGenerator|Large":2,"BatteryBlock/LargeBlockBatteryBlock|Large":4,"Gyro/LargeBlockGyro|Large":3,"Cockpit/LargeBlockCockpitSeat|Large":1,"MotorSuspension/OffroadSuspension3x3|Large":6,"Wheel/OffroadRealWheel|Large":6,"LargeGatlingTurret/|Large":2,"CargoContainer/LargeBlockSmallContainer|Large":2,"ShipConnector/Connector|Large":1,"InteriorLight/SmallLight|Large":8,"CubeBlock/SmallBlockArmorBlock|Small":120,"SmallMissileLauncher/|Small":4}},
+ {name:"Sandstorm Gunship",grids:2,large:2,small:0,parts:{"CubeBlock/LargeBlockArmorBlock|Large":620,"CubeBlock/LargeBlockArmorSlope|Large":210,"CubeBlock/LargeBlockArmorCorner|Large":90,"CubeBlock/LargeHeavyBlockArmorBlock|Large":260,"Reactor/LargeBlockLargeGenerator|Large":1,"Thrust/LargeBlockLargeHydrogenThrust|Large":8,"Thrust/LargeBlockSmallHydrogenThrust|Large":12,"OxygenTank/LargeHydrogenTank|Large":4,"Gyro/LargeBlockGyro|Large":10,"Cockpit/LargeBlockCockpit|Large":1,"LargeMissileTurret/|Large":4,"LargeGatlingTurret/|Large":6,"ConveyorConnector/ConveyorTube|Large":60,"Conveyor/LargeBlockConveyor|Large":12,"MotorStator/LargeStator|Large":2,"MotorRotor/LargeRotor|Large":2,"SmallGatlingGun/GoldenCannon|Large":4}},
+ {name:"Oasis Outpost",grids:1,large:1,small:0,parts:{"CubeBlock/LargeBlockArmorBlock|Large":1400,"CubeBlock/LargeHeavyBlockArmorBlock|Large":500,"Refinery/LargeRefinery|Large":4,"Assembler/LargeAssembler|Large":4,"Reactor/LargeBlockLargeGenerator|Large":2,"BatteryBlock/LargeBlockBatteryBlock|Large":12,"CargoContainer/LargeBlockLargeContainer|Large":8,"MedicalRoom/LargeMedicalRoom|Large":1,"Projector/LargeProjector|Large":1,"LargeGatlingTurret/|Large":8,"LargeMissileTurret/|Large":4,"AirtightHangarDoor/|Large":12,"Door/|Large":10,"OxygenGenerator/|Large":4,"TextPanel/LargeLCDPanel|Large":20}}];
+function demoRelay(b){return new Promise(res=>setTimeout(()=>{
+ const id=(Date.now().toString(36).slice(-5)+Math.random().toString(36).slice(2,4)).toUpperCase();const L=GWP.parseLink(b.link);
+ setTimeout(()=>{const t=Date.now();
+  if(/private|hidden/i.test(L.slug||"")){demoQuotes[id]={meta:{id,t},failed:PRIVATE_MSG};return}
+  if(L.kind==="steam"){demoQuotes[id]={meta:{id,t},failed:"Steam won't hand this one over without a logged-in game account, and the bot's Steam login isn't set up. Post a mod.io link instead."};return}
+  const k=[...(L.slug||L.id)].reduce((a,c)=>a+c.charCodeAt(0),0)%SAMPLES.length;const S=SAMPLES[k];
+  const counts={};let total=0;for(const [key,n] of Object.entries(S.parts)){const [ts,size]=key.split("|");const [type,sub]=ts.split("/");counts[key]={type,sub,size,count:n};total+=n}
+  const q=GWP.quote({name:b.blueprint||S.name,grids:S.grids,large:S.large,small:S.small,total,counts},cfg,[defs,pack]);
+  const req={v:1,id,t,bp:q.name,f:b.faction,p:b.player,w:b.link,pl:b.platform,sp:b.spawn,n:b.notes,b:q.total,g:q.grids,u:q.unk,m:cfg.multiplier,fee:[cfg.feeItem,cfg.feeAmount],c:Object.fromEntries(q.rows.map(r=>[r.id,r.need])),reply:1,bot:1};
+  const post=postText(req)+(q.unk?`\n(${q.unk} modded blocks still need pricing in the projector)`:"");
+  demoQuotes[id]={meta:{id,t},quote:{name:q.name,total:q.total,grids:q.grids,unk:q.unk,est:q.est,rows:q.rows,fee:q.fee,parts:q.parts,banned:q.banned},post};
+ },4000);
+ res({ok:true,id})},700))}
+
+$("mkReq").addEventListener("click",()=>{const v=id=>$(id).value.trim();
+ if(!v("r_bp")||!v("r_fac")||!v("r_ign")){$("reqMsg").textContent="Add the blueprint name, your faction and your in-game name.";return}
+ if(!($("r1").checked&&$("r2").checked&&$("r3").checked)){$("reqMsg").textContent="Tick all three boxes first.";return}
+ $("reqMsg").textContent="";curReq={v:1,k:"req",id:Date.now().toString(36).toUpperCase(),t:Date.now(),bp:v("r_bp"),f:v("r_fac"),p:v("r_ign"),w:v("r_ws"),pl:$("r_pl").value,sp:$("r_sp").value,n:v("r_note"),m:cfg.multiplier,fee:[cfg.feeItem,cfg.feeAmount]};
+ $("rpost").textContent=reqText(curReq);$("rpost").hidden=false;$("rpostBtns").hidden=false;$("rpost").scrollIntoView({block:"nearest"})});
+$("copyReq").addEventListener("click",()=>copy($("rpost").textContent));
+$("saveReq2").addEventListener("click",()=>{if(!curReq)return;if(!myReqs.some(r=>r.id===curReq.id)){myReqs.unshift({...curReq,status:"Posted"});LS.set("gwct-reqs",myReqs)}toast("Saved to My requests")});
+function loadFor(r){pendingReq=r;$("fac").value=r.f||"";$("ign").value=r.p||"";$("note").value=r.n||"";if(r.w){$("ws").value=r.w;$("ws").dispatchEvent(new Event("input"))}
+ const o=[...$("where").options].find(x=>x.text===r.sp);if(o)$("where").value=o.text;
+ $("agBox").hidden=true;$("mkPost").textContent="Build price reply";$("forBox").open=false;
+ $("forMsg").innerHTML=`<div class="good">Pricing <b>${esc(r.bp)}</b> for ${esc(r.p)} (${esc(r.f)}, #${esc(r.id)}). Drop the blueprint you downloaded below. <button class="btn ghost" id="forClear" style="margin-top:6px">Stop pricing for them</button></div>`;
+ $("forClear").addEventListener("click",()=>{pendingReq=null;$("forMsg").innerHTML="";$("agBox").hidden=false;$("mkPost").textContent="Build my post"})}
+$("fromLoad").addEventListener("click",()=>{const r=getCode($("fromCode").value);if(!r){toast("No valid GWCT: code in there");return}loadFor(r)});
+$("mkPost").addEventListener("click",()=>{
+ if(!lastQuote)return;
+ if(!$("fac").value.trim()||!$("ign").value.trim()){$("postMsg").textContent="Add your faction and in-game name.";return}
+ if(!pendingReq&&!($("ag1").checked&&$("ag2").checked&&$("ag3").checked)){$("postMsg").textContent="Tick all three boxes first.";return}
+ $("postMsg").textContent="";curReq=buildReq();$("post").textContent=postText(curReq);$("post").hidden=false;$("postBtns").hidden=false;});
+$("copyPost").addEventListener("click",()=>copy($("post").textContent));
+$("saveReq").addEventListener("click",()=>{if(!curReq)return;if(!myReqs.some(r=>r.id===curReq.id)){myReqs.unshift({...curReq,status:"Posted"});LS.set("gwct-reqs",myReqs)}toast("Saved to My requests")});
+
+const STAT=["Posted","Waiting on admin","Paid","Spawned","Declined"];
+function renderMine(){const L=$("myList");
+ if(!myReqs.length){L.innerHTML=`<div class="empty card">No saved requests yet. Price a blueprint and hit <b>Save to My requests</b>.</div>`;return}
+ L.innerHTML=`<table class="stack"><thead><tr><th>Blueprint</th><th>Date</th><th class="n">Components</th><th>Status</th><th></th></tr></thead><tbody>${myReqs.map((r,i)=>`<tr><td><b>${esc(r.bp)}</b> <span class="muted">#${esc(r.id)}</span></td><td>${new Date(r.t).toLocaleDateString()}</td><td class="n">${r.c?fmt(Object.values(r.c).reduce((a,b)=>a+b,0)):"Price pending"}</td>
+ <td><select data-st="${i}" aria-label="Status">${STAT.map(s=>`<option${s===r.status?" selected":""}>${s}</option>`).join("")}</select></td>
+ <td><div class="row"><button class="btn alt" data-cp="${i}">Copy post</button><button class="btn ghost" data-del="${i}">Remove</button></div></td></tr>`).join("")}</tbody></table>`;}
+$("myList").addEventListener("click",e=>{const c=e.target.dataset.cp,d=e.target.dataset.del;if(c!=null)copy(anyText(myReqs[c]));if(d!=null){myReqs.splice(d,1);LS.set("gwct-reqs",myReqs);renderMine()}});
+$("myList").addEventListener("change",e=>{const i=e.target.dataset.st;if(i!=null){myReqs[i].status=e.target.value;LS.set("gwct-reqs",myReqs)}});
+
+/* ===== admin ===== */
+const CHECK=["Blueprint loaded in a projector and the count matches","Player's components and fee collected","Collected materials deleted","Spawn site picked and checked (Spawn site check)","Grid spawned","Screenshot taken","Screenshot + GPS posted in the trade channel"];
+$("openCode").addEventListener("click",()=>{const out=$("adminReq");const r=getCode($("code").value);
+ if(!r){out.innerHTML=`<div class="warn">No working GWCT: code in that text. Ask the player to copy the whole post again.</div>`;return}
+ const hitU=barred.find(b=>[r.f,r.p].some(x=>x&&x.toLowerCase()===b.name.toLowerCase()));
+ if(!r.c){out.innerHTML=`<h3 style="margin-top:16px">${esc(r.bp)} <span class="muted">#${esc(r.id)}</span></h3>
+  ${hitU?`<div class="warn"><b>Barred:</b> ${esc(hitU.name)} (${esc(hitU.why||"no reason given")})</div>`:""}
+  <p>${esc(r.f)} · ${esc(r.p)} · ${esc(r.pl)} · ${esc(r.sp)}${r.w&&/^https:\/\//.test(r.w)?` · <a href="${esc(r.w)}" target="_blank" rel="noopener">Blueprint link</a>`:""}</p>${r.n?`<p class="muted">“${esc(r.n)}”</p>`:""}
+  <div class="warn"><b>Not priced yet.</b> Get the blueprint into your game client (subscribe to the link, or have them send it in-game), save it, then drop its <code>bp.sbc</code> on the Price tab. Local saves are in <code>%AppData%\\SpaceEngineers\\Blueprints\\local\\&lt;name&gt;\\</code>.</div>
+  <button class="btn" id="goPrice">Price this request</button>`;
+  $("goPrice").addEventListener("click",()=>{loadFor(r);location.hash="quote"});return}
+ const hit=barred.find(b=>[r.f,r.p].some(x=>x&&x.toLowerCase()===b.name.toLowerCase()));
+ const done=LS.get("gwct-chk-"+r.id,[]);
+ const comps=Object.entries(r.c||{});
+ out.innerHTML=`<h3 style="margin-top:16px">${esc(r.bp)} <span class="muted">#${esc(r.id)}</span></h3>
+ ${hit?`<div class="warn"><b>Barred:</b> ${esc(hit.name)} (${esc(hit.why||"no reason given")})</div>`:""}
+ ${r.m!==cfg.multiplier?`<div class="warn">Priced at ${esc(r.m)}%, but your current multiplier is ${esc(cfg.multiplier)}%.</div>`:""}
+ <p>${esc(r.f)} · ${esc(r.p)} · ${fmt(r.b)} blocks · ${esc(r.sp)}${r.u?` · <b>${esc(r.u)} unknown blocks</b>`:""}${r.w&&/^https:\/\//.test(r.w)?` · <a href="${esc(r.w)}" target="_blank" rel="noopener">Workshop</a>`:""}</p>
+ ${r.n?`<p class="muted">“${esc(r.n)}”</p>`:""}
+ <details><summary>Components owed (${comps.length})</summary><table><tbody>${comps.map(([id,n])=>`<tr><td>${esc(compName(id))}</td><td class="n">${fmt1(n)}</td></tr>`).join("")}<tr class="fee"><td>${esc(r.fee?.[0])}</td><td class="n">${fmt(r.fee?.[1]||0)}</td></tr></tbody></table></details>
+ <div class="steps" style="margin-top:8px">${CHECK.map((c,i)=>`<label><input type="checkbox" data-ck="${i}"${done.includes(i)?" checked":""}>${esc(c)}</label>`).join("")}</div>`;
+ out.dataset.rid=r.id;});
+$("adminReq").addEventListener("change",e=>{const i=e.target.dataset.ck;if(i==null)return;const id=$("adminReq").dataset.rid;const k="gwct-chk-"+id;let d=LS.get(k,[]);i|=0;d=e.target.checked?[...new Set([...d,i])]:d.filter(x=>x!==i);LS.set(k,d);if(d.length===CHECK.length)toast("Request complete")});
+
+const GPSRE=/GPS:([^:]*):(-?[\d.]+):(-?[\d.]+):(-?[\d.]+)/g;
+const gps=s=>[...String(s).matchAll(GPSRE)].map(m=>({name:m[1],x:+m[2],y:+m[3],z:+m[4]}));
+$("bases").value=LS.get("gwct-bases","");$("bases").addEventListener("change",e=>LS.set("gwct-bases",e.target.value));
+$("chkSpot").addEventListener("click",()=>{const B=gps($("bases").value),S=gps($("spot").value)[0],o=$("spotOut");
+ if(!S){o.innerHTML=`<div class="warn">Paste the spawn spot as a GPS line.</div>`;return}
+ if(!B.length){o.innerHTML=`<div class="warn">Add at least one base GPS.</div>`;return}
+ const d=B.map(b=>({...b,km:Math.hypot(b.x-S.x,b.y-S.y,b.z-S.z)/1000})).sort((a,b)=>a.km-b.km);const near=d[0];
+ const ok=near.km>=cfg.spawnMin;
+ const post=`**Component trade spawn: ${S.name||"grid"}**\nGPS:${S.name||"Trade spawn"}:${S.x}:${S.y}:${S.z}:#FFFF4A30:\n(screenshot attached)`;
+ o.innerHTML=`<div class="${ok?"good":"warn"}"><b>${ok?"Clear.":"Too close."}</b> Nearest base is <b>${esc(near.name||"unnamed")}</b> at <b>${near.km.toFixed(1)} km</b>. Rule: at least ${esc(cfg.spawnMin)}–${esc(cfg.spawnMax)} km.</div>
+ <table><tbody>${d.slice(0,6).map(b=>`<tr><td>${esc(b.name||"unnamed")}</td><td class="n">${b.km.toFixed(1)} km</td></tr>`).join("")}</tbody></table>
+ <p class="muted">Drawback post for ${esc(cfg.channel)}:</p><pre>${esc(post)}</pre><button class="btn alt" id="cpSpawn">Copy drawback post</button>`;
+ $("cpSpawn").addEventListener("click",()=>copy(post));});
+
+const renderBar=()=>{$("barList").innerHTML=barred.length?`<table><tbody>${barred.map((b,i)=>`<tr><td><b>${esc(b.name)}</b></td><td>${esc(b.why)}</td><td class="muted">${esc(b.season)}</td><td class="n"><button class="btn ghost" data-ub="${i}">Lift</button></td></tr>`).join("")}</tbody></table>`:`<p class="muted">Nobody barred. Good.</p>`};
+$("barAdd").addEventListener("click",()=>{const n=$("barName").value.trim();if(!n)return;barred.push({name:n,why:$("barWhy").value.trim(),season:cfg.season});LS.set("gwct-barred",barred);$("barName").value=$("barWhy").value="";renderBar()});
+$("barList").addEventListener("click",e=>{const i=e.target.dataset.ub;if(i!=null){barred.splice(i,1);LS.set("gwct-barred",barred);renderBar()}});
+
+fillCfgUI();applyCfg();renderBar();route();
+/* optional shared files next to the page: config.json (server defaults) and recipes.json (mod recipe pack) */
+fetch("config.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(c=>{if(c&&LS.get("gwct-cfg",null)===null){cfg=Object.assign({},DEFAULTS,c);fillCfgUI();applyCfg()}}).catch(()=>{});
+fetch("recipes.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.recipes)return;pack={recipes:j.recipes||{},names:j.names||{},compNames:j.compNames||{},mods:j.mods||[]};
+ if(!defs.mods.length&&pack.mods.length)defs.mods=pack.mods.map(m=>({...m}));fillCfgUI();applyCfg();if(lastQuote)renderBill()}).catch(()=>{});
+}
+</script>
+</body>
+</html>

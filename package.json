@@ -1,0 +1,14 @@
+{
+  "name": "goldens-wasteland-component-trade",
+  "private": true,
+  "description": "Component trade depot website + price bot for the Golden's Wasteland Space Engineers server",
+  "scripts": {
+    "price": "node tools/price-request.mjs",
+    "recipes": "node tools/build-recipes.mjs"
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "0.8.10",
+    "jszip": "3.10.1"
+  },
+  "engines": { "node": ">=20" }
+}

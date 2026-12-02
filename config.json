@@ -1,0 +1,19 @@
+{
+  "githubRepo": "",
+  "relayUrl": "",
+  "relayNeedsPass": false,
+  "serverName": "Golden's Wasteland",
+  "season": "Season 3",
+  "channel": "#component-trade",
+  "multiplier": 120,
+  "feeItem": "Uranium Ingot",
+  "feeAmount": 100,
+  "roundUp": true,
+  "spawnMin": 10,
+  "spawnMax": 20,
+  "minBlocks": 0,
+  "banned": [],
+  "compMult": {},
+  "asmEff": 6,
+  "customText": ""
+}
