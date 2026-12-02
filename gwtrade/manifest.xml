@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PluginManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Name>GwTrade</Name>
+  <Guid>a74659e0-7925-4111-b2ed-5f72565f72c6</Guid>
+  <Repository></Repository>
+  <Version>v1.0.0</Version>
+</PluginManifest>
