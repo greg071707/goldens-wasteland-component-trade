@@ -1,0 +1,126 @@
+{
+ "meta": {
+  "id": "MX6C6Y28",
+  "t": 1796228705698,
+  "player": "Admin test",
+  "faction": "SETUP TEST",
+  "image": "quotes/MX6C6Y28.png"
+ },
+ "quote": {
+  "name": "(P.W.S) The mcfarlane MK 4",
+  "total": 10819,
+  "grids": 5,
+  "unk": 0,
+  "est": 0,
+  "rows": [
+   {
+    "id": "SteelPlate",
+    "base": 629436,
+    "need": 755324
+   },
+   {
+    "id": "MetalGrid",
+    "base": 147019,
+    "need": 176423
+   },
+   {
+    "id": "Construction",
+    "base": 53362,
+    "need": 64035
+   },
+   {
+    "id": "InteriorPlate",
+    "base": 19288,
+    "need": 23146
+   },
+   {
+    "id": "SmallTube",
+    "base": 18048,
+    "need": 21658
+   },
+   {
+    "id": "Computer",
+    "base": 6864,
+    "need": 8237
+   },
+   {
+    "id": "Motor",
+    "base": 6451,
+    "need": 7742
+   },
+   {
+    "id": "Thrust",
+    "base": 5360,
+    "need": 6432
+   },
+   {
+    "id": "PowerCell",
+    "base": 4000,
+    "need": 4800
+   },
+   {
+    "id": "LargeTube",
+    "base": 3260,
+    "need": 3912
+   },
+   {
+    "id": "Superconductor",
+    "base": 1920,
+    "need": 2304
+   },
+   {
+    "id": "Reactor",
+    "base": 1600,
+    "need": 1920
+   },
+   {
+    "id": "Girder",
+    "base": 1098,
+    "need": 1318
+   },
+   {
+    "id": "BulletproofGlass",
+    "base": 994,
+    "need": 1193
+   },
+   {
+    "id": "GravityGenerator",
+    "base": 921,
+    "need": 1106
+   },
+   {
+    "id": "SolarCell",
+    "base": 768,
+    "need": 922
+   },
+   {
+    "id": "Display",
+    "base": 209,
+    "need": 251
+   },
+   {
+    "id": "RadioCommunication",
+    "base": 63,
+    "need": 76
+   },
+   {
+    "id": "Detector",
+    "base": 18,
+    "need": 22
+   },
+   {
+    "id": "Medical",
+    "base": 3,
+    "need": 4
+   }
+  ],
+  "fee": [
+   "Uranium Ingot",
+   100
+  ],
+  "parts": 1080825,
+  "banned": []
+ },
+ "compNames": {},
+ "post": "**Price for Admin test's request: (P.W.S) The mcfarlane MK 4**  (#MX6C6Y28)\nFaction: SETUP TEST | Player: Admin test\nBlocks: 10,819 across 5 grid(s) | Spawn: No preference\n\n**Payment (120% + fee)**\n- Steel Plate × 755,324\n- Metal Grid × 176,423\n- Construction Comp. × 64,035\n- Interior Plate × 23,146\n- Small Steel Tube × 21,658\n- Computer × 8,237\n- Motor × 7,742\n- Thruster Comp. × 6,432\n- Power Cell × 4,800\n- Large Steel Tube × 3,912\n- Superconductor × 2,304\n- Reactor Comp. × 1,920\n- Girder × 1,318\n- Bulletproof Glass × 1,193\n- Gravity Comp. × 1,106\n- Solar Cell × 922\n- Display × 251\n- Radio-comm Comp. × 76\n- Detector Comp. × 22\n- Medical Comp. × 4\n- Uranium Ingot × 100 (fee)\n\nBring all of this and ping the admin when you're ready.\n`GWCT:eyJ2IjoxLCJpZCI6Ik1YNkM2WTI4IiwidCI6MTc5NjIyODcwNTY5OCwiYnAiOiIoUC5XLlMpIFRoZSBtY2ZhcmxhbmUgTUsgNCIsImYiOiJTRVRVUCBURVNUIiwicCI6IkFkbWluIHRlc3QiLCJ3IjoiIiwicGwiOiIiLCJzcCI6Ik5vIHByZWZlcmVuY2UiLCJuIjoiU2V0dXAgdGVzdCwgcGxlYXNlIGlnbm9yZSIsImIiOjEwODE5LCJnIjo1LCJ1IjowLCJtIjoxMjAsImZlZSI6WyJVcmFuaXVtIEluZ290IiwxMDBdLCJjIjp7IlN0ZWVsUGxhdGUiOjc1NTMyNCwiTWV0YWxHcmlkIjoxNzY0MjMsIkNvbnN0cnVjdGlvbiI6NjQwMzUsIkludGVyaW9yUGxhdGUiOjIzMTQ2LCJTbWFsbFR1YmUiOjIxNjU4LCJDb21wdXRlciI6ODIzNywiTW90b3IiOjc3NDIsIlRocnVzdCI6NjQzMiwiUG93ZXJDZWxsIjo0ODAwLCJMYXJnZVR1YmUiOjM5MTIsIlN1cGVyY29uZHVjdG9yIjoyMzA0LCJSZWFjdG9yIjoxOTIwLCJHaXJkZXIiOjEzMTgsIkJ1bGxldHByb29mR2xhc3MiOjExOTMsIkdyYXZpdHlHZW5lcmF0b3IiOjExMDYsIlNvbGFyQ2VsbCI6OTIyLCJEaXNwbGF5IjoyNTEsIlJhZGlvQ29tbXVuaWNhdGlvbiI6NzYsIkRldGVjdG9yIjoyMiwiTWVkaWNhbCI6NH0sInJlcGx5IjoxLCJib3QiOjF9`"
+}
