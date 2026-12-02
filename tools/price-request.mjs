@@ -109,7 +109,7 @@ ${code}
 _Priced automatically. The admin still checks it in a projector before spawning._`);
 
     // picture only: no link back to the mod.io / Workshop page
-    await discord(`${post}${q.unk ? "" : "\n`" + code + "`"}`, `Price: ${clip(q.name, 60)} (${clip(player, 30)})`, pic);
+    await discord(`${post}${q.unk ? "" : "\n`" + code + "`"}`, `Price: ${clip(q.name, 60)} (${clip(player, 30)})`, pic, form.faction);
     out("status", "priced"); out("label", q.unk || q.banned.length ? "needs-admin" : "priced");
     console.log(`Priced ${q.name}: ${fmt(q.parts)} components, ${q.unk} unknown`);
   } catch (e) {
@@ -118,7 +118,7 @@ _Priced automatically. The admin still checks it in a projector before spawning.
     fs.mkdirSync(path.join(ROOT, "quotes"), { recursive: true });
     fs.writeFileSync(path.join(ROOT, "quotes", `${id}.json`), JSON.stringify({ meta: { id: String(id), t: Date.now(), player }, failed: shown }));
     comment(`**The price bot couldn't price this one.**\n\n${shown}\n\n_The admin has been flagged._`);
-    await discord(`⚠️ Price bot couldn't price request #${id} from ${player}: ${shown}`, `Needs admin: #${id}`);
+    await discord(`⚠️ Price bot couldn't price request #${id} from ${player}: ${shown}`, `Needs admin: #${id}`, null, form.faction);
     out("status", "failed"); out("label", "needs-admin");
   }
 }
@@ -139,12 +139,23 @@ async function downloadPicture(url) {
     return { buf, type, ext: type.split("/")[1].replace("jpeg", "jpg") };
   } catch { return null; }
 }
-async function discord(content, threadName, pic) {
+// Forum channels: one post (thread) per faction. quotes/threads.json remembers each faction's thread;
+// a request with no faction gets its own thread.
+const THREADS = "quotes/threads.json";
+const factionKey = (f) => String(f || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+async function discord(content, threadName, pic, faction) {
   const url = env("DISCORD_WEBHOOK_URL");
   if (!url) return;
-  const body = { content: clip(content, 1990), allowed_mentions: { parse: [] }, username: "Price Bot" };
-  if (/^true$/i.test(env("DISCORD_FORUM"))) body.thread_name = clip(threadName, 95);
-  try {
+  const forum = /^true$/i.test(env("DISCORD_FORUM"));
+  const key = forum ? factionKey(faction) : "";
+  const threads = key ? readJSON(THREADS, {}) : {};
+  const name = key ? clip(`${String(faction).trim()} · trade requests`, 95) : clip(threadName, 95);
+  const send = async (threadId) => {
+    const body = { content: clip(content, 1990), allowed_mentions: { parse: [] }, username: "Price Bot" };
+    if (forum && !threadId) body.thread_name = name;
+    const u = new URL(url);
+    u.searchParams.set("wait", "true");
+    if (threadId) u.searchParams.set("thread_id", threadId);
     let init;
     if (pic) {
       // upload the picture as a file and show it in an embed (no outside link)
@@ -156,7 +167,28 @@ async function discord(content, threadName, pic) {
       form.append("files[0]", new Blob([pic.buf], { type: pic.type }), fname);
       init = { method: "POST", body: form };
     } else init = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
-    const r = await fetch(url, init);
+    return fetch(u, init);
+  };
+  try {
+    let r;
+    const known = key && threads[key] && /^\d+$/.test(threads[key].id) ? threads[key].id : "";
+    if (known) {
+      // Discord unarchives the thread by itself; a deleted or locked one fails, so start a new one
+      r = await send(known);
+      if (!r.ok) { console.error("Discord faction thread:", r.status, await r.text(), "- starting a new thread"); r = null; }
+    }
+    if (!r) {
+      r = await send("");
+      if (r.ok && key) {
+        const msg = await r.json().catch(() => ({}));
+        if (/^\d+$/.test(msg.channel_id || "")) {
+          threads[key] = { id: msg.channel_id, name: String(faction).trim() };
+          fs.mkdirSync(path.join(ROOT, "quotes"), { recursive: true });
+          fs.writeFileSync(path.join(ROOT, THREADS), JSON.stringify(threads, null, 1));
+        }
+        return;
+      }
+    }
     if (!r.ok) console.error("Discord webhook:", r.status, await r.text());
   } catch (e) { console.error("Discord webhook failed:", e.message); }
 }
