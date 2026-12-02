@@ -1,0 +1,101 @@
+{
+ "meta": {
+  "id": "6FXA873T",
+  "t": 1796234988040,
+  "player": "Christian031501",
+  "faction": "OWI",
+  "image": "quotes/6FXA873T.png"
+ },
+ "quote": {
+  "name": "Flakturm Tower",
+  "total": 6427,
+  "grids": 6,
+  "unk": 0,
+  "est": 0,
+  "rows": [
+   {
+    "id": "SteelPlate",
+    "base": 188376,
+    "need": 226052
+   },
+   {
+    "id": "AQD_Comp_Concrete",
+    "base": 139292,
+    "need": 167151
+   },
+   {
+    "id": "MetalGrid",
+    "base": 81654,
+    "need": 97985
+   },
+   {
+    "id": "Construction",
+    "base": 23742,
+    "need": 28491
+   },
+   {
+    "id": "PowerCell",
+    "base": 15120,
+    "need": 18144
+   },
+   {
+    "id": "InteriorPlate",
+    "base": 12326,
+    "need": 14792
+   },
+   {
+    "id": "SmallTube",
+    "base": 9444,
+    "need": 11333
+   },
+   {
+    "id": "Computer",
+    "base": 5855,
+    "need": 7026
+   },
+   {
+    "id": "Motor",
+    "base": 3093,
+    "need": 3712
+   },
+   {
+    "id": "Girder",
+    "base": 688,
+    "need": 826
+   },
+   {
+    "id": "LargeTube",
+    "base": 501,
+    "need": 602
+   },
+   {
+    "id": "RadioCommunication",
+    "base": 194,
+    "need": 233
+   },
+   {
+    "id": "Detector",
+    "base": 60,
+    "need": 72
+   },
+   {
+    "id": "Display",
+    "base": 42,
+    "need": 51
+   },
+   {
+    "id": "BulletproofGlass",
+    "base": 32,
+    "need": 39
+   }
+  ],
+  "fee": [
+   "Uranium Ingot",
+   100
+  ],
+  "parts": 576509,
+  "banned": []
+ },
+ "compNames": {},
+ "post": "**Price for Christian031501's request: Flakturm Tower**  (#6FXA873T)\nFaction: OWI | Player: Christian031501 | Xbox\nBlocks: 6,427 across 6 grid(s) | Spawn: Planet surface\n\n**Payment (120% + fee)**\n- Steel Plate × 226,052\n- AQD_Comp_Concrete × 167,151\n- Metal Grid × 97,985\n- Construction Comp. × 28,491\n- Power Cell × 18,144\n- Interior Plate × 14,792\n- Small Steel Tube × 11,333\n- Computer × 7,026\n- Motor × 3,712\n- Girder × 826\n- Large Steel Tube × 602\n- Radio-comm Comp. × 233\n- Detector Comp. × 72\n- Display × 51\n- Bulletproof Glass × 39\n- Uranium Ingot × 100 (fee)\n\nBring all of this and ping the admin when you're ready.\n`GWCT:eyJ2IjoxLCJpZCI6IjZGWEE4NzNUIiwidCI6MTc5NjIzNDk4ODA0MCwiYnAiOiJGbGFrdHVybSBUb3dlciIsImYiOiJPV0kiLCJwIjoiQ2hyaXN0aWFuMDMxNTAxIiwidyI6IiIsInBsIjoiWGJveCIsInNwIjoiUGxhbmV0IHN1cmZhY2UiLCJuIjoiIiwiYiI6NjQyNywiZyI6NiwidSI6MCwibSI6MTIwLCJmZWUiOlsiVXJhbml1bSBJbmdvdCIsMTAwXSwiYyI6eyJTdGVlbFBsYXRlIjoyMjYwNTIsIkFRRF9Db21wX0NvbmNyZXRlIjoxNjcxNTEsIk1ldGFsR3JpZCI6OTc5ODUsIkNvbnN0cnVjdGlvbiI6Mjg0OTEsIlBvd2VyQ2VsbCI6MTgxNDQsIkludGVyaW9yUGxhdGUiOjE0NzkyLCJTbWFsbFR1YmUiOjExMzMzLCJDb21wdXRlciI6NzAyNiwiTW90b3IiOjM3MTIsIkdpcmRlciI6ODI2LCJMYXJnZVR1YmUiOjYwMiwiUmFkaW9Db21tdW5pY2F0aW9uIjoyMzMsIkRldGVjdG9yIjo3MiwiRGlzcGxheSI6NTEsIkJ1bGxldHByb29mR2xhc3MiOjM5fSwicmVwbHkiOjEsImJvdCI6MX0=`"
+}
