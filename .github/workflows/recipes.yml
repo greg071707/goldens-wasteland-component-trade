@@ -1,0 +1,66 @@
+name: Update mod recipes
+
+on:
+  workflow_dispatch:
+    inputs:
+      vanilla:
+        description: "Also download exact vanilla recipes (Space Engineers Dedicated Server, ~5 min)"
+        type: boolean
+        default: true
+  push:
+    paths: [server/Sandbox_config.sbc]
+  schedule:
+    - cron: "17 9 * * 1"   # Mondays, picks up mod updates
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recipes
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MODIO_API_KEY: ${{ secrets.MODIO_API_KEY }}
+      MODIO_API_BASE: ${{ vars.MODIO_API_BASE }}
+      STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
+      STEAM_CONFIG_VDF: ${{ secrets.STEAM_CONFIG_VDF }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+
+      - name: Install SteamCMD
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lib32gcc-s1
+          mkdir -p ~/steamcmd && curl -sSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz | tar -xz -C ~/steamcmd
+          ~/steamcmd/steamcmd.sh +quit || true
+
+      # The dedicated server downloads anonymously and carries the game's own block definitions.
+      - name: Download vanilla block definitions
+        if: github.event_name != 'workflow_dispatch' || inputs.vanilla
+        run: |
+          ~/steamcmd/steamcmd.sh +@sSteamCmdForcePlatformType windows +force_install_dir "$HOME/seds" +login anonymous +app_update 298740 +quit || true
+          if [ -d "$HOME/seds/Content/Data/CubeBlocks" ]; then echo "VANILLA_DIR=$HOME/seds/Content/Data" >> "$GITHUB_ENV"; else echo "::warning::Vanilla download failed; using built-in recipes"; fi
+
+      - name: Steam login for Steam mods (optional)
+        if: env.STEAM_USERNAME != '' && env.STEAM_CONFIG_VDF != ''
+        run: |
+          mkdir -p ~/Steam/config && echo "$STEAM_CONFIG_VDF" | base64 -d > ~/Steam/config/config.vdf
+          echo "STEAMCMD=$HOME/steamcmd/steamcmd.sh" >> "$GITHUB_ENV"
+
+      - name: Build recipes.json
+        run: node tools/build-recipes.mjs
+
+      - name: Commit
+        run: |
+          git config user.name "price-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add recipes.json config.json
+          git commit -m "Update block recipes" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
