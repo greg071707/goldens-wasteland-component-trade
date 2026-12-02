@@ -20,6 +20,11 @@ namespace GwTrade
         // Discord webhook for the admin status channel. Leave empty to skip.
         public string WebhookUrl = "";
 
+        // Optional: post through a Discord bot so each PAID line gets a "Mark done" button.
+        // BotToken is the bot's token, ChannelId is the admin channel's id. Leave empty to use the webhook only.
+        public string BotToken = "";
+        public string ChannelId = "";
+
         // A cargo container whose name contains this word counts as a trade box.
         public string TradeLabel = "TRADE";
 
@@ -127,6 +132,38 @@ namespace GwTrade
         // Posts a status line to the admin channel. Runs off the game thread.
         public async Task Notify(string text)
         {
+            if (!string.IsNullOrWhiteSpace(Config.BotToken) && !string.IsNullOrWhiteSpace(Config.ChannelId))
+            {
+                try
+                {
+                    var m = System.Text.RegularExpressions.Regex.Match(text ?? "", "PAID #([A-Za-z0-9]+)");
+                    var id = m.Success ? m.Groups[1].Value : "x";
+                    var body = JsonConvert.SerializeObject(new
+                    {
+                        content = text,
+                        allowed_mentions = new { parse = new string[0] },
+                        components = new object[]
+                        {
+                            new
+                            {
+                                type = 1,
+                                components = new object[]
+                                {
+                                    new { type = 2, style = 3, label = "Mark done", custom_id = "done:" + id }
+                                }
+                            }
+                        }
+                    });
+                    var req = new HttpRequestMessage(HttpMethod.Post,
+                        "https://discord.com/api/v10/channels/" + Config.ChannelId.Trim() + "/messages");
+                    req.Headers.TryAddWithoutValidation("Authorization", "Bot " + Config.BotToken.Trim());
+                    req.Content = new StringContent(body, Encoding.UTF8, "application/json");
+                    var resp = await Http.SendAsync(req);
+                    if (resp.IsSuccessStatusCode) return;
+                }
+                catch { }
+            }
+
             if (string.IsNullOrWhiteSpace(Config.WebhookUrl)) return;
             try
             {
