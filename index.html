@@ -7,11 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;500;600&display=swap">
 <style>
-/* VOICE: a dusty frontier outpost's trade terminal: blunt, practical, a little rugged.
-   IDEA: the trading counter at a desert outpost: drop your blueprint on the counter, get the bill.
-   PICTURE: layered dune ridges at sunset with a rover, an astronaut and a crane silhouette.
-   COLOUR and TYPE: sand #e8c48a, dusk haze, burnt sienna ground, tail-light red accent; Saira Condensed headings + Saira body.
-   LAYOUT: scene band with title, tab rail, then full-width working panels: dropzone left, live bill right. */
+
 :root{color-scheme:light dark;
  --bg:light-dark(#f3e3c4,#1b140f);--panel:light-dark(#fbf1de,#261c15);--panel2:light-dark(#ecd5ad,#30241a);
  --ink:light-dark(#2a1c10,#f1e2c8);--mute:light-dark(#6f5639,#b89c7a);--line:light-dark(#d6b888,#4a3826);
@@ -123,7 +119,7 @@ footer{border-top:1px solid var(--line)}
 </nav>
 
 <main>
-<!-- REQUEST -->
+
 <section id="v-request" class="view band"><div class="wrap" style="max-width:820px">
  <div id="demoBanner" class="warn" hidden style="margin-top:0"><b>Test mode.</b> Nothing is downloaded or sent anywhere. The "bot" prices one of three sample blueprints, picked from your link, so you can try the whole flow. A link with "private" in it shows what happens with a private blueprint; Steam links show the Steam failure.</div>
  <h2>Request a grid</h2>
@@ -167,7 +163,6 @@ footer{border-top:1px solid var(--line)}
  </ol>
 </div></section>
 
-<!-- QUOTE -->
 <section id="v-quote" class="view band"><div class="wrap grid2">
  <div class="card">
   <div class="good" style="margin-top:0">Needs the blueprint file, so it's for PC. On phone or Xbox? Use <a href="#request">Request a grid</a> instead (your mod.io blueprint must be public).</div>
@@ -223,7 +218,6 @@ footer{border-top:1px solid var(--line)}
 </div>
 </section>
 
-<!-- RULES -->
 <section id="v-rules" class="view band"><div class="wrap">
  <h2>How component trading works</h2>
  <p class="muted" style="max-width:70ch">You hand over the parts, the admin spawns the grid. It saves you the welding time on huge, labour-heavy builds. It isn't a shortcut around the rest of the game.</p>
@@ -231,14 +225,12 @@ footer{border-top:1px solid var(--line)}
  <div class="warn" style="max-width:820px;margin-top:18px"><b>The admin is a college student and isn't on 24/7.</b> One ping is plenty. Requests get handled when there's free time.</div>
 </div></section>
 
-<!-- MY REQUESTS -->
 <section id="v-my-requests" class="view band"><div class="wrap">
  <h2>My requests</h2>
  <p class="muted">Saved in this browser only. Use it to keep track of what you've asked for and to re-copy a post.</p>
  <div id="myList"></div>
 </div></section>
 
-<!-- ADMIN -->
 <section id="v-admin" class="view band"><div class="wrap">
  <h2>Admin desk</h2>
  <p class="muted" style="margin-top:0">Pricing, spawn checks and the barred list. Change prices and mods in <a href="#server-config">Server config</a>.</p>
@@ -269,7 +261,6 @@ footer{border-top:1px solid var(--line)}
  </div>
 </div></section>
 
-<!-- CONFIG -->
 <section id="v-server-config" class="view band"><div class="wrap">
  <h2>Server config</h2>
  <p class="muted" style="max-width:72ch">Any server can run this depot with its own numbers. Changes save in this browser right away. To make them the default for everyone, use <b>Copy config</b> and replace the <code>DEFAULTS</code> block at the bottom of the page source (or ask whoever hosts the page).</p>
@@ -338,16 +329,13 @@ footer{border-top:1px solid var(--line)}
 <script src="pricing.js"></script>
 <script>
 {
-/* ===== DEFAULTS: other servers edit this block ===== */
+
 const DEFAULTS={githubRepo:"",relayUrl:"",relayNeedsPass:false,serverName:"Golden's Wasteland",season:"Season 3",asmEff:6,customText:"",channel:"#component-trade",multiplier:120,feeItem:"Uranium Ingot",feeAmount:100,roundUp:true,spawnMin:10,spawnMax:20,minBlocks:0,banned:[],compMult:{}};
 
-/* component code: [subtypeId, display name, ingots per 1 (vanilla assembler)] */
 const {COMP,BYID}=GWP;
 let defs={recipes:{},names:{},compNames:{},mods:[]},pack={recipes:{},names:{},compNames:{},mods:[]};
 const compName=id=>GWP.compName(id,[defs,pack]);
 
-/* built-in vanilla recipes. key = SubtypeId, or "T:TypeId" when the subtype is empty */
-/* ===== storage ===== */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let cfg=Object.assign({},DEFAULTS,LS.get("gwct-cfg",{}));
 {const d=LS.get("gwct-defs2",null);if(d&&d.recipes)defs=Object.assign(defs,d);}
@@ -363,7 +351,6 @@ const fmt1=n=>n>=100?fmt(n):(Math.round(n*10)/10).toLocaleString();
 let tT;const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("on"),1800)};
 const copy=async(txt)=>{try{await navigator.clipboard.writeText(txt);toast("Copied")}catch(e){toast("Copy blocked: select the text and copy it")}};
 
-/* ===== routing ===== */
 const VIEWS=["request","quote","rules","my-requests","admin","server-config"];
 const route=()=>{const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:"request";
  for(const n of VIEWS)$("v-"+n).classList.toggle("on",n===v);
@@ -371,7 +358,6 @@ const route=()=>{const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:"req
  if(v==="my-requests")renderMine();scrollTo(0,0);};
 addEventListener("hashchange",route);
 
-/* ===== config UI ===== */
 const applyCfg=()=>{
  $("srvName").textContent=cfg.serverName;document.title=cfg.serverName+" Component Trade";
  $("heroLine").textContent=`Trade components for big, labour-heavy grids: ${cfg.multiplier}% of the parts plus ${fmt(cfg.feeAmount)} ${cfg.feeItem}s per request.`;
@@ -406,7 +392,6 @@ $("cfgCopy").addEventListener("click",()=>copy(JSON.stringify({...cfg},null,1)))
 $("cfgReset").addEventListener("click",()=>{cfg=Object.assign({},DEFAULTS);saveCfg();fillCfgUI();toast("Back to defaults")});
 $("cfgImport").addEventListener("click",()=>{try{const o=JSON.parse($("cfgIn").value);const c={};for(const k in DEFAULTS)if(k in o)c[k]=o[k];cfg=Object.assign({},DEFAULTS,c);saveCfg();fillCfgUI();$("cfgMsg").textContent="Imported"}catch(e){$("cfgMsg").textContent="That isn't valid config JSON"}});
 
-/* definition import */
 $("defBtn").addEventListener("click",()=>$("defFile").click());
 $("defClear").addEventListener("click",()=>{defs={recipes:{},names:{},compNames:{},mods:defs.mods.map(m=>({...m,count:0}))};saveDefs();fillCfgUI();if(lastQuote)runQuote(lastQuote.raw)});
 function readDefs(text,src){return GWP.readDefs(text,DOMParser,src,defs)}
@@ -426,11 +411,9 @@ $("worldFile").addEventListener("change",async e=>{const f=e.target.files[0];if(
 $("packCopy").addEventListener("click",()=>copy(JSON.stringify({config:cfg,recipes:{...pack.recipes,...defs.recipes},names:{...pack.names,...defs.names},compNames:{...pack.compNames,...defs.compNames},mods:defs.mods})));
 const renderMods=()=>{const M=defs.mods;$("modList").innerHTML=M.length?`<table class="stack"><thead><tr><th>Mod</th><th>ID</th><th class="n">Recipes loaded</th></tr></thead><tbody>${M.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.id)}</td><td class="n">${m.count?fmt(m.count):'<span class="tag unk">not loaded</span>'}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">No mod list yet. Import your world config (Sandbox_config.sbc) to see which mods still need loading.</p>`};
 
-/* ===== workshop link ===== */
 $("ws").addEventListener("input",()=>{const m=$("ws").value.match(/[?&]id=(\d+)/)||$("ws").value.match(/^(\d{6,})$/);
  $("wsHelp").innerHTML=m?`Workshop ID <b>${esc(m[1])}</b>. Subscribe to it in Steam, then grab <code>steamapps\\workshop\\content\\244850\\${esc(m[1])}\\bp.sbc</code>. <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=${esc(m[1])}" target="_blank" rel="noopener">Open on Steam</a>`:"Paste the link and we'll tell you where its blueprint file lives on your PC."});
 
-/* ===== blueprint parsing ===== */
 const drop=$("drop");
 drop.addEventListener("click",()=>$("file").click());drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click()}});
 ["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("hot")}));
@@ -474,7 +457,6 @@ function renderBill(){const q=cur();const rows=q.rows,totalParts=q.parts,ing=q.i
  <details><summary>Block breakdown (${bl.length} types)</summary><table class="stack"><thead><tr><th>Block</th><th>Grid</th><th class="n">Count</th><th>Recipe</th></tr></thead><tbody>
  ${bl.map(b=>{const nm=defs.names[b.type+"/"+b.sub]||pack.names[b.type+"/"+b.sub];return`<tr><td>${nm?esc(nm)+"<br>":""}<code>${esc(b.sub||b.type)}</code></td><td>${esc(b.size)}</td><td class="n">${fmt(b.count)}</td><td>${b.how==="exact"?'<span class="tag">game/mod file</span>':b.how==="custom"?'<span class="tag">custom</span>':b.how==="built"?'<span class="tag">built-in</span>':b.how==="est"?'<span class="tag est">est.</span>':'<span class="tag unk">unknown</span>'}</td></tr>`}).join("")}</tbody></table></details>`;}
 
-/* ===== request post ===== */
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s))));
 function buildReq(){const q=cur();const rows=q.rows;const P=pendingReq;
@@ -523,7 +505,6 @@ $("botCheck").addEventListener("click",async()=>{const n=$("botNum").value.trim(
  o.innerHTML=`<p class="muted">Looking up #${esc(n)}…</p>`;const j=await loadQuote(n);
  if(j)showQuote(j,o);else o.innerHTML=`<p class="muted">No price for #${esc(n)} yet. Pricing takes a few minutes; try again shortly.${cfg.githubRepo?` <a href="https://github.com/${esc(cfg.githubRepo)}/issues/${esc(n)}" target="_blank" rel="noopener">Open on GitHub</a>`:""}</p>`});
 
-/* relay: website -> Cloudflare Worker -> GitHub Actions price bot. No GitHub account needed. */
 let pollT=null;
 function pollQuote(id,o,started){clearTimeout(pollT);
  const tick=async()=>{const j=await loadQuote(id);const mins=(Date.now()-started)/60000;
@@ -546,10 +527,9 @@ $("relayGo").addEventListener("click",async()=>{const v=id=>$(id).value.trim();c
  catch(e){o.innerHTML=`<div class="warn">${esc(e.message)}</div>`}
  finally{$("relayGo").disabled=false}});
 
-/* ===== test mode: simulated relay + bot with sample blueprints ===== */
 const PRIVATE_MSG="Couldn't find that blueprint on mod.io. It's probably set to private or hidden, or mod.io hasn't approved it yet. Set it to Public, then send the request again.";
 const DEMO=!!window.GW_DEMO;const demoQuotes={};
-/* test mode mirrors a set-up server: the recipe bot has already loaded your mods */
+
 if(DEMO&&!Object.keys(pack.recipes).length){pack.recipes["SmallGatlingGun/GoldenCannon"]={SteelPlate:100,MetalGrid:20,LargeTube:10,Motor:6,Computer:10};pack.names["SmallGatlingGun/GoldenCannon"]="Golden Cannon (Cannons part 2 - Golden's take)"}
 const SAMPLES=[
  {name:"Dune Crawler Mk2",grids:3,large:1,small:2,parts:{"CubeBlock/LargeBlockArmorBlock|Large":180,"CubeBlock/LargeBlockArmorSlope|Large":64,"CubeBlock/LargeHeavyBlockArmorBlock|Large":40,"Reactor/LargeBlockSmallGenerator|Large":2,"BatteryBlock/LargeBlockBatteryBlock|Large":4,"Gyro/LargeBlockGyro|Large":3,"Cockpit/LargeBlockCockpitSeat|Large":1,"MotorSuspension/OffroadSuspension3x3|Large":6,"Wheel/OffroadRealWheel|Large":6,"LargeGatlingTurret/|Large":2,"CargoContainer/LargeBlockSmallContainer|Large":2,"ShipConnector/Connector|Large":1,"InteriorLight/SmallLight|Large":8,"CubeBlock/SmallBlockArmorBlock|Small":120,"SmallMissileLauncher/|Small":4}},
@@ -599,7 +579,6 @@ function renderMine(){const L=$("myList");
 $("myList").addEventListener("click",e=>{const c=e.target.dataset.cp,d=e.target.dataset.del;if(c!=null)copy(anyText(myReqs[c]));if(d!=null){myReqs.splice(d,1);LS.set("gwct-reqs",myReqs);renderMine()}});
 $("myList").addEventListener("change",e=>{const i=e.target.dataset.st;if(i!=null){myReqs[i].status=e.target.value;LS.set("gwct-reqs",myReqs)}});
 
-/* ===== admin ===== */
 const CHECK=["Blueprint loaded in a projector and the count matches","Player's components and fee collected","Collected materials deleted","Spawn site picked and checked (Spawn site check)","Grid spawned","Screenshot taken","Screenshot + GPS posted in the trade channel"];
 $("openCode").addEventListener("click",()=>{const out=$("adminReq");const r=getCode($("code").value);
  if(!r){out.innerHTML=`<div class="warn">No working GWCT: code in that text. Ask the player to copy the whole post again.</div>`;return}
@@ -642,7 +621,7 @@ $("barAdd").addEventListener("click",()=>{const n=$("barName").value.trim();if(!
 $("barList").addEventListener("click",e=>{const i=e.target.dataset.ub;if(i!=null){barred.splice(i,1);LS.set("gwct-barred",barred);renderBar()}});
 
 fillCfgUI();applyCfg();renderBar();route();
-/* optional shared files next to the page: config.json (server defaults) and recipes.json (mod recipe pack) */
+
 fetch("config.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(c=>{if(c&&LS.get("gwct-cfg",null)===null){cfg=Object.assign({},DEFAULTS,c);fillCfgUI();applyCfg()}}).catch(()=>{});
 fetch("recipes.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.recipes)return;pack={recipes:j.recipes||{},names:j.names||{},compNames:j.compNames||{},mods:j.mods||[]};
  if(!defs.mods.length&&pack.mods.length)defs.mods=pack.mods.map(m=>({...m}));fillCfgUI();applyCfg();if(lastQuote)renderBill()}).catch(()=>{});
