@@ -1,0 +1,91 @@
+{
+ "meta": {
+  "id": "6P12KGFM",
+  "t": 1796250280275,
+  "player": "DEMON OF WAR 503",
+  "faction": "FMC",
+  "image": "quotes/6P12KGFM.png"
+ },
+ "quote": {
+  "name": "Skyfire tower",
+  "total": 2287,
+  "grids": 1,
+  "unk": 0,
+  "est": 0,
+  "rows": [
+   {
+    "id": "SteelPlate",
+    "base": 209742,
+    "need": 251691
+   },
+   {
+    "id": "MetalGrid",
+    "base": 57520,
+    "need": 69024
+   },
+   {
+    "id": "PowerCell",
+    "base": 24000,
+    "need": 28800
+   },
+   {
+    "id": "Construction",
+    "base": 15536,
+    "need": 18644
+   },
+   {
+    "id": "Computer",
+    "base": 9286,
+    "need": 11144
+   },
+   {
+    "id": "InteriorPlate",
+    "base": 6520,
+    "need": 7824
+   },
+   {
+    "id": "SmallTube",
+    "base": 1444,
+    "need": 1733
+   },
+   {
+    "id": "Motor",
+    "base": 884,
+    "need": 1061
+   },
+   {
+    "id": "BulletproofGlass",
+    "base": 660,
+    "need": 792
+   },
+   {
+    "id": "Girder",
+    "base": 640,
+    "need": 768
+   },
+   {
+    "id": "LargeTube",
+    "base": 226,
+    "need": 272
+   },
+   {
+    "id": "RadioCommunication",
+    "base": 133,
+    "need": 160
+   },
+   {
+    "id": "Display",
+    "base": 89,
+    "need": 107
+   }
+  ],
+  "fee": [
+   "Uranium Ingot",
+   100
+  ],
+  "parts": 392020,
+  "banned": []
+ },
+ "compNames": {},
+ "post": "**Price for DEMON OF WAR 503's request: Skyfire tower**  (#6P12KGFM)\nFaction: FMC | Player: DEMON OF WAR 503 | Xbox\nBlocks: 2,287 across 1 grid(s) | Spawn: Planet surface\n\n**Payment (120% + fee)**\n- Steel Plate × 251,691\n- Metal Grid × 69,024\n- Power Cell × 28,800\n- Construction Comp. × 18,644\n- Computer × 11,144\n- Interior Plate × 7,824\n- Small Steel Tube × 1,733\n- Motor × 1,061\n- Bulletproof Glass × 792\n- Girder × 768\n- Large Steel Tube × 272\n- Radio-comm Comp. × 160\n- Display × 107\n- Uranium Ingot × 100 (fee)\n\nBring all of this and ping the admin when you're ready.\n`GWCT:eyJ2IjoxLCJpZCI6IjZQMTJLR0ZNIiwidCI6MTc5NjI1MDI4MDI3NSwiYnAiOiJTa3lmaXJlIHRvd2VyIiwiZiI6IkZNQyIsInAiOiJERU1PTiBPRiBXQVIgNTAzIiwidyI6IiIsInBsIjoiWGJveCIsInNwIjoiUGxhbmV0IHN1cmZhY2UiLCJuIjoiR3JlZyBpcyBhIGZ1cnJ5IiwiYiI6MjI4NywiZyI6MSwidSI6MCwibSI6MTIwLCJmZWUiOlsiVXJhbml1bSBJbmdvdCIsMTAwXSwiYyI6eyJTdGVlbFBsYXRlIjoyNTE2OTEsIk1ldGFsR3JpZCI6NjkwMjQsIlBvd2VyQ2VsbCI6Mjg4MDAsIkNvbnN0cnVjdGlvbiI6MTg2NDQsIkNvbXB1dGVyIjoxMTE0NCwiSW50ZXJpb3JQbGF0ZSI6NzgyNCwiU21hbGxUdWJlIjoxNzMzLCJNb3RvciI6MTA2MSwiQnVsbGV0cHJvb2ZHbGFzcyI6NzkyLCJHaXJkZXIiOjc2OCwiTGFyZ2VUdWJlIjoyNzIsIlJhZGlvQ29tbXVuaWNhdGlvbiI6MTYwLCJEaXNwbGF5IjoxMDd9LCJyZXBseSI6MSwiYm90IjoxfQ==`"
+}
