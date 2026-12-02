@@ -1,0 +1,96 @@
+{
+ "meta": {
+  "id": "6FFE0O9C",
+  "t": 1796234150877,
+  "player": "Christian031501",
+  "faction": "OWI",
+  "image": "quotes/6FFE0O9C.png"
+ },
+ "quote": {
+  "name": "Golden's Wasteland Tank template",
+  "total": 1380,
+  "grids": 18,
+  "unk": 0,
+  "est": 0,
+  "rows": [
+   {
+    "id": "SteelPlate",
+    "base": 5251,
+    "need": 6302
+   },
+   {
+    "id": "Construction",
+    "base": 1149,
+    "need": 1379
+   },
+   {
+    "id": "MetalGrid",
+    "base": 813,
+    "need": 976
+   },
+   {
+    "id": "InteriorPlate",
+    "base": 290,
+    "need": 348
+   },
+   {
+    "id": "Computer",
+    "base": 160,
+    "need": 192
+   },
+   {
+    "id": "Girder",
+    "base": 158,
+    "need": 190
+   },
+   {
+    "id": "Motor",
+    "base": 131,
+    "need": 158
+   },
+   {
+    "id": "SmallTube",
+    "base": 81,
+    "need": 98
+   },
+   {
+    "id": "LargeTube",
+    "base": 80,
+    "need": 96
+   },
+   {
+    "id": "PowerCell",
+    "base": 71,
+    "need": 86
+   },
+   {
+    "id": "Display",
+    "base": 55,
+    "need": 66
+   },
+   {
+    "id": "BulletproofGlass",
+    "base": 38,
+    "need": 46
+   },
+   {
+    "id": "Detector",
+    "base": 4,
+    "need": 5
+   },
+   {
+    "id": "RadioCommunication",
+    "base": 4,
+    "need": 5
+   }
+  ],
+  "fee": [
+   "Uranium Ingot",
+   100
+  ],
+  "parts": 9947,
+  "banned": []
+ },
+ "compNames": {},
+ "post": "**Price for Christian031501's request: Golden's Wasteland Tank template**  (#6FFE0O9C)\nFaction: OWI | Player: Christian031501 | Xbox\nBlocks: 1,380 across 18 grid(s) | Spawn: Planet surface\n\n**Payment (120% + fee)**\n- Steel Plate × 6,302\n- Construction Comp. × 1,379\n- Metal Grid × 976\n- Interior Plate × 348\n- Computer × 192\n- Girder × 190\n- Motor × 158\n- Small Steel Tube × 98\n- Large Steel Tube × 96\n- Power Cell × 86\n- Display × 66\n- Bulletproof Glass × 46\n- Detector Comp. × 5\n- Radio-comm Comp. × 5\n- Uranium Ingot × 100 (fee)\n\nBring all of this and ping the admin when you're ready.\n`GWCT:eyJ2IjoxLCJpZCI6IjZGRkUwTzlDIiwidCI6MTc5NjIzNDE1MDg3NywiYnAiOiJHb2xkZW4ncyBXYXN0ZWxhbmQgVGFuayB0ZW1wbGF0ZSIsImYiOiJPV0kiLCJwIjoiQ2hyaXN0aWFuMDMxNTAxIiwidyI6IiIsInBsIjoiWGJveCIsInNwIjoiUGxhbmV0IHN1cmZhY2UiLCJuIjoiIiwiYiI6MTM4MCwiZyI6MTgsInUiOjAsIm0iOjEyMCwiZmVlIjpbIlVyYW5pdW0gSW5nb3QiLDEwMF0sImMiOnsiU3RlZWxQbGF0ZSI6NjMwMiwiQ29uc3RydWN0aW9uIjoxMzc5LCJNZXRhbEdyaWQiOjk3NiwiSW50ZXJpb3JQbGF0ZSI6MzQ4LCJDb21wdXRlciI6MTkyLCJHaXJkZXIiOjE5MCwiTW90b3IiOjE1OCwiU21hbGxUdWJlIjo5OCwiTGFyZ2VUdWJlIjo5NiwiUG93ZXJDZWxsIjo4NiwiRGlzcGxheSI6NjYsIkJ1bGxldHByb29mR2xhc3MiOjQ2LCJEZXRlY3RvciI6NSwiUmFkaW9Db21tdW5pY2F0aW9uIjo1fSwicmVwbHkiOjEsImJvdCI6MX0=`"
+}
