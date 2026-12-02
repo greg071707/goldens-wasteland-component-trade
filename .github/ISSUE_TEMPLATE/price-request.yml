@@ -1,0 +1,53 @@
+name: Price my blueprint
+description: The price bot downloads your blueprint from mod.io (or Steam) and replies with your bill.
+title: "Price: "
+labels: [price-request]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Paste your blueprint's **mod.io** link (Steam Workshop links work too when the bot's Steam login is set up). **The blueprint must be set to Public**: private, hidden or not-yet-approved blueprints can't be downloaded. The bot replies here and in Discord within a few minutes.
+  - type: input
+    id: link
+    attributes:
+      label: Blueprint link
+      description: e.g. https://mod.io/g/spaceengineers/m/your-blueprint
+    validations:
+      required: true
+  - type: input
+    id: faction
+    attributes:
+      label: Faction
+    validations:
+      required: true
+  - type: input
+    id: ign
+    attributes:
+      label: In-game name
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: You play on
+      options: [Xbox, PlayStation, PC]
+  - type: dropdown
+    id: spawn
+    attributes:
+      label: Spawn preference
+      options: [Planet surface, Moon, Space, No preference]
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Rules
+      options:
+        - label: I can pay the full price plus the fee once it's quoted.
+          required: true
+        - label: I understand a screenshot and the GPS of my spawned grid get posted publicly.
+          required: true
+        - label: No sneaky stuff. Abuse gets me barred until next season.
+          required: true
