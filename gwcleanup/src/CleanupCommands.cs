@@ -41,6 +41,28 @@ namespace GwCleanup
             Context.Respond(CleanupPlugin.Instance.RunNow(true));
         }
 
+        [Command("off", "One time: switch blocks OFF. Type !debris off cosmetic|vents|production|all to preview, add confirm to do it.")]
+        [Permission(MyPromoteLevel.Admin)]
+        public void Off() { Switch(false); }
+
+        [Command("on", "One time: switch blocks ON (for example production after PvP). Type !debris on production to preview, add confirm to do it.")]
+        [Permission(MyPromoteLevel.Admin)]
+        public void On() { Switch(true); }
+
+        private void Switch(bool enable)
+        {
+            var verb = enable ? "on" : "off";
+            var group = (Context.Args.Count > 0 ? Context.Args[0] : "").ToLowerInvariant();
+            if (group != "cosmetic" && group != "vents" && group != "production" && group != "all")
+            {
+                Context.Respond("Type: !debris " + verb + " cosmetic (lights, sound, LCD panels), vents, production (assemblers and refineries), or all. Add confirm to really do it.");
+                return;
+            }
+            var confirm = Context.Args.Count > 1 && Context.Args[1].ToLowerInvariant() == "confirm";
+            var text = CleanupPlugin.Instance.SwitchBlocks(group, enable, confirm);
+            Context.Respond(confirm ? text : text + " To do it, type: !debris " + verb + " " + group + " confirm");
+        }
+
         [Command("mode", "Type: !debris mode test  or  !debris mode live")]
         [Permission(MyPromoteLevel.Admin)]
         public void Mode()
