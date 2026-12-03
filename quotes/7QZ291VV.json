@@ -1,0 +1,96 @@
+{
+ "meta": {
+  "id": "7QZ291VV",
+  "t": 1796314010800,
+  "player": "Golden",
+  "faction": "ROM",
+  "image": "quotes/7QZ291VV.png"
+ },
+ "quote": {
+  "name": "FAT CHUD FOB",
+  "total": 4326,
+  "grids": 1,
+  "unk": 0,
+  "est": 0,
+  "rows": [
+   {
+    "id": "SteelPlate",
+    "base": 324107,
+    "need": 388929
+   },
+   {
+    "id": "MetalGrid",
+    "base": 165512,
+    "need": 198615
+   },
+   {
+    "id": "AQD_Comp_Concrete",
+    "base": 145827,
+    "need": 174993
+   },
+   {
+    "id": "PowerCell",
+    "base": 16960,
+    "need": 20352
+   },
+   {
+    "id": "Construction",
+    "base": 13560,
+    "need": 16272
+   },
+   {
+    "id": "Computer",
+    "base": 5756,
+    "need": 6908
+   },
+   {
+    "id": "InteriorPlate",
+    "base": 5176,
+    "need": 6212
+   },
+   {
+    "id": "SmallTube",
+    "base": 3786,
+    "need": 4544
+   },
+   {
+    "id": "Motor",
+    "base": 1750,
+    "need": 2100
+   },
+   {
+    "id": "LargeTube",
+    "base": 79,
+    "need": 95
+   },
+   {
+    "id": "KingT3Core",
+    "base": 36,
+    "need": 44
+   },
+   {
+    "id": "RadioCommunication",
+    "base": 21,
+    "need": 26
+   },
+   {
+    "id": "Display",
+    "base": 16,
+    "need": 20
+   },
+   {
+    "id": "Medical",
+    "base": 15,
+    "need": 18
+   }
+  ],
+  "fee": [
+   "Uranium Ingot",
+   100
+  ],
+  "parts": 819128,
+  "banned": []
+ },
+ "compNames": {},
+ "post": "**Price for Golden's request: FAT CHUD FOB**  (#7QZ291VV)\nFaction: ROM | Player: Golden | PC\nBlocks: 4,326 across 1 grid(s) | Spawn: Planet surface\n\n**Payment (120% + fee)**\n- Steel Plate × 388,929\n- Metal Grid × 198,615\n- AQD_Comp_Concrete × 174,993\n- Power Cell × 20,352\n- Construction Comp. × 16,272\n- Computer × 6,908\n- Interior Plate × 6,212\n- Small Steel Tube × 4,544\n- Motor × 2,100\n- Large Steel Tube × 95\n- King T3Core × 44\n- Radio-comm Comp. × 26\n- Display × 20\n- Medical Comp. × 18\n- Uranium Ingot × 100 (fee)\n\nBring all of this and ping the admin when you're ready.\n`GWCT:eyJ2IjoxLCJpZCI6IjdRWjI5MVZWIiwidCI6MTc5NjMxNDAxMDgwMCwiYnAiOiJGQVQgQ0hVRCBGT0IiLCJmIjoiUk9NIiwicCI6IkdvbGRlbiIsInciOiIiLCJwbCI6IlBDIiwic3AiOiJQbGFuZXQgc3VyZmFjZSIsIm4iOiIiLCJiIjo0MzI2LCJnIjoxLCJ1IjowLCJtIjoxMjAsImZlZSI6WyJVcmFuaXVtIEluZ290IiwxMDBdLCJjIjp7IlN0ZWVsUGxhdGUiOjM4ODkyOSwiTWV0YWxHcmlkIjoxOTg2MTUsIkFRRF9Db21wX0NvbmNyZXRlIjoxNzQ5OTMsIlBvd2VyQ2VsbCI6MjAzNTIsIkNvbnN0cnVjdGlvbiI6MTYyNzIsIkNvbXB1dGVyIjo2OTA4LCJJbnRlcmlvclBsYXRlIjo2MjEyLCJTbWFsbFR1YmUiOjQ1NDQsIk1vdG9yIjoyMTAwLCJMYXJnZVR1YmUiOjk1LCJLaW5nVDNDb3JlIjo0NCwiUmFkaW9Db21tdW5pY2F0aW9uIjoyNiwiRGlzcGxheSI6MjAsIk1lZGljYWwiOjE4fSwicmVwbHkiOjEsImJvdCI6MX0=`"
+}
