@@ -21,6 +21,26 @@ namespace GwCleanup
                 ". Tracking " + p.LastTracked + " loose grids; last scan flagged " + p.LastCandidates + ".");
         }
 
+        [Command("scan", "Shows tiny loose grids that a purge would delete right now. Deletes nothing.")]
+        [Permission(MyPromoteLevel.Admin)]
+        public void Scan()
+        {
+            Context.Respond(CleanupPlugin.Instance.RunNow(false));
+        }
+
+        [Command("purge", "Deletes tiny loose grids now, without waiting. Type !debris purge to preview, then !debris purge confirm.")]
+        [Permission(MyPromoteLevel.Admin)]
+        public void Purge()
+        {
+            var arg = (Context.Args.Count > 0 ? Context.Args[0] : "").ToLowerInvariant();
+            if (arg != "confirm")
+            {
+                Context.Respond(CleanupPlugin.Instance.RunNow(false) + "\nTo delete these now, type: !debris purge confirm");
+                return;
+            }
+            Context.Respond(CleanupPlugin.Instance.RunNow(true));
+        }
+
         [Command("mode", "Type: !debris mode test  or  !debris mode live")]
         [Permission(MyPromoteLevel.Admin)]
         public void Mode()
