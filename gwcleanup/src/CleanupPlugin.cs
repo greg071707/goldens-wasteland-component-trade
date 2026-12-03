@@ -306,5 +306,50 @@ namespace GwCleanup
                 catch { }
             });
         }
-    }
+    
+        // One-off, admin only: switch blocks off or on across every grid. Nothing keeps running.
+        // group: cosmetic (lights, sound blocks, LCD/text panels), vents (air vents), production
+        // (assemblers and refineries, never survival kits) or all. Grids with the keep tag are skipped.
+        public string SwitchBlocks(string group, bool enable, bool apply)
+        {
+            if (MySession.Static == null) return "World not ready.";
+            bool cosmetic = group == "cosmetic" || group == "all";
+            bool vents = group == "vents" || group == "all";
+            bool production = group == "production" || group == "all";
+            int lights = 0, sounds = 0, panels = 0, airvents = 0, prod = 0, grids = 0;
+
+            foreach (var entity in MyEntities.GetEntities().ToList())
+            {
+                var grid = entity as MyCubeGrid;
+                if (grid == null || grid.Closed || grid.MarkedForClose || grid.Physics == null || grid.IsPreview) continue;
+                var name = grid.DisplayName ?? "";
+                if (!string.IsNullOrEmpty(Config.KeepTag) &&
+                    name.IndexOf(Config.KeepTag, StringComparison.OrdinalIgnoreCase) >= 0) continue;
+
+                bool touched = false;
+                foreach (var b in grid.GetFatBlocks())
+                {
+                    var fb = b as Sandbox.ModAPI.Ingame.IMyFunctionalBlock;
+                    if (fb == null || fb.Enabled == enable) continue;
+                    if (cosmetic && b is Sandbox.ModAPI.Ingame.IMyLightingBlock) lights++;
+                    else if (cosmetic && b is Sandbox.ModAPI.Ingame.IMySoundBlock) sounds++;
+                    else if (cosmetic && b is Sandbox.ModAPI.Ingame.IMyTextPanel) panels++;
+                    else if (vents && b is Sandbox.ModAPI.Ingame.IMyAirVent) airvents++;
+                    else if (production && (b is Sandbox.ModAPI.Ingame.IMyAssembler || b is Sandbox.ModAPI.Ingame.IMyRefinery)
+                             && b.BlockDefinition.Id.TypeId.ToString().IndexOf("SurvivalKit", StringComparison.OrdinalIgnoreCase) < 0) prod++;
+                    else continue;
+                    touched = true;
+                    if (apply) fb.Enabled = enable;
+                }
+                if (touched) grids++;
+            }
+
+            var found = lights + " lights, " + sounds + " sound blocks, " + panels + " LCD/text panels, " +
+                        airvents + " air vents, " + prod + " assemblers/refineries on " + grids + " grids";
+            var verb = enable ? "on" : "off";
+            Log.Info("SwitchBlocks " + group + " " + verb + " apply=" + apply + ": " + found);
+            if (apply) Post("(manual) Switched " + verb + " " + group + " blocks: " + found);
+            return (apply ? "Switched " + verb + ": " : "Would switch " + verb + ": ") + found + ".";
+        }
+}
 }
