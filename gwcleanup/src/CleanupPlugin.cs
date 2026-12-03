@@ -100,13 +100,48 @@ namespace GwCleanup
             var now = DateTime.UtcNow;
             if (now < _nextScan) return;
             _nextScan = now.AddSeconds(Math.Max(10, Config.ScanSeconds));
-            try { Scan(now); }
+            try
+            {
+                var r = ScanCore(now, false, !Config.TestMode);
+                if (r.Count == 0) return;
+                var text = Summary(Config.TestMode ? "TEST (nothing deleted). Would delete " : "Deleted ", r);
+                Log.Info(text.Replace('\n', ' '));
+                Post(text);
+            }
             catch (Exception e) { Log.Error(e, "GwCleanup scan failed."); }
         }
 
-        private void Scan(DateTime now)
+        public class ScanResult
         {
-            if (MySession.Static == null || (!Config.TinyEnabled && !Config.WreckEnabled && !Config.LargeEnabled)) return;
+            public int Count;
+            public List<string> Lines = new List<string>();
+        }
+
+        private static string Summary(string head, ScanResult r)
+        {
+            var sb = new StringBuilder(head + r.Count + " grid(s):\n");
+            foreach (var line in r.Lines.Take(10)) sb.Append("- ").Append(line).Append('\n');
+            if (r.Lines.Count > 10) sb.Append("...and " + (r.Lines.Count - 10) + " more\n");
+            return sb.ToString();
+        }
+
+        // Admin command: look now. Ignores the waiting time and looks only for tiny leftovers.
+        // apply = really delete them.
+        public string RunNow(bool apply)
+        {
+            var r = ScanCore(DateTime.UtcNow, true, apply);
+            if (r.Count == 0) return "No tiny loose grids found right now.";
+            var text = Summary(apply ? "Deleted " : "Would delete ", r);
+            Log.Info("Manual: " + text.Replace('\n', ' '));
+            if (apply) Post("(manual) " + text);
+            return text;
+        }
+
+        private ScanResult ScanCore(DateTime now, bool force, bool apply)
+        {
+            var result = new ScanResult();
+            if (MySession.Static == null) return result;
+            if (!force && !Config.TinyEnabled && !Config.WreckEnabled && !Config.LargeEnabled) return result;
 
             var players = new List<Vector3D>();
             foreach (var p in MySession.Static.Players.GetOnlinePlayers())
@@ -149,7 +184,11 @@ namespace GwCleanup
                 string rule = null;
                 double hours = (now - t.Since).TotalHours;
 
-                if (Config.TinyEnabled && blocks <= Config.TinyMaxBlocks)
+                if (force)
+                {
+                    if (blocks <= Config.TinyMaxBlocks) rule = "tiny";
+                }
+                else if (Config.TinyEnabled && blocks <= Config.TinyMaxBlocks)
                 {
                     if ((now - t.Since).TotalMinutes >= Config.TinyMinutes) rule = "tiny";
                 }
@@ -165,7 +204,7 @@ namespace GwCleanup
                 }
                 if (rule == null) continue;
 
-                if (Config.TestMode)
+                if (!force && !apply)
                 {
                     if (t.Reported) continue;
                     t.Reported = true;
@@ -176,11 +215,9 @@ namespace GwCleanup
 
             foreach (var id in _tracks.Keys.Where(k => !seen.Contains(k)).ToList()) _tracks.Remove(id);
             LastTracked = _tracks.Count;
-            LastCandidates = doomed.Count;
+            if (!force) LastCandidates = doomed.Count;
 
-            if (doomed.Count == 0) return;
-
-            if (!Config.TestMode)
+            if (apply)
             {
                 foreach (var g in doomed)
                 {
@@ -189,12 +226,9 @@ namespace GwCleanup
                 }
             }
 
-            var head = Config.TestMode ? "TEST (nothing deleted). Would delete " : "Deleted ";
-            var sb = new StringBuilder(head + doomed.Count + " grid(s):\n");
-            foreach (var line in reports.Take(10)) sb.Append("- ").Append(line).Append('\n');
-            if (reports.Count > 10) sb.Append("...and " + (reports.Count - 10) + " more\n");
-            Log.Info(sb.ToString().Replace('\n', ' '));
-            Post(sb.ToString());
+            result.Count = doomed.Count;
+            result.Lines = reports;
+            return result;
         }
 
         private static string Describe(MyCubeGrid g, string rule, int blocks, Vector3D pos)
