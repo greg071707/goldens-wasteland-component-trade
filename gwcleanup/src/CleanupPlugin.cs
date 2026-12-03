@@ -332,9 +332,9 @@ namespace GwCleanup
                     var fb = b as Sandbox.ModAPI.Ingame.IMyFunctionalBlock;
                     if (fb == null || fb.Enabled == enable) continue;
                     if (cosmetic && b is Sandbox.ModAPI.Ingame.IMyLightingBlock) lights++;
-                    else if (cosmetic && b is Sandbox.ModAPI.Ingame.IMySoundBlock) sounds++;
+                    else if (cosmetic && b is SpaceEngineers.Game.ModAPI.Ingame.IMySoundBlock) sounds++;
                     else if (cosmetic && b is Sandbox.ModAPI.Ingame.IMyTextPanel) panels++;
-                    else if (vents && b is Sandbox.ModAPI.Ingame.IMyAirVent) airvents++;
+                    else if (vents && b is SpaceEngineers.Game.ModAPI.Ingame.IMyAirVent) airvents++;
                     else if (production && (b is Sandbox.ModAPI.Ingame.IMyAssembler || b is Sandbox.ModAPI.Ingame.IMyRefinery)
                              && b.BlockDefinition.Id.TypeId.ToString().IndexOf("SurvivalKit", StringComparison.OrdinalIgnoreCase) < 0) prod++;
                     else continue;
