@@ -1,0 +1,416 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using GwInfantry.Core;
+using Xunit;
+
+namespace GwInfantry.Tests
+{
+    public class PosTests
+    {
+        [Fact]
+        public void DistanceTo_IsEuclidean()
+        {
+            Assert.Equal(5.0, new Pos(0, 0, 0).DistanceTo(new Pos(3, 4, 0)), 6);
+        }
+    }
+
+    public class ConfigTests
+    {
+        [Fact]
+        public void Config_Defaults()
+        {
+            var c = new InfantryConfig();
+            Assert.Equal(2, c.MaxPerPlayer);
+            Assert.Equal(20, c.MaxPerServer);
+            Assert.Equal(100000, c.HirePrice);
+            Assert.Equal(0, c.UpkeepPerDay);
+            Assert.Equal(30, c.RespawnSeconds);
+            Assert.Equal(300, c.MedRoomRange);
+            Assert.Equal(30, c.RifleMagazines);
+            Assert.Equal(300, c.NeutralProvokedSeconds);
+            Assert.Equal(30, c.FoxholeForeignGridClearance);
+            Assert.Equal("MyObjectBuilder_HumanoidBot/CombatAstronaut", c.BotDefinition);
+        }
+
+        [Fact]
+        public void Config_MissingFileIsCreatedWithDefaults()
+        {
+            var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+            var c = InfantryConfig.LoadOrCreate(path);
+            Assert.True(File.Exists(path));
+            Assert.Equal(2, c.MaxPerPlayer);
+            File.Delete(path);
+        }
+
+        [Fact]
+        public void Config_SavedValuesAreRead()
+        {
+            var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+            File.WriteAllText(path, "{\"HirePrice\": 5000, \"UpkeepPerDay\": 250}");
+            var c = InfantryConfig.LoadOrCreate(path);
+            Assert.Equal(5000, c.HirePrice);
+            Assert.Equal(250, c.UpkeepPerDay);
+            Assert.Equal(2, c.MaxPerPlayer);
+            File.Delete(path);
+        }
+    }
+
+    public class RegistryTests
+    {
+        static NpcRecord Rec(ulong owner, string name, NpcState st)
+        {
+            return new NpcRecord
+            {
+                Id = Guid.NewGuid(), OwnerSteamId = owner, OwnerIdentityId = 77, Name = name, State = st,
+                CharacterEntityId = 123, CryoBlockEntityId = 456, DiedAtUtc = new DateTime(2026, 12, 4, 1, 2, 3, DateTimeKind.Utc),
+                RespawnSecondsLeft = 12.5, BackpackEntityId = 9, BackpackPos = new Pos(1, 2, 3),
+                LastUpkeepUtc = new DateTime(2026, 12, 3, 0, 0, 0, DateTimeKind.Utc),
+                Order = new Order { Kind = OrderKind.Goto, Point = new Pos(4, 5, 6), TargetEntityId = 8 },
+                StoredItems = new List<ItemStack> { new ItemStack("PhysicalGunObject/AutomaticRifleItem", 1) }
+            };
+        }
+
+        [Fact]
+        public void Registry_RoundTripsEveryState()
+        {
+            var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+            var reg = new NpcRegistry();
+            foreach (NpcState st in Enum.GetValues(typeof(NpcState))) reg.Add(Rec(1, st.ToString(), st));
+            reg.Save(path);
+            var back = NpcRegistry.Load(path);
+            Assert.Equal(reg.All.Count, back.All.Count);
+            foreach (var r in reg.All)
+            {
+                var b = back.FindByName(1, r.Name);
+                Assert.NotNull(b);
+                Assert.Equal(r.Id, b.Id);
+                Assert.Equal(r.State, b.State);
+                Assert.Equal(r.OwnerIdentityId, b.OwnerIdentityId);
+                Assert.Equal(r.CharacterEntityId, b.CharacterEntityId);
+                Assert.Equal(r.CryoBlockEntityId, b.CryoBlockEntityId);
+                Assert.Equal(r.DiedAtUtc, b.DiedAtUtc);
+                Assert.Equal(r.RespawnSecondsLeft, b.RespawnSecondsLeft);
+                Assert.Equal(r.BackpackEntityId, b.BackpackEntityId);
+                Assert.Equal(3, b.BackpackPos.Value.Z);
+                Assert.Equal(r.LastUpkeepUtc, b.LastUpkeepUtc);
+                Assert.Equal(OrderKind.Goto, b.Order.Kind);
+                Assert.Equal(6, b.Order.Point.Z);
+                Assert.Equal("PhysicalGunObject/AutomaticRifleItem", b.StoredItems[0].ItemId);
+            }
+            File.Delete(path);
+        }
+
+        [Fact]
+        public void Registry_FindByName_IsCaseInsensitive_AndPerOwner()
+        {
+            var reg = new NpcRegistry();
+            reg.Add(Rec(1, "Bob", NpcState.Active));
+            reg.Add(Rec(2, "Bob", NpcState.Active));
+            Assert.Equal(1UL, reg.FindByName(1, "bob").OwnerSteamId);
+            Assert.Equal(2UL, reg.FindByName(2, "BOB").OwnerSteamId);
+            Assert.Null(reg.FindByName(3, "Bob"));
+            Assert.Single(reg.ForOwner(1));
+        }
+
+        [Fact]
+        public void Registry_SaveOverExisting_ReplacesAndClearsFailFlag()
+        {
+            var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+            var reg = new NpcRegistry();
+            reg.Add(Rec(1, "A", NpcState.Active));
+            reg.Save(path);
+            reg.Add(Rec(1, "B", NpcState.Active));
+            reg.Save(path);
+            Assert.Equal(2, NpcRegistry.Load(path).All.Count);
+            Assert.False(NpcRegistry.LastLoadFailed);
+            Assert.False(File.Exists(path + ".tmp"));
+            File.Delete(path);
+        }
+
+        [Fact]
+        public void Registry_LoadMissingFile_IsEmpty()
+        {
+            Assert.Empty(NpcRegistry.Load(Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json")).All);
+        }
+
+        [Fact]
+        public void Registry_LoadCorruptFile_KeepsBackupAndIsEmpty()
+        {
+            var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+            File.WriteAllText(path, "{not json");
+            var reg = NpcRegistry.Load(path);
+            Assert.Empty(reg.All);
+            Assert.True(NpcRegistry.LastLoadFailed);
+            Assert.True(File.Exists(path + ".bad"));
+            File.Delete(path + ".bad");
+        }
+
+        [Fact]
+        public void Reconcile_MissingEntities_BecomeStored_DeadKeepsTimer()
+        {
+            var reg = new NpcRegistry();
+            var a = Rec(1, "A", NpcState.Active); a.CharacterEntityId = 10;
+            var c = Rec(1, "C", NpcState.InCryo); c.CharacterEntityId = 11; c.CryoBlockEntityId = 20;
+            var d = Rec(1, "D", NpcState.Dead); d.RespawnSecondsLeft = 17;
+            var ok = Rec(1, "OK", NpcState.Active); ok.CharacterEntityId = 12;
+            reg.Add(a); reg.Add(c); reg.Add(d); reg.Add(ok);
+            reg.Reconcile(id => id == 12);
+            Assert.Equal(NpcState.Stored, a.State);
+            Assert.Equal(NpcState.Stored, c.State);
+            Assert.Equal(NpcState.Dead, d.State);
+            Assert.Equal(17, d.RespawnSecondsLeft);
+            Assert.Equal(NpcState.Active, ok.State);
+        }
+
+        [Fact]
+        public void NextName_SkipsUsedNames()
+        {
+            var reg = new NpcRegistry();
+            reg.Add(Rec(1, "Soldier 1", NpcState.Active));
+            Assert.Equal("Soldier 2", reg.NextFreeName(1));
+        }
+    }
+
+    public class OrderParserTests
+    {
+        static readonly Pos Owner = new Pos(10, 20, 30);
+
+        [Fact]
+        public void Parse_Follow_AllNpcs()
+        {
+            var r = OrderParser.Parse(new[] { "follow" }, Owner);
+            Assert.Null(r.Error);
+            Assert.Equal(OrderKind.Follow, r.Order.Kind);
+            Assert.Null(r.NpcName);
+        }
+
+        [Fact]
+        public void Parse_Hold_Named()
+        {
+            var r = OrderParser.Parse(new[] { "hold", "Bob" }, Owner);
+            Assert.Equal(OrderKind.Hold, r.Order.Kind);
+            Assert.Equal(30, r.Order.Point.Z);
+            Assert.Equal("Bob", r.NpcName);
+        }
+
+        [Fact]
+        public void Parse_Goto_ParsesXboxGpsString()
+        {
+            var r = OrderParser.Parse(new[] { "goto", "GPS:Base:100.5:-20:3000:" }, Owner);
+            Assert.Null(r.Error);
+            Assert.Equal(OrderKind.Goto, r.Order.Kind);
+            Assert.Equal(100.5, r.Order.Point.X);
+            Assert.Equal(-20, r.Order.Point.Y);
+            Assert.Equal(3000, r.Order.Point.Z);
+        }
+
+        [Fact]
+        public void Parse_Goto_GpsNameWithSpaces_SplitAcrossArgs()
+        {
+            var r = OrderParser.Parse(new[] { "goto", "GPS:My", "Base:1:2:3:#FF75C9F1:", "Bob" }, Owner);
+            Assert.Null(r.Error);
+            Assert.Equal(3, r.Order.Point.Z);
+            Assert.Equal("Bob", r.NpcName);
+        }
+
+        [Fact]
+        public void Parse_Goto_BadGps_Error()
+        {
+            Assert.NotNull(OrderParser.Parse(new[] { "goto", "nowhere" }, Owner).Error);
+            Assert.NotNull(OrderParser.Parse(new[] { "goto" }, Owner).Error);
+        }
+
+        [Fact]
+        public void Parse_Recall_IsRecall()
+        {
+            Assert.Equal(OrderKind.Recall, OrderParser.Parse(new[] { "recall" }, Owner).Order.Kind);
+        }
+
+        [Fact]
+        public void Parse_Unknown_ErrorListsCommands()
+        {
+            var r = OrderParser.Parse(new[] { "dance" }, Owner);
+            Assert.Contains("follow", r.Error);
+        }
+    }
+
+    public class HireRulesTests
+    {
+        static HireRequest Good() { return new HireRequest { HasFaction = true, Balance = 1000000, OwnedCount = 0, ServerCount = 0 }; }
+
+        [Fact] public void Hire_NoFaction_Refused() { var r = Good(); r.HasFaction = false; var d = HireRules.Check(r, new InfantryConfig()); Assert.False(d.Ok); Assert.Contains("faction", d.Reason); }
+        [Fact] public void Hire_AtPlayerCap_Refused() { var r = Good(); r.OwnedCount = 2; Assert.False(HireRules.Check(r, new InfantryConfig()).Ok); }
+        [Fact] public void Hire_AtServerCap_Refused() { var r = Good(); r.ServerCount = 20; Assert.False(HireRules.Check(r, new InfantryConfig()).Ok); }
+        [Fact] public void Hire_NotEnoughCredits_Refused() { var r = Good(); r.Balance = 99999; var d = HireRules.Check(r, new InfantryConfig()); Assert.False(d.Ok); Assert.Contains("100,000", d.Reason); }
+        [Fact] public void Hire_AllGood_Ok() { Assert.True(HireRules.Check(Good(), new InfantryConfig()).Ok); }
+    }
+
+    public class UpkeepRulesTests
+    {
+        static readonly DateTime T0 = new DateTime(2026, 12, 4, 12, 0, 0, DateTimeKind.Utc);
+
+        [Fact] public void Upkeep_Off_NeverDue() { Assert.Equal(0, UpkeepRules.DaysDue(T0, T0.AddDays(10), new InfantryConfig())); }
+        [Fact] public void Upkeep_FullDaysOnly() { var c = new InfantryConfig { UpkeepPerDay = 100 }; Assert.Equal(0, UpkeepRules.DaysDue(T0, T0.AddHours(23.9), c)); Assert.Equal(1, UpkeepRules.DaysDue(T0, T0.AddHours(24), c)); Assert.Equal(3, UpkeepRules.DaysDue(T0, T0.AddHours(73), c)); }
+    }
+
+    public class RespawnRulesTests
+    {
+        static NpcRecord Dead() { return new NpcRecord { State = NpcState.Dead, RespawnSecondsLeft = 30 }; }
+
+        [Fact]
+        public void Timer_RunsOnlyWhileOwnerOnline()
+        {
+            var r = Dead();
+            Assert.Equal(RespawnAction.Wait, RespawnRules.OnTick(r, false, 10, 60, new InfantryConfig()));
+            Assert.Equal(30, r.RespawnSecondsLeft);
+        }
+
+        [Fact]
+        public void Before30s_Waits()
+        {
+            var r = Dead();
+            Assert.Equal(RespawnAction.Wait, RespawnRules.OnTick(r, true, 10, 29, new InfantryConfig()));
+            Assert.Equal(1, r.RespawnSecondsLeft, 6);
+        }
+
+        [Fact] public void At30s_MedRoomIn300m_RespawnNow() { Assert.Equal(RespawnAction.RespawnNow, RespawnRules.OnTick(Dead(), true, 300, 30, new InfantryConfig())); }
+
+        [Fact]
+        public void At30s_NoMedRoom_NeedCommand()
+        {
+            var r = Dead();
+            Assert.Equal(RespawnAction.NeedCommand, RespawnRules.OnTick(r, true, null, 30, new InfantryConfig()));
+            Assert.Equal(NpcState.AwaitingRespawnCommand, r.State);
+        }
+
+        [Fact] public void At30s_MedRoomAt301m_NeedCommand() { Assert.Equal(RespawnAction.NeedCommand, RespawnRules.OnTick(Dead(), true, 301, 30, new InfantryConfig())); }
+
+        [Fact] public void Command_NotDead_Refused() { Assert.NotNull(RespawnRules.CheckCommand(new NpcRecord { State = NpcState.Active }, 10, new InfantryConfig())); }
+
+        [Fact] public void Command_NoMedRoomInRange_ReasonMentions300m() { Assert.Contains("300", RespawnRules.CheckCommand(new NpcRecord { State = NpcState.AwaitingRespawnCommand }, 500, new InfantryConfig())); }
+
+        [Fact] public void Command_StillCountingDown_Refused() { Assert.NotNull(RespawnRules.CheckCommand(Dead(), 10, new InfantryConfig())); }
+
+        [Fact]
+        public void Command_InRange_Ok()
+        {
+            Assert.Null(RespawnRules.CheckCommand(new NpcRecord { State = NpcState.AwaitingRespawnCommand }, 299, new InfantryConfig()));
+            Assert.Null(RespawnRules.CheckCommand(new NpcRecord { State = NpcState.Stored }, 299, new InfantryConfig()));
+        }
+    }
+
+    public class TargetRulesTests
+    {
+        static readonly DateTime T0 = new DateTime(2026, 12, 4, 12, 0, 0, DateTimeKind.Utc);
+
+        [Fact] public void Hostile_Yes() { Assert.True(TargetRules.MayShoot(Relation.Hostile, false)); }
+        [Fact] public void Neutral_NotProvoked_No() { Assert.False(TargetRules.MayShoot(Relation.Neutral, false)); }
+        [Fact] public void Neutral_Provoked_Yes() { Assert.True(TargetRules.MayShoot(Relation.Neutral, true)); }
+
+        [Fact]
+        public void Owner_Faction_Ally_NeverEvenIfProvoked()
+        {
+            Assert.False(TargetRules.MayShoot(Relation.Owner, true));
+            Assert.False(TargetRules.MayShoot(Relation.Faction, true));
+            Assert.False(TargetRules.MayShoot(Relation.Ally, true));
+        }
+
+        [Fact]
+        public void Provocation_ExpiresAfterConfiguredSeconds()
+        {
+            var log = new ProvocationLog();
+            var c = new InfantryConfig();
+            log.Record(1, 2, T0);
+            Assert.True(log.IsProvoked(1, 2, T0.AddSeconds(299), c));
+            Assert.False(log.IsProvoked(1, 2, T0.AddSeconds(301), c));
+        }
+
+        [Fact]
+        public void Provocation_IsPerAttackerAndPerOwner()
+        {
+            var log = new ProvocationLog();
+            var c = new InfantryConfig();
+            log.Record(1, 2, T0);
+            Assert.False(log.IsProvoked(1, 3, T0, c));
+            Assert.False(log.IsProvoked(5, 2, T0, c));
+        }
+    }
+
+    public class GearRulesTests
+    {
+        static readonly string[] Rifles = { "PhysicalGunObject/AutomaticRifleItem", "PhysicalGunObject/ModRifle" };
+        static string Ammo(string gun) { return gun.EndsWith("ModRifle") ? "AmmoMagazine/ModMag" : "AmmoMagazine/NATO_5p56x45mm"; }
+
+        [Fact]
+        public void Pick_TakesOneRifleAndUpTo30Mags()
+        {
+            var cargo = new List<ItemStack> { new ItemStack(Rifles[0], 2), new ItemStack("AmmoMagazine/NATO_5p56x45mm", 50) };
+            var l = GearRules.PickLoadout(cargo, Rifles, Ammo, new InfantryConfig());
+            Assert.Equal(Rifles[0], l.GunId);
+            Assert.Equal(30, l.Magazines);
+        }
+
+        [Fact]
+        public void Pick_FewerMags_TakesAll()
+        {
+            var cargo = new List<ItemStack> { new ItemStack(Rifles[0], 1), new ItemStack("AmmoMagazine/NATO_5p56x45mm", 12) };
+            Assert.Equal(12, GearRules.PickLoadout(cargo, Rifles, Ammo, new InfantryConfig()).Magazines);
+        }
+
+        [Fact]
+        public void Pick_PrefersRifleThatHasAmmo()
+        {
+            var cargo = new List<ItemStack> { new ItemStack(Rifles[0], 1), new ItemStack(Rifles[1], 1), new ItemStack("AmmoMagazine/ModMag", 5) };
+            var l = GearRules.PickLoadout(cargo, Rifles, Ammo, new InfantryConfig());
+            Assert.Equal(Rifles[1], l.GunId);
+            Assert.Equal("AmmoMagazine/ModMag", l.AmmoId);
+        }
+
+        [Fact]
+        public void Pick_NoRifle_Null()
+        {
+            Assert.Null(GearRules.PickLoadout(new List<ItemStack> { new ItemStack("Ore/Iron", 5) }, Rifles, Ammo, new InfantryConfig()));
+        }
+
+        [Fact]
+        public void Pick_HasRifleAlready_OnlyTopsUpAmmo()
+        {
+            var cargo = new List<ItemStack> { new ItemStack(Rifles[0], 1), new ItemStack("AmmoMagazine/NATO_5p56x45mm", 50) };
+            var l = GearRules.PickLoadout(cargo, Rifles, Ammo, new InfantryConfig(), Rifles[0], 25);
+            Assert.Null(l.GunId);
+            Assert.Equal(5, l.Magazines);
+        }
+
+        [Fact]
+        public void ForBackpack_RemovesOneWelderOneDrill_KeepsExtras()
+        {
+            var tools = new[] { "PhysicalGunObject/WelderItem", "PhysicalGunObject/HandDrillItem" };
+            var inv = new List<ItemStack> { new ItemStack(tools[0], 2), new ItemStack(tools[1], 1), new ItemStack(Rifles[0], 1) };
+            var bp = GearRules.ForBackpack(inv, tools);
+            Assert.Equal(2, bp.Count);
+            Assert.Equal(1, bp.Find(s => s.ItemId == tools[0]).Amount);
+            Assert.Null(bp.Find(s => s.ItemId == tools[1]));
+        }
+    }
+
+    public class FoxholeRulesTests
+    {
+        static FoxholeSite Open() { return new FoxholeSite { OnVoxel = true, InForeignSafeZone = false, NearestForeignGridDistance = 1000, GridBelow = false }; }
+
+        [Fact] public void Allowed_OpenGround() { Assert.Null(FoxholeRules.Check(Open(), new InfantryConfig())); }
+        [Fact] public void Refused_NotOnVoxel() { var s = Open(); s.OnVoxel = false; Assert.NotNull(FoxholeRules.Check(s, new InfantryConfig())); }
+        [Fact] public void Refused_ForeignSafeZone() { var s = Open(); s.InForeignSafeZone = true; Assert.NotNull(FoxholeRules.Check(s, new InfantryConfig())); }
+
+        [Fact]
+        public void Refused_ForeignGridWithin30m()
+        {
+            var s = Open(); s.NearestForeignGridDistance = 29.9;
+            Assert.NotNull(FoxholeRules.Check(s, new InfantryConfig()));
+            s.NearestForeignGridDistance = 30.1;
+            Assert.Null(FoxholeRules.Check(s, new InfantryConfig()));
+        }
+
+        [Fact] public void Refused_GridBelow() { var s = Open(); s.GridBelow = true; Assert.NotNull(FoxholeRules.Check(s, new InfantryConfig())); }
+    }
+}
