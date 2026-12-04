@@ -1,0 +1,371 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using GwInfantry.Core;
+using Sandbox.Definitions;
+using Sandbox.Game.Entities;
+using Sandbox.Game.Entities.Character;
+using Sandbox.Game.Entities.Cube;
+using Sandbox.Game.World;
+using Sandbox.ModAPI;
+using VRage;
+using VRage.Game;
+using VRage.Game.Entity;
+using VRage.Game.ModAPI;
+using VRage.Voxels;
+using VRageMath;
+
+namespace GwInfantry.Game
+{
+    /// <summary>Arming from cargo and fetching the death backpack.</summary>
+    public class GearService
+    {
+        readonly InfantryPlugin m_p;
+        InfantryConfig C { get { return m_p.Config; } }
+        readonly Dictionary<string, string> m_ammoCache = new Dictionary<string, string>();
+
+        public GearService(InfantryPlugin p) { m_p = p; }
+
+        /// <summary>Ammo magazine item id for a hand gun item id; null for tools and unknown items.</summary>
+        public string AmmoFor(string gunItemId)
+        {
+            string ammo;
+            if (m_ammoCache.TryGetValue(gunItemId, out ammo)) return ammo;
+            ammo = null;
+            var item = MyDefinitionManager.Static.GetPhysicalItemDefinition(World.DefId(gunItemId)) as MyWeaponItemDefinition;
+            if (item != null)
+            {
+                MyWeaponDefinition wd;
+                if (MyDefinitionManager.Static.TryGetWeaponDefinition(item.WeaponDefinitionId, out wd) && wd.AmmoMagazinesId != null && wd.AmmoMagazinesId.Length > 0)
+                    ammo = World.ItemId(wd.AmmoMagazinesId[0]);
+            }
+            m_ammoCache[gunItemId] = ammo;
+            return ammo;
+        }
+
+        /// <summary>Hand guns (vanilla or modded) are any PhysicalGunObject that uses magazines; config RifleItemIds are added.</summary>
+        public bool IsGun(string itemId)
+        {
+            if (C.RifleItemIds.Contains(itemId)) return true;
+            return itemId.StartsWith("PhysicalGunObject/") && AmmoFor(itemId) != null;
+        }
+
+        public string HeldRifle(MyCharacter ch)
+        {
+            foreach (var s in World.Items(ch.GetInventory())) if (IsGun(s.ItemId)) return s.ItemId;
+            return null;
+        }
+
+        /// <summary>Takes 1 rifle and up to RifleMagazines of its magazines from owner/faction cargo near the soldier.</summary>
+        public string TryArm(NpcRecord rec, MyCharacter ch)
+        {
+            var inv = ch.GetInventory();
+            var cargos = World.OwnerCargo(rec.OwnerIdentityId, ch.PositionComp.GetPosition(), C.CargoRange);
+            if (cargos.Count == 0) return "No cargo container of yours within " + C.CargoRange + " m. I'm unarmed.";
+            var all = new List<ItemStack>();
+            foreach (var c in cargos) all.AddRange(World.Items(c));
+            var guns = all.Select(s => s.ItemId).Distinct().Where(IsGun).ToList();
+            var held = HeldRifle(ch);
+            int heldMags = held == null ? 0 : World.Count(inv, AmmoFor(held));
+            var pick = GearRules.PickLoadout(all, guns, AmmoFor, C, held, heldMags);
+            if (pick == null) return held != null ? "Already armed." : "No rifle in your cargo. I'm unarmed.";
+            if (pick.GunId != null)
+                foreach (var c in cargos) if (World.Move(c, inv, pick.GunId, 1) == 1) break;
+            int need = pick.Magazines;
+            foreach (var c in cargos)
+            {
+                if (need <= 0 || pick.AmmoId == null) break;
+                need -= World.Move(c, inv, pick.AmmoId, need);
+            }
+            int got = pick.Magazines - need;
+            var gun = pick.GunId ?? held;
+            return "Took " + (pick.GunId != null ? "a " + gun.Split('/').Last() + " and " : "") + got + " magazines.";
+        }
+
+        /// <summary>After a respawn: walk to the old backpack, if it still exists, is close enough and nobody hostile is near it.</summary>
+        public bool StepBackpack(NpcRecord rec, MyCharacter ch)
+        {
+            if (!rec.BackpackPos.HasValue) return false;
+            var at = World.ToV(rec.BackpackPos.Value);
+            var me = ch.PositionComp.GetPosition();
+            var bag = FindBag(at);
+            if (bag == null || Vector3D.Distance(me, at) > C.BackpackFetchRange || HostileNear(rec.OwnerIdentityId, at, 50))
+            {
+                rec.BackpackPos = null;
+                m_p.Controller.ArmSoon(rec);
+                return false;
+            }
+            var bagPos = bag.PositionComp.GetPosition();
+            if (Vector3D.Distance(me, bagPos) > 2.5) { Internals.Goto(ch, bagPos, 1.5f, null); return true; }
+            var from = MyEntityExtensions.GetInventory(bag);
+            var to = ch.GetInventory();
+            if (from != null && to != null)
+                foreach (var s in World.Items(from)) World.Move(from, to, s.ItemId, s.Amount);
+            rec.BackpackPos = null;
+            World.Tell(rec.OwnerIdentityId, rec.Name, "Got my gear back.");
+            m_p.Controller.ArmSoon(rec);
+            return false;
+        }
+
+        static MyInventoryBagEntity FindBag(Vector3D at)
+        {
+            return World.InSphere(at, 6).OfType<MyInventoryBagEntity>().OrderBy(b => Vector3D.DistanceSquared(b.PositionComp.GetPosition(), at)).FirstOrDefault();
+        }
+
+        static bool HostileNear(long ownerIdentityId, Vector3D at, double range)
+        {
+            var players = new List<IMyPlayer>();
+            MyAPIGateway.Players.GetPlayers(players);
+            foreach (var p in players)
+            {
+                if (p.Character == null || p.Character.IsDead) continue;
+                if (Vector3D.Distance(p.Character.WorldMatrix.Translation, at) > range) continue;
+                if (World.RelationTo(ownerIdentityId, p.IdentityId) == Relation.Hostile) return true;
+            }
+            return false;
+        }
+    }
+
+    /// <summary>Getting soldiers into and out of seats.</summary>
+    public class SeatService
+    {
+        readonly InfantryPlugin m_p;
+        public SeatService(InfantryPlugin p) { m_p = p; }
+
+        /// <summary>The grid the owner is seated in, else standing on/next to (within 15 m), owned by the owner's side.</summary>
+        static MyCubeGrid OwnerGrid(IMyPlayer owner)
+        {
+            var oc = owner.Character as MyCharacter;
+            if (oc == null) return null;
+            var seat = oc.Parent as MyCockpit;
+            if (seat != null) return seat.CubeGrid;
+            var pos = oc.PositionComp.GetPosition();
+            return World.InSphere(pos, 15).OfType<MyCubeGrid>()
+                .Where(g => g.Physics != null && g.BigOwners.Any(o => World.IsOwnerSide(owner.IdentityId, o)))
+                .OrderBy(g => Vector3D.DistanceSquared(g.PositionComp.WorldAABB.Center, pos)).FirstOrDefault();
+        }
+
+        public string Board(IEnumerable<NpcRecord> npcs, IMyPlayer owner)
+        {
+            var grid = OwnerGrid(owner);
+            if (grid == null) return "Sit in or stand next to your vehicle (within 15 m), then type !npc board.";
+            var ownerSeat = (owner.Character as MyCharacter)?.Parent;
+            List<MyCockpit> seats = grid.GetFatBlocks<MyCockpit>()
+                .Where(c => c.Pilot == null && c.IsFunctional && !(c is Sandbox.Game.Entities.Blocks.MyCryoChamber) && c != ownerSeat
+                    && World.IsOwnerSide(owner.IdentityId, c.OwnerId == 0 ? owner.IdentityId : c.OwnerId))
+                .ToList();
+            int seated = 0, left = 0;
+            foreach (var rec in npcs)
+            {
+                var ch = World.Character(rec.CharacterEntityId);
+                if (ch == null || ch.IsDead || ch.Parent is MyCockpit) continue;
+                bool ok = false;
+                while (seats.Count > 0 && !ok)
+                {
+                    var s = seats[0];
+                    seats.RemoveAt(0);
+                    ok = Internals.Seat(s, ch);
+                }
+                if (ok) { Internals.Stop(ch); rec.Order = new Order { Kind = OrderKind.Board }; seated++; }
+                else left++;
+            }
+            return "Seated " + seated + (left > 0 ? ", " + left + " had no free seat." : ".");
+        }
+
+        public string Exit(IEnumerable<NpcRecord> npcs)
+        {
+            int n = 0;
+            foreach (var rec in npcs)
+            {
+                var ch = World.Character(rec.CharacterEntityId);
+                if (ch == null || !(ch.Parent is MyCockpit)) continue;
+                Internals.Unseat(ch);
+                rec.Order = new Order { Kind = OrderKind.Follow };
+                n++;
+            }
+            return n == 0 ? "Nobody was seated." : n + " got out.";
+        }
+    }
+
+    /// <summary>Welding the owner's (or faction's) unfinished or damaged blocks.</summary>
+    public class WeldService
+    {
+        readonly InfantryPlugin m_p;
+        InfantryConfig C { get { return m_p.Config; } }
+        readonly Dictionary<Guid, string> m_lastShort = new Dictionary<Guid, string>();
+        // Roughly a basic hand welder: integrity points added per second the soldier welds.
+        const float WeldPerSecond = 1.0f;
+
+        readonly Dictionary<Guid, MySlimBlock> m_current = new Dictionary<Guid, MySlimBlock>();
+
+        public WeldService(InfantryPlugin p) { m_p = p; }
+
+        public void Step(NpcRecord rec, MyCharacter ch)
+        {
+            var center = World.ToV(rec.Order.Point);
+            MySlimBlock block;
+            // Keep welding the same block until it's done; only search again then (a search walks blocks in the sphere).
+            if (!m_current.TryGetValue(rec.Id, out block) || block == null || block.IsDestroyed || block.CubeGrid == null || block.CubeGrid.Closed
+                || (block.IsFullIntegrity && !block.HasDeformation))
+            {
+                block = FindWork(rec.OwnerIdentityId, center);
+                m_current[rec.Id] = block;
+            }
+            if (block == null)
+            {
+                World.Tell(rec.OwnerIdentityId, rec.Name, "Done welding.");
+                rec.Order = new Order { Kind = OrderKind.Hold, Point = World.ToPos(ch.PositionComp.GetPosition()) };
+                m_lastShort.Remove(rec.Id);
+                return;
+            }
+            Vector3D bpos;
+            block.ComputeWorldCenter(out bpos);
+            var me = ch.PositionComp.GetPosition();
+            if (Vector3D.Distance(me, bpos) > 4) { Internals.Goto(ch, bpos, 3f, null); return; }
+            Internals.Stop(ch);
+            EquipWelder(ch);
+
+            var inv = ch.GetInventory();
+            // Pull missing components from cargo into the soldier, then into the block.
+            var missing = new Dictionary<string, int>();
+            ((IMySlimBlock)block).GetMissingComponents(missing);
+            if (missing.Count > 0)
+            {
+                var cargos = World.OwnerCargo(rec.OwnerIdentityId, bpos, C.CargoRange);
+                foreach (var kv in missing)
+                {
+                    string id = "Component/" + kv.Key;
+                    int need = kv.Value - World.Count(inv, id);
+                    foreach (var c in cargos) { if (need <= 0) break; need -= World.Move(c, inv, id, need); }
+                }
+                ((IMySlimBlock)block).MoveItemsToConstructionStockpile(inv);
+            }
+            float before = block.Integrity;
+            ((IMySlimBlock)block).IncreaseMountLevel(WeldPerSecond * block.BlockDefinition.IntegrityPointsPerSec, rec.OwnerIdentityId, inv, 0f, false, MyOwnershipShareModeEnum.Faction);
+            if (block.Integrity <= before && !block.IsFullIntegrity)
+            {
+                var have = new Dictionary<string, int>();
+                ((IMySlimBlock)block).GetMissingComponents(have);
+                var first = have.Keys.FirstOrDefault() ?? "components";
+                string last;
+                if (!m_lastShort.TryGetValue(rec.Id, out last) || last != first)
+                {
+                    World.Tell(rec.OwnerIdentityId, rec.Name, "Out of " + first + ". Put some in a cargo container near me.");
+                    m_lastShort[rec.Id] = first;
+                }
+            }
+        }
+
+        void EquipWelder(MyCharacter ch)
+        {
+            var welder = World.DefId(C.StarterWelder);
+            if (ch.EquippedTool != null && ch.EquippedTool is Sandbox.Game.Weapons.MyWelder) return;
+            if (World.Count(ch.GetInventory(), C.StarterWelder) > 0) ch.SwitchToWeapon(welder);
+        }
+
+        MySlimBlock FindWork(long ownerIdentityId, Vector3D center)
+        {
+            MySlimBlock best = null;
+            double bestD = double.MaxValue;
+            var sphere = new BoundingSphereD(center, C.WeldRange);
+            var blocks = new HashSet<MySlimBlock>();
+            foreach (var grid in World.InSphere(center, C.WeldRange).OfType<MyCubeGrid>())
+            {
+                if (grid.Physics == null) continue;
+                blocks.Clear();
+                grid.GetBlocksInsideSphere(ref sphere, blocks);
+                foreach (var b in blocks)
+                {
+                    if (b.IsFullIntegrity && !b.HasDeformation) continue;
+                    long owner = b.OwnerId != 0 ? b.OwnerId : b.BuiltBy;
+                    if (!World.IsOwnerSide(ownerIdentityId, owner)) continue;
+                    Vector3D p;
+                    b.ComputeWorldCenter(out p);
+                    double d = Vector3D.Distance(p, center);
+                    if (d <= C.WeldRange && d < bestD) { bestD = d; best = b; }
+                }
+            }
+            return best;
+        }
+    }
+
+    /// <summary>Digging a foxhole in voxel terrain.</summary>
+    public class FoxholeService
+    {
+        readonly InfantryPlugin m_p;
+        InfantryConfig C { get { return m_p.Config; } }
+        public FoxholeService(InfantryPlugin p) { m_p = p; }
+
+        /// <summary>Checks the spot and starts the drilling look; null when allowed, else why not.</summary>
+        public string Begin(NpcRecord rec, MyCharacter ch)
+        {
+            var site = Survey(rec.OwnerIdentityId, ch.PositionComp.GetPosition(), ch.WorldMatrix.Up);
+            var why = FoxholeRules.Check(site, C);
+            if (why != null) return why;
+            if (World.Count(ch.GetInventory(), C.StarterDrill) > 0) ch.SwitchToWeapon(World.DefId(C.StarterDrill));
+            return null;
+        }
+
+        public void Finish(NpcRecord rec, MyCharacter ch)
+        {
+            var pos = ch.PositionComp.GetPosition();
+            var up = GravityUp(pos, ch.WorldMatrix.Up);
+            var voxel = VoxelAt(pos);
+            if (voxel == null) return;
+            // Cut a capsule from just above the feet down to FoxholeDepth; the soldier drops into it.
+            var top = pos + up * 0.5;
+            var bottom = pos - up * C.FoxholeDepth;
+            voxel.RequestVoxelOperationCapsule(top, bottom, (float)C.FoxholeRadius, MatrixD.Identity, 0, MyVoxelBase.OperationType.Cut);
+            ch.SwitchToWeapon((MyDefinitionId?)null);
+        }
+
+        static Vector3D GravityUp(Vector3D pos, Vector3D fallback)
+        {
+            var g = MyAPIGateway.Physics.CalculateNaturalGravityAt(pos, out float _);
+            return g.LengthSquared() > 0.01 ? -Vector3D.Normalize(g) : fallback;
+        }
+
+        static MyVoxelBase VoxelAt(Vector3D pos)
+        {
+            var box = new BoundingBoxD(pos - 3, pos + 3);
+            var list = new List<MyVoxelBase>();
+            MyGamePruningStructure.GetAllVoxelMapsInBox(ref box, list);
+            foreach (var v in list)
+            {
+                var root = v.RootVoxel ?? v;
+                if (root != null) return root;
+            }
+            return null;
+        }
+
+        FoxholeSite Survey(long ownerIdentityId, Vector3D pos, Vector3D charUp)
+        {
+            var up = GravityUp(pos, charUp);
+            var site = new FoxholeSite { NearestForeignGridDistance = double.MaxValue };
+            var probe = new BoundingBoxD(pos - up * 1.5 - 0.2, pos - up * 1.5 + 0.2);
+            site.OnVoxel = VoxelAt(pos - up * 1.0) != null && MyAPIGateway.Session.VoxelMaps.GetVoxelMapWhoseBoundingBoxIntersectsBox(ref probe, null) != null;
+
+            // Grid right under the feet?
+            var hits = new List<VRage.Game.ModAPI.IHitInfo>();
+            MyAPIGateway.Physics.CastRay(pos + up * 0.2, pos - up * (C.FoxholeDepth + 1), hits);
+            site.GridBelow = hits.Any(h => h.HitEntity is IMyCubeGrid);
+
+            foreach (var grid in World.InSphere(pos, C.FoxholeForeignGridClearance + 50).OfType<MyCubeGrid>())
+            {
+                if (grid.Physics == null) continue;
+                bool foreign = grid.BigOwners.Count > 0 && !grid.BigOwners.Any(o => World.IsOwnerSide(ownerIdentityId, o));
+                if (!foreign) continue;
+                var closest = grid.PositionComp.WorldAABB.Distance(pos);
+                if (closest < site.NearestForeignGridDistance) site.NearestForeignGridDistance = closest;
+            }
+
+            foreach (var zone in MySessionComponentSafeZones.SafeZones)
+            {
+                if (zone == null || !zone.Enabled) continue;
+                // Any safe zone that forbids drilling at this spot blocks the foxhole.
+                if (!zone.IsActionAllowed(VRage.Game.ObjectBuilders.Components.MySafeZoneAction.Drilling, 0L, null, null, pos)) site.InForeignSafeZone = true;
+            }
+            return site;
+        }
+    }
+}

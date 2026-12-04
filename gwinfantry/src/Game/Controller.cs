@@ -1,0 +1,517 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using GwInfantry.Core;
+using NLog;
+using Sandbox.Game.Entities;
+using Sandbox.Game.Entities.Character;
+using Sandbox.Game.World;
+using Sandbox.ModAPI;
+using SpaceEngineers.Game.Entities.Blocks;
+using VRage.Game;
+using VRage.Game.ModAPI;
+using VRageMath;
+
+namespace GwInfantry.Game
+{
+    /// <summary>Spawning, per-second order handling, death/respawn, offline storage and upkeep.</summary>
+    public class Controller
+    {
+        static readonly Logger Log = LogManager.GetCurrentClassLogger();
+        readonly InfantryPlugin m_p;
+        InfantryConfig C { get { return m_p.Config; } }
+        NpcRegistry Reg { get { return m_p.Registry; } }
+
+        readonly HashSet<ulong> m_wasOnline = new HashSet<ulong>();
+        readonly HashSet<long> m_hooked = new HashSet<long>();
+        readonly Dictionary<Guid, DateTime> m_nextArm = new Dictionary<Guid, DateTime>();
+        readonly Dictionary<Guid, DateTime> m_digUntil = new Dictionary<Guid, DateTime>();
+        public readonly ProvocationLog Provoked = new ProvocationLog();
+
+        public Controller(InfantryPlugin p) { m_p = p; }
+
+        public static IReadOnlyList<string> StarterTools(InfantryConfig c) { return new[] { c.StarterWelder, c.StarterDrill }; }
+
+        // ------------------------------------------------------------------ spawning
+
+        /// <summary>Spawns the NPC's character with the starter kit (welder + drill) and the owner's faction. 0 on failure.</summary>
+        public long Spawn(NpcRecord rec, MatrixD at, List<ItemStack> extraItems)
+        {
+            IMyNPCSpawnerSessionComponent spawner;
+            if (!MyAPIGateway.Session.TryGetComponentByInterfaceType(out spawner) || spawner == null) { Log.Warn("GwInfantry: NPC spawner component missing."); return 0; }
+            var fac = World.FactionOf(rec.OwnerIdentityId);
+            if (fac == null) return 0;
+            MyDefinitionId botDef;
+            if (!MyDefinitionId.TryParse(C.BotDefinition, out botDef)) { Log.Warn("GwInfantry: bad BotDefinition " + C.BotDefinition); return 0; }
+            long id = spawner.SpawnBot(botDef, at.Translation, at.Forward, at.Up, rec.Name, fac.Tag);
+            var ch = World.Character(id);
+            if (ch == null) return 0;
+            var inv = ch.GetInventory();
+            if (inv != null)
+            {
+                ch.SwitchToWeapon((MyDefinitionId?)null);
+                inv.Clear(true);
+                World.Add(inv, C.StarterWelder, 1);
+                World.Add(inv, C.StarterDrill, 1);
+                if (extraItems != null) foreach (var s in extraItems) World.Add(inv, s.ItemId, s.Amount);
+            }
+            rec.CharacterEntityId = id;
+            rec.State = NpcState.Active;
+            rec.CryoBlockEntityId = 0;
+            Attach(rec, ch);
+            if (!HasRifle(ch)) m_nextArm[rec.Id] = DateTime.UtcNow; // try cargo right away
+            return id;
+        }
+
+        /// <summary>Hooks death and gives the soldier the infantry behavior tree. Safe to call again.</summary>
+        public void Attach(NpcRecord rec, MyCharacter ch)
+        {
+            if (ch == null) return;
+            Internals.UseInfantryTree(ch);
+            if (m_hooked.Add(ch.EntityId)) ch.CharacterDied += OnDied;
+        }
+
+        public void Despawn(NpcRecord rec, bool keepGear)
+        {
+            var ch = World.Character(rec.CharacterEntityId);
+            if (ch != null)
+            {
+                if (keepGear) rec.StoredItems = GearRules.ForBackpack(World.Items(ch.GetInventory()), StarterTools(C));
+                Internals.Unseat(ch);
+                m_hooked.Remove(ch.EntityId);
+                Internals.Forget(ch.EntityId);
+                ch.CharacterDied -= OnDied;
+                LeaveFaction(ch);
+                ch.Close();
+            }
+            rec.CharacterEntityId = 0;
+        }
+
+        static void LeaveFaction(MyCharacter ch)
+        {
+            long npcId = ch.GetPlayerIdentityId();
+            var f = npcId == 0 ? null : World.FactionOf(npcId);
+            if (f != null) Sandbox.Game.Multiplayer.MyFactionCollection.KickMember(f.FactionId, npcId);
+        }
+
+        // Re-issuing Goto every second re-plans the path; only do it when the destination moved or the bot stopped.
+        readonly Dictionary<Guid, Vector3D> m_lastDest = new Dictionary<Guid, Vector3D>();
+
+        void MoveTo(NpcRecord rec, MyCharacter ch, Vector3D dest, float radius)
+        {
+            Vector3D last;
+            if (Internals.IsNavigating(ch) && m_lastDest.TryGetValue(rec.Id, out last) && Vector3D.Distance(last, dest) < 3) return;
+            m_lastDest[rec.Id] = dest;
+            Internals.Goto(ch, dest, radius, null);
+        }
+
+        void Halt(NpcRecord rec, MyCharacter ch)
+        {
+            m_lastDest.Remove(rec.Id);
+            Internals.Stop(ch);
+        }
+
+        // ------------------------------------------------------------------ the 1-second tick
+
+        public void Tick(double seconds)
+        {
+            var online = World.OnlinePlayers();
+            var now = DateTime.UtcNow;
+
+            foreach (var steamId in online.Keys)
+                if (!m_wasOnline.Contains(steamId)) OnOwnerJoined(online[steamId]);
+            foreach (var steamId in m_wasOnline.ToList())
+                if (!online.ContainsKey(steamId)) OnOwnerLeft(steamId);
+            m_wasOnline.Clear();
+            foreach (var k in online.Keys) m_wasOnline.Add(k);
+
+            foreach (var rec in Reg.All.ToList())
+            {
+                IMyPlayer owner;
+                bool isOn = online.TryGetValue(rec.OwnerSteamId, out owner);
+                try
+                {
+                    if (isOn) Upkeep(rec, owner, now);
+                    switch (rec.State)
+                    {
+                        case NpcState.Active: TickActive(rec, isOn ? owner : null, now); break;
+                        case NpcState.Dead: TickDead(rec, owner, isOn, seconds); break;
+                    }
+                }
+                catch (Exception e) { Log.Error(e, "GwInfantry: tick failed for " + rec.Name); }
+            }
+        }
+
+        void TickActive(NpcRecord rec, IMyPlayer owner, DateTime now)
+        {
+            var ch = World.Character(rec.CharacterEntityId);
+            if (ch == null || ch.Closed)
+            {
+                // Character vanished without a death event (cleanup, admin delete): treat as a death.
+                rec.CharacterEntityId = 0;
+                MarkDead(rec, null);
+                return;
+            }
+            if (ch.IsDead) return; // death event handles it
+            if (owner == null) { StoreForOffline(rec); return; }
+            var ownerCh = owner.Character as MyCharacter;
+            if (ownerCh == null || ownerCh.IsDead) { Internals.Stop(ch); return; }
+
+            Internals.UseInfantryTree(ch);
+            SyncFaction(rec, ch);
+            AutoArm(rec, ch, now);
+            Drive(rec, ch, ownerCh, now);
+        }
+
+        void TickDead(NpcRecord rec, IMyPlayer owner, bool ownerOnline, double seconds)
+        {
+            double? dist = null;
+            MyMedicalRoom room = null;
+            if (ownerOnline && rec.RespawnSecondsLeft - seconds <= 0 && owner.Character != null)
+            {
+                double d;
+                room = World.NearestMedRoom(rec.OwnerIdentityId, owner.Character.WorldMatrix.Translation, C.MedRoomRange, out d);
+                if (room != null) dist = d;
+            }
+            var act = RespawnRules.OnTick(rec, ownerOnline, dist, seconds, C);
+            if (act == RespawnAction.RespawnNow) RespawnAt(rec, room);
+            else if (act == RespawnAction.NeedCommand)
+                World.Tell(rec.OwnerIdentityId, rec.Name, "I'm ready, but there's no medical room within " + C.MedRoomRange + " m of you. Get near one and type !npc respawn");
+        }
+
+        public bool RespawnAt(NpcRecord rec, MyMedicalRoom room)
+        {
+            var m = World.MedRoomSpawn(room);
+            if (Spawn(rec, m, rec.StoredItems) == 0)
+            {
+                World.Tell(rec.OwnerIdentityId, rec.Name, "Couldn't respawn at that medical room. Type !npc respawn to try again.");
+                rec.State = NpcState.AwaitingRespawnCommand;
+                return false;
+            }
+            rec.StoredItems = new List<ItemStack>();
+            rec.DiedAtUtc = null;
+            rec.Order = new Order { Kind = OrderKind.Follow };
+            World.Tell(rec.OwnerIdentityId, rec.Name, "Back on my feet at the medical room.");
+            m_p.Save();
+            return true;
+        }
+
+        // ------------------------------------------------------------------ orders
+
+        void Drive(NpcRecord rec, MyCharacter ch, MyCharacter owner, DateTime now)
+        {
+            var me = ch.PositionComp.GetPosition();
+            var ownerPos = owner.PositionComp.GetPosition();
+            double toOwner = Vector3D.Distance(me, ownerPos);
+            bool seated = ch.Parent is MyCockpit;
+            bool fighting = Internals.HasTarget(ch);
+
+            if (seated)
+            {
+                if (rec.Order.Kind != OrderKind.Board && rec.Order.Kind != OrderKind.Exit) rec.Order = new Order { Kind = OrderKind.Board };
+                return; // stays put; the combat AI stands up by itself when it has a target
+            }
+            if (rec.Order.Kind == OrderKind.Board) rec.Order = new Order { Kind = OrderKind.Follow }; // seat gone or left it
+
+            // Neutrals who shot the owner recently are fair game (only those).
+            if (!fighting)
+            {
+                foreach (var attacker in Provoked.ActiveFor(rec.OwnerIdentityId, now, C))
+                {
+                    var target = FindCharacterOf(attacker, me, C.AttackRange);
+                    if (target != null && Internals.SetTarget(ch, target)) { fighting = true; break; }
+                }
+            }
+
+            switch (rec.Order.Kind)
+            {
+                case OrderKind.Follow:
+                case OrderKind.Recall:
+                case OrderKind.Exit:
+                    if (rec.Order.Kind == OrderKind.Recall && fighting) { Internals.ClearTarget(ch); fighting = false; }
+                    if (fighting && toOwner > C.FollowLeash) { Internals.ClearTarget(ch); fighting = false; }
+                    if (fighting) return;
+                    if (rec.Order.Kind == OrderKind.Follow && m_p.Gear.StepBackpack(rec, ch)) return;
+                    if (toOwner > C.FollowDistance + 2) MoveTo(rec, ch, ownerPos, (float)C.FollowDistance);
+                    else
+                    {
+                        Halt(rec, ch);
+                        if (rec.Order.Kind != OrderKind.Follow) rec.Order = new Order { Kind = OrderKind.Follow };
+                    }
+                    return;
+
+                case OrderKind.Hold:
+                case OrderKind.Goto:
+                    if (fighting) return;
+                    var p = World.ToV(rec.Order.Point);
+                    if (Vector3D.Distance(me, p) > 3) MoveTo(rec, ch, p, 2f);
+                    else Halt(rec, ch);
+                    return;
+
+                case OrderKind.Attack:
+                {
+                    var t = World.Character(rec.Order.TargetEntityId);
+                    if (t == null || t.IsDead || Vector3D.Distance(me, t.PositionComp.GetPosition()) > C.AttackRange)
+                    {
+                        if (t != null && !t.IsDead) Internals.ClearTarget(ch);
+                        World.Tell(rec.OwnerIdentityId, rec.Name, "Target down or out of range. Following you.");
+                        rec.Order = new Order { Kind = OrderKind.Follow };
+                        return;
+                    }
+                    if (!fighting) Internals.SetTarget(ch, t);
+                    if (!Internals.HasTarget(ch)) MoveTo(rec, ch, t.PositionComp.GetPosition(), 20f);
+                    return;
+                }
+
+                case OrderKind.Weld:
+                    if (fighting) return;
+                    m_p.Weld.Step(rec, ch);
+                    return;
+
+                case OrderKind.Dig:
+                    if (fighting) return;
+                    DateTime until;
+                    if (!m_digUntil.TryGetValue(rec.Id, out until))
+                    {
+                        Internals.Stop(ch);
+                        var why = m_p.Foxhole.Begin(rec, ch);
+                        if (why != null)
+                        {
+                            World.Tell(rec.OwnerIdentityId, rec.Name, why);
+                            rec.Order = new Order { Kind = OrderKind.Hold, Point = World.ToPos(me) };
+                            return;
+                        }
+                        m_digUntil[rec.Id] = now.AddSeconds(5);
+                    }
+                    else if (now >= until)
+                    {
+                        m_digUntil.Remove(rec.Id);
+                        m_p.Foxhole.Finish(rec, ch);
+                        rec.Order = new Order { Kind = OrderKind.Hold, Point = World.ToPos(me) };
+                        World.Tell(rec.OwnerIdentityId, rec.Name, "Foxhole dug. Holding here.");
+                    }
+                    return;
+            }
+        }
+
+        static MyCharacter FindCharacterOf(long identityId, Vector3D near, double range)
+        {
+            var players = new List<IMyPlayer>();
+            MyAPIGateway.Players.GetPlayers(players, p => p.IdentityId == identityId);
+            var c = players.Count > 0 ? players[0].Character as MyCharacter : null;
+            if (c == null || c.IsDead || Vector3D.Distance(c.PositionComp.GetPosition(), near) > range) return null;
+            return c;
+        }
+
+        void SyncFaction(NpcRecord rec, MyCharacter ch)
+        {
+            var ownerFac = World.FactionOf(rec.OwnerIdentityId);
+            long npcId = ch.GetPlayerIdentityId();
+            if (npcId == 0) return;
+            var npcFac = World.FactionOf(npcId);
+            if (ownerFac == null)
+            {
+                // Owner left their faction: the soldier must not stay in the old one (and maybe shoot its owner). Off duty until deploy.
+                World.Tell(rec.OwnerIdentityId, rec.Name, "You left your faction, so I'm off duty. Join a faction and type !npc deploy.");
+                StoreForOffline(rec);
+                return;
+            }
+            if (npcFac != null && npcFac.FactionId == ownerFac.FactionId) return;
+            if (npcFac != null) Sandbox.Game.Multiplayer.MyFactionCollection.KickMember(npcFac.FactionId, npcId);
+            MySession.Static.Factions.AddPlayerToFactionServer(npcId, ownerFac.FactionId);
+        }
+
+        // ------------------------------------------------------------------ gear
+
+        public bool HasRifle(MyCharacter ch) { return m_p.Gear.HeldRifle(ch) != null; }
+
+        void AutoArm(NpcRecord rec, MyCharacter ch, DateTime now)
+        {
+            DateTime next;
+            if (!m_nextArm.TryGetValue(rec.Id, out next) || now < next) return;
+            m_nextArm.Remove(rec.Id);
+            var reply = m_p.Gear.TryArm(rec, ch);
+            if (!HasRifle(ch)) World.Tell(rec.OwnerIdentityId, rec.Name, reply);
+        }
+
+        // ------------------------------------------------------------------ death
+
+        void OnDied(MyCharacter ch)
+        {
+            try
+            {
+                var rec = Reg.FindByCharacter(ch.EntityId);
+                m_hooked.Remove(ch.EntityId);
+                Internals.Forget(ch.EntityId);
+                ch.CharacterDied -= OnDied;
+                if (rec == null) return;
+                // Drop the free starter tools so dying can't be used to farm them. The rest goes into the death backpack.
+                var inv = ch.GetInventory();
+                if (inv != null)
+                    foreach (var tool in StarterTools(C))
+                        inv.RemoveItemsOfType(1, World.DefId(tool));
+                MarkDead(rec, ch);
+            }
+            catch (Exception e) { Log.Error(e, "GwInfantry: death handling failed"); }
+        }
+
+        void MarkDead(NpcRecord rec, MyCharacter body)
+        {
+            rec.State = NpcState.Dead;
+            rec.RespawnSecondsLeft = C.RespawnSeconds;
+            rec.DiedAtUtc = DateTime.UtcNow;
+            rec.BackpackPos = body != null ? (Pos?)World.ToPos(body.PositionComp.GetPosition()) : null;
+            rec.BackpackEntityId = 0;
+            rec.CharacterEntityId = 0;
+            m_digUntil.Remove(rec.Id);
+            World.Tell(rec.OwnerIdentityId, rec.Name, "I'm down! Back in " + C.RespawnSeconds + " s at a medical room near you.");
+            m_p.Save();
+        }
+
+        // ------------------------------------------------------------------ owner offline / online
+
+        void OnOwnerLeft(ulong steamId)
+        {
+            foreach (var rec in Reg.ForOwner(steamId))
+                if (rec.State == NpcState.Active) StoreForOffline(rec);
+            m_p.Save();
+        }
+
+        void StoreForOffline(NpcRecord rec)
+        {
+            var ch = World.Character(rec.CharacterEntityId);
+            if (ch == null) { rec.State = NpcState.Stored; rec.CharacterEntityId = 0; return; }
+            Internals.Unseat(ch);
+            var pods = World.OwnerBlocksNear<Sandbox.Game.Entities.Blocks.MyCryoChamber>(rec.OwnerIdentityId, ch.PositionComp.GetPosition(), C.CryoSearchRange, p => p.Pilot == null && p.IsFunctional);
+            foreach (var pod in pods)
+            {
+                if (Internals.Seat(pod, ch))
+                {
+                    Halt(rec, ch);
+                    Internals.Suspend(ch);
+                    rec.State = NpcState.InCryo;
+                    rec.CryoBlockEntityId = pod.EntityId;
+                    return;
+                }
+            }
+            Despawn(rec, keepGear: true);
+            rec.State = NpcState.Stored;
+        }
+
+        void OnOwnerJoined(IMyPlayer owner)
+        {
+            int waiting = Reg.ForOwner(owner.SteamUserId).Count(r => r.State == NpcState.InCryo || r.State == NpcState.Stored || r.State == NpcState.AwaitingRespawnCommand);
+            if (waiting > 0)
+                World.Tell(owner.IdentityId, "Soldiers", "You have " + waiting + " soldier(s) waiting. Type !npc deploy near a medical room.");
+            foreach (var r in Reg.ForOwner(owner.SteamUserId)) r.OwnerIdentityId = owner.IdentityId;
+        }
+
+        /// <summary>!npc deploy and !npc respawn: cryo NPCs step out, stored/awaiting ones respawn at a medical room in range.</summary>
+        public string Deploy(IMyPlayer owner, string onlyName)
+        {
+            var lines = new List<string>();
+            var ownerPos = owner.Character != null ? owner.Character.WorldMatrix.Translation : Vector3D.Zero;
+            foreach (var rec in Reg.ForOwner(owner.SteamUserId))
+            {
+                if (onlyName != null && !string.Equals(rec.Name, onlyName, StringComparison.OrdinalIgnoreCase)) continue;
+                if (rec.State == NpcState.InCryo)
+                {
+                    var ch = World.Character(rec.CharacterEntityId);
+                    if (ch == null) { rec.State = NpcState.Stored; }
+                    else
+                    {
+                        Internals.Unseat(ch);
+                        rec.State = NpcState.Active;
+                        rec.CryoBlockEntityId = 0;
+                        rec.Order = new Order { Kind = OrderKind.Follow };
+                        Attach(rec, ch);
+                        lines.Add(rec.Name + ": out of cryo, coming to you.");
+                        continue;
+                    }
+                }
+                if (rec.State == NpcState.Stored || rec.State == NpcState.AwaitingRespawnCommand || rec.State == NpcState.Dead)
+                {
+                    if (World.FactionOf(owner.IdentityId) == null) { lines.Add("Join a faction first."); break; }
+                    double d;
+                    var room = owner.Character == null ? null : World.NearestMedRoom(rec.OwnerIdentityId, ownerPos, C.MedRoomRange, out d);
+                    var why = RespawnRules.CheckCommand(rec, room == null ? (double?)null : Vector3D.Distance(room.PositionComp.GetPosition(), ownerPos), C);
+                    if (why != null) { lines.Add(why); continue; }
+                    if (rec.State == NpcState.Stored && rec.UpkeepUnpaid)
+                    {
+                        long owed = C.UpkeepPerDay;
+                        if (!World.TryCharge(owner.IdentityId, owed)) { lines.Add(rec.Name + ": needs " + HireRules.Credits(owed) + " SC upkeep first."); continue; }
+                        rec.UpkeepUnpaid = false;
+                        rec.LastUpkeepUtc = DateTime.UtcNow;
+                    }
+                    lines.Add(RespawnAt(rec, room) ? rec.Name + ": respawned at the medical room." : rec.Name + ": respawn failed.");
+                }
+            }
+            m_p.Save();
+            return lines.Count == 0 ? "Nobody to deploy." : string.Join("\n", lines);
+        }
+
+        // ------------------------------------------------------------------ upkeep
+
+        void Upkeep(NpcRecord rec, IMyPlayer owner, DateTime now)
+        {
+            if (C.UpkeepPerDay <= 0 || rec.UpkeepUnpaid) { if (C.UpkeepPerDay <= 0) rec.LastUpkeepUtc = now; return; }
+            if (rec.LastUpkeepUtc == default(DateTime)) { rec.LastUpkeepUtc = now; return; }
+            int days = UpkeepRules.DaysDue(rec.LastUpkeepUtc, now, C);
+            if (days <= 0) return;
+            long due = days * C.UpkeepPerDay;
+            if (World.TryCharge(owner.IdentityId, due))
+            {
+                rec.LastUpkeepUtc = rec.LastUpkeepUtc.AddDays(days);
+                World.Tell(owner.IdentityId, rec.Name, "Upkeep paid: " + HireRules.Credits(due) + " SC.");
+                return;
+            }
+            World.Tell(owner.IdentityId, rec.Name, "You couldn't pay my upkeep (" + HireRules.Credits(due) + " SC). I'm going home. Type !npc deploy when you can pay.");
+            if (rec.State == NpcState.Active || rec.State == NpcState.InCryo) Despawn(rec, keepGear: true);
+            rec.State = NpcState.Stored;
+            rec.UpkeepUnpaid = true;
+            rec.LastUpkeepUtc = now;
+            m_p.Save();
+        }
+
+        // ------------------------------------------------------------------ after a world load
+
+        public void ReattachAll()
+        {
+            Reg.Reconcile(World.Exists);
+            var known = new HashSet<long>();
+            foreach (var rec in Reg.All)
+            {
+                if (rec.State == NpcState.Active) { Attach(rec, World.Character(rec.CharacterEntityId)); known.Add(rec.CharacterEntityId); }
+                else if (rec.State == NpcState.InCryo)
+                {
+                    var ch = World.Character(rec.CharacterEntityId);
+                    Internals.Suspend(ch);
+                    if (ch != null && m_hooked.Add(ch.EntityId)) ch.CharacterDied += OnDied;
+                    known.Add(rec.CharacterEntityId);
+                }
+            }
+            // Soldiers in the world that no record knows about (world and plugin state out of step after a crash): remove them.
+            foreach (var orphan in Internals.OrphanSoldiers(known))
+            {
+                Log.Warn("GwInfantry: removing orphan soldier " + orphan.DisplayName + " (" + orphan.EntityId + ")");
+                LeaveFaction(orphan);
+                orphan.Close();
+            }
+        }
+
+        /// <summary>Called from the damage hook: a neutral who shoots an owner becomes a target of that owner's soldiers.</summary>
+        public void OnOwnerShot(long ownerIdentityId, long attackerIdentityId)
+        {
+            if (attackerIdentityId == 0 || attackerIdentityId == ownerIdentityId) return;
+            if (World.RelationTo(ownerIdentityId, attackerIdentityId) == Relation.Neutral)
+                Provoked.Record(ownerIdentityId, attackerIdentityId, DateTime.UtcNow);
+        }
+
+        public bool OwnsAnySoldier(long identityId)
+        {
+            return Reg.All.Any(r => r.OwnerIdentityId == identityId && r.State == NpcState.Active);
+        }
+
+        public void ArmSoon(NpcRecord rec) { m_nextArm[rec.Id] = DateTime.UtcNow; }
+    }
+}

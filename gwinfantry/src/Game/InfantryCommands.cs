@@ -1,0 +1,340 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using GwInfantry.Core;
+using Sandbox.Game.Entities;
+using Sandbox.Game.Entities.Character;
+using Sandbox.ModAPI;
+using Torch.Commands;
+using Torch.Commands.Permissions;
+using VRage.Game.ModAPI;
+using VRageMath;
+
+namespace GwInfantry.Game
+{
+    [Category("npc")]
+    public class InfantryCommands : CommandModule
+    {
+        InfantryPlugin P { get { return InfantryPlugin.Instance; } }
+        InfantryConfig C { get { return P.Config; } }
+
+        bool Player(out IMyPlayer p)
+        {
+            p = Context.Player;
+            if (p == null) { Context.Respond("Use this in game."); return false; }
+            if (!C.Enabled) { Context.Respond("Hired soldiers are switched off right now."); return false; }
+            return true;
+        }
+
+        string Arg(int i) { return Context.Args.Count > i ? Context.Args[i] : null; }
+        string Rest(int from) { return Context.Args.Count > from ? string.Join(" ", Context.Args.Skip(from)) : null; }
+
+        List<NpcRecord> Pick(IMyPlayer p, string name, bool activeOnly = true)
+        {
+            var mine = P.Registry.ForOwner(p.SteamUserId).Where(r => !activeOnly || r.State == NpcState.Active).ToList();
+            if (name == null) return mine;
+            return mine.Where(r => string.Equals(r.Name, name, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+
+        [Command("help", "How to use hired soldiers.")]
+        [Permission(MyPromoteLevel.None)]
+        public void Help()
+        {
+            Context.Respond(
+                "Soldiers (cost " + HireRules.Credits(C.HirePrice) + " SC" + (C.UpkeepPerDay > 0 ? ", upkeep " + HireRules.Credits(C.UpkeepPerDay) + " SC/day" : "") + ", max " + C.MaxPerPlayer + "):\n" +
+                "!npc hire [name] - hire one (needs a faction)\n" +
+                "!npc list - your soldiers\n" +
+                "!npc follow|hold|recall [name]\n" +
+                "!npc goto <paste GPS> [name]\n" +
+                "!npc attack [name] - attack the player you're aiming at\n" +
+                "!npc board / !npc exit - get in/out of your vehicle's seats\n" +
+                "!npc weld [name] - weld your unfinished blocks here\n" +
+                "!npc dig [name] - dig a foxhole and hold it\n" +
+                "!npc arm [name] - take a rifle + 30 mags from your cargo\n" +
+                "!npc respawn / !npc deploy - bring them back near a medical room (300 m)\n" +
+                "!npc rename <old> <new>, !npc dismiss <name>\n" +
+                "Leave out [name] to order all of them.");
+        }
+
+        [Command("hire", "Hire a soldier with space credits.")]
+        [Permission(MyPromoteLevel.None)]
+        public void Hire()
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            var ch = p.Character as MyCharacter;
+            if (ch == null || ch.IsDead) { Context.Respond("You need to be alive to hire."); return; }
+            var req = new HireRequest
+            {
+                HasFaction = World.FactionOf(p.IdentityId) != null,
+                Balance = World.Balance(p.IdentityId),
+                OwnedCount = P.Registry.ForOwner(p.SteamUserId).Count,
+                ServerCount = P.Registry.All.Count,
+            };
+            var d = HireRules.Check(req, C);
+            if (!d.Ok) { Context.Respond(d.Reason); return; }
+            var name = Rest(0);
+            if (string.IsNullOrWhiteSpace(name)) name = P.Registry.NextFreeName(p.SteamUserId);
+            if (name.Length > 24) name = name.Substring(0, 24);
+            if (P.Registry.FindByName(p.SteamUserId, name) != null) { Context.Respond("You already have a soldier called " + name + "."); return; }
+            if (!World.TryCharge(p.IdentityId, C.HirePrice)) { Context.Respond("Payment failed. Nothing was charged."); return; }
+
+            var rec = new NpcRecord
+            {
+                Id = Guid.NewGuid(), OwnerSteamId = p.SteamUserId, OwnerIdentityId = p.IdentityId, Name = name,
+                LastUpkeepUtc = DateTime.UtcNow, Order = new Order { Kind = OrderKind.Follow },
+            };
+            var m = ch.WorldMatrix;
+            m.Translation += m.Forward * 3 + m.Up * 0.2;
+            m.Forward = -m.Forward; // face the owner
+            if (P.Controller.Spawn(rec, m, null) == 0)
+            {
+                World.Refund(p.IdentityId, C.HirePrice);
+                Context.Respond("Couldn't place your soldier here (try open ground). Credits refunded.");
+                return;
+            }
+            P.Registry.Add(rec);
+            P.Save();
+            Context.Respond("Hired " + name + " for " + HireRules.Credits(C.HirePrice) + " SC. They have a welder and drill; put a rifle and magazines in a cargo container near them, or type !npc arm.");
+        }
+
+        [Command("list", "List your soldiers.")]
+        [Permission(MyPromoteLevel.None)]
+        public void List()
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            var mine = P.Registry.ForOwner(p.SteamUserId);
+            if (mine.Count == 0) { Context.Respond("You have no soldiers. Type !npc hire."); return; }
+            var sb = new StringBuilder();
+            var me = p.Character != null ? p.Character.WorldMatrix.Translation : Vector3D.Zero;
+            foreach (var r in mine)
+            {
+                var ch = World.Character(r.CharacterEntityId);
+                sb.Append(r.Name).Append(": ");
+                switch (r.State)
+                {
+                    case NpcState.Active:
+                        sb.Append(r.Order.Kind.ToString().ToLowerInvariant());
+                        if (ch != null)
+                        {
+                            sb.Append(", ").Append((int)Vector3D.Distance(ch.PositionComp.GetPosition(), me)).Append(" m away");
+                            sb.Append(", health ").Append((int)(ch.StatComp?.Health?.Value ?? 0));
+                            sb.Append(P.Controller.HasRifle(ch) ? ", armed" : ", unarmed");
+                        }
+                        break;
+                    case NpcState.Dead: sb.Append("down, back in ").Append((int)Math.Ceiling(r.RespawnSecondsLeft)).Append(" s"); break;
+                    case NpcState.AwaitingRespawnCommand: sb.Append("waiting for !npc respawn near a medical room"); break;
+                    case NpcState.InCryo: sb.Append("in cryo (!npc deploy)"); break;
+                    case NpcState.Stored: sb.Append(r.UpkeepUnpaid ? "sent home, upkeep unpaid (!npc deploy)" : "off duty (!npc deploy)"); break;
+                }
+                sb.Append('\n');
+            }
+            Context.Respond(sb.ToString().TrimEnd());
+        }
+
+        void OrderCmd(string verb)
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            if (World.FactionOf(p.IdentityId) == null) { Context.Respond("Join a faction to command your soldiers."); return; }
+            var ownerPos = p.Character != null ? World.ToPos(p.Character.WorldMatrix.Translation) : default(Pos);
+            var args = new List<string> { verb };
+            args.AddRange(Context.Args);
+            var r = OrderParser.Parse(args, ownerPos);
+            if (r.Error != null) { Context.Respond(r.Error); return; }
+            var npcs = Pick(p, r.NpcName);
+            if (npcs.Count == 0) { Context.Respond(r.NpcName == null ? "No soldiers on duty. !npc list" : "No soldier on duty called " + r.NpcName + "."); return; }
+
+            switch (r.Order.Kind)
+            {
+                case OrderKind.Board: Context.Respond(P.Seats.Board(npcs, p)); return;
+                case OrderKind.Exit: Context.Respond(P.Seats.Exit(npcs)); return;
+                case OrderKind.Goto:
+                    if (World.ToV(r.Order.Point).Equals(Vector3D.Zero) || Vector3D.Distance(World.ToV(r.Order.Point), World.ToV(ownerPos)) > 3000)
+                    { Context.Respond("That GPS is more than 3 km from you. Pick a closer point."); return; }
+                    break;
+                case OrderKind.Attack:
+                {
+                    var target = AimedCharacter(p);
+                    if (target == null) { Context.Respond("Aim at a player or creature within " + C.AttackRange + " m, then type !npc attack."); return; }
+                    var tid = (target as MyCharacter)?.GetPlayerIdentityId() ?? 0;
+                    var rel = tid == 0 ? Relation.Hostile : World.RelationTo(p.IdentityId, tid);
+                    bool provoked = tid != 0 && P.Controller.Provoked.IsProvoked(p.IdentityId, tid, DateTime.UtcNow, C);
+                    if (!TargetRules.MayShoot(rel, provoked))
+                    {
+                        Context.Respond(rel == Relation.Neutral ? "They only attack neutrals who shot you in the last " + (C.NeutralProvokedSeconds / 60) + " min." : "They won't attack friends.");
+                        return;
+                    }
+                    r.Order.TargetEntityId = target.EntityId;
+                    break;
+                }
+            }
+            foreach (var n in npcs)
+            {
+                n.Order = new Order { Kind = r.Order.Kind, Point = r.Order.Point, TargetEntityId = r.Order.TargetEntityId };
+                var ch = World.Character(n.CharacterEntityId);
+                if (ch != null && ch.Parent is MyCockpit && r.Order.Kind != OrderKind.Board) Internals.Unseat(ch);
+            }
+            Context.Respond(npcs.Count + " soldier(s): " + r.Order.Kind.ToString().ToLowerInvariant() + (r.Order.Kind == OrderKind.Goto ? " " + r.Order.Point : "") + ".");
+        }
+
+        IMyCharacter AimedCharacter(IMyPlayer p)
+        {
+            var ch = p.Character;
+            if (ch == null) return null;
+            var head = ch.GetHeadMatrix(true);
+            var from = head.Translation;
+            var to = from + head.Forward * C.AttackRange;
+            var hits = new List<IHitInfo>();
+            MyAPIGateway.Physics.CastRay(from + head.Forward * 0.5, to, hits);
+            foreach (var h in hits)
+            {
+                var hc = h.HitEntity as IMyCharacter;
+                if (hc != null && hc != ch && !hc.IsDead) return hc;
+                if (h.HitEntity != null && !(h.HitEntity is IMyCharacter)) break; // wall in the way
+            }
+            return null;
+        }
+
+        [Command("follow", "Soldiers follow you.")] [Permission(MyPromoteLevel.None)] public void Follow() { OrderCmd("follow"); }
+        [Command("hold", "Soldiers hold your current spot.")] [Permission(MyPromoteLevel.None)] public void Hold() { OrderCmd("hold"); }
+        [Command("recall", "Soldiers drop everything and come to you.")] [Permission(MyPromoteLevel.None)] public void Recall() { OrderCmd("recall"); }
+        [Command("goto", "Soldiers go to a GPS point.")] [Permission(MyPromoteLevel.None)] public void Goto() { OrderCmd("goto"); }
+        [Command("attack", "Soldiers attack who you aim at.")] [Permission(MyPromoteLevel.None)] public void Attack() { OrderCmd("attack"); }
+        [Command("board", "Soldiers get in your vehicle's free seats.")] [Permission(MyPromoteLevel.None)] public void Board() { OrderCmd("board"); }
+        [Command("exit", "Soldiers get out of seats.")] [Permission(MyPromoteLevel.None)] public void Exit() { OrderCmd("exit"); }
+        [Command("weld", "Soldiers weld your unfinished blocks near you.")] [Permission(MyPromoteLevel.None)] public void Weld() { OrderCmd("weld"); }
+        [Command("dig", "Soldiers dig a foxhole where they stand.")] [Permission(MyPromoteLevel.None)] public void Dig() { OrderCmd("dig"); }
+
+        [Command("arm", "Soldiers take a rifle and up to 30 magazines from your cargo.")]
+        [Permission(MyPromoteLevel.None)]
+        public void Arm()
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            var npcs = Pick(p, Rest(0));
+            if (npcs.Count == 0) { Context.Respond("No soldiers on duty."); return; }
+            var sb = new StringBuilder();
+            foreach (var n in npcs)
+            {
+                var ch = World.Character(n.CharacterEntityId);
+                if (ch != null) sb.Append(n.Name).Append(": ").Append(P.Gear.TryArm(n, ch)).Append('\n');
+            }
+            Context.Respond(sb.ToString().TrimEnd());
+        }
+
+        [Command("respawn", "Respawn downed soldiers at a medical room within 300 m of you.")]
+        [Permission(MyPromoteLevel.None)]
+        public void Respawn()
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            Context.Respond(P.Controller.Deploy(p, Rest(0)));
+        }
+
+        [Command("deploy", "Bring your soldiers back after you were offline.")]
+        [Permission(MyPromoteLevel.None)]
+        public void Deploy()
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            Context.Respond(P.Controller.Deploy(p, Rest(0)));
+        }
+
+        [Command("rename", "Rename a soldier: !npc rename <old> <new>")]
+        [Permission(MyPromoteLevel.None)]
+        public void Rename()
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            if (Context.Args.Count < 2) { Context.Respond("!npc rename <old name> <new name> (one word each)"); return; }
+            var r = P.Registry.FindByName(p.SteamUserId, Arg(0));
+            if (r == null) { Context.Respond("No soldier called " + Arg(0) + "."); return; }
+            var nn = Rest(1);
+            if (P.Registry.FindByName(p.SteamUserId, nn) != null) { Context.Respond("Name taken."); return; }
+            r.Name = nn.Length > 24 ? nn.Substring(0, 24) : nn;
+            P.Save();
+            Context.Respond("Renamed to " + r.Name + ". (Takes effect on their next respawn.)");
+        }
+
+        [Command("dismiss", "Let a soldier go for good (no refund).")]
+        [Permission(MyPromoteLevel.None)]
+        public void Dismiss()
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            var name = Rest(0);
+            if (name == null) { Context.Respond("!npc dismiss <name> (no refund; their gear goes with them)."); return; }
+            var r = P.Registry.FindByName(p.SteamUserId, name);
+            if (r == null) { Context.Respond("No soldier called " + name + "."); return; }
+            P.Controller.Despawn(r, keepGear: false);
+            P.Registry.Remove(r.Id);
+            P.Save();
+            Context.Respond(name + " dismissed.");
+        }
+
+        // ------------------------------------------------------------ admin
+
+        [Command("admin list", "All hired soldiers on the server.")]
+        [Permission(MyPromoteLevel.Admin)]
+        public void AdminList()
+        {
+            var sb = new StringBuilder("Soldiers: " + P.Registry.All.Count + "/" + C.MaxPerServer + ". Internals switched off: " + Internals.FailedList() + "\n");
+            foreach (var r in P.Registry.All)
+                sb.Append(r.Name).Append(" (owner ").Append(r.OwnerSteamId).Append("): ").Append(r.State).Append(", ").Append(r.Order.Kind).Append('\n');
+            Context.Respond(sb.ToString().TrimEnd());
+        }
+
+        [Command("admin remove", "Remove one soldier: !npc admin remove <owner steam id> <name>")]
+        [Permission(MyPromoteLevel.Admin)]
+        public void AdminRemove()
+        {
+            ulong sid;
+            if (Context.Args.Count < 2 || !ulong.TryParse(Arg(0), out sid)) { Context.Respond("!npc admin remove <owner steam id> <name>"); return; }
+            var r = P.Registry.FindByName(sid, Rest(1));
+            if (r == null) { Context.Respond("Not found."); return; }
+            P.Controller.Despawn(r, keepGear: false);
+            P.Registry.Remove(r.Id);
+            P.Save();
+            Context.Respond("Removed.");
+        }
+
+        [Command("admin removeall", "Remove every hired soldier. Type !npc admin removeall confirm")]
+        [Permission(MyPromoteLevel.Admin)]
+        public void AdminRemoveAll()
+        {
+            if (Arg(0) != "confirm") { Context.Respond("This deletes all " + P.Registry.All.Count + " hired soldiers (no refunds). Type !npc admin removeall confirm"); return; }
+            foreach (var r in P.Registry.All.ToList()) { P.Controller.Despawn(r, keepGear: false); P.Registry.Remove(r.Id); }
+            P.Save();
+            Context.Respond("All hired soldiers removed.");
+        }
+
+        [Command("admin reload", "Reload GwInfantry.json.")]
+        [Permission(MyPromoteLevel.Admin)]
+        public void AdminReload()
+        {
+            P.ReloadConfig();
+            Context.Respond("Reloaded. Price " + C.HirePrice + ", upkeep/day " + C.UpkeepPerDay + ", limits " + C.MaxPerPlayer + "/" + C.MaxPerServer + ".");
+        }
+
+        [Command("admin set", "Change a setting: !npc admin set <price|upkeep|perplayer|perserver> <number>")]
+        [Permission(MyPromoteLevel.Admin)]
+        public void AdminSet()
+        {
+            long v;
+            if (Context.Args.Count < 2 || !long.TryParse(Arg(1), out v) || v < 0) { Context.Respond("!npc admin set <price|upkeep|perplayer|perserver> <number>"); return; }
+            switch (Arg(0).ToLowerInvariant())
+            {
+                case "price": C.HirePrice = v; break;
+                case "upkeep": C.UpkeepPerDay = v; break;
+                case "perplayer": C.MaxPerPlayer = (int)v; break;
+                case "perserver": C.MaxPerServer = (int)v; break;
+                default: Context.Respond("Unknown setting."); return;
+            }
+            P.SaveConfig();
+            Context.Respond("Saved. Price " + C.HirePrice + ", upkeep/day " + C.UpkeepPerDay + ", limits " + C.MaxPerPlayer + "/" + C.MaxPerServer + ".");
+        }
+    }
+}
