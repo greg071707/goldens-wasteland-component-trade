@@ -1,0 +1,187 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using Newtonsoft.Json;
+
+// Game-free code: no Sandbox/VRage references here, so it can be unit-tested anywhere.
+namespace GwInfantry.Core
+{
+    public struct Pos
+    {
+        public double X, Y, Z;
+
+        public Pos(double x, double y, double z) { X = x; Y = y; Z = z; }
+
+        public double DistanceTo(Pos o)
+        {
+            double dx = X - o.X, dy = Y - o.Y, dz = Z - o.Z;
+            return Math.Sqrt(dx * dx + dy * dy + dz * dz);
+        }
+
+        public override string ToString()
+        {
+            return string.Format(CultureInfo.InvariantCulture, "{0:0},{1:0},{2:0}", X, Y, Z);
+        }
+    }
+
+    public class ItemStack
+    {
+        /// <summary>"TypeId/SubtypeId" without the MyObjectBuilder_ prefix, e.g. "PhysicalGunObject/AutomaticRifleItem".</summary>
+        public string ItemId;
+        public int Amount;
+
+        public ItemStack() { }
+        public ItemStack(string itemId, int amount) { ItemId = itemId; Amount = amount; }
+    }
+
+    public class InfantryConfig
+    {
+        public bool Enabled = true;
+        public int MaxPerPlayer = 2;
+        public int MaxPerServer = 20;
+        public long HirePrice = 100000;
+        /// <summary>Credits per NPC per full day; 0 = no upkeep.</summary>
+        public long UpkeepPerDay = 0;
+        public int RespawnSeconds = 30;
+        public double MedRoomRange = 300;
+        public int RifleMagazines = 30;
+        public double CargoRange = 50;
+        public double BackpackFetchRange = 150;
+        public double WeldRange = 20;
+        public double FoxholeRadius = 1.5;
+        public double FoxholeDepth = 2.0;
+        public double FoxholeForeignGridClearance = 30;
+        public int NeutralProvokedSeconds = 300;
+        public double CryoSearchRange = 300;
+        /// <summary>Follow: NPCs stay this far from the owner.</summary>
+        public double FollowDistance = 4;
+        /// <summary>Follow: an NPC fighting farther than this from its owner drops the fight and comes back.</summary>
+        public double FollowLeash = 120;
+        public double AttackRange = 300;
+        public string BotDefinition = "MyObjectBuilder_HumanoidBot/CombatAstronaut";
+        public string StarterWelder = "PhysicalGunObject/WelderItem";
+        public string StarterDrill = "PhysicalGunObject/HandDrillItem";
+        /// <summary>Extra rifle item ids (mods). Vanilla rifles are always allowed.</summary>
+        public List<string> RifleItemIds = new List<string>();
+
+        public static InfantryConfig LoadOrCreate(string path)
+        {
+            InfantryConfig c = null;
+            if (File.Exists(path))
+            {
+                try { c = JsonConvert.DeserializeObject<InfantryConfig>(File.ReadAllText(path)); }
+                catch (Exception) { File.Copy(path, path + ".bad", true); }
+            }
+            if (c == null) c = new InfantryConfig();
+            if (c.RifleItemIds == null) c.RifleItemIds = new List<string>();
+            File.WriteAllText(path, JsonConvert.SerializeObject(c, Formatting.Indented));
+            return c;
+        }
+    }
+
+    public enum NpcState { Active, Dead, AwaitingRespawnCommand, InCryo, Stored }
+
+    public enum OrderKind { Follow, Hold, Goto, Attack, Board, Exit, Weld, Dig, Recall }
+
+    public class Order
+    {
+        public OrderKind Kind;
+        public Pos Point;
+        public long TargetEntityId;
+    }
+
+    public class NpcRecord
+    {
+        public Guid Id;
+        public ulong OwnerSteamId;
+        public long OwnerIdentityId;
+        public string Name;
+        public NpcState State;
+        public long CharacterEntityId;
+        public long CryoBlockEntityId;
+        public DateTime? DiedAtUtc;
+        public double RespawnSecondsLeft;
+        public long BackpackEntityId;
+        public Pos? BackpackPos;
+        public DateTime LastUpkeepUtc;
+        public Order Order = new Order { Kind = OrderKind.Follow };
+        /// <summary>Gear kept while Stored (despawned while the owner was offline or sent home for upkeep).</summary>
+        public List<ItemStack> StoredItems = new List<ItemStack>();
+        /// <summary>True while sent home for unpaid upkeep; deploy charges what is owed first.</summary>
+        public bool UpkeepUnpaid;
+    }
+
+    public class NpcRegistry
+    {
+        [JsonProperty] private List<NpcRecord> m_records = new List<NpcRecord>();
+
+        [JsonIgnore] public IReadOnlyList<NpcRecord> All { get { return m_records; } }
+
+        public void Add(NpcRecord r) { m_records.Add(r); }
+
+        public bool Remove(Guid id) { return m_records.RemoveAll(r => r.Id == id) > 0; }
+
+        public IReadOnlyList<NpcRecord> ForOwner(ulong steamId) { return m_records.FindAll(r => r.OwnerSteamId == steamId); }
+
+        public NpcRecord FindByName(ulong steamId, string name)
+        {
+            return m_records.Find(r => r.OwnerSteamId == steamId && string.Equals(r.Name, name, StringComparison.OrdinalIgnoreCase));
+        }
+
+        public NpcRecord FindByCharacter(long entityId)
+        {
+            if (entityId == 0) return null;
+            return m_records.Find(r => r.CharacterEntityId == entityId);
+        }
+
+        public string NextFreeName(ulong steamId)
+        {
+            for (int i = 1; ; i++)
+            {
+                var n = "Soldier " + i;
+                if (FindByName(steamId, n) == null) return n;
+            }
+        }
+
+        /// <summary>After a world load: NPCs whose character (or cryo pod) is gone become Stored, keeping their gear record.</summary>
+        public void Reconcile(Func<long, bool> entityExists)
+        {
+            foreach (var r in m_records)
+            {
+                if (r.State == NpcState.Active && !entityExists(r.CharacterEntityId)) { r.State = NpcState.Stored; r.CharacterEntityId = 0; }
+                else if (r.State == NpcState.InCryo && (!entityExists(r.CharacterEntityId) || !entityExists(r.CryoBlockEntityId))) { r.State = NpcState.Stored; r.CharacterEntityId = 0; r.CryoBlockEntityId = 0; }
+            }
+        }
+
+        public void Save(string path)
+        {
+            var tmp = path + ".tmp";
+            File.WriteAllText(tmp, JsonConvert.SerializeObject(this, Formatting.Indented));
+            if (File.Exists(path)) File.Replace(tmp, path, null);
+            else File.Move(tmp, path);
+        }
+
+        /// <summary>True when the last Load found an unreadable file (kept as .bad).</summary>
+        public static bool LastLoadFailed;
+
+        public static NpcRegistry Load(string path)
+        {
+            LastLoadFailed = false;
+            if (!File.Exists(path)) return new NpcRegistry();
+            try
+            {
+                var r = JsonConvert.DeserializeObject<NpcRegistry>(File.ReadAllText(path));
+                if (r == null || r.m_records == null) throw new InvalidDataException("empty");
+                return r;
+            }
+            catch (Exception)
+            {
+                File.Copy(path, path + ".bad", true);
+                File.Delete(path);
+                LastLoadFailed = true;
+                return new NpcRegistry();
+            }
+        }
+    }
+}

@@ -1,0 +1,262 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace GwInfantry.Core
+{
+    public class ParseResult
+    {
+        public Order Order;
+        /// <summary>Null = all of the owner's NPCs.</summary>
+        public string NpcName;
+        public string Error;
+    }
+
+    public static class OrderParser
+    {
+        public const string Commands = "follow, hold, goto <GPS>, attack, recall, board, exit, weld, dig";
+
+        public static ParseResult Parse(IList<string> args, Pos ownerPos)
+        {
+            if (args == null || args.Count == 0) return Fail();
+            var verb = args[0].ToLowerInvariant();
+            int nameAt = 1;
+            var order = new Order { Point = ownerPos };
+            switch (verb)
+            {
+                case "follow": order.Kind = OrderKind.Follow; break;
+                case "hold": case "stay": order.Kind = OrderKind.Hold; break;
+                case "recall": case "come": order.Kind = OrderKind.Recall; break;
+                case "attack": order.Kind = OrderKind.Attack; break;
+                case "board": order.Kind = OrderKind.Board; break;
+                case "exit": order.Kind = OrderKind.Exit; break;
+                case "weld": order.Kind = OrderKind.Weld; break;
+                case "dig": order.Kind = OrderKind.Dig; break;
+                case "goto":
+                {
+                    order.Kind = OrderKind.Goto;
+                    // A GPS name may contain spaces, which splits it over several args: join until 4+ colon fields parse.
+                    string joined = null;
+                    for (int i = 1; i < args.Count; i++)
+                    {
+                        joined = joined == null ? args[i] : joined + " " + args[i];
+                        Pos p;
+                        if (TryParseGps(joined, out p)) { order.Point = p; nameAt = i + 1; joined = "ok"; break; }
+                    }
+                    if (joined != "ok") return new ParseResult { Error = "Paste a GPS after goto, like: !npc goto GPS:Spot:100:200:300:" };
+                    break;
+                }
+                default: return Fail();
+            }
+            string name = null;
+            if (args.Count > nameAt) name = string.Join(" ", Slice(args, nameAt));
+            return new ParseResult { Order = order, NpcName = name };
+        }
+
+        static IEnumerable<string> Slice(IList<string> a, int from) { for (int i = from; i < a.Count; i++) yield return a[i]; }
+
+        static ParseResult Fail() { return new ParseResult { Error = "Unknown order. Orders: " + Commands }; }
+
+        public static bool TryParseGps(string s, out Pos p)
+        {
+            p = default(Pos);
+            if (s == null || !s.StartsWith("GPS:", StringComparison.OrdinalIgnoreCase)) return false;
+            var f = s.Split(':');
+            if (f.Length < 5) return false;
+            double x, y, z;
+            var st = NumberStyles.Float; var ci = CultureInfo.InvariantCulture;
+            if (!double.TryParse(f[2], st, ci, out x) || !double.TryParse(f[3], st, ci, out y) || !double.TryParse(f[4], st, ci, out z)) return false;
+            p = new Pos(x, y, z);
+            return true;
+        }
+    }
+
+    public class HireRequest
+    {
+        public bool HasFaction;
+        public long Balance;
+        public int OwnedCount;
+        public int ServerCount;
+    }
+
+    public class HireDecision
+    {
+        public bool Ok;
+        public string Reason;
+    }
+
+    public static class HireRules
+    {
+        public static HireDecision Check(HireRequest r, InfantryConfig c)
+        {
+            if (!r.HasFaction) return No("You need to be in a faction to hire soldiers (a one-person faction works).");
+            if (r.OwnedCount >= c.MaxPerPlayer) return No("You already have " + r.OwnedCount + " soldiers, the most allowed (" + c.MaxPerPlayer + ").");
+            if (r.ServerCount >= c.MaxPerServer) return No("The server is at its soldier limit (" + c.MaxPerServer + "). Try again later.");
+            if (r.Balance < c.HirePrice) return No("Hiring costs " + Credits(c.HirePrice) + " SC. You have " + Credits(r.Balance) + ".");
+            return new HireDecision { Ok = true };
+        }
+
+        public static string Credits(long v) { return v.ToString("N0", CultureInfo.InvariantCulture); }
+
+        static HireDecision No(string why) { return new HireDecision { Ok = false, Reason = why }; }
+    }
+
+    public static class UpkeepRules
+    {
+        /// <summary>Whole days of upkeep owed since <paramref name="lastPaidUtc"/>; 0 when upkeep is off.</summary>
+        public static int DaysDue(DateTime lastPaidUtc, DateTime nowUtc, InfantryConfig c)
+        {
+            if (c.UpkeepPerDay <= 0) return 0;
+            var days = (nowUtc - lastPaidUtc).TotalDays;
+            return days < 1 ? 0 : (int)Math.Floor(days);
+        }
+    }
+
+    public enum RespawnAction { Wait, RespawnNow, NeedCommand }
+
+    public static class RespawnRules
+    {
+        /// <summary>
+        /// Advances a dead NPC's timer by <paramref name="elapsedSeconds"/> (only while its owner is online) and says what to do.
+        /// When the timer is up and no medical room is within range, the NPC switches to AwaitingRespawnCommand.
+        /// </summary>
+        public static RespawnAction OnTick(NpcRecord rec, bool ownerOnline, double? nearestMedRoomDistance, double elapsedSeconds, InfantryConfig c)
+        {
+            if (rec.State != NpcState.Dead || !ownerOnline) return RespawnAction.Wait;
+            rec.RespawnSecondsLeft = Math.Max(0, rec.RespawnSecondsLeft - elapsedSeconds);
+            if (rec.RespawnSecondsLeft > 0) return RespawnAction.Wait;
+            if (nearestMedRoomDistance.HasValue && nearestMedRoomDistance.Value <= c.MedRoomRange) return RespawnAction.RespawnNow;
+            rec.State = NpcState.AwaitingRespawnCommand;
+            return RespawnAction.NeedCommand;
+        }
+
+        /// <summary>Null when !npc respawn / !npc deploy may bring this NPC back now, else the reason.</summary>
+        public static string CheckCommand(NpcRecord rec, double? nearestMedRoomDistance, InfantryConfig c)
+        {
+            if (rec.State == NpcState.Dead) return rec.Name + " is still down for " + Math.Ceiling(rec.RespawnSecondsLeft) + " s.";
+            if (rec.State != NpcState.AwaitingRespawnCommand && rec.State != NpcState.Stored) return rec.Name + " doesn't need respawning.";
+            if (!nearestMedRoomDistance.HasValue || nearestMedRoomDistance.Value > c.MedRoomRange)
+                return "You need to be within " + c.MedRoomRange.ToString("0", CultureInfo.InvariantCulture) + " m of your or your faction's medical room.";
+            return null;
+        }
+    }
+
+    public enum Relation { Owner, Faction, Ally, Neutral, Hostile }
+
+    public static class TargetRules
+    {
+        public static bool MayShoot(Relation rel, bool provoked)
+        {
+            switch (rel)
+            {
+                case Relation.Hostile: return true;
+                case Relation.Neutral: return provoked;
+                default: return false;
+            }
+        }
+    }
+
+    public class ProvocationLog
+    {
+        readonly Dictionary<long, Dictionary<long, DateTime>> m_byOwner = new Dictionary<long, Dictionary<long, DateTime>>();
+
+        public void Record(long ownerIdentityId, long attackerIdentityId, DateTime nowUtc)
+        {
+            Dictionary<long, DateTime> d;
+            if (!m_byOwner.TryGetValue(ownerIdentityId, out d)) m_byOwner[ownerIdentityId] = d = new Dictionary<long, DateTime>();
+            d[attackerIdentityId] = nowUtc;
+        }
+
+        public bool IsProvoked(long ownerIdentityId, long attackerIdentityId, DateTime nowUtc, InfantryConfig c)
+        {
+            Dictionary<long, DateTime> d;
+            DateTime t;
+            return m_byOwner.TryGetValue(ownerIdentityId, out d) && d.TryGetValue(attackerIdentityId, out t)
+                && (nowUtc - t).TotalSeconds <= c.NeutralProvokedSeconds;
+        }
+
+        /// <summary>Attackers that provoked this owner and are still in the window.</summary>
+        public List<long> ActiveFor(long ownerIdentityId, DateTime nowUtc, InfantryConfig c)
+        {
+            var list = new List<long>();
+            Dictionary<long, DateTime> d;
+            if (m_byOwner.TryGetValue(ownerIdentityId, out d))
+                foreach (var kv in d) if ((nowUtc - kv.Value).TotalSeconds <= c.NeutralProvokedSeconds) list.Add(kv.Key);
+            return list;
+        }
+    }
+
+    public class Loadout
+    {
+        /// <summary>Null when the NPC keeps the rifle it has.</summary>
+        public string GunId;
+        public string AmmoId;
+        public int Magazines;
+    }
+
+    public static class GearRules
+    {
+        /// <summary>
+        /// What to take from cargo: one rifle (preferring one whose ammo is in the cargo) and up to RifleMagazines magazines.
+        /// With <paramref name="heldRifle"/> set, only tops its ammo up. Null when there is nothing useful to take.
+        /// </summary>
+        public static Loadout PickLoadout(IReadOnlyList<ItemStack> cargo, IReadOnlyList<string> rifleIds, Func<string, string> ammoForGun,
+            InfantryConfig c, string heldRifle = null, int heldMags = 0)
+        {
+            Func<string, int> count = id => { int n = 0; foreach (var s in cargo) if (s.ItemId == id) n += s.Amount; return n; };
+            if (heldRifle != null)
+            {
+                var ammo = ammoForGun(heldRifle);
+                int want = Math.Max(0, c.RifleMagazines - heldMags);
+                int take = Math.Min(want, ammo == null ? 0 : count(ammo));
+                return take <= 0 ? null : new Loadout { AmmoId = ammo, Magazines = take };
+            }
+            string best = null;
+            foreach (var rifle in rifleIds)
+            {
+                if (count(rifle) <= 0) continue;
+                if (best == null) best = rifle;
+                var a = ammoForGun(rifle);
+                if (a != null && count(a) > 0) { best = rifle; break; }
+            }
+            if (best == null) return null;
+            var ammoId = ammoForGun(best);
+            return new Loadout { GunId = best, AmmoId = ammoId, Magazines = ammoId == null ? 0 : Math.Min(c.RifleMagazines, count(ammoId)) };
+        }
+
+        /// <summary>The death backpack's contents: the inventory minus one of each free starter tool.</summary>
+        public static List<ItemStack> ForBackpack(IReadOnlyList<ItemStack> inventory, IReadOnlyList<string> starterToolIds)
+        {
+            var left = new List<string>(starterToolIds);
+            var result = new List<ItemStack>();
+            foreach (var s in inventory)
+            {
+                int amount = s.Amount;
+                if (left.Remove(s.ItemId)) amount -= 1;
+                if (amount > 0) result.Add(new ItemStack(s.ItemId, amount));
+            }
+            return result;
+        }
+    }
+
+    public class FoxholeSite
+    {
+        public bool OnVoxel;
+        public bool InForeignSafeZone;
+        public double NearestForeignGridDistance;
+        public bool GridBelow;
+    }
+
+    public static class FoxholeRules
+    {
+        public static string Check(FoxholeSite s, InfantryConfig c)
+        {
+            if (!s.OnVoxel) return "Can only dig in the ground.";
+            if (s.InForeignSafeZone) return "Can't dig inside someone else's safe zone.";
+            if (s.GridBelow) return "Can't dig under a grid.";
+            if (s.NearestForeignGridDistance < c.FoxholeForeignGridClearance)
+                return "Too close to someone else's grid (need " + c.FoxholeForeignGridClearance.ToString("0", CultureInfo.InvariantCulture) + " m).";
+            return null;
+        }
+    }
+}
