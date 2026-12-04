@@ -1,0 +1,44 @@
+# GwInfantry: hired NPC soldiers (Torch plugin)
+
+Players hire Warfare 3 combat NPCs with space credits and command them by chat. Server-side only, so Xbox and PC players use it the same way. Design: `DESIGN.md`. Plugin GUID `b9f43809-fe1d-4bcc-bdc4-f2946240c541`.
+
+## Install
+1. Qonzer File Manager: create `Plugins/GwInfantry/`, upload `manifest.xml` and `GwInfantry.dll`.
+2. Restart. `Instance/GwInfantry.json` (settings) is created; soldiers are saved in `Instance/GwInfantryState.json`.
+3. Soldier records are written when the world saves (autosave, `!save`, `!restart ... save`), so they always match the world after a crash.
+4. World setting **Max bots / bot limit** must allow at least `MaxPerServer` extra bots, or hiring will refund and say it couldn't place the soldier.
+
+## Settings (`Instance/GwInfantry.json`, or `!npc admin set`)
+| Key | Default | What |
+|---|---|---|
+| HirePrice | 100000 | SC to hire one |
+| UpkeepPerDay | 0 | SC per soldier per day; 0 = off. Unpaid: soldier goes home until `!npc deploy` |
+| MaxPerPlayer / MaxPerServer | 2 / 20 | limits |
+| RespawnSeconds | 30 | delay before respawn |
+| MedRoomRange | 300 | medical room must be this close to the owner |
+| RifleMagazines | 30 | magazines taken from cargo |
+| CargoRange | 50 | how far soldiers look for your cargo |
+| BackpackFetchRange | 150 | max distance to walk back for their death backpack |
+| WeldRange | 20 | weld radius around where you gave the order |
+| FoxholeRadius / FoxholeDepth | 1.5 / 2 | hole size (m) |
+| FoxholeForeignGridClearance | 30 | no digging this close to someone else's grid |
+| NeutralProvokedSeconds | 300 | how long a neutral who shot you stays a target |
+| FollowDistance / FollowLeash | 4 / 120 | follow gap; a soldier fighting farther than this from you breaks off |
+| RifleItemIds | [] | extra gun item ids, e.g. `"PhysicalGunObject/MyModRifle"` (most mod guns are found automatically) |
+| Enabled | true | master switch |
+
+Credits come from the normal in-game balance (the one shown in the terminal/ATM).
+
+## Player commands
+`!npc help`, `hire [name]`, `list`, `follow|hold|recall [name]`, `goto <paste GPS> [name]`, `attack [name]` (aim at the target), `board`, `exit`, `weld [name]`, `dig [name]`, `arm [name]`, `respawn [name]`, `deploy [name]`, `rename <old> <new>`, `dismiss <name>`. Leaving out the name orders all your soldiers.
+
+## Admin
+`!npc admin list` (also shows any feature switched off after a game update), `admin remove <steamid> <name>`, `admin removeall confirm`, `admin reload`, `admin set <price|upkeep|perplayer|perserver> <n>`.
+
+## How it works (for whoever maintains it)
+- Spawned with the public `IMyNPCSpawnerSessionComponent.SpawnBot` (CombatAstronaut, owner's faction tag).
+- Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
+- Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
+
+## Tested guns
+None yet. Add each modded gun here after testing.
