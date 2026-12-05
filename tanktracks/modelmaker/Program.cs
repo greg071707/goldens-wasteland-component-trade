@@ -145,11 +145,13 @@ namespace ModelMaker
             }
         }
 
+        static bool ExportShown;
         static void Export(string path, Dictionary<string, object> tags)
         {
             var m = typeof(MyModelExporter).GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance)
                 .First(x => x.Name == "ExportModelData");
             var ps = m.GetParameters();
+            if (!ExportShown) { ExportShown = true; Console.WriteLine("Exporter: " + m); }
             var argv = new object[ps.Length];
             argv[0] = path; argv[1] = tags;
             for (int i = 2; i < ps.Length; i++) argv[i] = ps[i].ParameterType == typeof(bool) ? (object)false : (ps[i].HasDefaultValue ? ps[i].DefaultValue : null);
@@ -163,6 +165,8 @@ namespace ModelMaker
             var back = new MyModelImporter();
             back.ImportData(path, null);
             var t = back.GetTagData();
+            if (!t.ContainsKey(MyImporterConstants.TAG_VERTICES))
+                throw new Exception("no Vertices on read-back; tags: " + string.Join(", ", t.Keys) + "; file " + new FileInfo(path).Length + " B");
             var v = (HalfVector4[])t[MyImporterConstants.TAG_VERTICES];
             var parts = (List<MyMeshPartInfo>)t[MyImporterConstants.TAG_MESH_PARTS];
             var bvh = t.ContainsKey(MyImporterConstants.TAG_MODEL_BVH) ? t[MyImporterConstants.TAG_MODEL_BVH] : null;
