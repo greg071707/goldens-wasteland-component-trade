@@ -1,91 +1,223 @@
-HavokWrapper.dll :: Havok.HkShapeBuffer
-VRage.Render.dll :: VRage.Game.ModAPI.IMyModelDummy
-VRage.Render.dll :: VRageRender.Import.MyModelDummy
-VRage.Render.dll :: VRageRender.Import.MyModelExporter
-    Void Dispose()
-    Void StartCacheWrite()
-    Void StopCacheWrite()
-    Int32 GetCachePosition()
-    Void FlushCache()
-    Int32 CalculateIndexSize(System.Collections.Generic.Dictionary`2[System.String,System.Int32])
-    Void WriteIndexDictionary(System.Collections.Generic.Dictionary`2[System.String,System.Int32])
-    Void WriteTag(System.String)
-    Void WriteVector(VRageMath.Vector2)
-    Void WriteVector(VRageMath.Vector3)
-    Void WriteVector(VRageMath.Vector4)
-    Void WriteMatrix(VRageMath.Matrix)
-    Void WriteVector(VRageMath.Vector2I)
-    Void WriteVector(VRageMath.Vector3I)
-    Void WriteVector(VRageMath.Vector4I)
-    Void WriteVector(VRageMath.PackedVector.HalfVector4)
-    Void WriteVector(VRageMath.PackedVector.HalfVector2)
-    Void WriteByte4(VRageMath.PackedVector.Byte4)
-    Boolean ExportDataPackedAsHV4(System.String, VRageMath.Vector3[])
-    Boolean ExportData(System.String, VRageMath.PackedVector.HalfVector4[])
-    Boolean ExportData(System.String, VRageMath.PackedVector.Byte4[])
-    Boolean ExportDataPackedAsB4(System.String, VRageMath.Vector3[])
-    Boolean ExportDataPackedAsHV2(System.String, VRageMath.Vector2[])
-    Boolean ExportData(System.String, VRageMath.PackedVector.HalfVector2[])
-    Boolean ExportData(System.String, VRageMath.Vector3[])
-    Boolean ExportData(System.String, VRageMath.Vector3I[])
-    Boolean ExportData(System.String, VRageMath.Vector4I[])
-    Boolean ExportData(System.String, VRageMath.Matrix[])
-    Boolean ExportData(System.String, VRageMath.Vector2[])
-    Boolean ExportData(System.String, VRageMath.Vector4[])
-    Boolean ExportData(System.String, System.String)
-    Boolean ExportData(System.String, System.String[])
-    Boolean ExportData(System.String, Int32[])
-    Boolean ExportData(System.String, Byte[])
-    Boolean ExportData(System.String, VRageRender.Import.MyModelInfo)
-    Boolean ExportData(System.String, VRageMath.BoundingBox)
-    Boolean ExportData(System.String, VRageMath.BoundingSphere)
-    Boolean ExportData(System.String, System.Collections.Generic.Dictionary`2[System.String,VRageMath.Matrix])
-    Boolean ExportData(System.String, System.Collections.Generic.List`1[VRageRender.Import.MyMeshPartInfo])
-    Boolean ExportData(System.String, System.Collections.Generic.List`1[VRageRender.Import.MyMeshSectionInfo])
-    Boolean ExportData(System.String, System.Collections.Generic.Dictionary`2[System.String,VRageRender.Import.MyModelDummy])
-    Boolean ExportFloat(System.String, Single)
-    Boolean ExportBool(System.String, Boolean)
-    Void Write(VRageRender.Animations.MyAnimationClip)
-    Void WriteQuaternion(VRageMath.Quaternion)
-    Boolean ExportData(System.String, VRageRender.Animations.ModelAnimations)
-    Boolean ExportData(System.String, VRageRender.Import.MyModelBone[])
-    Boolean ExportData(System.String, VRageRender.Import.MyLODDescriptor[])
-    Void ExportData(System.String, Hash)
-    Void ExportModelData(System.String, System.Collections.Generic.Dictionary`2[System.String,System.Object], Boolean)
-VRage.Render.dll :: VRageRender.Import.MyModelExporter+<>c
-    Boolean <ExportModelData>b__54_0(System.String)
-VRage.Render.dll :: VRageRender.Import.MyModelImporter
-VRage.Render.dll :: VRageRender.Import.MyModelImporter+ITagReader
-VRage.Render.dll :: VRageRender.Import.MyModelImporter+TagReader`1
-VRage.Render.dll :: VRageRender.Import.MyModelImporter+TagReader`1+<>c__DisplayClass1_0
-VRage.Render.dll :: VRageRender.Import.MyModelImporter+ReductionInfo
-VRage.Render.dll :: VRageRender.Import.MyModelImporter+<>c__DisplayClass35_0
-VRage.Render.dll :: VRageRender.Import.MyModelImporter+<>c__DisplayClass46_0
-VRage.Render.dll :: VRageRender.Import.MyModelImporter+<>c
-DLL Havok.dll
-DLL HavokWrapper.dll
-DLL VRage.Ansel.dll
-DLL VRage.Audio.dll
-DLL VRage.Dedicated.dll
-DLL VRage.dll
-DLL VRage.EOS.dll
-DLL VRage.EOS.XmlSerializers.dll
-DLL VRage.Game.dll
-DLL VRage.Game.XmlSerializers.dll
-DLL VRage.Input.dll
-DLL VRage.Library.dll
-DLL VRage.Math.dll
-DLL VRage.Math.XmlSerializers.dll
-DLL VRage.Mod.Io.dll
-DLL VRage.Native.dll
-DLL VRage.NativeAftermath.dll
-DLL VRage.NativeWrapper.dll
-DLL VRage.Network.dll
-DLL VRage.Platform.Windows.dll
-DLL VRage.RemoteClient.Core.dll
-DLL VRage.Render.dll
-DLL VRage.Render11.dll
-DLL VRage.Scripting.dll
-DLL VRage.Steam.dll
-DLL VRage.UserInterface.dll
-DLL VRage.XmlSerializers.dll
+### VRage.Render :: VRageRender.Import.MyModelImporter
+  ctor Void .ctor()
+  ctor Void .cctor()
+  field Dictionary`2 m_retTagData
+  field Int32 m_version
+  field Dictionary`2 TagReaders
+  field String m_debugAssetName
+  field ConcurrentDictionary`2 CustomDataCache
+  field IReadOnlyDictionary`2 EmptyCustomData
+  field Boolean USE_LINEAR_KEYFRAME_REDUCTION
+  field Boolean LINEAR_KEYFRAME_REDUCTION_STATS
+  field Dictionary`2 ReductionStats
+  field ConcurrentDictionary`2 BoneNames
+  field Single TinyLength = 1E-08
+  field Single TinyCosAngle = 0.9999999
+  prop Int32 DataVersion
+  method System.Collections.Generic.Dictionary`2[System.String,System.Object] GetTagData()
+  method VRageMath.Vector3 ReadVector3(System.IO.BinaryReader)
+  method VRageMath.PackedVector.HalfVector4 ReadHalfVector4(System.IO.BinaryReader)
+  method VRageMath.PackedVector.HalfVector2 ReadHalfVector2(System.IO.BinaryReader)
+  method VRageMath.PackedVector.Byte4 ReadByte4(System.IO.BinaryReader)
+  method VRageMath.Vector3 ImportVector3(System.IO.BinaryReader)
+  method VRageMath.Vector4 ImportVector4(System.IO.BinaryReader)
+  method VRageMath.Quaternion ImportQuaternion(System.IO.BinaryReader)
+  method VRageMath.Vector4I ImportVector4Int(System.IO.BinaryReader)
+  method VRageMath.Vector3I ImportVector3Int(System.IO.BinaryReader)
+  method VRageMath.Vector2 ImportVector2(System.IO.BinaryReader)
+  method VRageMath.PackedVector.HalfVector4[] ReadArrayOfHalfVector4(System.IO.BinaryReader)
+  method VRageMath.PackedVector.Byte4[] ReadArrayOfByte4(System.IO.BinaryReader)
+  method VRageMath.PackedVector.HalfVector2[] ReadArrayOfHalfVector2(System.IO.BinaryReader)
+  method VRageMath.Vector3[] ReadArrayOfVector3(System.IO.BinaryReader)
+  method VRageMath.Vector4[] ReadArrayOfVector4(System.IO.BinaryReader)
+  method VRageMath.Vector4I[] ReadArrayOfVector4Int(System.IO.BinaryReader)
+  method VRageMath.Vector3I[] ReadArrayOfVector3Int(System.IO.BinaryReader)
+  method VRageMath.Vector2[] ReadArrayOfVector2(System.IO.BinaryReader)
+  method System.String[] ReadArrayOfString(System.IO.BinaryReader)
+  method VRageMath.BoundingBox ReadBoundingBox(System.IO.BinaryReader)
+  method VRageMath.BoundingSphere ReadBoundingSphere(System.IO.BinaryReader)
+  method VRageMath.Matrix ReadMatrix(System.IO.BinaryReader)
+  method System.Collections.Generic.List`1[VRageRender.Import.MyMeshPartInfo] ReadMeshParts(System.IO.BinaryReader, Int32)
+  method System.Collections.Generic.List`1[VRageRender.Import.MyMeshSectionInfo] ReadMeshSections(System.IO.BinaryReader, Int32)
+  method System.Collections.Generic.Dictionary`2[System.String,VRageRender.Import.MyModelDummy] ReadDummies(System.IO.BinaryReader)
+  method Int32[] ReadArrayOfInt(System.IO.BinaryReader)
+  method Byte[] ReadArrayOfBytes(System.IO.BinaryReader)
+  method Hash ReadHash(System.IO.BinaryReader)
+  method VRageRender.Animations.MyAnimationClip ReadClip(System.IO.BinaryReader)
+  method Void PercentageKeyframeReduction(System.Collections.Generic.LinkedList`1[VRageRender.Animations.MyAnimationClip+Keyframe], Single)
+  method Void LinearKeyframeReduction(System.Collections.Generic.LinkedList`1[VRageRender.Animations.MyAnimationClip+Keyframe], Single, Single)
+  method Void CalculateKeyframeDeltas(Keyframe[])
+  method VRageRender.Animations.ModelAnimations ReadAnimations(System.IO.BinaryReader)
+  method VRageRender.Import.MyModelBone[] ReadBones(System.IO.BinaryReader)
+  method VRageRender.Import.MyLODDescriptor[] ReadLODs(System.IO.BinaryReader, Int32)
+  method Void ImportData(System.String, System.String[])
+  method Void Clear()
+  method Void LoadTagData(System.IO.BinaryReader, System.String[])
+  method System.Collections.Generic.Dictionary`2[System.String,System.Int32] ReadIndexDictionary(System.IO.BinaryReader)
+  method Void LoadOldVersion(System.IO.BinaryReader)
+  method System.String <ReadDummies>g__ReadString|35_0(<>c__DisplayClass35_0 ByRef)
+  method System.String <ReadClip>g__ReadString|46_0(<>c__DisplayClass46_0 ByRef)
+### VRage.Render :: VRageRender.Import.MyMeshPartInfo
+  ctor Void .ctor()
+  field Int32 m_MaterialHash
+  field MyMaterialDescriptor m_MaterialDesc
+  field List`1 m_indices
+  field MyMeshDrawTechnique Technique
+  method System.String GetMaterialName()
+  method Boolean Export(System.IO.BinaryWriter)
+  method Boolean Import(System.IO.BinaryReader, Int32)
+### VRage.Render :: VRageRender.Import.MyMaterialDescriptor
+  ctor Void .ctor(System.String)
+  ctor Void .ctor()
+  field String <MaterialName>k__BackingField
+  field Dictionary`2 Textures
+  field Dictionary`2 UserData
+  field String <Technique>k__BackingField
+  field String <GlassCW>k__BackingField
+  field String <GlassCCW>k__BackingField
+  field Boolean <GlassSmoothNormals>k__BackingField
+  prop String MaterialName
+  prop String Technique
+  prop MyMeshDrawTechnique TechniqueEnum
+  prop String GlassCW
+  prop String GlassCCW
+  prop Boolean GlassSmoothNormals
+  prop MyFacingEnum Facing
+  prop Vector2 WindScaleAndFreq
+  method Boolean Write(System.IO.BinaryWriter)
+  method Boolean Read(System.IO.BinaryReader, Int32)
+### VRage.Render :: VRageRender.Import.MyModelInfo
+  ctor Void .ctor(Int32, Int32, VRageMath.Vector3)
+  field Int32 TrianglesCount
+  field Int32 VerticesCount
+  field Vector3 BoundingBoxSize
+### VRage.Render :: VRageRender.Import.MyMeshSectionInfo
+  ctor Void .ctor()
+  field String <Name>k__BackingField
+  field List`1 <Meshes>k__BackingField
+  prop String Name
+  prop List`1 Meshes
+  method Boolean Export(System.IO.BinaryWriter)
+  method Boolean Import(System.IO.BinaryReader, Int32)
+### VRage.Render :: VRageRender.Import.MyImporterConstants
+  field String TAG_DEBUG = Debug
+  field String TAG_VERTICES = Vertices
+  field String TAG_NORMALS = Normals
+  field String TAG_INDICES = Indices
+  field String TAG_TEXCOORDS0 = TexCoords0
+  field String TAG_BINORMALS = Binormals
+  field String TAG_TANGENTS = Tangents
+  field String TAG_TEXCOORDS1 = TexCoords1
+  field String TAG_USE_CHANNEL_TEXTURES = UseChannelTextures
+  field String TAG_BOUNDING_BOX = BoundingBox
+  field String TAG_BOUNDING_SPHERE = BoundingSphere
+  field String TAG_RESCALE_FACTOR = RescaleFactor
+  field String TAG_SWAP_WINDING_ORDER = SwapWindingOrder
+  field String TAG_DUMMIES = Dummies
+  field String TAG_MESH_PARTS = MeshParts
+  field String TAG_MESH_SECTIONS = Sections
+  field String TAG_MODEL_BVH = ModelBvh
+  field String TAG_MODEL_INFO = ModelInfo
+  field String TAG_BLENDINDICES = BlendIndices
+  field String TAG_BLENDWEIGHTS = BlendWeights
+  field String TAG_ANIMATIONS = Animations
+  field String TAG_BONES = Bones
+  field String TAG_BONE_MAPPING = BoneMapping
+  field String TAG_HAVOK_COLLISION_GEOMETRY = HavokCollisionGeometry
+  field String TAG_PATTERN_SCALE = PatternScale
+  field String TAG_LODS = LODs
+  field String TAG_HAVOK_DESTRUCTION_GEOMETRY = HavokDestructionGeometry
+  field String TAG_HAVOK_DESTRUCTION = HavokDestruction
+  field String TAG_FBXHASHSTRING = FBXHash
+  field String TAG_HKTHASHSTRING = HKTHash
+  field String TAG_XMLHASHSTRING = XMLHash
+  field String TAG_GEOMETRY_DATA_ASSET = GeometryDataAsset
+  field String TAG_IS_SKINNED = IsSkinned
+### VRage.Render :: VRageRender.Import.MyModelExporter
+  ctor Void .ctor(System.String)
+  ctor Void .ctor()
+  field BinaryWriter m_writer
+  field BinaryWriter m_originalWriter
+  field MemoryStream m_cacheStream
+  method Void Dispose()
+  method Void StartCacheWrite()
+  method Void StopCacheWrite()
+  method Int32 GetCachePosition()
+  method Void FlushCache()
+  method Int32 CalculateIndexSize(System.Collections.Generic.Dictionary`2[System.String,System.Int32])
+  method Void WriteIndexDictionary(System.Collections.Generic.Dictionary`2[System.String,System.Int32])
+  method Void WriteTag(System.String)
+  method Void WriteVector(VRageMath.Vector2)
+  method Void WriteVector(VRageMath.Vector3)
+  method Void WriteVector(VRageMath.Vector4)
+  method Void WriteMatrix(VRageMath.Matrix)
+  method Void WriteVector(VRageMath.Vector2I)
+  method Void WriteVector(VRageMath.Vector3I)
+  method Void WriteVector(VRageMath.Vector4I)
+  method Void WriteVector(VRageMath.PackedVector.HalfVector4)
+  method Void WriteVector(VRageMath.PackedVector.HalfVector2)
+  method Void WriteByte4(VRageMath.PackedVector.Byte4)
+  method Boolean ExportDataPackedAsHV4(System.String, VRageMath.Vector3[])
+  method Boolean ExportData(System.String, VRageMath.PackedVector.HalfVector4[])
+  method Boolean ExportData(System.String, VRageMath.PackedVector.Byte4[])
+  method Boolean ExportDataPackedAsB4(System.String, VRageMath.Vector3[])
+  method Boolean ExportDataPackedAsHV2(System.String, VRageMath.Vector2[])
+  method Boolean ExportData(System.String, VRageMath.PackedVector.HalfVector2[])
+  method Boolean ExportData(System.String, VRageMath.Vector3[])
+  method Boolean ExportData(System.String, VRageMath.Vector3I[])
+  method Boolean ExportData(System.String, VRageMath.Vector4I[])
+  method Boolean ExportData(System.String, VRageMath.Matrix[])
+  method Boolean ExportData(System.String, VRageMath.Vector2[])
+  method Boolean ExportData(System.String, VRageMath.Vector4[])
+  method Boolean ExportData(System.String, System.String)
+  method Boolean ExportData(System.String, System.String[])
+  method Boolean ExportData(System.String, Int32[])
+  method Boolean ExportData(System.String, Byte[])
+  method Boolean ExportData(System.String, VRageRender.Import.MyModelInfo)
+  method Boolean ExportData(System.String, VRageMath.BoundingBox)
+  method Boolean ExportData(System.String, VRageMath.BoundingSphere)
+  method Boolean ExportData(System.String, System.Collections.Generic.Dictionary`2[System.String,VRageMath.Matrix])
+  method Boolean ExportData(System.String, System.Collections.Generic.List`1[VRageRender.Import.MyMeshPartInfo])
+  method Boolean ExportData(System.String, System.Collections.Generic.List`1[VRageRender.Import.MyMeshSectionInfo])
+  method Boolean ExportData(System.String, System.Collections.Generic.Dictionary`2[System.String,VRageRender.Import.MyModelDummy])
+  method Boolean ExportFloat(System.String, Single)
+  method Boolean ExportBool(System.String, Boolean)
+  method Void Write(VRageRender.Animations.MyAnimationClip)
+  method Void WriteQuaternion(VRageMath.Quaternion)
+  method Boolean ExportData(System.String, VRageRender.Animations.ModelAnimations)
+  method Boolean ExportData(System.String, VRageRender.Import.MyModelBone[])
+  method Boolean ExportData(System.String, VRageRender.Import.MyLODDescriptor[])
+  method Void ExportData(System.String, Hash)
+  method Void ExportModelData(System.String, System.Collections.Generic.Dictionary`2[System.String,System.Object], Boolean)
+### VRage.Render :: VRageRender.Import.MyModelDummy
+  ctor Void .ctor()
+  field String Name
+  field IReadOnlyDictionary`2 CustomData
+  field Matrix Matrix
+  field String SUBBLOCK_PREFIX = subblock_
+  field String SUBPART_PREFIX = subpart_
+  field String ATTRIBUTE_FILE = file
+  field String ATTRIBUTE_HIGHLIGHT = highlight
+  field String ATTRIBUTE_HIGHLIGHT_TYPE = highlighttype
+  field String ATTRIBUTE_HIGHLIGHT_SEPARATOR = ;
+  prop String VRage.Game.ModAPI.IMyModelDummy.Name
+  prop Matrix VRage.Game.ModAPI.IMyModelDummy.Matrix
+  prop IReadOnlyDictionary`2 VRage.Game.ModAPI.IMyModelDummy.CustomData
+### VRage.Library :: BulletXNA.BulletCollision.GImpactQuantizedBvh
+  ctor Void .ctor()
+  ctor Void .ctor(BulletXNA.BulletCollision.IPrimitiveManagerBase)
+  field QuantizedBvhTree m_box_tree
+  field IPrimitiveManagerBase m_primitive_manager
+  field Int32 m_size
+  prop Int32 Size
+  method Byte[] Save()
+  method Void Load(Byte[])
+  method Void BuildSet()
+  method Boolean BoxQuery(BulletXNA.BulletCollision.AABB ByRef, BulletXNA.BulletCollision.ProcessHandler)
+  method Boolean RayQueryClosest(BulletXNA.LinearMath.IndexedVector3 ByRef, BulletXNA.LinearMath.IndexedVector3 ByRef, BulletXNA.BulletCollision.ProcessCollisionHandler)
+  method Boolean RayQuery(BulletXNA.LinearMath.IndexedVector3 ByRef, BulletXNA.LinearMath.IndexedVector3 ByRef, BulletXNA.BulletCollision.ProcessCollisionHandler)
+  method Int32 GetNodeCount()
+  method Boolean IsLeafNode(Int32)
+  method BulletXNA.BulletCollision.BT_QUANTIZED_BVH_NODE GetNode(Int32)
+  method Void GetNodeBound(Int32, BulletXNA.BulletCollision.AABB ByRef)
+  method Int32 GetEscapeNodeIndex(Int32)
