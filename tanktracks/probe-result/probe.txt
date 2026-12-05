@@ -1,0 +1,91 @@
+HavokWrapper.dll :: Havok.HkShapeBuffer
+VRage.Render.dll :: VRage.Game.ModAPI.IMyModelDummy
+VRage.Render.dll :: VRageRender.Import.MyModelDummy
+VRage.Render.dll :: VRageRender.Import.MyModelExporter
+    Void Dispose()
+    Void StartCacheWrite()
+    Void StopCacheWrite()
+    Int32 GetCachePosition()
+    Void FlushCache()
+    Int32 CalculateIndexSize(System.Collections.Generic.Dictionary`2[System.String,System.Int32])
+    Void WriteIndexDictionary(System.Collections.Generic.Dictionary`2[System.String,System.Int32])
+    Void WriteTag(System.String)
+    Void WriteVector(VRageMath.Vector2)
+    Void WriteVector(VRageMath.Vector3)
+    Void WriteVector(VRageMath.Vector4)
+    Void WriteMatrix(VRageMath.Matrix)
+    Void WriteVector(VRageMath.Vector2I)
+    Void WriteVector(VRageMath.Vector3I)
+    Void WriteVector(VRageMath.Vector4I)
+    Void WriteVector(VRageMath.PackedVector.HalfVector4)
+    Void WriteVector(VRageMath.PackedVector.HalfVector2)
+    Void WriteByte4(VRageMath.PackedVector.Byte4)
+    Boolean ExportDataPackedAsHV4(System.String, VRageMath.Vector3[])
+    Boolean ExportData(System.String, VRageMath.PackedVector.HalfVector4[])
+    Boolean ExportData(System.String, VRageMath.PackedVector.Byte4[])
+    Boolean ExportDataPackedAsB4(System.String, VRageMath.Vector3[])
+    Boolean ExportDataPackedAsHV2(System.String, VRageMath.Vector2[])
+    Boolean ExportData(System.String, VRageMath.PackedVector.HalfVector2[])
+    Boolean ExportData(System.String, VRageMath.Vector3[])
+    Boolean ExportData(System.String, VRageMath.Vector3I[])
+    Boolean ExportData(System.String, VRageMath.Vector4I[])
+    Boolean ExportData(System.String, VRageMath.Matrix[])
+    Boolean ExportData(System.String, VRageMath.Vector2[])
+    Boolean ExportData(System.String, VRageMath.Vector4[])
+    Boolean ExportData(System.String, System.String)
+    Boolean ExportData(System.String, System.String[])
+    Boolean ExportData(System.String, Int32[])
+    Boolean ExportData(System.String, Byte[])
+    Boolean ExportData(System.String, VRageRender.Import.MyModelInfo)
+    Boolean ExportData(System.String, VRageMath.BoundingBox)
+    Boolean ExportData(System.String, VRageMath.BoundingSphere)
+    Boolean ExportData(System.String, System.Collections.Generic.Dictionary`2[System.String,VRageMath.Matrix])
+    Boolean ExportData(System.String, System.Collections.Generic.List`1[VRageRender.Import.MyMeshPartInfo])
+    Boolean ExportData(System.String, System.Collections.Generic.List`1[VRageRender.Import.MyMeshSectionInfo])
+    Boolean ExportData(System.String, System.Collections.Generic.Dictionary`2[System.String,VRageRender.Import.MyModelDummy])
+    Boolean ExportFloat(System.String, Single)
+    Boolean ExportBool(System.String, Boolean)
+    Void Write(VRageRender.Animations.MyAnimationClip)
+    Void WriteQuaternion(VRageMath.Quaternion)
+    Boolean ExportData(System.String, VRageRender.Animations.ModelAnimations)
+    Boolean ExportData(System.String, VRageRender.Import.MyModelBone[])
+    Boolean ExportData(System.String, VRageRender.Import.MyLODDescriptor[])
+    Void ExportData(System.String, Hash)
+    Void ExportModelData(System.String, System.Collections.Generic.Dictionary`2[System.String,System.Object], Boolean)
+VRage.Render.dll :: VRageRender.Import.MyModelExporter+<>c
+    Boolean <ExportModelData>b__54_0(System.String)
+VRage.Render.dll :: VRageRender.Import.MyModelImporter
+VRage.Render.dll :: VRageRender.Import.MyModelImporter+ITagReader
+VRage.Render.dll :: VRageRender.Import.MyModelImporter+TagReader`1
+VRage.Render.dll :: VRageRender.Import.MyModelImporter+TagReader`1+<>c__DisplayClass1_0
+VRage.Render.dll :: VRageRender.Import.MyModelImporter+ReductionInfo
+VRage.Render.dll :: VRageRender.Import.MyModelImporter+<>c__DisplayClass35_0
+VRage.Render.dll :: VRageRender.Import.MyModelImporter+<>c__DisplayClass46_0
+VRage.Render.dll :: VRageRender.Import.MyModelImporter+<>c
+DLL Havok.dll
+DLL HavokWrapper.dll
+DLL VRage.Ansel.dll
+DLL VRage.Audio.dll
+DLL VRage.Dedicated.dll
+DLL VRage.dll
+DLL VRage.EOS.dll
+DLL VRage.EOS.XmlSerializers.dll
+DLL VRage.Game.dll
+DLL VRage.Game.XmlSerializers.dll
+DLL VRage.Input.dll
+DLL VRage.Library.dll
+DLL VRage.Math.dll
+DLL VRage.Math.XmlSerializers.dll
+DLL VRage.Mod.Io.dll
+DLL VRage.Native.dll
+DLL VRage.NativeAftermath.dll
+DLL VRage.NativeWrapper.dll
+DLL VRage.Network.dll
+DLL VRage.Platform.Windows.dll
+DLL VRage.RemoteClient.Core.dll
+DLL VRage.Render.dll
+DLL VRage.Render11.dll
+DLL VRage.Scripting.dll
+DLL VRage.Steam.dll
+DLL VRage.UserInterface.dll
+DLL VRage.XmlSerializers.dll
