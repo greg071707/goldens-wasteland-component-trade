@@ -1,0 +1,55 @@
+name: GwInfantry research (temporary)
+
+on:
+  push:
+    branches: [gwinfantry]
+    paths:
+      - 'gwinfantry/research/**'
+      - '.github/workflows/gwinfantry-research.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  dump:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download Space Engineers Dedicated Server
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path (Join-Path $dir 'DedicatedServer64/Sandbox.Game.dll')) { break }
+          }
+          exit 0
+      - name: Decompile AI code
+        run: |
+          dotnet tool install -g ilspycmd --version 8.2.0.7535
+          $env:DOTNET_ROLL_FORWARD = 'Major'
+          $bin = 'se_ds/DedicatedServer64'
+          New-Item -ItemType Directory -Force dec | Out-Null
+          ilspycmd -p -o dec/sg -r $bin "$bin/Sandbox.Game.dll" | Out-Null
+          ilspycmd -p -o dec/seg -r $bin "$bin/SpaceEngineers.Game.dll" | Out-Null
+          Get-ChildItem dec -Recurse -Filter *.cs | Where-Object { $_.Name -match 'Combat|Leash|Guard|BotNavigation|AgentBot|NPCSpawner|HumanoidBot' } | ForEach-Object { $_.FullName.Substring($PWD.Path.Length) }
+      - name: Skins and armor research
+        run: |
+          $c = 'se_ds/Content/Data'
+          Get-ChildItem $c -Recurse -Include *.sbc | Select-String -Pattern 'Scavenger' | Select-Object -First 60 | ForEach-Object { "$($_.Path.Substring($PWD.Path.Length)):$($_.LineNumber): $($_.Line.Trim())" }
+          Write-Host "===== code mentioning Scavenger / armor skins"
+          Get-ChildItem dec -Recurse -Filter *.cs | Select-String -Pattern 'Scavenger|ArmorSkin|CharacterArmor|SetArmor|ChangeArmor' | Select-Object -First 80 | ForEach-Object { "$($_.Path.Substring($PWD.Path.Length)):$($_.LineNumber): $($_.Line.Trim())" }
+          Write-Host "===== MyAssetModifierComponent + session component"
+          $files = Get-ChildItem dec -Recurse -Filter *.cs | Where-Object { $_.Name -match '^(MyAssetModifierComponent|MySessionComponentAssetModifiers)\.cs$' }
+          foreach ($f in $files) { Write-Host "===== $($f.FullName.Substring($PWD.Path.Length))"; Get-Content $f.FullName }
+          Write-Host "===== MyCharacter model/skin members"
+          $mc = Get-ChildItem dec -Recurse -Filter MyCharacter.cs | Select-Object -First 1
+          Select-String -Path $mc.FullName -Pattern 'public .*(Model|Skin|Armor|Color|Asset)' | ForEach-Object { "$($_.LineNumber): $($_.Line.Trim())" }
+          Write-Host "===== Foxhole: voxel op validation"
+          Get-ChildItem dec -Recurse -Filter *.cs | Select-String -Pattern 'GetVoxelHandAvailable|VoxelOperationCapsule_Implementation\(' | ForEach-Object { "$($_.Path.Substring($PWD.Path.Length)):$($_.LineNumber): $($_.Line.Trim())" }
