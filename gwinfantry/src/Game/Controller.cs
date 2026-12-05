@@ -182,6 +182,7 @@ namespace GwInfantry.Game
                     {
                         case NpcState.Active: TickActive(rec, isOn ? owner : null, now); break;
                         case NpcState.Dead: TickDead(rec, owner, isOn, seconds); break;
+                        case NpcState.InCryo: TickInCryo(rec, isOn ? owner : null); break;
                     }
                 }
                 catch (Exception e) { Log.Error(e, "GwInfantry: tick failed for " + rec.Name); }
@@ -205,11 +206,68 @@ namespace GwInfantry.Game
             var ownerCh = owner.Character as MyCharacter;
             if (ownerCh == null || ownerCh.IsDead) { Internals.Stop(ch); return; }
 
+            // A soldier on duty never belongs in a cryo pod; and its bot must be driving its body, or it just stands there.
+            if (ch.Parent is Sandbox.Game.Entities.Blocks.MyCryoChamber) Internals.LeaveSeat(ch, SerialOf(ch));
+            Internals.EnsureControl(ch, SerialOf(ch));
             Internals.UseInfantryTree(ch);
             RememberSerial(ch);
             SyncFaction(rec, ch);
             AutoArm(rec, ch, now);
             Drive(rec, ch, ownerCh, now);
+        }
+
+        /// <summary>Soldiers in cryo wake up by themselves once their owner is back in the game with a living body.</summary>
+        void TickInCryo(NpcRecord rec, IMyPlayer owner)
+        {
+            var ownerCh = owner == null ? null : owner.Character as MyCharacter;
+            if (ownerCh == null || ownerCh.IsDead) return;
+            if (WakeFromCryo(rec)) World.Tell(rec.OwnerIdentityId, rec.Name, "Out of cryo, coming to you.");
+            else World.Tell(rec.OwnerIdentityId, rec.Name, "I couldn't get out of cryo. Type !npc deploy near a medical room.");
+            m_p.Save();
+        }
+
+        MyPlayer.PlayerId? SerialOf(MyCharacter ch)
+        {
+            MyPlayer.PlayerId id;
+            return ch != null && m_serials.TryGetValue(ch.EntityId, out id) ? id : Internals.BotId(ch);
+        }
+
+        /// <summary>
+        /// Takes a soldier out of its cryo pod and puts it back to work (following its owner). If the game won't let the
+        /// body out, the soldier gets a fresh body standing next to the pod, with its gear. False: it is Stored now.
+        /// </summary>
+        bool WakeFromCryo(NpcRecord rec)
+        {
+            var ch = World.Character(rec.CharacterEntityId);
+            rec.CryoBlockEntityId = 0;
+            if (ch == null || ch.Closed || ch.IsDead)
+            {
+                rec.State = NpcState.Stored;
+                rec.CharacterEntityId = 0;
+                return false;
+            }
+            rec.State = NpcState.Active;
+            rec.Order = new Order { Kind = OrderKind.Follow };
+            m_lastDest.Remove(rec.Id);
+            var pod = ch.Parent as VRage.Game.Entity.MyEntity;
+            var podMatrix = pod != null ? pod.WorldMatrix : ch.WorldMatrix;
+            if (Internals.LeaveSeat(ch, SerialOf(ch)))
+            {
+                Internals.Forget(ch.EntityId);
+                Attach(rec, ch);
+                return true;
+            }
+            Log.Warn("GwInfantry: " + rec.Name + " is stuck in its cryo pod; giving it a new body next to the pod.");
+            Despawn(rec, keepGear: true);
+            podMatrix.Translation += podMatrix.Forward * 1.5;
+            if (Spawn(rec, podMatrix, rec.StoredItems) != 0)
+            {
+                rec.StoredItems = new List<ItemStack>();
+                rec.Order = new Order { Kind = OrderKind.Follow };
+                return true;
+            }
+            rec.State = NpcState.Stored;
+            return false;
         }
 
         void TickDead(NpcRecord rec, IMyPlayer owner, bool ownerOnline, double seconds)
@@ -607,7 +665,7 @@ namespace GwInfantry.Game
         {
             int waiting = Reg.ForOwner(owner.SteamUserId).Count(r => r.State == NpcState.InCryo || r.State == NpcState.Stored || r.State == NpcState.AwaitingRespawnCommand);
             if (waiting > 0)
-                World.Tell(owner.IdentityId, "Soldiers", "You have " + waiting + " soldier(s) waiting. Type !npc deploy near a medical room.");
+                World.Tell(owner.IdentityId, "Soldiers", "You have " + waiting + " soldier(s) waiting. Soldiers in cryo wake up by themselves; for the rest type !npc deploy near a medical room.");
             foreach (var r in Reg.ForOwner(owner.SteamUserId)) r.OwnerIdentityId = owner.IdentityId;
         }
 
@@ -621,18 +679,7 @@ namespace GwInfantry.Game
                 if (onlyName != null && !string.Equals(rec.Name, onlyName, StringComparison.OrdinalIgnoreCase)) continue;
                 if (rec.State == NpcState.InCryo)
                 {
-                    var ch = World.Character(rec.CharacterEntityId);
-                    if (ch == null) { rec.State = NpcState.Stored; }
-                    else
-                    {
-                        Internals.Unseat(ch);
-                        rec.State = NpcState.Active;
-                        rec.CryoBlockEntityId = 0;
-                        rec.Order = new Order { Kind = OrderKind.Follow };
-                        Attach(rec, ch);
-                        lines.Add(rec.Name + ": out of cryo, coming to you.");
-                        continue;
-                    }
+                    if (WakeFromCryo(rec)) { lines.Add(rec.Name + ": out of cryo, coming to you."); continue; }
                 }
                 if (rec.State == NpcState.Stored || rec.State == NpcState.AwaitingRespawnCommand || rec.State == NpcState.Dead)
                 {

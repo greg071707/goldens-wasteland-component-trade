@@ -178,7 +178,9 @@ namespace GwInfantry.Game
                 var trees = MyAIComponent.Static.BehaviorTrees;
                 // Checked every tick, not just once: the game can put a newly added bot back on its default tree
                 // after we switched it, and the soldier then idles, wanders and chats like a station NPC.
-                if (trees.GetBehaviorName(bot) == TreeName) { s_assigned.Add(c.EntityId); return true; }
+                // The name alone is not enough: a soldier that was in cryo (Suspend) still carries our tree's name but has
+                // no tree memory, and the game skips it, so it would stand there for good. Re-assign in that case.
+                if (trees.GetBehaviorName(bot) == TreeName && bot.BotMemory.CurrentTreeBotMemory != null) { s_assigned.Add(c.EntityId); return true; }
                 bool again = s_assigned.Remove(c.EntityId);
                 trees.RemoveBot(bot);
                 bot.BotMemory.UnassignCurrentBehaviorTree();
@@ -418,6 +420,41 @@ namespace GwInfantry.Game
             {
                 var seat = c.Parent as MyCockpit;
                 if (seat != null) seat.RemovePilot();
+            });
+        }
+
+        /// <summary>
+        /// Gets the soldier out of its seat or cryo pod and hands its body back to its bot. True when it is standing in
+        /// the world again. A seated bot controls the seat, not its body; if the seat lost that link (e.g. after a
+        /// restart) the game does not give control back, and the bot would stay switched off.
+        /// </summary>
+        public static bool LeaveSeat(MyCharacter c, MyPlayer.PlayerId? id)
+        {
+            if (c == null) return false;
+            return Guard("leave seat", () =>
+            {
+                var seat = c.Parent as MyCockpit;
+                if (seat != null) seat.RemovePilot();
+                if (c.Parent != null || !c.InScene) return false;
+                if (c.Physics != null && !c.Physics.Enabled) c.Physics.Enabled = true;
+                EnsureControl(c, id);
+                return true;
+            }, false);
+        }
+
+        static readonly HashSet<long> s_retook = new HashSet<long>();
+
+        /// <summary>Makes the soldier's bot control its body (not a seat it already left, and not nothing).</summary>
+        public static void EnsureControl(MyCharacter c, MyPlayer.PlayerId? id)
+        {
+            if (c == null || !id.HasValue || c.Parent is MyCockpit) return;
+            Guard("give bot its body", () =>
+            {
+                var player = MySession.Static.Players.GetPlayerById(id.Value);
+                if (player == null || player.Controller == null) return;
+                if (ReferenceEquals(player.Controller.ControlledEntity, c)) return;
+                player.Controller.TakeControl(c);
+                if (s_retook.Add(c.EntityId)) Log.Info("GwInfantry: gave " + c.DisplayName + " control of its body again.");
             });
         }
     }

@@ -42,6 +42,16 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
 
+## Changes in 1.3.1
+
+- Fixed: soldiers that had been in a cryo pod stayed switched off for good. The game kept the soldier's tree name but
+  dropped its tree memory, so the soldier was never run again. The tree is now re-assigned whenever the memory is gone.
+- Soldiers in cryo now wake up by themselves when their owner is back online with a living body, and follow.
+  !npc deploy still works too.
+- Leaving a seat or pod hands the body back to the soldier's bot if the pod lost that link (e.g. after a restart).
+  If the game won't let a soldier out of its pod, it gets a fresh body next to the pod with its gear.
+- An active soldier found sitting in a cryo pod is taken out of it.
+
 ## Changes in 1.3.0
 - **`!npc hostile [name]`**: soldiers hunt enemy players, other players' soldiers, pirates/wildlife and enemy grids (weapons first) within `HostileRange` (150 m), while still obeying follow/hold/goto. `!npc defensive` turns it off. Enemy = hostile to your faction; neutrals and allies are never hunted.
 - **Follow while fighting**: followers keep walking with you, aiming at their target, instead of stopping or chasing it off. (The game AI's own chase is removed; the plugin moves soldiers toward targets in hostile mode and on `!npc attack`.)
