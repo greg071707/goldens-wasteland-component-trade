@@ -213,7 +213,7 @@ namespace GwArmor.Game
                     long have = (long)Math.Floor((double)inv.GetItemAmount(id));
                     long n = Math.Min(have, left);
                     if (n <= 0) continue;
-                    inv.RemoveItemsOfType((MyFixedPoint)n, id);
+                    inv.RemoveItemsOfType((MyFixedPoint)(double)n, id);
                     taken.Add(new KeyValuePair<MyInventory, KeyValuePair<string, long>>(inv, new KeyValuePair<string, long>(kv.Key, n)));
                     left -= n;
                 }
@@ -238,10 +238,10 @@ namespace GwArmor.Game
         {
             var id = Comp(comp);
             long fit = n;
-            while (fit > 0 && !inv.CanItemsBeAdded((MyFixedPoint)fit, id)) fit /= 2;
+            while (fit > 0 && !inv.CanItemsBeAdded((MyFixedPoint)(double)fit, id)) fit /= 2;
             if (fit <= 0) return 0;
             var ob = (MyObjectBuilder_PhysicalObject)MyObjectBuilderSerializer.CreateNewObject(id);
-            inv.AddItems((MyFixedPoint)fit, ob);
+            inv.AddItems((MyFixedPoint)(double)fit, ob);
             return fit;
         }
 
