@@ -13,7 +13,7 @@ namespace GwTracks.Tests
         public void SmallWheelsGetTopEndsAndCorners()
         {
             var p = WrapPlan.ForSide(Row(3, 0.5, 0, 1, 2, 3), false);
-            Assert.Equal(4 + 2 + 2, p.Count);
+            Assert.Equal(4 + 2, p.Count);   // 1x1 wheels: ends would touch the ground, so only top + corners
             Assert.Equal(4, p.Count(x => !x.Curve && x.Out1 == TankDir.Up && x.U == 1));
             Assert.Contains(p, x => x.Curve && x.F == 4 && x.U == 1 && x.Out2 == TankDir.Forward);
             Assert.Contains(p, x => x.Curve && x.F == -1 && x.U == 1 && x.Out2 == TankDir.Back);
@@ -23,7 +23,7 @@ namespace GwTracks.Tests
         [Fact]
         public void UnderneathAddsBottomRun()
         {
-            Assert.Equal(8 + 4 + 2, WrapPlan.ForSide(Row(0, 0.5, 0, 1, 2, 3), true).Count);
+            Assert.Equal(6 + 4 + 2, WrapPlan.ForSide(Row(0, 0.5, 0, 1, 2, 3), true).Count);
         }
 
         [Fact]
@@ -32,7 +32,8 @@ namespace GwTracks.Tests
             Assert.Equal(-1, WrapPlan.Lo(0, 1.5));
             Assert.Equal(1, WrapPlan.Hi(0, 1.5));
             var p = WrapPlan.ForSide(Row(0, 1.5, 0, 3), false);   // wheels span f -1..4, u -1..1
-            Assert.Equal(6 + 3 + 3 + 2, p.Count);
+            Assert.Equal(6 + 2 + 2 + 2, p.Count);   // ends skip the bottom row (u -1)
+            Assert.DoesNotContain(p, x => x.U == -1);
             Assert.All(p.Where(x => x.Out1 == TankDir.Up), x => Assert.Equal(2, x.U));
             // nothing inside the wheels
             Assert.DoesNotContain(p, x => x.F >= -1 && x.F <= 4 && x.U >= -1 && x.U <= 1);
@@ -43,7 +44,7 @@ namespace GwTracks.Tests
         {
             var w = Row(-3, 0.5, 0, 1, 2).Concat(Row(3, 0.5, 0, 1, 2)).ToList();
             var p = WrapPlan.Plan(w, false);
-            Assert.Equal(2 * (3 + 2 + 2), p.Count);
+            Assert.Equal(2 * (3 + 2), p.Count);
             Assert.Equal(new[] { -3, 3 }, p.Select(x => x.L).Distinct().OrderBy(x => x));
         }
 

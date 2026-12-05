@@ -54,8 +54,10 @@ namespace GwTracks.Core
             var ls = side.Select(w => w.L).OrderBy(x => x).ToList();
             int l = (int)Math.Round(ls[ls.Count / 2]);
 
+            // end links stop a quarter cell above the lowest wheel bottom, so they never drag on the ground
+            int ue = Math.Max(u0, (int)Math.Ceiling(side.Min(w => w.U - w.R) + 0.75));
             for (int f = f0; f <= f1; f++) list.Add(Straight(f, u1 + 1, l, TankDir.Up, TankDir.Forward));
-            for (int u = u0; u <= u1; u++)
+            for (int u = ue; u <= u1; u++)
             {
                 list.Add(Straight(f1 + 1, u, l, TankDir.Forward, TankDir.Up));
                 list.Add(Straight(f0 - 1, u, l, TankDir.Back, TankDir.Up));
