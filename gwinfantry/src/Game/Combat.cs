@@ -5,7 +5,6 @@ using NLog;
 using Sandbox.Game.Entities.Character;
 using Sandbox.Game.Weapons;
 using Torch.Managers.PatchManager;
-using VRage.Game.AI;
 
 namespace GwInfantry.Game
 {
@@ -43,6 +42,7 @@ namespace GwInfantry.Game
                 if (fire == null || sight == null || s_targetDistSq == null) { Log.Warn("GwInfantry: combat AI range methods not found; soldiers use the game's fixed rifle range."); return; }
                 var ctx = pm.AcquireContext();
                 ctx.GetPattern(fire).Prefixes.Add(typeof(Combat).GetMethod(nameof(FirePrefix), BindingFlags.NonPublic | BindingFlags.Static));
+                ctx.GetPattern(fire).Suffixes.Add(typeof(Combat).GetMethod(nameof(FireSuffix), BindingFlags.NonPublic | BindingFlags.Static));
                 ctx.GetPattern(sight).Prefixes.Add(typeof(Combat).GetMethod(nameof(SightPrefix), BindingFlags.NonPublic | BindingFlags.Static));
                 pm.Commit();
                 Installed = true;
@@ -79,21 +79,57 @@ namespace GwInfantry.Game
             return bot == null ? null : bot.AgentEntity;
         }
 
-        // Fire gate: inside the held rifle's range.
-        static bool FirePrefix(object __instance, ref MyBehaviorTreeState __result)
+        // Fire gate. The game checks "target distance <= definition fire range"; for a soldier the distance is scaled by
+        // (fire range / rifle range) just for that check, so the test becomes "distance <= rifle range". Restored after.
+        static object s_scaledFor;
+        static double s_savedDist;
+        static readonly Dictionary<Type, PropertyInfo> s_defProp = new Dictionary<Type, PropertyInfo>();
+
+        static void FirePrefix(object __instance)
         {
             try
             {
-                if (s_soldiers.Count == 0) return true;
+                s_scaledFor = null;
+                if (s_soldiers.Count == 0) return;
                 var c = BodyOf(__instance);
-                if (c == null || !s_soldiers.Contains(c.EntityId)) return true;
+                if (c == null || !s_soldiers.Contains(c.EntityId)) return;
                 var range = HeldRifleRange(c);
-                if (!range.HasValue) return true; // launcher or nothing in hand: the game decides
+                if (!range.HasValue) return; // launcher or nothing in hand: the game decides
+                float fire = DefinitionFireRange(__instance);
+                if (fire <= 0) return;
                 double d2 = (double)s_targetDistSq.GetValue(__instance);
-                __result = d2 <= (double)range.Value * range.Value ? MyBehaviorTreeState.SUCCESS : MyBehaviorTreeState.FAILURE;
-                return false;
+                s_savedDist = d2;
+                s_scaledFor = __instance;
+                s_targetDistSq.SetValue(__instance, d2 * ((double)fire * fire) / ((double)range.Value * range.Value));
             }
-            catch { return true; }
+            catch { s_scaledFor = null; }
+        }
+
+        static void FireSuffix(object __instance)
+        {
+            try
+            {
+                if (s_scaledFor != null && ReferenceEquals(s_scaledFor, __instance)) s_targetDistSq.SetValue(__instance, s_savedDist);
+            }
+            catch { }
+            s_scaledFor = null;
+        }
+
+        static float DefinitionFireRange(object actions)
+        {
+            var type = actions.GetType();
+            PropertyInfo bp;
+            s_botProp.TryGetValue(type, out bp);
+            var bot = bp == null ? null : bp.GetValue(actions);
+            if (bot == null) return 0;
+            PropertyInfo dp;
+            if (!s_defProp.TryGetValue(bot.GetType(), out dp))
+            {
+                dp = bot.GetType().GetProperty("HumanoidDefinition", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                s_defProp[bot.GetType()] = dp;
+            }
+            var def = dp == null ? null : dp.GetValue(bot) as Sandbox.Definitions.MyHumanoidBotDefinition;
+            return def == null ? 0 : def.SmallArmsFireRange;
         }
 
         // Sight: at least as far as the rifle reaches, so targets are picked up at that distance.
