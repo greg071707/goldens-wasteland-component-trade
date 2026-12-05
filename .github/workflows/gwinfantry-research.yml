@@ -39,17 +39,11 @@ jobs:
           ilspycmd -p -o dec/sg -r $bin "$bin/Sandbox.Game.dll" | Out-Null
           ilspycmd -p -o dec/seg -r $bin "$bin/SpaceEngineers.Game.dll" | Out-Null
           Get-ChildItem dec -Recurse -Filter *.cs | Where-Object { $_.Name -match 'Combat|Leash|Guard|BotNavigation|AgentBot|NPCSpawner|HumanoidBot' } | ForEach-Object { $_.FullName.Substring($PWD.Path.Length) }
-      - name: Skins and armor research
+      - name: NPC outfit research
         run: |
-          $c = 'se_ds/Content/Data'
-          Get-ChildItem $c -Recurse -Include *.sbc | Select-String -Pattern 'Scavenger' | Select-Object -First 60 | ForEach-Object { "$($_.Path.Substring($PWD.Path.Length)):$($_.LineNumber): $($_.Line.Trim())" }
-          Write-Host "===== code mentioning Scavenger / armor skins"
-          Get-ChildItem dec -Recurse -Filter *.cs | Select-String -Pattern 'Scavenger|ArmorSkin|CharacterArmor|SetArmor|ChangeArmor' | Select-Object -First 80 | ForEach-Object { "$($_.Path.Substring($PWD.Path.Length)):$($_.LineNumber): $($_.Line.Trim())" }
-          Write-Host "===== MyAssetModifierComponent + session component"
-          $files = Get-ChildItem dec -Recurse -Filter *.cs | Where-Object { $_.Name -match '^(MyAssetModifierComponent|MySessionComponentAssetModifiers)\.cs$' }
-          foreach ($f in $files) { Write-Host "===== $($f.FullName.Substring($PWD.Path.Length))"; Get-Content $f.FullName }
-          Write-Host "===== MyCharacter model/skin members"
           $mc = Get-ChildItem dec -Recurse -Filter MyCharacter.cs | Select-Object -First 1
-          Select-String -Path $mc.FullName -Pattern 'public .*(Model|Skin|Armor|Color|Asset)' | ForEach-Object { "$($_.LineNumber): $($_.Line.Trim())" }
-          Write-Host "===== Foxhole: voxel op validation"
-          Get-ChildItem dec -Recurse -Filter *.cs | Select-String -Pattern 'GetVoxelHandAvailable|VoxelOperationCapsule_Implementation\(' | ForEach-Object { "$($_.Path.Substring($PWD.Path.Length)):$($_.LineNumber): $($_.Line.Trim())" }
+          $l = Get-Content $mc.FullName
+          Write-Host "===== MyCharacter 6180-6320"; $l[6180..6320]
+          Write-Host "===== MyCharacter 6440-6500"; $l[6440..6500]
+          Write-Host "===== grep outfit"
+          Get-ChildItem dec -Recurse -Filter *.cs | Select-String -Pattern 'RefreshAssetModifiers|SendSkinData|\.Suit\b|SuitSubtype|AssetModifierDefinition.*Suit|ApplyOutfit|Outfit|\.Helmet\b|\.Gloves\b|\.Boots\b' | Select-Object -First 80 | ForEach-Object { "$($_.Path.Substring($PWD.Path.Length)):$($_.LineNumber): $($_.Line.Trim())" }
