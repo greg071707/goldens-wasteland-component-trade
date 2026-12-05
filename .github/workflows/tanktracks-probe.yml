@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'tanktracks/**'
+      - 'tanktracks/probe/**'
       - '.github/workflows/tanktracks-probe.yml'
 
 permissions:

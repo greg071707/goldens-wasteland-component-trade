@@ -1,0 +1,90 @@
+name: Build GW Tank Tracks models
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tanktracks/modelmaker/**'
+      - '.github/workflows/tanktracks-models.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache key (refreshes monthly to follow game updates)
+        id: month
+        run: echo "key=$(Get-Date -Format yyyy-MM)" >> $env:GITHUB_OUTPUT
+
+      - name: Restore cached game DLLs
+        id: secache
+        uses: actions/cache@v4
+        with:
+          path: deps/DedicatedServer64
+          key: se-ds-refs-${{ steps.month.outputs.key }}
+
+      - name: Download Space Engineers Dedicated Server (only for its DLLs)
+        if: steps.secache.outputs.cache-hit != 'true'
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds, deps/DedicatedServer64 | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds'
+          $dll = Join-Path $dir 'DedicatedServer64/Sandbox.Game.dll'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path $dll) { break }
+            Write-Host "SteamCMD try $i did not finish (exit $LASTEXITCODE), trying again..."
+          }
+          if (-not (Test-Path $dll)) { throw "Space Engineers Dedicated Server download failed" }
+          Copy-Item (Join-Path $dir 'DedicatedServer64/*.dll') deps/DedicatedServer64/
+          Remove-Item -Recurse -Force se_ds
+          exit 0
+
+      - name: Restore cached vanilla models
+        id: modelcache
+        uses: actions/cache@v4
+        with:
+          path: deps/Models
+          key: se-ds-models-${{ steps.month.outputs.key }}
+
+      - name: Download vanilla models (Dedicated Server content)
+        if: steps.modelcache.outputs.cache-hit != 'true'
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds2, deps/Models | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds2'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path (Join-Path $dir 'Content/Models/Cubes')) { break }
+          }
+          if (-not (Test-Path (Join-Path $dir 'Content/Models/Cubes'))) { throw "No Content/Models in the dedicated server download" }
+          Copy-Item -Recurse (Join-Path $dir 'Content/Models/Cubes') deps/Models/
+          Get-ChildItem deps/Models/Cubes -Recurse -Filter *.mwm | Measure-Object | Select-Object Count
+          Remove-Item -Recurse -Force se_ds2
+          exit 0
+
+      - name: Make models
+        run: |
+          dotnet build tanktracks/modelmaker/ModelMaker.csproj -c Release -o mm-out "-p:SEBin=$PWD/deps/DedicatedServer64"
+          New-Item -ItemType Directory -Force tanktracks/mod/Models | Out-Null
+          ./mm-out/ModelMaker.exe "$PWD/deps/DedicatedServer64" "$PWD/deps/Models" "$PWD/tanktracks/mod/Models" | Tee-Object tanktracks/mod/models-log.txt
+          if ($LASTEXITCODE -ne 0) { throw "ModelMaker failed ($LASTEXITCODE)" }
+      - name: Save models
+        if: always()
+        run: |
+          git config user.name "models-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tanktracks/mod
+          git commit -m "Tank tracks models [skip ci]"
+          git pull --rebase -q
+          git push
