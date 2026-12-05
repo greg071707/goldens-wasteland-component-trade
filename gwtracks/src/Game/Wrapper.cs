@@ -34,7 +34,7 @@ namespace GwTracks.Game
             var res = new Result();
             var F = Base6Directions.GetIntVector(seat.Orientation.Forward);
             var U = Base6Directions.GetIntVector(seat.Orientation.Up);
-            var R = Vector3I.Cross(F, U);
+            Vector3I R; Vector3I.Cross(ref F, ref U, out R);
             string size = grid.GridSizeEnum == MyCubeSize.Large ? "Large" : "Small";
 
             var straight = new MyDefinitionId(typeof(MyObjectBuilder_CubeBlock), "GWTrackLinkStraight" + size);
