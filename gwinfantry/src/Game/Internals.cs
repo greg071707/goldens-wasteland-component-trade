@@ -79,7 +79,9 @@ namespace GwInfantry.Game
                 var typeId = new MyObjectBuilderType(typeof(MyObjectBuilder_BehaviorTreeDefinition));
                 var src = MyDefinitionManager.Static.GetBehaviorDefinition(new MyDefinitionId(typeId, SourceTree));
                 if (src == null) throw new InvalidOperationException("CombatBehavior definition not found");
-                var first = (MyObjectBuilder_BehaviorTreeNode)MyObjectBuilderSerializer.Clone(src.FirstNode);
+                // Our own copy: the game's serializer-based Clone throws on behavior tree parameters
+                // ("Unexpected sub-type ...MemType"), which is why 1.0/1.1 never installed this tree.
+                var first = CopyControlNodes(src.FirstNode);
                 int removed = Prune(first);
                 var kept = new List<string>();
                 ListBranches(first, kept, 0);
@@ -117,6 +119,25 @@ namespace GwInfantry.Game
             if (keep.Count == 0) keep.AddRange(ctl.BTNodes); // never leave an empty sequence/selector
             ctl.BTNodes = keep.ToArray();
             return removed;
+        }
+
+        static readonly MethodInfo s_memberwiseClone = typeof(object).GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        /// <summary>
+        /// Copies the tree's sequence/selector nodes (the only ones Prune changes, by giving them new child arrays) so the
+        /// game's own CombatBehavior definition is never modified. Action and decorator nodes are shared, unchanged.
+        /// </summary>
+        static MyObjectBuilder_BehaviorTreeNode CopyControlNodes(MyObjectBuilder_BehaviorTreeNode node)
+        {
+            var ctl = node as MyObjectBuilder_BehaviorControlBaseNode;
+            if (ctl == null) return node;
+            var copy = (MyObjectBuilder_BehaviorControlBaseNode)s_memberwiseClone.Invoke(ctl, null);
+            if (ctl.BTNodes != null)
+            {
+                copy.BTNodes = new MyObjectBuilder_BehaviorTreeNode[ctl.BTNodes.Length];
+                for (int i = 0; i < ctl.BTNodes.Length; i++) copy.BTNodes[i] = CopyControlNodes(ctl.BTNodes[i]);
+            }
+            return copy;
         }
 
         /// <summary>Names of the branches two levels down (the combat mode selector's choices), for the start-up log.</summary>

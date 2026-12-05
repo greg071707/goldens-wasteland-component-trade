@@ -40,6 +40,9 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
 
+## Changes in 1.2.1
+- **The soldiers' own AI now actually installs.** In 1.0 to 1.2.0 the start-up step that builds it failed on every restart (Torch log: `'install behavior tree' failed`, "Unexpected sub-type ...MemType"), so soldiers ran the game's full station-NPC AI. That is the root cause of the wandering, going back to the med room or cryo pods, and chat lines. The log should now say `behavior tree installed (... removed; kept: ...)`.
+
 ## Changes in 1.2.0 (after the first in-game test)
 - **Soldiers stop going back to the medical room or cryo pods and ignoring orders.** The game's own NPC AI has an idle mode (sit in a nearby seat, wander around where it spawned), an alert mode (walk off to search after a gunshot) and a cover mode anchored to its spawn point. All three are now removed from the soldiers' AI, which keeps only fighting what it can see. The plugin also checks every second that each soldier is still on this AI and switches it back if the game reset it.
 - **They face where they walk** instead of strafing sideways at an old target.
