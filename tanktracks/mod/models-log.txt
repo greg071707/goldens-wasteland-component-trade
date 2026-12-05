@@ -1,0 +1,91 @@
+Template materials: PaintedMetal_Colorable, PaintedMetalScratched_Colorable, PaintedMetal_VeryDark, PaintedMetalScratched_VeryDark, SmallTiresMotion, Decals, PanelingColorable
+FAILED GWTrackRoadwheel_Large1x1: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
+   at System.ThrowHelper.ThrowKeyNotFoundException()
+   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
+FAILED GWTrackSprocket_Large1x1: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
+   at System.ThrowHelper.ThrowKeyNotFoundException()
+   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
+FAILED GWTrackIdler_Large1x1: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
+   at System.ThrowHelper.ThrowKeyNotFoundException()
+   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
+FAILED GWTrackRoadwheel_Large3x3: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
+   at System.ThrowHelper.ThrowKeyNotFoundException()
+   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
+FAILED GWTrackSprocket_Large3x3: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
+   at System.ThrowHelper.ThrowKeyNotFoundException()
+   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
+FAILED GWTrackIdler_Large3x3: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
+   at System.ThrowHelper.ThrowKeyNotFoundException()
+   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
+FAILED GWTrackLinkStraight_Large: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
+   at System.ThrowHelper.ThrowKeyNotFoundException()
+   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
+FAILED GWTrackLinkCurve_Large: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
+   at System.ThrowHelper.ThrowKeyNotFoundException()
+   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
+FAILED GWTrackLinkSlope_Large: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
+   at System.ThrowHelper.ThrowKeyNotFoundException()
+   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
+FAILED GWTrackRoadwheel_Small1x1: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
+   at System.ThrowHelper.ThrowKeyNotFoundException()
+   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
+FAILED GWTrackSprocket_Small1x1: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
+   at System.ThrowHelper.ThrowKeyNotFoundException()
+   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
+FAILED GWTrackIdler_Small1x1: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
+   at System.ThrowHelper.ThrowKeyNotFoundException()
+   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
+FAILED GWTrackRoadwheel_Small3x3: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
+   at System.ThrowHelper.ThrowKeyNotFoundException()
+   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
+FAILED GWTrackSprocket_Small3x3: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
+   at System.ThrowHelper.ThrowKeyNotFoundException()
+   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
+FAILED GWTrackIdler_Small3x3: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
+   at System.ThrowHelper.ThrowKeyNotFoundException()
+   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
+FAILED GWTrackLinkStraight_Small: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
+   at System.ThrowHelper.ThrowKeyNotFoundException()
+   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
+FAILED GWTrackLinkCurve_Small: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
+   at System.ThrowHelper.ThrowKeyNotFoundException()
+   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
+FAILED GWTrackLinkSlope_Small: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
+   at System.ThrowHelper.ThrowKeyNotFoundException()
+   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
