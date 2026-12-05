@@ -63,6 +63,7 @@ namespace GwCleanup
     {
         public static CleanupPlugin Instance;
         public CleanupConfig Config = new CleanupConfig();
+        public PvpLockdown Pvp;
 
         private static readonly Logger Log = LogManager.GetCurrentClassLogger();
         private static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
@@ -84,6 +85,7 @@ namespace GwCleanup
                 catch { Config = new CleanupConfig(); }
             }
             SaveConfig();
+            Pvp = new PvpLockdown(this, StoragePath);
             _nextScan = DateTime.UtcNow.AddSeconds(120);
             Log.Info("GwCleanup loaded. TestMode=" + Config.TestMode);
         }
@@ -97,6 +99,9 @@ namespace GwCleanup
         // Called by Torch on the game thread, every tick.
         public override void Update()
         {
+            try { if (Pvp != null) Pvp.Tick(); }
+            catch (Exception e) { Log.Error(e, "GwCleanup PvP lockdown tick failed."); }
+
             var now = DateTime.UtcNow;
             if (now < _nextScan) return;
             _nextScan = now.AddSeconds(Math.Max(10, Config.ScanSeconds));
@@ -287,6 +292,8 @@ namespace GwCleanup
             }
             return false;
         }
+
+        public void PostPublic(string text) { Post(text); }
 
         private void Post(string text)
         {
