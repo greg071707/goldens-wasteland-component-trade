@@ -1,0 +1,65 @@
+name: Tank tracks probe
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tanktracks/**'
+      - '.github/workflows/tanktracks-probe.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache key (refreshes monthly to follow game updates)
+        id: month
+        run: echo "key=$(Get-Date -Format yyyy-MM)" >> $env:GITHUB_OUTPUT
+
+      - name: Restore cached game DLLs
+        id: secache
+        uses: actions/cache@v4
+        with:
+          path: deps/DedicatedServer64
+          key: se-ds-refs-${{ steps.month.outputs.key }}
+
+      - name: Download Space Engineers Dedicated Server (only for its DLLs)
+        if: steps.secache.outputs.cache-hit != 'true'
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds, deps/DedicatedServer64 | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds'
+          $dll = Join-Path $dir 'DedicatedServer64/Sandbox.Game.dll'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path $dll) { break }
+            Write-Host "SteamCMD try $i did not finish (exit $LASTEXITCODE), trying again..."
+          }
+          if (-not (Test-Path $dll)) { throw "Space Engineers Dedicated Server download failed" }
+          Copy-Item (Join-Path $dir 'DedicatedServer64/*.dll') deps/DedicatedServer64/
+          Remove-Item -Recurse -Force se_ds
+          exit 0
+
+      - name: Probe
+        run: |
+          dotnet build tanktracks/probe/Probe.csproj -c Release -o probe-out
+          ./probe-out/Probe.exe "$PWD/deps/DedicatedServer64" | Tee-Object probe.txt
+          New-Item -ItemType Directory -Force tanktracks/probe-result | Out-Null
+          Copy-Item probe.txt tanktracks/probe-result/probe.txt
+      - name: Save result
+        if: always()
+        run: |
+          git config user.name "probe-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tanktracks/probe-result
+          git commit -m "Probe result [skip ci]"
+          git push
