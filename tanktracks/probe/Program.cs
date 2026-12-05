@@ -32,10 +32,13 @@ class Program
         }
         // load the importer and dump tags of some vanilla models
         var imp = render.GetType("VRageRender.Import.MyModelImporter");
-        foreach (var f in Directory.GetFiles(models, "*.mwm", SearchOption.AllDirectories).OrderBy(x => x).Take(400))
+        var all = Directory.GetFiles(models, "*.mwm", SearchOption.AllDirectories).OrderBy(x => x).ToList();
+        Console.WriteLine("MODEL FILES: " + all.Count);
+        foreach (var f in all) { var fn = Path.GetFileName(f).ToLowerInvariant(); if (fn.Contains("wheel") || fn.Contains("suspension") || fn.Contains("armor") && fn.Length < 24) Console.WriteLine("  file " + f.Substring(models.Length)); }
+        foreach (var f in all)
         {
-            var fn = Path.GetFileName(f);
-            if (!(fn.StartsWith("WheelSuspension3x3") || fn == "MotorSuspension.mwm" || fn == "LargeBlockArmorBlock.mwm" || fn.StartsWith("ArmorSlope") && fn.Length < 20)) continue;
+            var fn = Path.GetFileName(f).ToLowerInvariant();
+            if (!(fn == "wheelsuspension1x1.mwm" || fn == "wheelsuspension3x3.mwm" || fn == "motorsuspension1x1.mwm" || fn == "armorcube.mwm" || fn == "armorslope.mwm" || fn == "wheel1x1.mwm")) continue;
             Console.WriteLine("=== " + f.Substring(models.Length));
             try
             {
