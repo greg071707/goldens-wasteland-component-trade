@@ -44,12 +44,41 @@ GitHub Actions workflow **Build GW Multigrid Projector plugin** builds on every 
 
 ## Install (only when Greg says go)
 
-1. Qonzer File Manager: download a backup of the existing `Plugins/MultigridProjector/` folder,
-   then remove it from `Plugins/`. **Two copies must never run at once**; they patch the same
-   game code.
-2. Create `Plugins/GwMultigridProjector/` and upload the four files from the artifact.
-3. Restart. The log should show `Loaded server plugin` and no `Refusing to load` error.
-4. Test: project a blueprint with a rotor turret onto a grid with a welder wall; check the
-   subgrid gets built, as a PC player and as an Xbox player.
+About 10 minutes plus a restart. Do it when few players are on.
 
-To go back: remove `Plugins/GwMultigridProjector/`, put the old folder back, restart.
+**Get the files**
+1. GitHub > Actions > "Build GW Multigrid Projector plugin" > newest green run on branch
+   `multigrid-projector` > Artifacts > **GwMultigridProjector**. Unzip it. You should have 4 files:
+   `manifest.xml`, `GwMultigridProjector.dll`, `0Harmony.dll`, `LICENSE.txt`.
+
+**Back up the old plugin (Qonzer File Manager)**
+2. Stop the server.
+3. Download the whole `Plugins/MultigridProjector/` folder to your PC and keep it. Also download
+   `Instance/MultigridProjector.cfg` if it exists (old settings).
+4. Delete `Plugins/MultigridProjector/` from the server. **Two copies must never run at once**;
+   they patch the same game code. Also check `Plugins/` has no loose `MultigridProjector*.zip` or `.dll`.
+
+**Install ours**
+5. Create `Plugins/GwMultigridProjector/` and upload the 4 files into it.
+6. Leave `Instance/MultigridProjector.cfg` where it is. Ours reads the same file name; if it is
+   missing, defaults are used (welding in voxels on, no projection PCU limit).
+7. Start the server.
+
+**Check the log** (Torch log, search "Multigrid" or "Config loaded")
+8. Good: `Config loaded from ...MultigridProjector.cfg` then `Loaded server plugin`.
+9. Bad: `Disabled the plugin due to potentially incompatible code changes`. The plugin stays off
+   and nothing else breaks; send me the lines under it.
+10. Torch's Plugins tab should list **GW Multigrid Projector v1.7.0-gw1**, and not the old one.
+
+**Test in game** (10 minutes)
+11. Load a blueprint with a rotor turret or hinge arm into a projector next to a welder wall.
+12. PC player: the projector shows the subgrid holograms if you have the client plugin; welders
+    build the rotor head and then the subgrid blocks.
+13. Xbox player: same blueprint, welders only. The subgrid should get built even though the Xbox
+    player only sees the main grid hologram.
+14. Check the projector's block count goes down as subgrids get built, and the finished grid
+    has its rotor/hinge attached (not floating free).
+
+**Roll back** (if anything is wrong)
+15. Stop the server, delete `Plugins/GwMultigridProjector/`, upload the backed-up
+    `Plugins/MultigridProjector/` folder (and the old `.cfg` if you changed it), start.
