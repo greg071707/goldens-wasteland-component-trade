@@ -352,6 +352,21 @@ namespace GwInfantry.Game
             }, false);
         }
 
+        /// <summary>Switches the soldier's jetpack off (the bot's pathing likes to fly over obstacles it could walk round).</summary>
+        public static void JetpackOff(MyCharacter c)
+        {
+            Guard("jetpack off", () =>
+            {
+                var jp = c.JetpackComp;
+                if (jp != null && jp.TurnedOn) jp.TurnOnJetpack(false);
+            });
+        }
+
+        public static bool JetpackOn(MyCharacter c)
+        {
+            return Guard("read jetpack", () => c.JetpackComp != null && c.JetpackComp.TurnedOn, false);
+        }
+
         /// <summary>Turns a standing soldier to look at a point (used to face the way the formation faces).</summary>
         public static void FaceToward(MyCharacter c, Vector3D point)
         {

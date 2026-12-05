@@ -164,6 +164,7 @@ namespace GwInfantry.Game
             FinishRemovals();
             SweepCorpses(now);
             BuildFormations();
+            RecordTrails(online);
 
             foreach (var steamId in online.Keys)
                 if (!m_wasOnline.Contains(steamId)) OnOwnerJoined(online[steamId]);
@@ -211,6 +212,8 @@ namespace GwInfantry.Game
             if (ch.Parent is Sandbox.Game.Entities.Blocks.MyCryoChamber) Internals.LeaveSeat(ch, SerialOf(ch));
             Internals.EnsureControl(ch, SerialOf(ch));
             Internals.SetHealth(ch, C.Health, fill: false);
+            LimitJetpack(rec, ch, ownerCh, now);
+            if (rec.CopySkins) Skins.AskOwner(ownerCh, 180); // keeps soldiers dressed for players who joined since
             Internals.UseInfantryTree(ch);
             RememberSerial(ch);
             SyncFaction(rec, ch);
@@ -375,6 +378,110 @@ namespace GwInfantry.Game
             return World.ToV(p);
         }
 
+        // ---------------------------------------------------------- following: owner trails, formation checks, stuck detection
+
+        // Each owner's recent path (oldest first), a point per metre walked, last ~120 m.
+        readonly Dictionary<long, List<Pos>> m_trails = new Dictionary<long, List<Pos>>();
+        readonly Dictionary<Guid, KeyValuePair<Vector3D, DateTime>> m_progress = new Dictionary<Guid, KeyValuePair<Vector3D, DateTime>>();
+        readonly Dictionary<Guid, DateTime> m_stuckUntil = new Dictionary<Guid, DateTime>();
+
+        void RecordTrails(Dictionary<ulong, IMyPlayer> online)
+        {
+            var seen = new HashSet<long>();
+            foreach (var pl in online.Values)
+            {
+                var c = pl.Character as MyCharacter;
+                if (c == null || c.IsDead) continue;
+                seen.Add(c.EntityId);
+                var pos = World.ToPos(c.PositionComp.GetPosition());
+                List<Pos> t;
+                if (!m_trails.TryGetValue(c.EntityId, out t)) m_trails[c.EntityId] = t = new List<Pos>();
+                if (t.Count > 0)
+                {
+                    double d = t[t.Count - 1].DistanceTo(pos);
+                    if (d > 40) t.Clear(); // respawned, teleported, or got in a fast vehicle: start a new trail
+                    else if (d < 1.0) continue;
+                }
+                t.Add(pos);
+                if (t.Count > 120) t.RemoveRange(0, t.Count - 120);
+            }
+            foreach (var k in m_trails.Keys.Where(k => !seen.Contains(k)).ToList()) m_trails.Remove(k);
+        }
+
+        /// <summary>
+        /// Where a following soldier heads. In formation (!npc ffollow) its slot in the two columns, unless that slot is
+        /// inside a wall, over a drop, on another floor than the owner, or the soldier just got stuck going there; then,
+        /// and always for !npc follow, a spot on the owner's own path, in single file. That path goes up the same stairs
+        /// and through the same doors the owner used.
+        /// </summary>
+        Vector3D FollowTarget(NpcRecord rec, MyCharacter owner, Vector3D me, DateTime now, out bool inFormation)
+        {
+            inFormation = false;
+            var ownerPos = owner.PositionComp.GetPosition();
+            DateTime stuck;
+            bool wasStuck = m_stuckUntil.TryGetValue(rec.Id, out stuck) && now < stuck;
+            if (rec.Formation && !wasStuck)
+            {
+                var slot = FollowSlot(rec, owner);
+                if (SlotUsable(owner, ownerPos, slot, me)) { inFormation = true; return slot; }
+            }
+            var s = SlotOf(rec);
+            double back = C.FollowDistance + s.Key * Math.Max(1.5, C.FormationSpacing * 0.7);
+            List<Pos> trail;
+            if (!m_trails.TryGetValue(owner.EntityId, out trail)) trail = new List<Pos>();
+            return World.ToV(FormationRules.TrailPoint(trail, World.ToPos(ownerPos), back));
+        }
+
+        bool SlotUsable(MyCharacter owner, Vector3D ownerPos, Vector3D slot, Vector3D me)
+        {
+            var up = World.UpAt(ownerPos, owner.WorldMatrix.Up);
+            // Owner and soldier on different levels (stairs, ramps, ladders): the flat formation doesn't fit.
+            if (Math.Abs(Vector3D.Dot(me - ownerPos, up)) > 1.5) return false;
+            var ownerChest = ownerPos + up * 1.2;
+            var slotChest = slot + up * 1.2;
+            IHitInfo hit;
+            if (MyAPIGateway.Physics.CastRay(ownerChest, slotChest, out hit) && hit != null && !(hit.HitEntity is IMyCharacter)) return false; // wall between
+            if (!MyAPIGateway.Physics.CastRay(slotChest, slot - up * 1.5, out hit) || hit == null) return false; // no floor there
+            return true;
+        }
+
+        /// <summary>
+        /// Soldiers walk. The jetpack stays on only when they really need it: no gravity, nothing under their feet
+        /// (falling or over a drop), or stuck while their owner is well above or below them (cliff, ledge, shaft).
+        /// </summary>
+        void LimitJetpack(NpcRecord rec, MyCharacter ch, MyCharacter owner, DateTime now)
+        {
+            if (!Internals.JetpackOn(ch) || ch.Parent != null) return;
+            var me = ch.PositionComp.GetPosition();
+            var g = MyAPIGateway.Physics.CalculateNaturalGravityAt(me, out float _);
+            if (g.LengthSquared() < 0.25) return; // space: flying is walking
+            var up = -Vector3D.Normalize(g);
+            IHitInfo hit;
+            if (!MyAPIGateway.Physics.CastRay(me + up * 0.5, me - up * 4, out hit) || hit == null) return; // nothing to stand on
+            DateTime stuck;
+            bool wasStuck = m_stuckUntil.TryGetValue(rec.Id, out stuck) && now < stuck;
+            if (wasStuck && Math.Abs(Vector3D.Dot(owner.PositionComp.GetPosition() - me, up)) > 6) return;
+            Internals.JetpackOff(ch);
+        }
+
+        /// <summary>Notices a soldier that hasn't moved a metre in 4 s while it should be walking; it then follows the owner's path for a while.</summary>
+        void TrackProgress(NpcRecord rec, Vector3D me, double off, DateTime now)
+        {
+            if (off < 2.5) { m_progress.Remove(rec.Id); return; }
+            KeyValuePair<Vector3D, DateTime> p;
+            if (!m_progress.TryGetValue(rec.Id, out p) || Vector3D.Distance(p.Key, me) > 1.0)
+            {
+                m_progress[rec.Id] = new KeyValuePair<Vector3D, DateTime>(me, now);
+                return;
+            }
+            if ((now - p.Value).TotalSeconds > 4)
+            {
+                m_stuckUntil[rec.Id] = now.AddSeconds(15);
+                m_lastDest.Remove(rec.Id); // plan a fresh path
+                m_progress.Remove(rec.Id);
+            }
+        }
+
         Vector3D SpreadSlot(NpcRecord rec, Vector3D center)
         {
             var up = World.UpAt(center, Vector3D.Up);
@@ -423,8 +530,10 @@ namespace GwInfantry.Game
                     if (rec.Order.Kind == OrderKind.Recall && fighting) { Internals.ClearTarget(ch); fighting = false; }
                     if (fighting && toOwner > C.FollowLeash) { Internals.ClearTarget(ch); fighting = false; }
                     if (!fighting && rec.Order.Kind == OrderKind.Follow && m_p.Gear.StepBackpack(rec, ch)) return;
-                    var slot = FollowSlot(rec, owner);
+                    bool inFormation;
+                    var slot = FollowTarget(rec, owner, me, now, out inFormation);
                     double off = Vector3D.Distance(me, slot);
+                    TrackProgress(rec, me, off, now);
                     if (fighting)
                     {
                         // Keep up with the owner while shooting: walk to the slot facing the target once it falls behind.
@@ -437,10 +546,11 @@ namespace GwInfantry.Game
                     else
                     {
                         Halt(rec, ch);
-                        // Idle in formation: stand on the slot looking the way the formation faces.
+                        // Idle: stand on the spot looking the way the formation faces.
                         Vector3D f, r, u;
                         Heading(owner, out f, out r, out u);
                         Internals.FaceToward(ch, me + f * 30 + u * 1.5);
+                        m_progress.Remove(rec.Id);
                         if (rec.Order.Kind != OrderKind.Follow) rec.Order = new Order { Kind = OrderKind.Follow };
                     }
                     return;
@@ -502,7 +612,8 @@ namespace GwInfantry.Game
                     {
                         m_digUntil.Remove(rec.Id);
                         m_p.Foxhole.Finish(rec, ch);
-                        rec.Order = new Order { Kind = OrderKind.Hold, Point = World.ToPos(me) };
+                        // Hold at the bottom of the pit, or the soldier would climb back out to where it stood.
+                        rec.Order = new Order { Kind = OrderKind.Hold, Point = World.ToPos(m_p.Foxhole.Bottom(me, ch.WorldMatrix.Up)) };
                         World.Tell(rec.OwnerIdentityId, rec.Name, "Foxhole dug. Holding here.");
                     }
                     return;
@@ -818,8 +929,38 @@ namespace GwInfantry.Game
         /// <summary>Puts the saved suit (from !npc copysuit) on the soldier, if one is saved.</summary>
         public void ApplySuit(NpcRecord rec, MyCharacter ch)
         {
-            if (ch == null || string.IsNullOrEmpty(rec.SuitModel)) return;
-            Internals.ApplySuit(ch, rec.SuitModel, new Vector3((float)rec.SuitH, (float)rec.SuitS, (float)rec.SuitV));
+            if (ch == null) return;
+            if (!string.IsNullOrEmpty(rec.SuitModel))
+                Internals.ApplySuit(ch, rec.SuitModel, new Vector3((float)rec.SuitH, (float)rec.SuitS, (float)rec.SuitV));
+            if (rec.CopySkins) AskOwnerForSkins(rec, 10);
+        }
+
+        // ---------------------------------------------------------- armor skins (see Skins)
+
+        void AskOwnerForSkins(NpcRecord rec, double minSeconds)
+        {
+            var owner = World.CharacterOf(rec.OwnerIdentityId);
+            if (owner != null) Skins.AskOwner(owner, minSeconds);
+        }
+
+        /// <summary>An owner's game sent its current skins: soldiers that copy them wear them too.</summary>
+        public void OnOwnerSkin(MyCharacter owner, byte[] proof)
+        {
+            long id = owner.GetPlayerIdentityId();
+            if (id == 0) return;
+            foreach (var r in Reg.All)
+            {
+                if (!r.CopySkins || r.OwnerIdentityId != id || r.State != NpcState.Active) continue;
+                var ch = World.Character(r.CharacterEntityId);
+                if (ch != null && !ch.IsDead) Skins.Dress(ch, proof);
+            }
+        }
+
+        public MyCharacter OwnerToCopySkinsFrom(MyCharacter soldier)
+        {
+            foreach (var r in Reg.All)
+                if (r.CharacterEntityId == soldier.EntityId) return r.CopySkins ? World.CharacterOf(r.OwnerIdentityId) : null;
+            return null;
         }
 
         public void ArmSoon(NpcRecord rec) { m_nextArm[rec.Id] = DateTime.UtcNow; }

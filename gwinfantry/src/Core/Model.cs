@@ -59,8 +59,9 @@ namespace GwInfantry.Core
         public double CargoRange = 150;
         public double BackpackFetchRange = 150;
         public double WeldRange = 20;
-        public double FoxholeRadius = 1.5;
-        public double FoxholeDepth = 2.0;
+        /// <summary>Foxhole: a pit about chest deep, so a soldier in it can still see and shoot over the edge.</summary>
+        public double FoxholeRadius = 1.0;
+        public double FoxholeDepth = 1.2;
         public double FoxholeForeignGridClearance = 30;
         public int NeutralProvokedSeconds = 300;
         public double CryoSearchRange = 300;
@@ -102,6 +103,13 @@ namespace GwInfantry.Core
                 if (c.CargoRange < 150) c.CargoRange = 150;
                 c.ConfigVersion = 2;
             }
+            if (c.ConfigVersion < 3)
+            {
+                // 1.5.0: the old 2 m deep, 1.5 m radius pit was too deep to shoot out of.
+                if (c.FoxholeDepth >= 2.0) c.FoxholeDepth = 1.2;
+                if (c.FoxholeRadius >= 1.5) c.FoxholeRadius = 1.0;
+                c.ConfigVersion = 3;
+            }
             File.WriteAllText(path, JsonConvert.SerializeObject(c, Formatting.Indented));
             return c;
         }
@@ -135,6 +143,10 @@ namespace GwInfantry.Core
         public Order Order = new Order { Kind = OrderKind.Follow };
         /// <summary>Hostile mode (!npc hostile): seeks out and attacks enemy players, NPCs and grids nearby.</summary>
         public bool Hostile;
+        /// <summary>Follow in formation (!npc ffollow) rather than single file along the owner's path (!npc follow).</summary>
+        public bool Formation;
+        /// <summary>Wears the owner's current armor skins (set by !npc copysuit).</summary>
+        public bool CopySkins;
         /// <summary>Saved suit from !npc copysuit (character model and HSV colour); null = the bot's own.</summary>
         public string SuitModel;
         public double SuitH, SuitS, SuitV;

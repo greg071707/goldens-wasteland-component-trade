@@ -44,13 +44,44 @@ namespace GwInfantry.Tests
         }
 
         [Fact]
+        public void Config_OldDeepFoxholeBecomesChestDeep()
+        {
+            var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+            File.WriteAllText(path, "{\"ConfigVersion\": 2, \"FoxholeDepth\": 2.0, \"FoxholeRadius\": 1.5}");
+            var c = InfantryConfig.LoadOrCreate(path);
+            Assert.Equal(1.2, c.FoxholeDepth);
+            Assert.Equal(1.0, c.FoxholeRadius);
+            File.Delete(path);
+        }
+
+        [Fact]
+        public void Trail_PointFoundAlongOwnerPath()
+        {
+            // Owner walked east 10 m, then north 10 m (up some stairs); trail is oldest first.
+            var trail = new List<Pos>();
+            for (int i = 0; i <= 10; i++) trail.Add(new Pos(i, 0, 0));
+            for (int i = 1; i <= 10; i++) trail.Add(new Pos(10, i, 0));
+            var owner = new Pos(10, 10, 0);
+            var p = FormationRules.TrailPoint(trail, owner, 4);
+            Assert.Equal(10, p.X, 3); Assert.Equal(6, p.Y, 3);
+            p = FormationRules.TrailPoint(trail, owner, 13);
+            Assert.Equal(7, p.X, 3); Assert.Equal(0, p.Y, 3);
+            // Longer than the trail: its oldest point.
+            p = FormationRules.TrailPoint(trail, owner, 100);
+            Assert.Equal(0, p.X, 3);
+            // No trail: the owner's spot.
+            p = FormationRules.TrailPoint(new List<Pos>(), owner, 5);
+            Assert.Equal(10, p.Y, 3);
+        }
+
+        [Fact]
         public void Config_OldFileGetsWiderCargoRange_NewSettingKept()
         {
             var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
             File.WriteAllText(path, "{\"HirePrice\": 5000, \"CargoRange\": 50}");
             var c = InfantryConfig.LoadOrCreate(path);
             Assert.Equal(150, c.CargoRange);
-            Assert.Equal(2, c.ConfigVersion);
+            Assert.Equal(3, c.ConfigVersion);
             Assert.Equal(5000, c.HirePrice);
             // Once updated, an admin's own choice (even below 150) stays.
             c.CargoRange = 80;

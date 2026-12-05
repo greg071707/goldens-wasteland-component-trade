@@ -45,7 +45,8 @@ namespace GwInfantry.Game
                 "Soldiers (cost " + HireRules.Credits(C.HirePrice) + " SC" + (C.UpkeepPerDay > 0 ? ", upkeep " + HireRules.Credits(C.UpkeepPerDay) + " SC/day" : "") + ", max " + C.MaxPerPlayer + "):\n" +
                 "!npc hire [name] - hire one (needs a faction); !npc hire <count> - hire several\n" +
                 "!npc list - your soldiers\n" +
-                "!npc follow|hold|recall [name]\n" +
+                "!npc follow [name] - follow in single file on your path; !npc ffollow - follow in formation\n" +
+                "!npc hold|recall [name]\n" +
                 "!npc goto <paste GPS> [name]\n" +
                 "!npc attack [name] - attack the player you're aiming at\n" +
                 "!npc board / !npc exit - get in/out of your vehicle's seats\n" +
@@ -53,7 +54,7 @@ namespace GwInfantry.Game
                 "!npc dig [name] - dig a foxhole and hold it\n" +
                 "!npc arm [name] - take a rifle + 30 mags from your containers\n" +
                 "!npc hostile [name] - hunt enemy players, soldiers and grids nearby; !npc defensive to stop\n" +
-                "!npc copysuit [name] - copy your current suit and colour\n" +
+                "!npc copysuit [name] - copy your suit colour and wear your armor skins (e.g. Scavenger)\n" +
                 "!npc inv [name] - what they carry; !npc stash [name] - drop extras in your container\n" +
                 "!npc respawn / !npc deploy - bring them back near a medical room (300 m)\n" +
                 "!npc rename <old> <new>; !npc fire <name>|<count>|all (or !npc unhire) - let them go, no refund\n" +
@@ -241,7 +242,7 @@ namespace GwInfantry.Game
             Context.Respond(sb.ToString().TrimEnd());
         }
 
-        void OrderCmd(string verb)
+        void OrderCmd(string verb, bool? formation = null)
         {
             IMyPlayer p;
             if (!Player(out p)) return;
@@ -281,10 +282,12 @@ namespace GwInfantry.Game
             foreach (var n in npcs)
             {
                 n.Order = new Order { Kind = r.Order.Kind, Point = r.Order.Point, TargetEntityId = r.Order.TargetEntityId };
+                if (formation.HasValue) n.Formation = formation.Value;
                 var ch = World.Character(n.CharacterEntityId);
                 if (ch != null && ch.Parent is MyCockpit && r.Order.Kind != OrderKind.Board) Internals.Unseat(ch);
             }
-            Context.Respond(npcs.Count + " soldier(s): " + r.Order.Kind.ToString().ToLowerInvariant() + (r.Order.Kind == OrderKind.Goto ? " " + r.Order.Point : "") + ".");
+            var what = r.Order.Kind == OrderKind.Follow && formation.HasValue ? (formation.Value ? "follow in formation" : "follow in single file") : r.Order.Kind.ToString().ToLowerInvariant();
+            Context.Respond(npcs.Count + " soldier(s): " + what + (r.Order.Kind == OrderKind.Goto ? " " + r.Order.Point : "") + ".");
         }
 
         IMyCharacter AimedCharacter(IMyPlayer p)
@@ -305,7 +308,8 @@ namespace GwInfantry.Game
             return null;
         }
 
-        [Command("follow", "Soldiers follow you.")] [Permission(MyPromoteLevel.None)] public void Follow() { OrderCmd("follow"); }
+        [Command("follow", "Soldiers follow you in single file, along your own path (best for stairs and corridors).")] [Permission(MyPromoteLevel.None)] public void Follow() { OrderCmd("follow", formation: false); }
+        [Command("ffollow", "Soldiers follow you in formation (two columns); single file where the formation doesn't fit.")] [Permission(MyPromoteLevel.None)] public void FormationFollow() { OrderCmd("follow", formation: true); }
         [Command("hold", "Soldiers hold your current spot.")] [Permission(MyPromoteLevel.None)] public void Hold() { OrderCmd("hold"); }
         [Command("recall", "Soldiers drop everything and come to you.")] [Permission(MyPromoteLevel.None)] public void Recall() { OrderCmd("recall"); }
         [Command("goto", "Soldiers go to a GPS point.")] [Permission(MyPromoteLevel.None)] public void Goto() { OrderCmd("goto"); }
@@ -353,10 +357,13 @@ namespace GwInfantry.Game
             {
                 n.SuitModel = model;
                 n.SuitH = color.X; n.SuitS = color.Y; n.SuitV = color.Z;
+                n.CopySkins = true;
                 P.Controller.ApplySuit(n, World.Character(n.CharacterEntityId));
             }
             P.Save();
-            Context.Respond(npcs.Count + " soldier(s) now wear your current suit. They keep it if you change yours; run !npc copysuit again to update them.");
+            var ownerCh = me;
+            Skins.AskOwner(ownerCh, 0);
+            Context.Respond(npcs.Count + " soldier(s) now wear your suit colour" + (Skins.Installed ? " and your armor skins (other players see them in a few seconds)" : "") + ". The colour stays if you change yours (run !npc copysuit again to update it); the armor skins follow what you wear.");
         }
 
         [Command("inv", "List what your soldiers carry.")]

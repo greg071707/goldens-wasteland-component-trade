@@ -284,6 +284,27 @@ namespace GwInfantry.Core
         /// Hold / goto: a ring around the point, at least <paramref name="spacing"/> metres between neighbours.
         /// A lone soldier stands on the point itself.
         /// </summary>
+        /// <summary>
+        /// The point <paramref name="distance"/> metres back along the owner's recent path (<paramref name="trail"/>,
+        /// oldest first, ending near <paramref name="owner"/>). Walking the owner's own path gets soldiers up stairs and
+        /// through doors. Past the end of the trail: its oldest point; no trail: the owner.
+        /// </summary>
+        public static Pos TrailPoint(IList<Pos> trail, Pos owner, double distance)
+        {
+            var prev = owner;
+            double left = distance;
+            for (int i = trail.Count - 1; i >= 0; i--)
+            {
+                var p = trail[i];
+                var d = p - prev;
+                double len = Math.Sqrt(d.X * d.X + d.Y * d.Y + d.Z * d.Z);
+                if (len >= left && len > 1e-9) return prev + d * (left / len);
+                left -= len;
+                prev = p;
+            }
+            return prev;
+        }
+
         public static Pos SpreadSlot(Pos center, Pos axisA, Pos axisB, int index, int count, double spacing)
         {
             if (count <= 1) return center;

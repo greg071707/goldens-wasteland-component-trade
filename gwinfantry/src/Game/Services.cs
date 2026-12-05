@@ -343,6 +343,7 @@ namespace GwInfantry.Game
     /// <summary>Digging a foxhole in voxel terrain.</summary>
     public class FoxholeService
     {
+        static readonly NLog.Logger Log = NLog.LogManager.GetCurrentClassLogger();
         readonly InfantryPlugin m_p;
         InfantryConfig C { get { return m_p.Config; } }
         public FoxholeService(InfantryPlugin p) { m_p = p; }
@@ -352,7 +353,7 @@ namespace GwInfantry.Game
         {
             var site = Survey(rec.OwnerIdentityId, ch.PositionComp.GetPosition(), ch.WorldMatrix.Up);
             var why = FoxholeRules.Check(site, C);
-            if (why != null) return why;
+            if (why != null) { Log.Info("GwInfantry: " + rec.Name + " can't dig here: " + why); return why; }
             if (World.Count(ch.GetInventory(), C.StarterDrill) > 0) ch.SwitchToWeapon(World.DefId(C.StarterDrill));
             return null;
         }
@@ -363,11 +364,20 @@ namespace GwInfantry.Game
             var up = GravityUp(pos, ch.WorldMatrix.Up);
             var voxel = VoxelAt(pos);
             if (voxel == null) return;
-            // Cut a capsule from just above the feet down to FoxholeDepth; the soldier drops into it.
-            var top = pos + up * 0.5;
-            var bottom = pos - up * C.FoxholeDepth;
-            voxel.RequestVoxelOperationCapsule(top, bottom, (float)C.FoxholeRadius, MatrixD.Identity, 0, MyVoxelBase.OperationType.Cut);
+            // Cut a capsule whose bottom is FoxholeDepth below the feet (chest deep: the soldier can still shoot over the
+            // edge); the soldier drops into it.
+            double r = C.FoxholeRadius;
+            var top = pos + up * 0.6;
+            var bottom = pos - up * Math.Max(0.05, C.FoxholeDepth - r);
+            voxel.RequestVoxelOperationCapsule(top, bottom, (float)r, MatrixD.Identity, 0, MyVoxelBase.OperationType.Cut);
+            Log.Info("GwInfantry: " + rec.Name + " dug a foxhole in " + (voxel.StorageName ?? voxel.DisplayName ?? "voxel") + " at " + World.ToPos(pos));
             ch.SwitchToWeapon((MyDefinitionId?)null);
+        }
+
+        /// <summary>The bottom of the pit dug at <paramref name="feet"/>, where the soldier holds afterwards.</summary>
+        public Vector3D Bottom(Vector3D feet, Vector3D charUp)
+        {
+            return feet - GravityUp(feet, charUp) * C.FoxholeDepth;
         }
 
         static Vector3D GravityUp(Vector3D pos, Vector3D fallback)

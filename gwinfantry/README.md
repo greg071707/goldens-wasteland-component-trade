@@ -42,6 +42,21 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
 
+## Changes in 1.5.0
+
+- !npc follow: soldiers follow in single file along the owner's own path (up the same stairs, through the same
+  doors). !npc ffollow: two-column formation; a soldier whose slot is inside a wall, over a drop, or on another
+  level than the owner, or who gets stuck, falls back to the owner's path until it can rejoin.
+- Stuck soldiers (no progress for 4 s) re-plan their path.
+- Jetpack only when needed: it's switched off whenever there's gravity and ground under the soldier, unless it is
+  stuck and its owner is more than 6 m above or below.
+- Foxhole: now a chest-deep pit (FoxholeDepth 1.2 m, FoxholeRadius 1 m; old 2 m / 1.5 m settings are updated) so the
+  soldier can shoot over the edge; it holds at the bottom instead of climbing back out. Each dig and each refusal
+  is written to the log.
+- !npc copysuit also dresses soldiers in the owner's armor skins (Scavenger etc.). The server can't see skins (they
+  are Steam items checked by each player's game), so the plugin passes the owner's own signed skin data on for each
+  soldier. Skins follow what the owner currently wears; colour stays as copied.
+
 ## Changes in 1.4.0
 
 - !npc hire <count> hires several at once (each charged; stops at the first limit and says why).

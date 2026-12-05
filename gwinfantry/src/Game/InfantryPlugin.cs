@@ -48,6 +48,10 @@ namespace GwInfantry.Game
             Weld = new WeldService(this);
             Foxhole = new FoxholeService(this);
 
+            Skins.OwnerSkinSeen = (owner, proof) => Controller.OnOwnerSkin(owner, proof);
+            Skins.OwnerToCopy = soldier => Controller.OwnerToCopySkinsFrom(soldier);
+            Skins.Install(torch.Managers.GetManager<Torch.Managers.PatchManager.PatchManager>());
+
             var sessions = torch.Managers.GetManager<TorchSessionManager>();
             if (sessions != null) sessions.SessionStateChanged += OnSessionState;
             Log.Info("GwInfantry loaded. Hire price " + Config.HirePrice + ", upkeep/day " + Config.UpkeepPerDay + ", limits " + Config.MaxPerPlayer + "/" + Config.MaxPerServer);
