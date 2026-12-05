@@ -41,6 +41,8 @@ def block(subtype):
 
 def tag(text, name, value):
     new, n = re.subn(r"<%s>[^<]*</%s>" % (name, name), lambda _m: "<%s>%s</%s>" % (name, value, name), text, count=1)
+    if n == 0 and name == "MirroringBlock":
+        new, n = re.subn(r"(</MirroringZ>)", lambda _m: _m.group(1) + "\n            <MirroringBlock>%s</MirroringBlock>" % value, text, count=1)
     if n == 0:
         sys.exit("tag %s missing" % name)
     return new

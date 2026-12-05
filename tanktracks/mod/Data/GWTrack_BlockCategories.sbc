@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <CategoryClasses>
+        <Category xsi:type="MyObjectBuilder_GuiBlockCategoryDefinition">
+            <Id>
+                <TypeId>GuiBlockCategoryDefinition</TypeId>
+                <SubtypeId />
+            </Id>
+            <DisplayName>GW Tank Tracks</DisplayName>
+            <Name>GW Tank Tracks</Name>
+            <StrictSearch>true</StrictSearch>
+            <ItemIds>
+                <string>MotorSuspension/GWTrackRoadwheelLarge1x1</string>
+                <string>MotorSuspension/GWTrackRoadwheelLarge1x1Left</string>
+                <string>MotorSuspension/GWTrackRoadwheelLarge3x3</string>
+                <string>MotorSuspension/GWTrackRoadwheelLarge3x3Left</string>
+                <string>MotorSuspension/GWTrackRoadwheelSmall1x1</string>
+                <string>MotorSuspension/GWTrackRoadwheelSmall1x1Left</string>
+                <string>MotorSuspension/GWTrackRoadwheelSmall3x3</string>
+                <string>MotorSuspension/GWTrackRoadwheelSmall3x3Left</string>
+                <string>MotorSuspension/GWTrackSprocketLarge1x1</string>
+                <string>MotorSuspension/GWTrackSprocketLarge1x1Left</string>
+                <string>MotorSuspension/GWTrackSprocketLarge3x3</string>
+                <string>MotorSuspension/GWTrackSprocketLarge3x3Left</string>
+                <string>MotorSuspension/GWTrackSprocketSmall1x1</string>
+                <string>MotorSuspension/GWTrackSprocketSmall1x1Left</string>
+                <string>MotorSuspension/GWTrackSprocketSmall3x3</string>
+                <string>MotorSuspension/GWTrackSprocketSmall3x3Left</string>
+                <string>MotorSuspension/GWTrackIdlerLarge1x1</string>
+                <string>MotorSuspension/GWTrackIdlerLarge1x1Left</string>
+                <string>MotorSuspension/GWTrackIdlerLarge3x3</string>
+                <string>MotorSuspension/GWTrackIdlerLarge3x3Left</string>
+                <string>MotorSuspension/GWTrackIdlerSmall1x1</string>
+                <string>MotorSuspension/GWTrackIdlerSmall1x1Left</string>
+                <string>MotorSuspension/GWTrackIdlerSmall3x3</string>
+                <string>MotorSuspension/GWTrackIdlerSmall3x3Left</string>
+                <string>CubeBlock/GWTrackLinkStraightLarge</string>
+                <string>CubeBlock/GWTrackLinkStraightSmall</string>
+                <string>CubeBlock/GWTrackLinkCurveLarge</string>
+                <string>CubeBlock/GWTrackLinkCurveSmall</string>
+                <string>CubeBlock/GWTrackLinkSlopeLarge</string>
+                <string>CubeBlock/GWTrackLinkSlopeSmall</string>
+            </ItemIds>
+        </Category>
+    </CategoryClasses>
+    <BlockVariantGroups>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWTrackWheels" />
+            <Icon>Textures\GUI\Icons\GWTrackRoadwheel.dds</Icon>
+            <DisplayName>GW Track Wheels</DisplayName>
+            <Description>GW Track Wheels for building tanks</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_MotorSuspension" Subtype="GWTrackRoadwheelLarge1x1" />
+                <Block Type="MyObjectBuilder_MotorSuspension" Subtype="GWTrackRoadwheelLarge3x3" />
+                <Block Type="MyObjectBuilder_MotorSuspension" Subtype="GWTrackRoadwheelSmall1x1" />
+                <Block Type="MyObjectBuilder_MotorSuspension" Subtype="GWTrackRoadwheelSmall3x3" />
+                <Block Type="MyObjectBuilder_MotorSuspension" Subtype="GWTrackSprocketLarge1x1" />
+                <Block Type="MyObjectBuilder_MotorSuspension" Subtype="GWTrackSprocketLarge3x3" />
+                <Block Type="MyObjectBuilder_MotorSuspension" Subtype="GWTrackSprocketSmall1x1" />
+                <Block Type="MyObjectBuilder_MotorSuspension" Subtype="GWTrackSprocketSmall3x3" />
+                <Block Type="MyObjectBuilder_MotorSuspension" Subtype="GWTrackIdlerLarge1x1" />
+                <Block Type="MyObjectBuilder_MotorSuspension" Subtype="GWTrackIdlerLarge3x3" />
+                <Block Type="MyObjectBuilder_MotorSuspension" Subtype="GWTrackIdlerSmall1x1" />
+                <Block Type="MyObjectBuilder_MotorSuspension" Subtype="GWTrackIdlerSmall3x3" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWTrackLinks" />
+            <Icon>Textures\GUI\Icons\GWTrackLinkStraight.dds</Icon>
+            <DisplayName>GW Track Links</DisplayName>
+            <Description>GW Track Links for building tanks</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_CubeBlock" Subtype="GWTrackLinkStraightLarge" />
+                <Block Type="MyObjectBuilder_CubeBlock" Subtype="GWTrackLinkStraightSmall" />
+                <Block Type="MyObjectBuilder_CubeBlock" Subtype="GWTrackLinkCurveLarge" />
+                <Block Type="MyObjectBuilder_CubeBlock" Subtype="GWTrackLinkCurveSmall" />
+                <Block Type="MyObjectBuilder_CubeBlock" Subtype="GWTrackLinkSlopeLarge" />
+                <Block Type="MyObjectBuilder_CubeBlock" Subtype="GWTrackLinkSlopeSmall" />
+            </Blocks>
+        </BlockVariantGroup>
+    </BlockVariantGroups>
+</Definitions>
