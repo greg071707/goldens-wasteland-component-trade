@@ -6,7 +6,7 @@ namespace GregsFixButton
 {
     public class FixCommands : CommandModule
     {
-        [Command("gregfix", "Greg's Fix Button: switches ON every block that is off, except projectors, programmable blocks, LCDs, antennas, beacons, thrusters and ore detectors. '!gregfix check' only counts.")]
+        [Command("gregfix", "Greg's Fix Button: switches ON every block that is off, except projectors, programmable blocks, LCDs, antennas, beacons, thrusters, ore detectors and ship tools (welders, grinders, drills). '!gregfix check' only counts.")]
         [Permission(MyPromoteLevel.Admin)]
         public void GregFix()
         {

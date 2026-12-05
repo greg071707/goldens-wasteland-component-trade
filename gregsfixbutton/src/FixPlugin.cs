@@ -10,7 +10,7 @@ using Torch.API;
 namespace GregsFixButton
 {
     // Greg's Fix Button: !gregfix switches ON every block on the server that is off,
-    // except projectors, programmable blocks, LCDs, antennas, beacons, thrusters and ore detectors.
+    // except projectors, programmable blocks, LCDs, antennas, beacons, thrusters, ore detectors and ship tools.
     public class FixPlugin : TorchPluginBase
     {
         public static FixPlugin Instance;
@@ -43,6 +43,8 @@ namespace GregsFixButton
             if (b is Sandbox.ModAPI.Ingame.IMyBeacon) return true;
             if (b is Sandbox.ModAPI.Ingame.IMyThrust) return true;
             if (b is Sandbox.ModAPI.Ingame.IMyOreDetector) return true;
+            if (b is Sandbox.ModAPI.Ingame.IMyShipToolBase) return true;   // welders + grinders
+            if (b is Sandbox.ModAPI.Ingame.IMyShipDrill) return true;
             var type = b.BlockDefinition.Id.TypeId.ToString();
             // Sci-fi / corner / transparent LCD variants that are not text panels.
             if (type.IndexOf("LCDPanels", StringComparison.OrdinalIgnoreCase) >= 0) return true;
@@ -86,18 +88,18 @@ namespace GregsFixButton
         {
             if (Busy) return "Already switching blocks on (" + _queue.Count + " left). Wait a moment.";
             var off = FindOff();
-            if (off.Count == 0) return "Every block is already on (projectors, programmable blocks, LCDs, antennas, beacons, thrusters and ore detectors not touched).";
+            if (off.Count == 0) return "Every block is already on (projectors, programmable blocks, LCDs, antennas, beacons, thrusters, ore detectors and ship tools not touched).";
             _done = 0; _failed = 0; _who = who ?? "";
             foreach (var b in off) _queue.Enqueue(b);
             Log.Info("!gregfix by " + _who + ": switching on " + off.Count + " blocks: " + Counts(off, 50));
             return "Switching ON " + off.Count + " blocks: " + Counts(off, 8) +
-                   ". Projectors, programmable blocks, LCDs, antennas, beacons, thrusters and ore detectors are left as they are.";
+                   ". Projectors, programmable blocks, LCDs, antennas, beacons, thrusters, ore detectors and ship tools are left as they are.";
         }
 
         public string Check()
         {
             var off = FindOff();
-            if (off.Count == 0) return "Every block is already on (not counting projectors, programmable blocks, LCDs, antennas, beacons, thrusters, ore detectors).";
+            if (off.Count == 0) return "Every block is already on (not counting projectors, programmable blocks, LCDs, antennas, beacons, thrusters, ore detectors, ship tools).";
             return off.Count + " blocks are off and !gregfix would switch them on: " + Counts(off, 12) +
                    (Busy ? ". (A fix is running right now, " + _queue.Count + " left.)" : "");
         }
