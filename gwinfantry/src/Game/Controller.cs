@@ -71,6 +71,7 @@ namespace GwInfantry.Game
             rec.State = NpcState.Active;
             rec.CryoBlockEntityId = 0;
             Attach(rec, ch);
+            ApplySuit(rec, ch);
             if (!HasRifle(ch)) m_nextArm[rec.Id] = DateTime.UtcNow; // try cargo right away
             return id;
         }
@@ -133,13 +134,18 @@ namespace GwInfantry.Game
         // Re-issuing Goto every second re-plans the path; only do it when the destination moved or the bot stopped.
         readonly Dictionary<Guid, Vector3D> m_lastDest = new Dictionary<Guid, Vector3D>();
 
-        void MoveTo(NpcRecord rec, MyCharacter ch, Vector3D dest, float radius)
+        void MoveTo(NpcRecord rec, MyCharacter ch, Vector3D dest, float radius, bool aimAtTarget = false)
         {
-            Internals.AimWithMovement(ch); // face the way it walks instead of strafing at an old target
             Vector3D last;
-            if (Internals.IsNavigating(ch) && m_lastDest.TryGetValue(rec.Id, out last) && Vector3D.Distance(last, dest) < 3) return;
-            m_lastDest[rec.Id] = dest;
-            Internals.Goto(ch, dest, radius, null);
+            bool same = Internals.IsNavigating(ch) && m_lastDest.TryGetValue(rec.Id, out last) && Vector3D.Distance(last, dest) < 2;
+            if (!same)
+            {
+                m_lastDest[rec.Id] = dest;
+                Internals.Goto(ch, dest, radius, null);
+            }
+            // Face the target while moving in a fight; otherwise face the way it walks instead of strafing.
+            if (aimAtTarget) Internals.AimAtTarget(ch);
+            else Internals.AimWithMovement(ch);
         }
 
         void Halt(NpcRecord rec, MyCharacter ch)
@@ -156,6 +162,7 @@ namespace GwInfantry.Game
             var now = DateTime.UtcNow;
             FinishRemovals();
             SweepCorpses(now);
+            BuildFormations();
 
             foreach (var steamId in online.Keys)
                 if (!m_wasOnline.Contains(steamId)) OnOwnerJoined(online[steamId]);
@@ -240,6 +247,74 @@ namespace GwInfantry.Game
 
         // ------------------------------------------------------------------ orders
 
+        // Formation: which slot each soldier takes, rebuilt every tick (see BuildFormations).
+        readonly Dictionary<Guid, KeyValuePair<int, int>> m_slots = new Dictionary<Guid, KeyValuePair<int, int>>();
+        readonly Dictionary<Guid, DateTime> m_nextScan = new Dictionary<Guid, DateTime>();
+        readonly Dictionary<Guid, DateTime> m_nextEquip = new Dictionary<Guid, DateTime>();
+
+        static bool IsFollowKind(OrderKind k) { return k == OrderKind.Follow || k == OrderKind.Recall || k == OrderKind.Exit; }
+
+        /// <summary>Numbers each owner's walking soldiers within their group (all followers; or all holding the same spot).</summary>
+        void BuildFormations()
+        {
+            m_slots.Clear();
+            var groups = new Dictionary<string, List<NpcRecord>>();
+            foreach (var r in Reg.All)
+            {
+                if (r.State != NpcState.Active) continue;
+                var k = r.Order.Kind;
+                string key;
+                if (IsFollowKind(k)) key = r.OwnerSteamId + "|follow";
+                else if (k == OrderKind.Hold || k == OrderKind.Goto) key = r.OwnerSteamId + "|" + r.Order.Point;
+                else continue;
+                List<NpcRecord> g;
+                if (!groups.TryGetValue(key, out g)) groups[key] = g = new List<NpcRecord>();
+                g.Add(r);
+            }
+            foreach (var g in groups.Values)
+            {
+                g.Sort((a, b) => a.Id.CompareTo(b.Id));
+                for (int i = 0; i < g.Count; i++) m_slots[g[i].Id] = new KeyValuePair<int, int>(i, g.Count);
+            }
+        }
+
+        KeyValuePair<int, int> SlotOf(NpcRecord rec)
+        {
+            KeyValuePair<int, int> s;
+            return m_slots.TryGetValue(rec.Id, out s) ? s : new KeyValuePair<int, int>(0, 1);
+        }
+
+        /// <summary>The owner's heading on the ground: where they're moving, or where they face when standing still.</summary>
+        static void Heading(MyCharacter owner, out Vector3D forward, out Vector3D right, out Vector3D up)
+        {
+            var pos = owner.PositionComp.GetPosition();
+            up = World.UpAt(pos, owner.WorldMatrix.Up);
+            var v = owner.Physics != null ? (Vector3D)owner.Physics.LinearVelocity : Vector3D.Zero;
+            v -= up * Vector3D.Dot(v, up);
+            forward = v.LengthSquared() > 1.0 ? v : owner.WorldMatrix.Forward - up * Vector3D.Dot(owner.WorldMatrix.Forward, up);
+            if (forward.LengthSquared() < 1e-6) forward = Vector3D.CalculatePerpendicularVector(up);
+            forward = Vector3D.Normalize(forward);
+            right = Vector3D.Normalize(Vector3D.Cross(forward, up));
+        }
+
+        Vector3D FollowSlot(NpcRecord rec, MyCharacter owner)
+        {
+            Vector3D f, r, u;
+            Heading(owner, out f, out r, out u);
+            var s = SlotOf(rec);
+            var p = FormationRules.FollowSlot(World.ToPos(owner.PositionComp.GetPosition()), World.ToPos(-f), World.ToPos(r), s.Key, s.Value, C.FormationSpacing, C.FollowDistance);
+            return World.ToV(p);
+        }
+
+        Vector3D SpreadSlot(NpcRecord rec, Vector3D center)
+        {
+            var up = World.UpAt(center, Vector3D.Up);
+            var a = Vector3D.Normalize(Vector3D.CalculatePerpendicularVector(up));
+            var b = Vector3D.Normalize(Vector3D.Cross(a, up));
+            var s = SlotOf(rec);
+            return World.ToV(FormationRules.SpreadSlot(World.ToPos(center), World.ToPos(a), World.ToPos(b), s.Key, s.Value, C.FormationSpacing));
+        }
+
         void Drive(NpcRecord rec, MyCharacter ch, MyCharacter owner, DateTime now)
         {
             var me = ch.PositionComp.GetPosition();
@@ -264,31 +339,54 @@ namespace GwInfantry.Game
                     if (target != null && Internals.SetTarget(ch, target)) { fighting = true; break; }
                 }
             }
+            // Hostile mode: go looking for enemy players, soldiers, NPCs and grids nearby.
+            if (!fighting && rec.Hostile && rec.Order.Kind != OrderKind.Weld && rec.Order.Kind != OrderKind.Dig && rec.Order.Kind != OrderKind.Recall)
+                fighting = PickHostileTarget(rec, ch, me, now);
+
+            if (!fighting) HoldGun(rec, ch, now);
 
             switch (rec.Order.Kind)
             {
                 case OrderKind.Follow:
                 case OrderKind.Recall:
                 case OrderKind.Exit:
+                {
                     if (rec.Order.Kind == OrderKind.Recall && fighting) { Internals.ClearTarget(ch); fighting = false; }
                     if (fighting && toOwner > C.FollowLeash) { Internals.ClearTarget(ch); fighting = false; }
-                    if (fighting) return;
-                    if (rec.Order.Kind == OrderKind.Follow && m_p.Gear.StepBackpack(rec, ch)) return;
-                    if (toOwner > C.FollowDistance + 2) MoveTo(rec, ch, ownerPos, (float)C.FollowDistance);
+                    if (!fighting && rec.Order.Kind == OrderKind.Follow && m_p.Gear.StepBackpack(rec, ch)) return;
+                    var slot = FollowSlot(rec, owner);
+                    double off = Vector3D.Distance(me, slot);
+                    if (fighting)
+                    {
+                        // Keep up with the owner while shooting: walk to the slot facing the target once it falls behind.
+                        if (off > C.FollowDistance * 2) MoveTo(rec, ch, slot, 1.5f, aimAtTarget: true);
+                        return;
+                    }
+                    if (off > 2) MoveTo(rec, ch, slot, 1f);
                     else
                     {
                         Halt(rec, ch);
                         if (rec.Order.Kind != OrderKind.Follow) rec.Order = new Order { Kind = OrderKind.Follow };
                     }
                     return;
+                }
 
                 case OrderKind.Hold:
                 case OrderKind.Goto:
-                    if (fighting) return;
-                    var p = World.ToV(rec.Order.Point);
-                    if (Vector3D.Distance(me, p) > 3) MoveTo(rec, ch, p, 2f);
+                {
+                    var spot = SpreadSlot(rec, World.ToV(rec.Order.Point));
+                    if (fighting)
+                    {
+                        // Hostile mode presses towards targets out of rifle range, but never more than HostileRange from its spot.
+                        Vector3D tp;
+                        if (rec.Hostile && Internals.TargetPosition(ch, out tp) && Vector3D.Distance(me, tp) > 45 && Vector3D.Distance(spot, tp) < C.HostileRange)
+                            MoveTo(rec, ch, tp, 30f, aimAtTarget: true);
+                        return;
+                    }
+                    if (Vector3D.Distance(me, spot) > 2) MoveTo(rec, ch, spot, 1f);
                     else Halt(rec, ch);
                     return;
+                }
 
                 case OrderKind.Attack:
                 {
@@ -301,7 +399,7 @@ namespace GwInfantry.Game
                         return;
                     }
                     if (!fighting) Internals.SetTarget(ch, t);
-                    if (!Internals.HasTarget(ch)) MoveTo(rec, ch, t.PositionComp.GetPosition(), 20f);
+                    if (Vector3D.Distance(me, t.PositionComp.GetPosition()) > 45) MoveTo(rec, ch, t.PositionComp.GetPosition(), 30f, aimAtTarget: true);
                     return;
                 }
 
@@ -334,6 +432,61 @@ namespace GwInfantry.Game
                     }
                     return;
             }
+        }
+
+
+        /// <summary>
+        /// Hostile mode target pick (every 2 s): the nearest enemy character (players, their soldiers, pirates,
+        /// wildlife) within HostileRange, else the nearest working block of an enemy grid, weapons first.
+        /// Enemy = hostile to the owner's faction; neutrals and allies are never picked here.
+        /// </summary>
+        bool PickHostileTarget(NpcRecord rec, MyCharacter ch, Vector3D me, DateTime now)
+        {
+            DateTime next;
+            if (m_nextScan.TryGetValue(rec.Id, out next) && now < next) return false;
+            m_nextScan[rec.Id] = now.AddSeconds(2);
+            var near = World.InSphere(me, C.HostileRange);
+
+            MyCharacter bestChar = null;
+            double bestD = double.MaxValue;
+            foreach (var c in near.OfType<MyCharacter>())
+            {
+                if (c == ch || c.IsDead) continue;
+                long id = c.GetPlayerIdentityId();
+                if (id == 0 || World.RelationTo(rec.OwnerIdentityId, id) != Relation.Hostile) continue;
+                double d = Vector3D.Distance(me, c.PositionComp.GetPosition());
+                if (d < bestD) { bestD = d; bestChar = c; }
+            }
+            if (bestChar != null) return Internals.SetTarget(ch, bestChar);
+
+            MyCubeBlock bestBlock = null;
+            double bestScore = double.MaxValue;
+            foreach (var g in near.OfType<MyCubeGrid>())
+            {
+                if (g.Physics == null || g.BigOwners.Count == 0) continue;
+                if (World.RelationTo(rec.OwnerIdentityId, g.BigOwners[0]) != Relation.Hostile) continue;
+                foreach (var b in g.GetFatBlocks())
+                {
+                    if (!b.IsFunctional) continue;
+                    double d = Vector3D.Distance(me, b.PositionComp.GetPosition());
+                    if (d > C.HostileRange) continue;
+                    double score = d - (b is Sandbox.Game.Weapons.MyUserControllableGun ? 1000 : 0);
+                    if (score < bestScore) { bestScore = score; bestBlock = b; }
+                }
+            }
+            return bestBlock != null && Internals.SetTargetBlock(ch, bestBlock.SlimBlock);
+        }
+
+        /// <summary>Soldiers carry their rifle out while walking (not while welding or digging).</summary>
+        void HoldGun(NpcRecord rec, MyCharacter ch, DateTime now)
+        {
+            if (rec.Order.Kind == OrderKind.Weld || rec.Order.Kind == OrderKind.Dig) return;
+            DateTime next;
+            if (m_nextEquip.TryGetValue(rec.Id, out next) && now < next) return;
+            m_nextEquip[rec.Id] = now.AddSeconds(5);
+            if (Internals.HoldingGun(ch)) return;
+            var gun = m_p.Gear.HeldRifle(ch);
+            if (gun != null) Internals.EquipGun(ch, gun);
         }
 
         static MyCharacter FindCharacterOf(long identityId, Vector3D near, double range)
@@ -596,6 +749,13 @@ namespace GwInfantry.Game
         public bool OwnsAnySoldier(long identityId)
         {
             return Reg.All.Any(r => r.OwnerIdentityId == identityId && r.State == NpcState.Active);
+        }
+
+        /// <summary>Puts the saved suit (from !npc copysuit) on the soldier, if one is saved.</summary>
+        public void ApplySuit(NpcRecord rec, MyCharacter ch)
+        {
+            if (ch == null || string.IsNullOrEmpty(rec.SuitModel)) return;
+            Internals.ApplySuit(ch, rec.SuitModel, new Vector3((float)rec.SuitH, (float)rec.SuitS, (float)rec.SuitV));
         }
 
         public void ArmSoon(NpcRecord rec) { m_nextArm[rec.Id] = DateTime.UtcNow; }

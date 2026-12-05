@@ -51,7 +51,10 @@ namespace GwInfantry.Game
                 "!npc board / !npc exit - get in/out of your vehicle's seats\n" +
                 "!npc weld [name] - weld your unfinished blocks here\n" +
                 "!npc dig [name] - dig a foxhole and hold it\n" +
-                "!npc arm [name] - take a rifle + 30 mags from your cargo\n" +
+                "!npc arm [name] - take a rifle + 30 mags from your containers\n" +
+                "!npc hostile [name] - hunt enemy players, soldiers and grids nearby; !npc defensive to stop\n" +
+                "!npc copysuit [name] - copy your current suit and colour\n" +
+                "!npc inv [name] - what they carry; !npc stash [name] - drop extras in your container\n" +
                 "!npc respawn / !npc deploy - bring them back near a medical room (300 m)\n" +
                 "!npc rename <old> <new>, !npc dismiss <name>\n" +
                 "Leave out [name] to order all of them.");
@@ -71,6 +74,7 @@ namespace GwInfantry.Game
                 Balance = World.Balance(p.IdentityId),
                 OwnedCount = P.Registry.ForOwner(p.SteamUserId).Count,
                 ServerCount = P.Registry.All.Count,
+                FactionCount = FactionSoldiers(p.IdentityId),
             };
             var d = HireRules.Check(req, C);
             if (!d.Ok) { Context.Respond(d.Reason); return; }
@@ -119,6 +123,14 @@ namespace GwInfantry.Game
             fallback.Translation += wm.Forward * 3 + wm.Up * 0.2;
             fallback.Forward = -wm.Forward;
             return fallback;
+        }
+
+        /// <summary>Soldiers owned by anyone in this player's faction (the player included).</summary>
+        int FactionSoldiers(long identityId)
+        {
+            var f = World.FactionOf(identityId);
+            if (f == null) return 0;
+            return P.Registry.All.Count(r => r.OwnerIdentityId == identityId || f.IsMember(r.OwnerIdentityId));
         }
 
         [Command("list", "List your soldiers.")]
@@ -229,6 +241,88 @@ namespace GwInfantry.Game
         [Command("exit", "Soldiers get out of seats.")] [Permission(MyPromoteLevel.None)] public void Exit() { OrderCmd("exit"); }
         [Command("weld", "Soldiers weld your unfinished blocks near you.")] [Permission(MyPromoteLevel.None)] public void Weld() { OrderCmd("weld"); }
         [Command("dig", "Soldiers dig a foxhole where they stand.")] [Permission(MyPromoteLevel.None)] public void Dig() { OrderCmd("dig"); }
+
+        [Command("hostile", "Soldiers hunt enemy players, soldiers, NPCs and grids nearby (while still following your orders).")]
+        [Permission(MyPromoteLevel.None)]
+        public void Hostile() { SetHostile(true); }
+
+        [Command("defensive", "Soldiers stop hunting and only shoot what they see or what you order.")]
+        [Permission(MyPromoteLevel.None)]
+        public void Defensive() { SetHostile(false); }
+
+        void SetHostile(bool on)
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            if (World.FactionOf(p.IdentityId) == null) { Context.Respond("Join a faction to command your soldiers."); return; }
+            var npcs = Pick(p, Rest(0), activeOnly: false);
+            if (npcs.Count == 0) { Context.Respond("No soldiers found. !npc list"); return; }
+            foreach (var n in npcs) n.Hostile = on;
+            P.Save();
+            Context.Respond(npcs.Count + " soldier(s): " + (on
+                ? "hostile. They'll go after enemy players, soldiers, NPCs and grids within " + C.HostileRange.ToString("0") + " m, and keep following or holding as ordered."
+                : "defensive. They only shoot enemies they see, attackers, or what you order."));
+        }
+
+        [Command("copysuit", "Soldiers copy the suit and colour you're wearing now (kept until you run it again).")]
+        [Permission(MyPromoteLevel.None)]
+        public void CopySuit()
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            var me = p.Character as MyCharacter;
+            if (me == null || me.IsDead) { Context.Respond("You need to be alive."); return; }
+            var npcs = Pick(p, Rest(0), activeOnly: false);
+            if (npcs.Count == 0) { Context.Respond("No soldiers found. !npc list"); return; }
+            var model = me.ModelName;
+            var color = me.ColorMask;
+            foreach (var n in npcs)
+            {
+                n.SuitModel = model;
+                n.SuitH = color.X; n.SuitS = color.Y; n.SuitV = color.Z;
+                P.Controller.ApplySuit(n, World.Character(n.CharacterEntityId));
+            }
+            P.Save();
+            Context.Respond(npcs.Count + " soldier(s) now wear your current suit. They keep it if you change yours; run !npc copysuit again to update them.");
+        }
+
+        [Command("inv", "List what your soldiers carry.")]
+        [Permission(MyPromoteLevel.None)]
+        public void Inv()
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            var npcs = Pick(p, Rest(0));
+            if (npcs.Count == 0) { Context.Respond("No soldiers on duty."); return; }
+            var sb = new StringBuilder();
+            foreach (var n in npcs)
+            {
+                var ch = World.Character(n.CharacterEntityId);
+                if (ch == null) continue;
+                var items = World.Items(ch.GetInventory());
+                sb.Append(n.Name).Append(": ").Append(items.Count == 0 ? "nothing" : string.Join(", ", items.Select(i => FormatAmount(i.Amount) + " " + i.ItemId.Split('/').Last()))).Append('\n');
+            }
+            Context.Respond(sb.ToString().TrimEnd());
+        }
+
+        static string FormatAmount(double a) { return Math.Abs(a - Math.Round(a)) < 0.01 ? ((long)Math.Round(a)).ToString() : a.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture); }
+
+        [Command("stash", "Soldiers put everything except their gun, its magazines, welder and drill into your nearest container.")]
+        [Permission(MyPromoteLevel.None)]
+        public void Stash()
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            var npcs = Pick(p, Rest(0));
+            if (npcs.Count == 0) { Context.Respond("No soldiers on duty."); return; }
+            var sb = new StringBuilder();
+            foreach (var n in npcs)
+            {
+                var ch = World.Character(n.CharacterEntityId);
+                if (ch != null) sb.Append(n.Name).Append(": ").Append(P.Gear.Stash(n, ch, p.Character as MyCharacter)).Append('\n');
+            }
+            Context.Respond(sb.ToString().TrimEnd());
+        }
 
         [Command("arm", "Soldiers take a rifle and up to 30 magazines from your cargo.")]
         [Permission(MyPromoteLevel.None)]
@@ -369,20 +463,21 @@ namespace GwInfantry.Game
             });
         }
 
-        [Command("admin set", "Change a setting: !npc admin set <price|upkeep|perplayer|perserver> <number>")]
+        [Command("admin set", "Change a setting: !npc admin set <price|upkeep|perplayer|perfaction|perserver> <number>")]
         [Permission(MyPromoteLevel.Admin)]
         public void AdminSet()
         {
             OnGame(() =>
             {
                 long v;
-                if (Context.Args.Count < 2 || !long.TryParse(Arg(1), out v) || v < 0) { Context.Respond("!npc admin set <price|upkeep|perplayer|perserver> <number>"); return; }
+                if (Context.Args.Count < 2 || !long.TryParse(Arg(1), out v) || v < 0) { Context.Respond("!npc admin set <price|upkeep|perplayer|perfaction|perserver> <number>"); return; }
                 switch (Arg(0).ToLowerInvariant())
                 {
                     case "price": C.HirePrice = v; break;
                     case "upkeep": C.UpkeepPerDay = v; break;
                     case "perplayer": C.MaxPerPlayer = (int)v; break;
                     case "perserver": C.MaxPerServer = (int)v; break;
+                    case "perfaction": C.MaxPerFaction = (int)v; break;
                     default: Context.Respond("Unknown setting."); return;
                 }
                 P.SaveConfig();

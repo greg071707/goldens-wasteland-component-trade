@@ -91,6 +91,46 @@ namespace GwInfantry.Game
             return "Took " + (pick.GunId != null ? "a " + gun.Split('/').Last() + " and " : "") + got + " magazines.";
         }
 
+        /// <summary>
+        /// !npc stash: moves everything except the held gun, its magazines (up to RifleMagazines) and the welder and drill
+        /// into the owner's containers within CargoRange of the owner, nearest first, else into the owner's own inventory.
+        /// </summary>
+        public string Stash(NpcRecord rec, MyCharacter ch, MyCharacter owner)
+        {
+            var inv = ch.GetInventory();
+            if (inv == null) return "nothing to stash.";
+            var gun = HeldRifle(ch);
+            var ammo = gun == null ? null : AmmoFor(gun);
+            var targets = new List<Sandbox.Game.MyInventory>();
+            if (owner != null)
+            {
+                targets.AddRange(World.OwnerCargo(rec.OwnerIdentityId, C.CargoRange, owner.PositionComp.GetPosition()));
+                var own = owner.GetInventory();
+                if (own != null) targets.Add(own);
+            }
+            if (targets.Count == 0) return "none of your containers are in range.";
+            int moved = 0, left = 0;
+            foreach (var item in World.Items(inv).Select(i => i.ItemId).Distinct().ToList())
+            {
+                double keep = 0;
+                if (item == gun) keep = 1;
+                else if (item == ammo) keep = C.RifleMagazines;
+                else if (item == C.StarterWelder || item == C.StarterDrill) keep = 1;
+                double extra = World.CountExact(inv, item) - keep;
+                if (extra <= 0.0001) continue;
+                foreach (var t in targets)
+                {
+                    double m = World.MoveExact(inv, t, item, extra);
+                    extra -= m;
+                    if (m > 0) moved++;
+                    if (extra <= 0.0001) break;
+                }
+                if (extra > 0.0001) left++;
+            }
+            if (moved == 0 && left == 0) return "only carrying their kit.";
+            return left == 0 ? "stashed everything extra." : "stashed what fit; your containers are full.";
+        }
+
         /// <summary>After a respawn: walk to the old backpack, if it still exists, is close enough and nobody hostile is near it.</summary>
         public bool StepBackpack(NpcRecord rec, MyCharacter ch)
         {

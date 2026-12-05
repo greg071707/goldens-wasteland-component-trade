@@ -77,6 +77,7 @@ namespace GwInfantry.Core
         public long Balance;
         public int OwnedCount;
         public int ServerCount;
+        public int FactionCount;
     }
 
     public class HireDecision
@@ -91,6 +92,7 @@ namespace GwInfantry.Core
         {
             if (!r.HasFaction) return No("You need to be in a faction to hire soldiers (a one-person faction works).");
             if (r.OwnedCount >= c.MaxPerPlayer) return No("You already have " + r.OwnedCount + " soldiers, the most allowed (" + c.MaxPerPlayer + ").");
+            if (c.MaxPerFaction > 0 && r.FactionCount >= c.MaxPerFaction) return No("Your faction already has " + r.FactionCount + " soldiers, the most allowed (" + c.MaxPerFaction + ").");
             if (r.ServerCount >= c.MaxPerServer) return No("The server is at its soldier limit (" + c.MaxPerServer + "). Try again later.");
             if (r.Balance < c.HirePrice) return No("Hiring costs " + Credits(c.HirePrice) + " SC. You have " + Credits(r.Balance) + ".");
             return new HireDecision { Ok = true };
@@ -257,6 +259,37 @@ namespace GwInfantry.Core
             if (s.NearestForeignGridDistance < c.FoxholeForeignGridClearance)
                 return "Too close to someone else's grid (need " + c.FoxholeForeignGridClearance.ToString("0", CultureInfo.InvariantCulture) + " m).";
             return null;
+        }
+    }
+
+    /// <summary>Where each soldier stands, so a squad spreads out instead of bunching on one spot.</summary>
+    public static class FormationRules
+    {
+        /// <summary>
+        /// Follow: two columns behind the owner. Soldier <paramref name="index"/> of <paramref name="count"/> goes in row
+        /// index/2 (the first row <paramref name="gap"/> metres back, then every <paramref name="spacing"/> metres), left
+        /// column for even indexes, right for odd, the columns <paramref name="spacing"/> apart. A lone soldier walks
+        /// straight behind. <paramref name="back"/> and <paramref name="right"/> are unit vectors.
+        /// </summary>
+        public static Pos FollowSlot(Pos owner, Pos back, Pos right, int index, int count, double spacing, double gap)
+        {
+            if (count <= 1) return owner + back * gap;
+            int row = index / 2;
+            double side = (index % 2 == 0 ? -0.5 : 0.5) * spacing;
+            if (index == count - 1 && count % 2 == 1) side = 0; // odd one out walks at the back, in the middle
+            return owner + back * (gap + row * spacing) + right * side;
+        }
+
+        /// <summary>
+        /// Hold / goto: a ring around the point, at least <paramref name="spacing"/> metres between neighbours.
+        /// A lone soldier stands on the point itself.
+        /// </summary>
+        public static Pos SpreadSlot(Pos center, Pos axisA, Pos axisB, int index, int count, double spacing)
+        {
+            if (count <= 1) return center;
+            double radius = Math.Max(spacing, spacing / (2 * Math.Sin(Math.PI / count))); // neighbours a full spacing apart
+            double angle = 2 * Math.PI * index / count;
+            return center + axisA * (Math.Cos(angle) * radius) + axisB * (Math.Sin(angle) * radius);
         }
     }
 }

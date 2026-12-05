@@ -52,6 +52,14 @@ namespace GwInfantry.Game
             return d;
         }
 
+        /// <summary>"Up" against natural gravity at a point, or <paramref name="fallback"/> in space.</summary>
+        public static Vector3D UpAt(Vector3D pos, Vector3D fallback)
+        {
+            float _;
+            var g = MyAPIGateway.Physics.CalculateNaturalGravityAt(pos, out _);
+            return g.LengthSquared() > 0.01 ? -Vector3D.Normalize(g) : Vector3D.Normalize(fallback);
+        }
+
         /// <summary>The living character of an online player, or null.</summary>
         public static MyCharacter CharacterOf(long identityId)
         {
@@ -213,6 +221,26 @@ namespace GwInfantry.Game
             from.RemoveItemsOfType(n, def);
             Add(to, itemId, n);
             return n;
+        }
+
+        public static double CountExact(MyInventory inv, string itemId)
+        {
+            return inv == null ? 0 : (double)inv.GetItemAmount(DefId(itemId));
+        }
+
+        /// <summary>Moves up to <paramref name="amount"/> of an item (fractions allowed), as much as fits; returns how much moved.</summary>
+        public static double MoveExact(MyInventory from, MyInventory to, string itemId, double amount)
+        {
+            if (from == null || to == null || amount <= 0) return 0;
+            var def = DefId(itemId);
+            var want = (MyFixedPoint)Math.Min(amount, (double)from.GetItemAmount(def));
+            if (want <= 0) return 0;
+            var fits = to.ComputeAmountThatFits(def);
+            if (fits < want) want = fits;
+            if (want <= 0) return 0;
+            from.RemoveItemsOfType(want, def);
+            Add(to, itemId, (double)want);
+            return (double)want;
         }
 
         /// <summary>Moves all of an item, fractional amounts included (ore, ingots). Returns false if it didn't fit.</summary>

@@ -13,7 +13,9 @@ Players hire Warfare 3 combat NPCs with space credits and command them by chat. 
 |---|---|---|
 | HirePrice | 100000 | SC to hire one |
 | UpkeepPerDay | 0 | SC per soldier per day; 0 = off. Unpaid: soldier goes home until `!npc deploy` |
-| MaxPerPlayer / MaxPerServer | 2 / 20 | limits |
+| MaxPerPlayer / MaxPerFaction / MaxPerServer | 2 / 10 / 20 | limits |
+| FormationSpacing | 3 | metres between soldiers in a formation |
+| HostileRange | 150 | how far hostile-mode soldiers look for enemies |
 | RespawnSeconds | 30 | delay before respawn |
 | MedRoomRange | 300 | medical room must be this close to the owner |
 | RifleMagazines | 30 | magazines taken from cargo |
@@ -30,7 +32,7 @@ Players hire Warfare 3 combat NPCs with space credits and command them by chat. 
 Credits come from the normal in-game balance (the one shown in the terminal/ATM).
 
 ## Player commands
-`!npc help`, `hire [name]`, `list`, `follow|hold|recall [name]`, `goto <paste GPS> [name]`, `attack [name]` (aim at the target), `board`, `exit`, `weld [name]`, `dig [name]`, `arm [name]`, `respawn [name]`, `deploy [name]`, `rename <old> <new>`, `dismiss <name>`. Leaving out the name orders all your soldiers.
+`!npc help`, `hire [name]`, `list`, `follow|hold|recall [name]`, `goto <paste GPS> [name]`, `attack [name]` (aim at the target), `board`, `exit`, `weld [name]`, `dig [name]`, `arm [name]`, `respawn [name]`, `deploy [name]`, `rename <old> <new>`, `dismiss <name>`, `hostile|defensive [name]`, `copysuit [name]`, `inv [name]`, `stash [name]`. Leaving out the name orders all your soldiers.
 
 ## Admin
 `!npc admin list` (also shows any feature switched off after a game update), `admin remove <steamid> <name>`, `admin removeall confirm`, `admin reload`, `admin set <price|upkeep|perplayer|perserver> <n>`.
@@ -39,6 +41,15 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Spawned with the public `IMyNPCSpawnerSessionComponent.SpawnBot` (CombatAstronaut, owner's faction tag).
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
+
+## Changes in 1.3.0
+- **`!npc hostile [name]`**: soldiers hunt enemy players, other players' soldiers, pirates/wildlife and enemy grids (weapons first) within `HostileRange` (150 m), while still obeying follow/hold/goto. `!npc defensive` turns it off. Enemy = hostile to your faction; neutrals and allies are never hunted.
+- **Follow while fighting**: followers keep walking with you, aiming at their target, instead of stopping or chasing it off. (The game AI's own chase is removed; the plugin moves soldiers toward targets in hostile mode and on `!npc attack`.)
+- **Formations**: following soldiers walk in two columns behind you, `FormationSpacing` (3 m) apart; holding or on a GPS they spread out in a ring around the spot.
+- **Rifle out**: armed soldiers carry their rifle in their hands while walking.
+- **`!npc copysuit [name]`**: soldiers copy the suit model and colour you're wearing now and keep it (also after respawn) until you run it again. Armour skins are not copied.
+- **`!npc inv [name]`** lists what they carry; **`!npc stash [name]`** puts everything except their gun, magazines, welder and drill into your nearest container (else your own inventory). The game doesn't let players open a living character's inventory directly.
+- **Faction limit**: `MaxPerFaction` (10) counts all members' soldiers together; `!npc admin set perfaction <n>`.
 
 ## Changes in 1.2.1
 - **The soldiers' own AI now actually installs.** In 1.0 to 1.2.0 the start-up step that builds it failed on every restart (Torch log: `'install behavior tree' failed`, "Unexpected sub-type ...MemType"), so soldiers ran the game's full station-NPC AI. That is the root cause of the wandering, going back to the med room or cryo pods, and chat lines. The log should now say `behavior tree installed (... removed; kept: ...)`.

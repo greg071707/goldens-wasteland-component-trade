@@ -7,6 +7,7 @@ using Sandbox.Game.AI;
 using Sandbox.Game.AI.BehaviorTree;
 using Sandbox.Game.Entities;
 using Sandbox.Game.Entities.Character;
+using Sandbox.Game.Entities.Cube;
 using Sandbox.Game.World;
 using VRage.Game;
 using VRage.Game.Entity;
@@ -35,7 +36,8 @@ namespace GwInfantry.Game
         //   GridWatch     stands still watching a hostile ship
         //   GreetNeutral, TargetLostBark  chat lines only
         // Kept: Engage (shoot or chase a target), SeatedTarget, AggroOnSight (hostiles within 120 m).
-        static readonly string[] PrunedBranches = { "Idle", "Patrol", "GreetNeutral", "Alerted", "TargetLostBark", "GridWatch", "TurretThreat" };
+        //   Chase         runs after a target; the plugin moves soldiers toward targets itself so followers stay with you
+        static readonly string[] PrunedBranches = { "Idle", "Patrol", "GreetNeutral", "Alerted", "TargetLostBark", "GridWatch", "TurretThreat", "Chase" };
         // Actions removed wherever they appear: the squad chatter players see in chat.
         static readonly string[] PrunedActions = { "SayChatMessage", "SetChatTag" };
 
@@ -298,6 +300,67 @@ namespace GwInfantry.Game
                 MyBBMemoryTarget.SetTargetEntity(ref mem, MyAiTargetEnum.CHARACTER, target.EntityId);
                 return bot.AgentLogic.AiTarget.SetTargetFromMemory(mem);
             }, false);
+        }
+
+        /// <summary>Points the bot at a block (hostile mode against enemy grids).</summary>
+        public static bool SetTargetBlock(MyCharacter c, MySlimBlock block)
+        {
+            return Guard("set bot block target", () =>
+            {
+                var bot = GetBot(c);
+                if (bot == null || bot.AgentLogic == null || bot.AgentLogic.AiTarget == null || block == null) return false;
+                bot.AgentLogic.AiTarget.SetTargetBlock(block);
+                return bot.AgentLogic.AiTarget.HasTarget();
+            }, false);
+        }
+
+        /// <summary>Where the bot's current target is, if it has one.</summary>
+        public static bool TargetPosition(MyCharacter c, out Vector3D pos)
+        {
+            Vector3D result = Vector3D.Zero;
+            bool ok = Guard("read bot target position", () =>
+            {
+                var bot = GetBot(c);
+                if (bot == null || bot.AgentLogic == null || bot.AgentLogic.AiTarget == null || !bot.AgentLogic.AiTarget.HasTarget()) return false;
+                result = bot.AgentLogic.AiTarget.GetTargetPosition(c.PositionComp.GetPosition());
+                return true;
+            }, false);
+            pos = result;
+            return ok;
+        }
+
+        /// <summary>Keeps the bot's aim on its target (used while it walks to its follow slot in a fight).</summary>
+        public static void AimAtTarget(MyCharacter c)
+        {
+            Guard("bot aim at target", () =>
+            {
+                var bot = GetBot(c);
+                if (bot != null && bot.AgentLogic != null && bot.AgentLogic.AiTarget != null && bot.AgentLogic.AiTarget.HasTarget())
+                    bot.AgentLogic.AiTarget.AimAtTarget();
+            });
+        }
+
+        /// <summary>True when the soldier has a gun (not a welder, grinder or drill) in its hands.</summary>
+        public static bool HoldingGun(MyCharacter c)
+        {
+            return c.CurrentWeapon is Sandbox.Game.Weapons.MyAutomaticRifleGun;
+        }
+
+        /// <summary>Takes the given hand gun (physical item id like "PhysicalGunObject/AutomaticRifleItem") into its hands.</summary>
+        public static void EquipGun(MyCharacter c, string gunItemId)
+        {
+            Guard("equip gun", () =>
+            {
+                var phys = World.DefId(gunItemId);
+                var hand = MyDefinitionManager.Static.TryGetHandItemForPhysicalItem(phys);
+                c.SwitchToWeapon(hand != null ? hand.Id : phys);
+            });
+        }
+
+        /// <summary>Gives the soldier a suit model and colour (from !npc copysuit).</summary>
+        public static void ApplySuit(MyCharacter c, string model, Vector3 colorHsv)
+        {
+            Guard("change suit", () => c.ChangeModelAndColor(model, colorHsv));
         }
 
         public static void Goto(MyCharacter c, Vector3D pos, float radius, MyEntity relativeTo)

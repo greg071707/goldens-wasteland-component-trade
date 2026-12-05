@@ -448,4 +448,75 @@ namespace GwInfantry.Tests
 
         [Fact] public void Refused_GridBelow() { var s = Open(); s.GridBelow = true; Assert.NotNull(FoxholeRules.Check(s, new InfantryConfig())); }
     }
+
+    public class FactionLimitTests
+    {
+        [Fact]
+        public void Hire_AtFactionCap_Refused()
+        {
+            var r = new HireRequest { HasFaction = true, Balance = 1000000, OwnedCount = 1, ServerCount = 5, FactionCount = 10 };
+            var d = HireRules.Check(r, new InfantryConfig());
+            Assert.False(d.Ok);
+            Assert.Contains("faction", d.Reason);
+        }
+
+        [Fact]
+        public void Hire_BelowFactionCap_Ok()
+        {
+            var r = new HireRequest { HasFaction = true, Balance = 1000000, OwnedCount = 1, ServerCount = 5, FactionCount = 9 };
+            Assert.True(HireRules.Check(r, new InfantryConfig()).Ok);
+        }
+
+        [Fact]
+        public void Default_TenPerFaction() { Assert.Equal(10, new InfantryConfig().MaxPerFaction); }
+    }
+
+    public class FormationRulesTests
+    {
+        static readonly Pos O = new Pos(0, 0, 0), Back = new Pos(0, 0, 1), Right = new Pos(1, 0, 0), Fwd = new Pos(0, 0, -1);
+
+        [Fact]
+        public void Follow_Lone_StraightBehind()
+        {
+            var p = FormationRules.FollowSlot(O, Back, Right, 0, 1, 3, 4);
+            Assert.Equal(0, p.X, 6); Assert.Equal(4, p.Z, 6);
+        }
+
+        [Fact]
+        public void Follow_FourSoldiers_TwoColumnsTwoRows()
+        {
+            var a = FormationRules.FollowSlot(O, Back, Right, 0, 4, 3, 4);
+            var b = FormationRules.FollowSlot(O, Back, Right, 1, 4, 3, 4);
+            var c = FormationRules.FollowSlot(O, Back, Right, 2, 4, 3, 4);
+            var d = FormationRules.FollowSlot(O, Back, Right, 3, 4, 3, 4);
+            Assert.Equal(-1.5, a.X, 6); Assert.Equal(4, a.Z, 6);
+            Assert.Equal(1.5, b.X, 6); Assert.Equal(4, b.Z, 6);
+            Assert.Equal(-1.5, c.X, 6); Assert.Equal(7, c.Z, 6);
+            Assert.Equal(1.5, d.X, 6); Assert.Equal(7, d.Z, 6);
+        }
+
+        [Fact]
+        public void Follow_OddCount_LastInMiddle()
+        {
+            var p = FormationRules.FollowSlot(O, Back, Right, 2, 3, 3, 4);
+            Assert.Equal(0, p.X, 6); Assert.Equal(7, p.Z, 6);
+        }
+
+        [Fact]
+        public void Spread_NeighboursAtLeastSpacingApart()
+        {
+            for (int n = 2; n <= 12; n++)
+            {
+                var a = FormationRules.SpreadSlot(O, Right, Fwd, 0, n, 3);
+                var b = FormationRules.SpreadSlot(O, Right, Fwd, 1, n, 3);
+                Assert.True(a.DistanceTo(b) >= 2.99, "n=" + n + " gap " + a.DistanceTo(b));
+            }
+        }
+
+        [Fact]
+        public void Spread_Lone_OnThePoint()
+        {
+            Assert.Equal(0, FormationRules.SpreadSlot(new Pos(5, 0, 5), Right, Fwd, 0, 1, 3).DistanceTo(new Pos(5, 0, 5)), 6);
+        }
+    }
 }

@@ -23,6 +23,10 @@ namespace GwInfantry.Core
         {
             return string.Format(CultureInfo.InvariantCulture, "{0:0},{1:0},{2:0}", X, Y, Z);
         }
+
+        public static Pos operator +(Pos a, Pos b) { return new Pos(a.X + b.X, a.Y + b.Y, a.Z + b.Z); }
+        public static Pos operator -(Pos a, Pos b) { return new Pos(a.X - b.X, a.Y - b.Y, a.Z - b.Z); }
+        public static Pos operator *(Pos a, double k) { return new Pos(a.X * k, a.Y * k, a.Z * k); }
     }
 
     public class ItemStack
@@ -43,6 +47,8 @@ namespace GwInfantry.Core
         public bool Enabled = true;
         public int MaxPerPlayer = 2;
         public int MaxPerServer = 20;
+        /// <summary>Soldiers per faction, all members together; 0 = no faction limit.</summary>
+        public int MaxPerFaction = 10;
         public long HirePrice = 100000;
         /// <summary>Credits per NPC per full day; 0 = no upkeep.</summary>
         public long UpkeepPerDay = 0;
@@ -63,6 +69,10 @@ namespace GwInfantry.Core
         /// <summary>Follow: an NPC fighting farther than this from its owner drops the fight and comes back.</summary>
         public double FollowLeash = 120;
         public double AttackRange = 300;
+        /// <summary>Metres between soldiers in a formation (follow columns, hold/goto spread).</summary>
+        public double FormationSpacing = 3;
+        /// <summary>Hostile mode: how far from itself a soldier looks for enemy players, NPCs and grids to attack.</summary>
+        public double HostileRange = 150;
         public string BotDefinition = "MyObjectBuilder_HumanoidBot/CombatAstronaut";
         public string StarterWelder = "PhysicalGunObject/WelderItem";
         public string StarterDrill = "PhysicalGunObject/HandDrillItem";
@@ -116,6 +126,11 @@ namespace GwInfantry.Core
         public Pos? BackpackPos;
         public DateTime LastUpkeepUtc;
         public Order Order = new Order { Kind = OrderKind.Follow };
+        /// <summary>Hostile mode (!npc hostile): seeks out and attacks enemy players, NPCs and grids nearby.</summary>
+        public bool Hostile;
+        /// <summary>Saved suit from !npc copysuit (character model and HSV colour); null = the bot's own.</summary>
+        public string SuitModel;
+        public double SuitH, SuitS, SuitV;
         /// <summary>Gear kept while Stored (despawned while the owner was offline or sent home for upkeep).</summary>
         public List<ItemStack> StoredItems = new List<ItemStack>();
         /// <summary>True while sent home for unpaid upkeep; deploy charges what is owed first.</summary>
