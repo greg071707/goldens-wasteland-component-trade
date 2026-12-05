@@ -99,15 +99,17 @@ namespace GwInfantry.Game
             if (Vector3D.Distance(me, bagPos) > 2.5) { Internals.Goto(ch, bagPos, 1.5f, null); return true; }
             var from = MyEntityExtensions.GetInventory(bag);
             var to = ch.GetInventory();
+            bool full = false;
             if (from != null && to != null)
-                foreach (var s in World.Items(from)) World.Move(from, to, s.ItemId, s.Amount);
+                foreach (var id in World.Items(from).Select(s => s.ItemId).Distinct().ToList())
+                    if (!World.MoveAll(from, to, id)) full = true;
             rec.BackpackPos = null;
-            World.Tell(rec.OwnerIdentityId, rec.Name, "Got my gear back.");
+            World.Tell(rec.OwnerIdentityId, rec.Name, full ? "Got most of my gear back; my pockets are full, the rest is still in the backpack." : "Got my gear back.");
             m_p.Controller.ArmSoon(rec);
             return false;
         }
 
-        static MyInventoryBagEntity FindBag(Vector3D at)
+        public static MyInventoryBagEntity FindBag(Vector3D at)
         {
             return World.InSphere(at, 6).OfType<MyInventoryBagEntity>().OrderBy(b => Vector3D.DistanceSquared(b.PositionComp.GetPosition(), at)).FirstOrDefault();
         }

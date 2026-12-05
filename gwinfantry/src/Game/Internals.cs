@@ -136,6 +136,33 @@ namespace GwInfantry.Game
 
         public static void Forget(long characterEntityId) { s_assigned.Remove(characterEntityId); }
 
+        /// <summary>The bot's player number (used to remove it from the game's AI), or 0 when it can't be read.</summary>
+        public static int BotSerial(MyCharacter c)
+        {
+            if (c == null) return 0;
+            return Guard("read bot id", () =>
+            {
+                var bot = GetBot(c);
+                return bot == null || bot.Player == null ? 0 : bot.Player.Id.SerialId;
+            }, 0);
+        }
+
+        /// <summary>
+        /// Takes a bot out of the game's AI. Without this, a soldier whose body is closed or killed stays a bot with no
+        /// body, which the game may respawn on its own (a free, uncontrolled soldier) and which keeps counting toward the
+        /// world's bot limit. With <paramref name="removeCharacter"/> the game also closes the body (not while it sits in
+        /// a cryo pod). The removal runs at the end of the current game frame.
+        /// </summary>
+        public static bool RemoveBot(int serial, bool removeCharacter)
+        {
+            if (serial == 0) return false;
+            return Guard("remove bot", () =>
+            {
+                MyAIComponent.Static.RemoveBot(serial, removeCharacter);
+                return true;
+            }, false);
+        }
+
         /// <summary>Takes the soldier's AI away (used in cryo) so it can't wake up and guard an offline base.</summary>
         public static void Suspend(MyCharacter c)
         {
@@ -224,6 +251,18 @@ namespace GwInfantry.Game
                 var bot = GetBot(c);
                 return bot != null && bot.Navigation != null && bot.Navigation.Navigating;
             }, false);
+        }
+
+        /// <summary>
+        /// A spot near <paramref name="probe"/> where a sphere of <paramref name="radius"/> touches no grid, character or
+        /// rock; null when there is none within a few metres. If the check itself breaks, returns the probe unchanged.
+        /// </summary>
+        public static Vector3D? FreeSpot(Vector3D probe, float radius)
+        {
+            if (s_failed.Contains("find free spot")) return probe;
+            Vector3D? result = probe;
+            Guard("find free spot", () => { result = MyEntities.FindFreePlace(probe, radius, 20, 5, 0.5f); });
+            return result;
         }
 
         public static bool Seat(MyCockpit seat, MyCharacter c)

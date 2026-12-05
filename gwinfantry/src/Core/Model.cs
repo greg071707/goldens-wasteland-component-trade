@@ -29,10 +29,11 @@ namespace GwInfantry.Core
     {
         /// <summary>"TypeId/SubtypeId" without the MyObjectBuilder_ prefix, e.g. "PhysicalGunObject/AutomaticRifleItem".</summary>
         public string ItemId;
-        public int Amount;
+        /// <summary>Ore and ingots can be fractional (kg), so this is not a whole number.</summary>
+        public double Amount;
 
         public ItemStack() { }
-        public ItemStack(string itemId, int amount) { ItemId = itemId; Amount = amount; }
+        public ItemStack(string itemId, double amount) { ItemId = itemId; Amount = amount; }
     }
 
     public class InfantryConfig

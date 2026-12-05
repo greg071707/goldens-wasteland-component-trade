@@ -171,7 +171,7 @@ namespace GwInfantry.Game
             var list = new List<ItemStack>();
             if (inv == null) return list;
             foreach (var it in inv.GetItems())
-                list.Add(new ItemStack(ItemId(it.Content.GetId()), (int)it.Amount));
+                list.Add(new ItemStack(ItemId(it.Content.GetId()), (double)it.Amount));
             return list;
         }
 
@@ -180,16 +180,20 @@ namespace GwInfantry.Game
             return inv == null ? 0 : (int)inv.GetItemAmount(DefId(itemId));
         }
 
-        public static bool Add(MyInventory inv, string itemId, int amount)
+        /// <summary>Adds an item; <paramref name="amount"/> may be fractional for ore and ingots.</summary>
+        public static bool Add(MyInventory inv, string itemId, double amount)
         {
             if (inv == null || amount <= 0) return false;
-            var ob = (MyObjectBuilder_PhysicalObject)MyObjectBuilderSerializer.CreateNewObject(DefId(itemId));
-            if (!inv.CanItemsBeAdded(amount, DefId(itemId))) return false;
-            inv.AddItems(amount, ob);
+            var def = DefId(itemId);
+            var fp = (MyFixedPoint)amount;
+            if (fp <= 0) return false;
+            var ob = (MyObjectBuilder_PhysicalObject)MyObjectBuilderSerializer.CreateNewObject(def);
+            if (!inv.CanItemsBeAdded(fp, def)) return false;
+            inv.AddItems(fp, ob);
             return true;
         }
 
-        /// <summary>Moves up to <paramref name="amount"/> of an item between inventories; returns how many moved.</summary>
+        /// <summary>Moves up to <paramref name="amount"/> whole items between inventories; returns how many moved.</summary>
         public static int Move(MyInventory from, MyInventory to, string itemId, int amount)
         {
             int have = Count(from, itemId);
@@ -200,6 +204,19 @@ namespace GwInfantry.Game
             from.RemoveItemsOfType(n, def);
             Add(to, itemId, n);
             return n;
+        }
+
+        /// <summary>Moves all of an item, fractional amounts included (ore, ingots). Returns false if it didn't fit.</summary>
+        public static bool MoveAll(MyInventory from, MyInventory to, string itemId)
+        {
+            if (from == null || to == null) return false;
+            var def = DefId(itemId);
+            var have = from.GetItemAmount(def);
+            if (have <= 0) return true;
+            if (!to.CanItemsBeAdded(have, def)) return false;
+            from.RemoveItemsOfType(have, def);
+            Add(to, itemId, (double)have);
+            return true;
         }
 
         /// <summary>Owner/faction cargo inventories within range (cargo containers and connectors).</summary>

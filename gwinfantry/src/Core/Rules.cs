@@ -203,7 +203,7 @@ namespace GwInfantry.Core
         public static Loadout PickLoadout(IReadOnlyList<ItemStack> cargo, IReadOnlyList<string> rifleIds, Func<string, string> ammoForGun,
             InfantryConfig c, string heldRifle = null, int heldMags = 0)
         {
-            Func<string, int> count = id => { int n = 0; foreach (var s in cargo) if (s.ItemId == id) n += s.Amount; return n; };
+            Func<string, int> count = id => { double n = 0; foreach (var s in cargo) if (s.ItemId == id) n += s.Amount; return (int)Math.Floor(n + 1e-6); };
             if (heldRifle != null)
             {
                 var ammo = ammoForGun(heldRifle);
@@ -231,9 +231,9 @@ namespace GwInfantry.Core
             var result = new List<ItemStack>();
             foreach (var s in inventory)
             {
-                int amount = s.Amount;
-                if (left.Remove(s.ItemId)) amount -= 1;
-                if (amount > 0) result.Add(new ItemStack(s.ItemId, amount));
+                double amount = s.Amount;
+                if (amount >= 1 && left.Remove(s.ItemId)) amount -= 1;
+                if (amount > 1e-6) result.Add(new ItemStack(s.ItemId, amount));
             }
             return result;
         }

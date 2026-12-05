@@ -389,8 +389,27 @@ namespace GwInfantry.Tests
             var inv = new List<ItemStack> { new ItemStack(tools[0], 2), new ItemStack(tools[1], 1), new ItemStack(Rifles[0], 1) };
             var bp = GearRules.ForBackpack(inv, tools);
             Assert.Equal(2, bp.Count);
-            Assert.Equal(1, bp.Find(s => s.ItemId == tools[0]).Amount);
+            Assert.Equal(1.0, bp.Find(s => s.ItemId == tools[0]).Amount, 6);
             Assert.Null(bp.Find(s => s.ItemId == tools[1]));
+        }
+
+        [Fact]
+        public void ForBackpack_KeepsFractionalOreAndIngots()
+        {
+            var tools = new[] { "PhysicalGunObject/WelderItem", "PhysicalGunObject/HandDrillItem" };
+            var inv = new List<ItemStack> { new ItemStack(tools[0], 1), new ItemStack("Ore/Iron", 12.75), new ItemStack("Ingot/Gold", 0.4) };
+            var bp = GearRules.ForBackpack(inv, tools);
+            Assert.Equal(12.75, bp.Find(s => s.ItemId == "Ore/Iron").Amount, 6);
+            Assert.Equal(0.4, bp.Find(s => s.ItemId == "Ingot/Gold").Amount, 6);
+            Assert.Null(bp.Find(s => s.ItemId == tools[0]));
+        }
+
+        [Fact]
+        public void Pick_CountsMagazinesAsWholeNumbers()
+        {
+            var cargo = new List<ItemStack> { new ItemStack(Rifles[0], 1), new ItemStack("AmmoMagazine/NATO_5p56x45mm", 6), new ItemStack("AmmoMagazine/NATO_5p56x45mm", 6) };
+            var l = GearRules.PickLoadout(cargo, Rifles, Ammo, new InfantryConfig());
+            Assert.Equal(12, l.Magazines);
         }
     }
 

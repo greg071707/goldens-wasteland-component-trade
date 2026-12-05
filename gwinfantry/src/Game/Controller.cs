@@ -27,6 +27,13 @@ namespace GwInfantry.Game
         readonly Dictionary<Guid, DateTime> m_nextArm = new Dictionary<Guid, DateTime>();
         readonly Dictionary<Guid, DateTime> m_digUntil = new Dictionary<Guid, DateTime>();
         public readonly ProvocationLog Provoked = new ProvocationLog();
+        // Bot player numbers by character, so a body that vanishes without a death event can still have its bot removed.
+        readonly Dictionary<long, int> m_serials = new Dictionary<long, int>();
+        // Bodies handed to the game for removal; closed by us on the next tick if the game didn't (e.g. still seated).
+        readonly List<long> m_closeLater = new List<long>();
+        // Dead soldiers' bodies, cleared once their backpack is out (see SweepCorpses).
+        readonly List<KeyValuePair<long, DateTime>> m_corpses = new List<KeyValuePair<long, DateTime>>();
+        const int CorpseMinutes = 5;
 
         public Controller(InfantryPlugin p) { m_p = p; }
 
@@ -43,7 +50,12 @@ namespace GwInfantry.Game
             if (fac == null) return 0;
             MyDefinitionId botDef;
             if (!MyDefinitionId.TryParse(C.BotDefinition, out botDef)) { Log.Warn("GwInfantry: bad BotDefinition " + C.BotDefinition); return 0; }
-            long id = spawner.SpawnBot(botDef, at.Translation, at.Forward, at.Up, rec.Name, fac.Tag);
+            // Don't put the soldier inside a wall or rock: find free space around the chest-height point.
+            var probe = at.Translation + at.Up * 1.0;
+            var free = Internals.FreeSpot(probe, 0.6f);
+            if (!free.HasValue || Vector3D.Distance(free.Value, probe) > 6) { Log.Info("GwInfantry: no free space to place " + rec.Name + " near " + World.ToPos(at.Translation)); return 0; }
+            var feet = free.Value - at.Up * 1.0;
+            long id = spawner.SpawnBot(botDef, feet, at.Forward, at.Up, rec.Name, fac.Tag);
             var ch = World.Character(id);
             if (ch == null) return 0;
             var inv = ch.GetInventory();
@@ -69,6 +81,30 @@ namespace GwInfantry.Game
             if (ch == null) return;
             Internals.UseInfantryTree(ch);
             if (m_hooked.Add(ch.EntityId)) ch.CharacterDied += OnDied;
+            RememberSerial(ch);
+        }
+
+        void RememberSerial(MyCharacter ch)
+        {
+            if (ch == null || m_serials.ContainsKey(ch.EntityId)) return;
+            int serial = Internals.BotSerial(ch);
+            if (serial != 0) m_serials[ch.EntityId] = serial;
+        }
+
+        int TakeSerial(long characterEntityId, MyCharacter ch)
+        {
+            int serial;
+            if (!m_serials.TryGetValue(characterEntityId, out serial)) serial = Internals.BotSerial(ch);
+            m_serials.Remove(characterEntityId);
+            return serial;
+        }
+
+        /// <summary>Removes a living soldier's body and its bot from the game, so the game can't respawn it by itself.</summary>
+        void RemoveBody(MyCharacter ch)
+        {
+            int serial = TakeSerial(ch.EntityId, ch);
+            if (Internals.RemoveBot(serial, removeCharacter: true)) m_closeLater.Add(ch.EntityId);
+            else ch.Close();
         }
 
         public void Despawn(NpcRecord rec, bool keepGear)
@@ -82,7 +118,7 @@ namespace GwInfantry.Game
                 Internals.Forget(ch.EntityId);
                 ch.CharacterDied -= OnDied;
                 LeaveFaction(ch);
-                ch.Close();
+                RemoveBody(ch);
             }
             rec.CharacterEntityId = 0;
         }
@@ -117,6 +153,8 @@ namespace GwInfantry.Game
         {
             var online = World.OnlinePlayers();
             var now = DateTime.UtcNow;
+            FinishRemovals();
+            SweepCorpses(now);
 
             foreach (var steamId in online.Keys)
                 if (!m_wasOnline.Contains(steamId)) OnOwnerJoined(online[steamId]);
@@ -147,7 +185,9 @@ namespace GwInfantry.Game
             var ch = World.Character(rec.CharacterEntityId);
             if (ch == null || ch.Closed)
             {
-                // Character vanished without a death event (cleanup, admin delete): treat as a death.
+                // Character vanished without a death event (cleanup, admin delete): treat as a death,
+                // and take the bodiless bot out of the game so it can't come back on its own.
+                Internals.RemoveBot(TakeSerial(rec.CharacterEntityId, null), removeCharacter: false);
                 rec.CharacterEntityId = 0;
                 MarkDead(rec, null);
                 return;
@@ -158,6 +198,7 @@ namespace GwInfantry.Game
             if (ownerCh == null || ownerCh.IsDead) { Internals.Stop(ch); return; }
 
             Internals.UseInfantryTree(ch);
+            RememberSerial(ch);
             SyncFaction(rec, ch);
             AutoArm(rec, ch, now);
             Drive(rec, ch, ownerCh, now);
@@ -341,6 +382,7 @@ namespace GwInfantry.Game
             try
             {
                 var rec = Reg.FindByCharacter(ch.EntityId);
+                int serial = TakeSerial(ch.EntityId, ch);
                 m_hooked.Remove(ch.EntityId);
                 Internals.Forget(ch.EntityId);
                 ch.CharacterDied -= OnDied;
@@ -351,6 +393,10 @@ namespace GwInfantry.Game
                     foreach (var tool in StarterTools(C))
                         inv.RemoveItemsOfType(1, World.DefId(tool));
                 MarkDead(rec, ch);
+                // The plugin respawns soldiers itself, so the dead bot must go: otherwise the game may respawn it too
+                // (a second, uncontrolled soldier), and it keeps counting toward the bot limit. The body stays for now.
+                Internals.RemoveBot(serial, removeCharacter: false);
+                m_corpses.Add(new KeyValuePair<long, DateTime>(ch.EntityId, DateTime.UtcNow.AddMinutes(CorpseMinutes)));
             }
             catch (Exception e) { Log.Error(e, "GwInfantry: death handling failed"); }
         }
@@ -487,6 +533,7 @@ namespace GwInfantry.Game
                     var ch = World.Character(rec.CharacterEntityId);
                     Internals.Suspend(ch);
                     if (ch != null && m_hooked.Add(ch.EntityId)) ch.CharacterDied += OnDied;
+                    RememberSerial(ch);
                     known.Add(rec.CharacterEntityId);
                 }
             }
@@ -495,7 +542,40 @@ namespace GwInfantry.Game
             {
                 Log.Warn("GwInfantry: removing orphan soldier " + orphan.DisplayName + " (" + orphan.EntityId + ")");
                 LeaveFaction(orphan);
-                orphan.Close();
+                Internals.Unseat(orphan);
+                RemoveBody(orphan);
+            }
+        }
+
+        // ------------------------------------------------------------------ clean-up
+
+        void FinishRemovals()
+        {
+            foreach (var id in m_closeLater)
+            {
+                var c = World.Character(id);
+                if (c == null || c.Closed || c.MarkedForClose) continue;
+                Internals.Unseat(c);
+                c.Close();
+            }
+            m_closeLater.Clear();
+        }
+
+        /// <summary>
+        /// A few minutes after death, closes the soldier's body once its backpack exists (the gear is in the backpack),
+        /// or when the body has nothing left in it. Bodies that still hold gear and have no backpack are left alone.
+        /// </summary>
+        void SweepCorpses(DateTime now)
+        {
+            for (int i = m_corpses.Count - 1; i >= 0; i--)
+            {
+                if (now < m_corpses[i].Value) continue;
+                var body = World.Character(m_corpses[i].Key);
+                m_corpses.RemoveAt(i);
+                if (body == null || body.Closed || body.MarkedForClose || !body.IsDead) continue;
+                var inv = body.GetInventory();
+                bool empty = inv == null || inv.GetItemsCount() == 0;
+                if (empty || GearService.FindBag(body.PositionComp.GetPosition()) != null) body.Close();
             }
         }
 

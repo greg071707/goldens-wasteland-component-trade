@@ -40,5 +40,12 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
 
+## Changes in 1.1.0
+- **Hiring and respawning never place a soldier inside a wall or rock.** A new hire appears 3 m in front of you, or behind/left/right if you can't see that spot, and the game's free-space check nudges it out of anything solid. If there's no room at all, you get a refund.
+- **Dead and dismissed soldiers are taken out of the game's AI.** Before, a soldier's bot stayed behind after death, despawn or dismissal; the game could respawn it on its own as an extra, uncontrolled soldier, and it kept counting toward the world bot limit.
+- **Bodies are cleared** 5 minutes after death once the backpack is out (or the body is empty). A body still holding gear with no backpack is left alone.
+- **Ore and ingots keep their exact amounts** when a soldier picks up its backpack or is stored offline (before, 12.7 kg became 12).
+- **Admin commands are safe from outside the game** (remote console, web panels, other plugins): they always run on the game thread.
+
 ## Tested guns
 None yet. Add each modded gun here after testing.

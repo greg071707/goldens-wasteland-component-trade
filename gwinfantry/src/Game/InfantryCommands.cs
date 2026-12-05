@@ -85,10 +85,7 @@ namespace GwInfantry.Game
                 Id = Guid.NewGuid(), OwnerSteamId = p.SteamUserId, OwnerIdentityId = p.IdentityId, Name = name,
                 LastUpkeepUtc = DateTime.UtcNow, Order = new Order { Kind = OrderKind.Follow },
             };
-            var m = ch.WorldMatrix;
-            m.Translation += m.Forward * 3 + m.Up * 0.2;
-            m.Forward = -m.Forward; // face the owner
-            if (P.Controller.Spawn(rec, m, null) == 0)
+            if (P.Controller.Spawn(rec, HireSpot(ch), null) == 0)
             {
                 World.Refund(p.IdentityId, C.HirePrice);
                 Context.Respond("Couldn't place your soldier here (try open ground). Credits refunded.");
@@ -97,6 +94,31 @@ namespace GwInfantry.Game
             P.Registry.Add(rec);
             P.Save();
             Context.Respond("Hired " + name + " for " + HireRules.Credits(C.HirePrice) + " SC. They have a welder and drill; put a rifle and magazines in a cargo container near them, or type !npc arm.");
+        }
+
+        /// <summary>
+        /// Where a new hire appears: 3 m in front of the owner, else behind, left or right, picking the first spot the
+        /// owner can see from chest height (so a soldier is never placed on the other side of a wall). Faces the owner.
+        /// </summary>
+        static MatrixD HireSpot(MyCharacter owner)
+        {
+            var wm = owner.WorldMatrix;
+            var chest = wm.Translation + wm.Up * 1.2;
+            foreach (var dir in new[] { wm.Forward, wm.Backward, wm.Left, wm.Right })
+            {
+                var target = chest + dir * 3;
+                IHitInfo hit;
+                if (MyAPIGateway.Physics.CastRay(chest, target + dir * 0.6, out hit) && hit != null && hit.HitEntity != owner) continue;
+                var m = wm;
+                m.Translation = wm.Translation + dir * 3 + wm.Up * 0.2;
+                m.Forward = -dir;
+                m.Up = wm.Up;
+                return m;
+            }
+            var fallback = wm;
+            fallback.Translation += wm.Forward * 3 + wm.Up * 0.2;
+            fallback.Forward = -wm.Forward;
+            return fallback;
         }
 
         [Command("list", "List your soldiers.")]
@@ -277,64 +299,90 @@ namespace GwInfantry.Game
 
         // ------------------------------------------------------------ admin
 
+        /// <summary>
+        /// Runs on the game thread. Chat commands already do; commands sent from outside the game (remote console,
+        /// web panels, other plugins) may not, and touching the world off the game thread can crash the server.
+        /// </summary>
+        void OnGame(Action a)
+        {
+            var game = Sandbox.MySandboxGame.Static;
+            if (game == null || game.UpdateThread == null || System.Threading.Thread.CurrentThread.ManagedThreadId == game.UpdateThread.ManagedThreadId) { a(); return; }
+            Context.Torch.InvokeBlocking(a);
+        }
+
         [Command("admin list", "All hired soldiers on the server.")]
         [Permission(MyPromoteLevel.Admin)]
         public void AdminList()
         {
-            var sb = new StringBuilder("Soldiers: " + P.Registry.All.Count + "/" + C.MaxPerServer + ". Internals switched off: " + Internals.FailedList() + "\n");
-            foreach (var r in P.Registry.All)
-                sb.Append(r.Name).Append(" (owner ").Append(r.OwnerSteamId).Append("): ").Append(r.State).Append(", ").Append(r.Order.Kind).Append('\n');
-            Context.Respond(sb.ToString().TrimEnd());
+            OnGame(() =>
+            {
+                var sb = new StringBuilder("Soldiers: " + P.Registry.All.Count + "/" + C.MaxPerServer + ". Internals switched off: " + Internals.FailedList() + "\n");
+                foreach (var r in P.Registry.All)
+                    sb.Append(r.Name).Append(" (owner ").Append(r.OwnerSteamId).Append("): ").Append(r.State).Append(", ").Append(r.Order.Kind).Append('\n');
+                Context.Respond(sb.ToString().TrimEnd());
+            });
         }
 
         [Command("admin remove", "Remove one soldier: !npc admin remove <owner steam id> <name>")]
         [Permission(MyPromoteLevel.Admin)]
         public void AdminRemove()
         {
-            ulong sid;
-            if (Context.Args.Count < 2 || !ulong.TryParse(Arg(0), out sid)) { Context.Respond("!npc admin remove <owner steam id> <name>"); return; }
-            var r = P.Registry.FindByName(sid, Rest(1));
-            if (r == null) { Context.Respond("Not found."); return; }
-            P.Controller.Despawn(r, keepGear: false);
-            P.Registry.Remove(r.Id);
-            P.Save();
-            Context.Respond("Removed.");
+            OnGame(() =>
+            {
+                ulong sid;
+                if (Context.Args.Count < 2 || !ulong.TryParse(Arg(0), out sid)) { Context.Respond("!npc admin remove <owner steam id> <name>"); return; }
+                var r = P.Registry.FindByName(sid, Rest(1));
+                if (r == null) { Context.Respond("Not found."); return; }
+                P.Controller.Despawn(r, keepGear: false);
+                P.Registry.Remove(r.Id);
+                P.Save();
+                Context.Respond("Removed.");
+            });
         }
 
         [Command("admin removeall", "Remove every hired soldier. Type !npc admin removeall confirm")]
         [Permission(MyPromoteLevel.Admin)]
         public void AdminRemoveAll()
         {
-            if (Arg(0) != "confirm") { Context.Respond("This deletes all " + P.Registry.All.Count + " hired soldiers (no refunds). Type !npc admin removeall confirm"); return; }
-            foreach (var r in P.Registry.All.ToList()) { P.Controller.Despawn(r, keepGear: false); P.Registry.Remove(r.Id); }
-            P.Save();
-            Context.Respond("All hired soldiers removed.");
+            OnGame(() =>
+            {
+                if (Arg(0) != "confirm") { Context.Respond("This deletes all " + P.Registry.All.Count + " hired soldiers (no refunds). Type !npc admin removeall confirm"); return; }
+                foreach (var r in P.Registry.All.ToList()) { P.Controller.Despawn(r, keepGear: false); P.Registry.Remove(r.Id); }
+                P.Save();
+                Context.Respond("All hired soldiers removed.");
+            });
         }
 
         [Command("admin reload", "Reload GwInfantry.json.")]
         [Permission(MyPromoteLevel.Admin)]
         public void AdminReload()
         {
-            P.ReloadConfig();
-            Context.Respond("Reloaded. Price " + C.HirePrice + ", upkeep/day " + C.UpkeepPerDay + ", limits " + C.MaxPerPlayer + "/" + C.MaxPerServer + ".");
+            OnGame(() =>
+            {
+                P.ReloadConfig();
+                Context.Respond("Reloaded. Price " + C.HirePrice + ", upkeep/day " + C.UpkeepPerDay + ", limits " + C.MaxPerPlayer + "/" + C.MaxPerServer + ".");
+            });
         }
 
         [Command("admin set", "Change a setting: !npc admin set <price|upkeep|perplayer|perserver> <number>")]
         [Permission(MyPromoteLevel.Admin)]
         public void AdminSet()
         {
-            long v;
-            if (Context.Args.Count < 2 || !long.TryParse(Arg(1), out v) || v < 0) { Context.Respond("!npc admin set <price|upkeep|perplayer|perserver> <number>"); return; }
-            switch (Arg(0).ToLowerInvariant())
+            OnGame(() =>
             {
-                case "price": C.HirePrice = v; break;
-                case "upkeep": C.UpkeepPerDay = v; break;
-                case "perplayer": C.MaxPerPlayer = (int)v; break;
-                case "perserver": C.MaxPerServer = (int)v; break;
-                default: Context.Respond("Unknown setting."); return;
-            }
-            P.SaveConfig();
-            Context.Respond("Saved. Price " + C.HirePrice + ", upkeep/day " + C.UpkeepPerDay + ", limits " + C.MaxPerPlayer + "/" + C.MaxPerServer + ".");
+                long v;
+                if (Context.Args.Count < 2 || !long.TryParse(Arg(1), out v) || v < 0) { Context.Respond("!npc admin set <price|upkeep|perplayer|perserver> <number>"); return; }
+                switch (Arg(0).ToLowerInvariant())
+                {
+                    case "price": C.HirePrice = v; break;
+                    case "upkeep": C.UpkeepPerDay = v; break;
+                    case "perplayer": C.MaxPerPlayer = (int)v; break;
+                    case "perserver": C.MaxPerServer = (int)v; break;
+                    default: Context.Respond("Unknown setting."); return;
+                }
+                P.SaveConfig();
+                Context.Respond("Saved. Price " + C.HirePrice + ", upkeep/day " + C.UpkeepPerDay + ", limits " + C.MaxPerPlayer + "/" + C.MaxPerServer + ".");
+            });
         }
     }
 }
