@@ -58,7 +58,8 @@ namespace GwPerfMonitor
     public class GridRow
     {
         public DateTime Utc;
-        public long Id;
+        [JsonIgnore] public long Id;
+        public string IdText { get { return Id.ToString(CultureInfo.InvariantCulture); } }
         public string Name, Owner, Faction, Size;
         public bool Static, Active;
         public int Blocks, Pcu, Subgrids, Pb, Timers, Sensors, Events, Projectors, Welders, Grinders, Drills,
