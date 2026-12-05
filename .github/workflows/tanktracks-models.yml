@@ -76,8 +76,11 @@ jobs:
       - name: Make models
         run: |
           dotnet build tanktracks/modelmaker/ModelMaker.csproj -c Release -o mm-out "-p:SEBin=$PWD/deps/DedicatedServer64"
+          if ($LASTEXITCODE -ne 0) { throw "build failed" }
+          Copy-Item deps/DedicatedServer64/*.dll mm-out/ -Force -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Force tanktracks/mod/Models | Out-Null
-          ./mm-out/ModelMaker.exe "$PWD/deps/DedicatedServer64" "$PWD/deps/Models" "$PWD/tanktracks/mod/Models" | Tee-Object tanktracks/mod/models-log.txt
+          $ErrorActionPreference = 'Continue'
+          ./mm-out/ModelMaker.exe "$PWD/deps/DedicatedServer64" "$PWD/deps/Models" "$PWD/tanktracks/mod/Models" 2>&1 | Tee-Object tanktracks/mod/models-log.txt
           if ($LASTEXITCODE -ne 0) { throw "ModelMaker failed ($LASTEXITCODE)" }
       - name: Save models
         if: always()
