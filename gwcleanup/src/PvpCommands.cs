@@ -13,7 +13,9 @@ namespace GwCleanup
         {
             var arg = Context.Args.Count > 0 ? Context.Args[0].ToLowerInvariant() : "";
             var pvp = CleanupPlugin.Instance.Pvp;
-            Context.Respond(arg == "status" ? pvp.Status() : pvp.Start());
+            if (arg == "") Context.Respond(pvp.Start());
+            else if (arg == "status") Context.Respond(pvp.Status());
+            else Context.Respond("Unknown option '" + arg + "'. Use !pvp to start the lockdown, !pvp status to check it, !pvpoff to end it. Nothing changed.");
         }
 
         [Command("pvpoff", "PvP lockdown OFF: switches back on only the blocks that were on before !pvp.")]
