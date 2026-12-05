@@ -4,24 +4,23 @@ using VRage.Game.ModAPI;
 
 namespace GwCleanup
 {
-    [Category("pvp")]
+    // Top-level commands (no category): !pvp, !pvp status, !pvpoff
     public class PvpCommands : CommandModule
     {
-        [Command("start", "PvP starts: switches cosmetic blocks (lights, sound, LCD panels) off once. Type !pvp start to preview, !pvp start confirm to do it.")]
+        [Command("pvp", "PvP lockdown ON: switches off welders, drills, refineries, assemblers, projectors, lights and pistons and keeps them off until !pvpoff. !pvp status shows the state.")]
         [Permission(MyPromoteLevel.Admin)]
-        public void Start() { Run(false); }
-
-        [Command("end", "PvP is over: switches assemblers and refineries back on once. Type !pvp end to preview, !pvp end confirm to do it.")]
-        [Permission(MyPromoteLevel.Admin)]
-        public void End() { Run(true); }
-
-        private void Run(bool ending)
+        public void Pvp()
         {
-            var name = ending ? "end" : "start";
-            var group = ending ? "production" : "cosmetic";
-            var confirm = Context.Args.Count > 0 && Context.Args[0].ToLowerInvariant() == "confirm";
-            var text = CleanupPlugin.Instance.SwitchBlocks(group, ending, confirm);
-            Context.Respond(confirm ? text : text + " To do it, type: !pvp " + name + " confirm");
+            var arg = Context.Args.Count > 0 ? Context.Args[0].ToLowerInvariant() : "";
+            var pvp = CleanupPlugin.Instance.Pvp;
+            Context.Respond(arg == "status" ? pvp.Status() : pvp.Start());
+        }
+
+        [Command("pvpoff", "PvP lockdown OFF: switches back on only the blocks that were on before !pvp.")]
+        [Permission(MyPromoteLevel.Admin)]
+        public void PvpOff()
+        {
+            Context.Respond(CleanupPlugin.Instance.Pvp.Stop());
         }
     }
 }
