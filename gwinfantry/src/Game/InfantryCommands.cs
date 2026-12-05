@@ -43,7 +43,7 @@ namespace GwInfantry.Game
         {
             Context.Respond(
                 "Soldiers (cost " + HireRules.Credits(C.HirePrice) + " SC" + (C.UpkeepPerDay > 0 ? ", upkeep " + HireRules.Credits(C.UpkeepPerDay) + " SC/day" : "") + ", max " + C.MaxPerPlayer + "):\n" +
-                "!npc hire [name] - hire one (needs a faction)\n" +
+                "!npc hire [name] - hire one (needs a faction); !npc hire <count> - hire several\n" +
                 "!npc list - your soldiers\n" +
                 "!npc follow|hold|recall [name]\n" +
                 "!npc goto <paste GPS> [name]\n" +
@@ -56,11 +56,11 @@ namespace GwInfantry.Game
                 "!npc copysuit [name] - copy your current suit and colour\n" +
                 "!npc inv [name] - what they carry; !npc stash [name] - drop extras in your container\n" +
                 "!npc respawn / !npc deploy - bring them back near a medical room (300 m)\n" +
-                "!npc rename <old> <new>, !npc dismiss <name>\n" +
+                "!npc rename <old> <new>; !npc fire <name>|<count>|all (or !npc unhire) - let them go, no refund\n" +
                 "Leave out [name] to order all of them.");
         }
 
-        [Command("hire", "Hire a soldier with space credits.")]
+        [Command("hire", "Hire soldiers with space credits: !npc hire [name] or !npc hire <count>.")]
         [Permission(MyPromoteLevel.None)]
         public void Hire()
         {
@@ -68,6 +68,36 @@ namespace GwInfantry.Game
             if (!Player(out p)) return;
             var ch = p.Character as MyCharacter;
             if (ch == null || ch.IsDead) { Context.Respond("You need to be alive to hire."); return; }
+            int count;
+            var arg = Rest(0);
+            if (arg != null && int.TryParse(arg.Trim(), out count))
+            {
+                if (count < 1 || count > 50) { Context.Respond("Hire 1 to 50 at a time."); return; }
+                int hired = 0;
+                string stop = null;
+                for (int i = 0; i < count && stop == null; i++)
+                {
+                    stop = HireOne(p, ch, null, i);
+                    if (stop == null) hired++;
+                }
+                P.Save();
+                var msg = "Hired " + hired + " soldier(s) for " + HireRules.Credits(C.HirePrice * hired) + " SC.";
+                if (stop != null) msg += " Stopped: " + stop;
+                if (hired > 0) msg += " Put rifles and magazines in a container nearby, or type !npc arm.";
+                Context.Respond(msg);
+                return;
+            }
+            var name = arg;
+            if (!string.IsNullOrWhiteSpace(name) && name.Length > 24) name = name.Substring(0, 24);
+            var why = HireOne(p, ch, name, 0);
+            if (why != null) { Context.Respond(why); return; }
+            P.Save();
+            Context.Respond("Hired a soldier for " + HireRules.Credits(C.HirePrice) + " SC. They have a welder and drill; put a rifle and magazines in a cargo container near them, or type !npc arm.");
+        }
+
+        /// <summary>Hires one soldier. Null on success, else why not (nothing charged).</summary>
+        string HireOne(IMyPlayer p, MyCharacter ch, string name, int index)
+        {
             var req = new HireRequest
             {
                 HasFaction = World.FactionOf(p.IdentityId) != null,
@@ -77,44 +107,87 @@ namespace GwInfantry.Game
                 FactionCount = FactionSoldiers(p.IdentityId),
             };
             var d = HireRules.Check(req, C);
-            if (!d.Ok) { Context.Respond(d.Reason); return; }
-            var name = Rest(0);
+            if (!d.Ok) return d.Reason;
             if (string.IsNullOrWhiteSpace(name)) name = P.Registry.NextFreeName(p.SteamUserId);
-            if (name.Length > 24) name = name.Substring(0, 24);
-            if (P.Registry.FindByName(p.SteamUserId, name) != null) { Context.Respond("You already have a soldier called " + name + "."); return; }
-            if (!World.TryCharge(p.IdentityId, C.HirePrice)) { Context.Respond("Payment failed. Nothing was charged."); return; }
-
+            if (P.Registry.FindByName(p.SteamUserId, name) != null) return "You already have a soldier called " + name + ".";
+            var room = Internals.BotRoom();
+            if (room.HasValue && room.Value.Value >= room.Value.Key)
+                return "The world's bot limit is full (" + room.Value.Value + "/" + room.Value.Key + " bots, counting station NPCs and wildlife). An admin can raise it with !npc admin set botlimit <number>.";
+            if (!World.TryCharge(p.IdentityId, C.HirePrice)) return "Payment failed. Nothing was charged.";
             var rec = new NpcRecord
             {
                 Id = Guid.NewGuid(), OwnerSteamId = p.SteamUserId, OwnerIdentityId = p.IdentityId, Name = name,
                 LastUpkeepUtc = DateTime.UtcNow, Order = new Order { Kind = OrderKind.Follow },
             };
-            if (P.Controller.Spawn(rec, HireSpot(ch), null) == 0)
+            if (P.Controller.Spawn(rec, HireSpot(ch, index), null) == 0)
             {
                 World.Refund(p.IdentityId, C.HirePrice);
-                Context.Respond("Couldn't place your soldier here (try open ground). Credits refunded.");
-                return;
+                return "Couldn't place a soldier here (try open ground). Credits refunded.";
             }
             P.Registry.Add(rec);
+            return null;
+        }
+
+        [Command("fire", "Let soldiers go for good (no refund): !npc fire <name>, !npc fire <count> or !npc fire all.")]
+        [Permission(MyPromoteLevel.None)]
+        public void Fire() { Unhire(); }
+
+        [Command("unhire", "Same as !npc fire.")]
+        [Permission(MyPromoteLevel.None)]
+        public void Unhire()
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            var arg = Rest(0);
+            var mine = P.Registry.ForOwner(p.SteamUserId).ToList();
+            if (arg == null) { Context.Respond("!npc fire <name>, !npc fire <count> or !npc fire all (no refund; their gear goes with them). You have " + mine.Count + "."); return; }
+            List<NpcRecord> go;
+            int count;
+            if (string.Equals(arg.Trim(), "all", StringComparison.OrdinalIgnoreCase)) go = mine;
+            else if (int.TryParse(arg.Trim(), out count) && P.Registry.FindByName(p.SteamUserId, arg.Trim()) == null)
+            {
+                if (count < 1) { Context.Respond("Fire at least 1."); return; }
+                // Downed and stored soldiers go first, then the most recently hired.
+                go = mine.Select((r, i) => new { r, i })
+                    .OrderBy(x => x.r.State == NpcState.Active || x.r.State == NpcState.InCryo ? 1 : 0)
+                    .ThenByDescending(x => x.i)
+                    .Take(count).Select(x => x.r).ToList();
+            }
+            else
+            {
+                var r = P.Registry.FindByName(p.SteamUserId, arg.Trim());
+                if (r == null) { Context.Respond("No soldier called " + arg.Trim() + "."); return; }
+                go = new List<NpcRecord> { r };
+            }
+            if (go.Count == 0) { Context.Respond("You have no soldiers."); return; }
+            foreach (var r in go)
+            {
+                P.Controller.Despawn(r, keepGear: false);
+                P.Registry.Remove(r.Id);
+            }
             P.Save();
-            Context.Respond("Hired " + name + " for " + HireRules.Credits(C.HirePrice) + " SC. They have a welder and drill; put a rifle and magazines in a cargo container near them, or type !npc arm.");
+            Context.Respond(go.Count == 1 ? go[0].Name + " let go." : go.Count + " soldiers let go: " + string.Join(", ", go.Select(r => r.Name)) + ".");
         }
 
         /// <summary>
         /// Where a new hire appears: 3 m in front of the owner, else behind, left or right, picking the first spot the
         /// owner can see from chest height (so a soldier is never placed on the other side of a wall). Faces the owner.
         /// </summary>
-        static MatrixD HireSpot(MyCharacter owner)
+        static MatrixD HireSpot(MyCharacter owner, int index = 0)
         {
             var wm = owner.WorldMatrix;
             var chest = wm.Translation + wm.Up * 1.2;
-            foreach (var dir in new[] { wm.Forward, wm.Backward, wm.Left, wm.Right })
+            // Several hires at once: rotate the starting direction and step outwards so they don't stack up.
+            var dirs = new[] { wm.Forward, wm.Right, wm.Left, wm.Backward };
+            double dist = 3 + (index / 4) * 1.5;
+            for (int k = 0; k < 4; k++)
             {
-                var target = chest + dir * 3;
+                var dir = dirs[(index + k) % 4];
+                var target = chest + dir * dist;
                 IHitInfo hit;
                 if (MyAPIGateway.Physics.CastRay(chest, target + dir * 0.6, out hit) && hit != null && hit.HitEntity != owner) continue;
                 var m = wm;
-                m.Translation = wm.Translation + dir * 3 + wm.Up * 0.2;
+                m.Translation = wm.Translation + dir * dist + wm.Up * 0.2;
                 m.Forward = -dir;
                 m.Up = wm.Up;
                 return m;
@@ -410,7 +483,8 @@ namespace GwInfantry.Game
         {
             OnGame(() =>
             {
-                var sb = new StringBuilder("Soldiers: " + P.Registry.All.Count + "/" + C.MaxPerServer + ". Internals switched off: " + Internals.FailedList() + "\n");
+                var room = Internals.BotRoom();
+                var sb = new StringBuilder("Soldiers: " + P.Registry.All.Count + "/" + C.MaxPerServer + ". World bots: " + (room.HasValue ? room.Value.Value + "/" + room.Value.Key : "?") + ". Internals switched off: " + Internals.FailedList() + "\n");
                 foreach (var r in P.Registry.All)
                 {
                     sb.Append(r.Name).Append(" (owner ").Append(r.OwnerSteamId).Append("): ").Append(r.State).Append(", ").Append(r.Order.Kind);
@@ -463,14 +537,14 @@ namespace GwInfantry.Game
             });
         }
 
-        [Command("admin set", "Change a setting: !npc admin set <price|upkeep|perplayer|perfaction|perserver> <number>")]
+        [Command("admin set", "Change a setting: !npc admin set <price|upkeep|perplayer|perfaction|perserver|health|botlimit> <number>")]
         [Permission(MyPromoteLevel.Admin)]
         public void AdminSet()
         {
             OnGame(() =>
             {
                 long v;
-                if (Context.Args.Count < 2 || !long.TryParse(Arg(1), out v) || v < 0) { Context.Respond("!npc admin set <price|upkeep|perplayer|perfaction|perserver> <number>"); return; }
+                if (Context.Args.Count < 2 || !long.TryParse(Arg(1), out v) || v < 0) { Context.Respond("!npc admin set <price|upkeep|perplayer|perfaction|perserver|health|botlimit> <number>"); return; }
                 switch (Arg(0).ToLowerInvariant())
                 {
                     case "price": C.HirePrice = v; break;
@@ -478,10 +552,17 @@ namespace GwInfantry.Game
                     case "perplayer": C.MaxPerPlayer = (int)v; break;
                     case "perserver": C.MaxPerServer = (int)v; break;
                     case "perfaction": C.MaxPerFaction = (int)v; break;
+                    case "health": if (v < 1) { Context.Respond("Health must be at least 1."); return; } C.Health = v; break;
+                    case "botlimit":
+                        if (v < 1 || v > 2000) { Context.Respond("Bot limit must be 1 to 2000."); return; }
+                        C.WorldBotLimit = (int)v;
+                        Internals.SetWorldBotLimit((int)v);
+                        break;
                     default: Context.Respond("Unknown setting."); return;
                 }
                 P.SaveConfig();
-                Context.Respond("Saved. Price " + C.HirePrice + ", upkeep/day " + C.UpkeepPerDay + ", limits " + C.MaxPerPlayer + "/" + C.MaxPerServer + ".");
+                var r2 = Internals.BotRoom();
+                Context.Respond("Saved. Price " + C.HirePrice + ", upkeep/day " + C.UpkeepPerDay + ", limits " + C.MaxPerPlayer + " per player/" + C.MaxPerFaction + " per faction/" + C.MaxPerServer + " server, health " + C.Health + ", world bots " + (r2.HasValue ? r2.Value.Value + "/" + r2.Value.Key : "?") + ".");
             });
         }
     }

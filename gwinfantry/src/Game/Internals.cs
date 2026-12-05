@@ -331,6 +331,58 @@ namespace GwInfantry.Game
             return ok;
         }
 
+        /// <summary>The world's bot limit and how many bots exist now (all kinds). Null when unknown.</summary>
+        public static KeyValuePair<int, int>? BotRoom()
+        {
+            return Guard<KeyValuePair<int, int>?>("read bot limit", () =>
+            {
+                int limit = MySession.Static.Settings.TotalBotLimit;
+                return new KeyValuePair<int, int>(limit, limit - MyAIComponent.Static.GetAvailableUncontrolledBotsCount());
+            }, null);
+        }
+
+        /// <summary>Changes the world's bot limit (the game keeps it in the world settings, saved with the world).</summary>
+        public static bool SetWorldBotLimit(int limit)
+        {
+            if (limit <= 0) return false;
+            return Guard("set world bot limit", () =>
+            {
+                MySession.Static.Settings.TotalBotLimit = (short)Math.Min(limit, short.MaxValue);
+                return true;
+            }, false);
+        }
+
+        /// <summary>Turns a standing soldier to look at a point (used to face the way the formation faces).</summary>
+        public static void FaceToward(MyCharacter c, Vector3D point)
+        {
+            Guard("bot face toward", () =>
+            {
+                var bot = GetBot(c);
+                if (bot != null && bot.Navigation != null) bot.Navigation.AimAt(null, point);
+            });
+        }
+
+        /// <summary>
+        /// Sets the soldier's maximum health. The game resets it to the definition's value on every load, so this is
+        /// re-applied each tick (cheap: only acts when it differs). <paramref name="fill"/> also heals to the new max.
+        /// </summary>
+        public static void SetHealth(MyCharacter c, float max, bool fill)
+        {
+            if (c == null || max <= 0) return;
+            Guard("set soldier health", () =>
+            {
+                var h = c.StatComp == null ? null : c.StatComp.Health;
+                if (h == null) return;
+                if (Math.Abs(h.MaxValue - max) > 0.5f)
+                {
+                    bool wasFull = h.Value >= h.MaxValue - 0.5f;
+                    h.SetMaxValue(max);
+                    if (wasFull) fill = true;
+                }
+                if (fill) h.Value = max;
+            });
+        }
+
         /// <summary>Keeps the bot's aim on its target (used while it walks to its follow slot in a fight).</summary>
         public static void AimAtTarget(MyCharacter c)
         {
@@ -452,6 +504,8 @@ namespace GwInfantry.Game
             {
                 var player = MySession.Static.Players.GetPlayerById(id.Value);
                 if (player == null || player.Controller == null) return;
+                var bot = GetBot(c);
+                if (bot != null && bot.UpdatesSuspended) bot.UpdatesSuspended = false; // the game can pause bots it finds seated
                 if (ReferenceEquals(player.Controller.ControlledEntity, c)) return;
                 player.Controller.TakeControl(c);
                 if (s_retook.Add(c.EntityId)) Log.Info("GwInfantry: gave " + c.DisplayName + " control of its body again.");

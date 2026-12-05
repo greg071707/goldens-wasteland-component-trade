@@ -73,6 +73,13 @@ namespace GwInfantry.Core
         public double FormationSpacing = 3;
         /// <summary>Hostile mode: how far from itself a soldier looks for enemy players, NPCs and grids to attack.</summary>
         public double HostileRange = 150;
+        /// <summary>Soldiers' health (a player has 100).</summary>
+        public float Health = 300;
+        /// <summary>
+        /// The world's bot limit (Total bot limit in the world settings), counting every bot on the server: hired
+        /// soldiers, station NPCs, wolves and spiders. 0 = leave the world's setting alone; above 0 = set it at start-up.
+        /// </summary>
+        public int WorldBotLimit = 0;
         public string BotDefinition = "MyObjectBuilder_HumanoidBot/CombatAstronaut";
         public string StarterWelder = "PhysicalGunObject/WelderItem";
         public string StarterDrill = "PhysicalGunObject/HandDrillItem";

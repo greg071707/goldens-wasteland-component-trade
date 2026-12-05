@@ -72,6 +72,7 @@ namespace GwInfantry.Game
             rec.CryoBlockEntityId = 0;
             Attach(rec, ch);
             ApplySuit(rec, ch);
+            Internals.SetHealth(ch, C.Health, fill: true);
             if (!HasRifle(ch)) m_nextArm[rec.Id] = DateTime.UtcNow; // try cargo right away
             return id;
         }
@@ -209,6 +210,7 @@ namespace GwInfantry.Game
             // A soldier on duty never belongs in a cryo pod; and its bot must be driving its body, or it just stands there.
             if (ch.Parent is Sandbox.Game.Entities.Blocks.MyCryoChamber) Internals.LeaveSeat(ch, SerialOf(ch));
             Internals.EnsureControl(ch, SerialOf(ch));
+            Internals.SetHealth(ch, C.Health, fill: false);
             Internals.UseInfantryTree(ch);
             RememberSerial(ch);
             SyncFaction(rec, ch);
@@ -343,15 +345,24 @@ namespace GwInfantry.Game
         }
 
         /// <summary>The owner's heading on the ground: where they're moving, or where they face when standing still.</summary>
-        static void Heading(MyCharacter owner, out Vector3D forward, out Vector3D right, out Vector3D up)
+        // The way each owner's formation faces. Follows the owner's walking direction; while the owner stands still it
+        // stays put (it doesn't swing around as the owner looks about), so the soldiers stand still in formation.
+        readonly Dictionary<long, Vector3D> m_heading = new Dictionary<long, Vector3D>();
+
+        void Heading(MyCharacter owner, out Vector3D forward, out Vector3D right, out Vector3D up)
         {
             var pos = owner.PositionComp.GetPosition();
             up = World.UpAt(pos, owner.WorldMatrix.Up);
             var v = owner.Physics != null ? (Vector3D)owner.Physics.LinearVelocity : Vector3D.Zero;
             v -= up * Vector3D.Dot(v, up);
-            forward = v.LengthSquared() > 1.0 ? v : owner.WorldMatrix.Forward - up * Vector3D.Dot(owner.WorldMatrix.Forward, up);
+            Vector3D last;
+            bool had = m_heading.TryGetValue(owner.EntityId, out last);
+            if (v.LengthSquared() > 1.0) forward = v;
+            else if (had) forward = last - up * Vector3D.Dot(last, up);
+            else forward = owner.WorldMatrix.Forward - up * Vector3D.Dot(owner.WorldMatrix.Forward, up);
             if (forward.LengthSquared() < 1e-6) forward = Vector3D.CalculatePerpendicularVector(up);
             forward = Vector3D.Normalize(forward);
+            m_heading[owner.EntityId] = forward;
             right = Vector3D.Normalize(Vector3D.Cross(forward, up));
         }
 
@@ -420,10 +431,16 @@ namespace GwInfantry.Game
                         if (off > C.FollowDistance * 2) MoveTo(rec, ch, slot, 1.5f, aimAtTarget: true);
                         return;
                     }
-                    if (off > 2) MoveTo(rec, ch, slot, 1f);
+                    // Hysteresis: walk once more than 2.5 m off the slot, stop within 1 m; in between keep doing what it was.
+                    bool walking = Internals.IsNavigating(ch);
+                    if (off > 2.5 || (walking && off > 1)) MoveTo(rec, ch, slot, 0.8f);
                     else
                     {
                         Halt(rec, ch);
+                        // Idle in formation: stand on the slot looking the way the formation faces.
+                        Vector3D f, r, u;
+                        Heading(owner, out f, out r, out u);
+                        Internals.FaceToward(ch, me + f * 30 + u * 1.5);
                         if (rec.Order.Kind != OrderKind.Follow) rec.Order = new Order { Kind = OrderKind.Follow };
                     }
                     return;

@@ -99,6 +99,8 @@ namespace GwInfantry.Game
                 try
                 {
                     Internals.InstallTree();
+                    if (Config.WorldBotLimit > 0 && Internals.SetWorldBotLimit(Config.WorldBotLimit))
+                        Log.Info("GwInfantry: world bot limit set to " + Config.WorldBotLimit);
                     Controller.ReattachAll();
                     MyAPIGateway.Session.DamageSystem.RegisterBeforeDamageHandler(0, OnDamage);
                     MySession.Static.OnSavingCheckpoint += OnWorldSaving;

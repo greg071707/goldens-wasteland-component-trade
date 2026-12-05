@@ -42,14 +42,25 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
 
+## Changes in 1.4.0
+
+- !npc hire <count> hires several at once (each charged; stops at the first limit and says why).
+- !npc fire <name> | <count> | all (also !npc unhire) lets soldiers go, no refund. With a count, downed and stored
+  soldiers go first, then the newest hires. !npc dismiss still works.
+- Soldiers idle in formation: the formation keeps facing the way the owner last walked instead of swinging round as
+  the owner looks about, soldiers stand on their slot facing forward, and they don't shuffle for small offsets.
+- Soldiers have 300 health (setting Health; !npc admin set health <n>). Re-applied after every restart.
+- Bot limit: the game caps all bots on the server (soldiers, station NPCs, wildlife) at the world's Total bot limit.
+  Hiring now says when that limit is the reason, !npc admin list shows world bots used/limit, and
+  !npc admin set botlimit <n> raises it (saved as WorldBotLimit and applied at every start-up).
+
 ## Changes in 1.3.1
 
-- Fixed: soldiers that had been in a cryo pod stayed switched off for good. The game kept the soldier's tree name but
-  dropped its tree memory, so the soldier was never run again. The tree is now re-assigned whenever the memory is gone.
-- Soldiers in cryo now wake up by themselves when their owner is back online with a living body, and follow.
+- Soldiers in cryo wake up by themselves when their owner is back online with a living body, and follow.
   !npc deploy still works too.
-- Leaving a seat or pod hands the body back to the soldier's bot if the pod lost that link (e.g. after a restart).
-  If the game won't let a soldier out of its pod, it gets a fresh body next to the pod with its gear.
+- Leaving a seat or pod hands the body back to the soldier's bot if the pod lost that link (e.g. after a restart),
+  and un-pauses a bot the game paused while it sat. If the game won't let a soldier out of its pod, it gets a fresh
+  body next to the pod with its gear. The behavior tree is re-assigned if its memory is missing.
 - An active soldier found sitting in a cryo pod is taken out of it.
 
 ## Changes in 1.3.0
