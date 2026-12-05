@@ -85,6 +85,44 @@ namespace GwTracks.Tests
             Assert.Equal(0.5f, Drive.ForWheel(0, 0.5f, 0.8f, -0.8f, OverrideModes.Relative), 3);
         }
 
+        static VehicleKind K(int[] sides, bool[] steers) { return Classify.Of(sides, steers, 2); }
+
+        [Fact]
+        public void NormalCarIsLeftAlone()
+        {
+            // 2 steering front wheels, 2 fixed rear wheels: a common car setup must not become a tank.
+            Assert.Equal(VehicleKind.Wheeled, K(new[] { -1, 1, -1, 1 }, new[] { true, true, false, false }));
+            // all wheels steering
+            Assert.Equal(VehicleKind.Wheeled, K(new[] { -1, 1, -1, 1, -1, 1 }, new[] { true, true, true, true, true, true }));
+        }
+
+        [Fact]
+        public void FixedWheelsBothSidesIsATank()
+        {
+            Assert.Equal(VehicleKind.Tank, K(new[] { -1, 1, -1, 1 }, new[] { false, false, false, false }));
+            Assert.Equal(VehicleKind.Tank, K(new[] { -1, 1, -1, 1, 0 }, new[] { false, false, false, false, false }));
+        }
+
+        [Fact]
+        public void SteeringFrontPlusTracksIsAHalfTrack()
+        {
+            Assert.Equal(VehicleKind.HalfTrack, K(new[] { -1, 1, -1, 1, -1, 1 }, new[] { true, true, false, false, false, false }));
+        }
+
+        [Fact]
+        public void OneSidedOrTooFewFixedWheelsIsNotATank()
+        {
+            Assert.Equal(VehicleKind.Wheeled, K(new[] { -1, -1, -1, 1 }, new[] { false, false, false, false }));
+            Assert.Equal(VehicleKind.Wheeled, K(new int[0], new bool[0]));
+            Assert.Equal(VehicleKind.Tank, Classify.Of(new[] { -1, 1 }, new[] { false, false }, 1));
+        }
+
+        [Fact]
+        public void AutoTankUsesFallbackTurn()
+        {
+            Assert.Equal(0.7f, Drive.TurnFor(null, null, 0.7f), 3);
+        }
+
         [Fact]
         public void TurnLevelBeatsModeDefault()
         {

@@ -53,6 +53,18 @@ namespace GwTracks.Core
         /// <summary>Swap left and right turning if a test shows it backwards.</summary>
         public bool SwapTurn = false;
 
+        /// <summary>No setup needed: any vehicle with at least MinTrackWheelsPerSide fixed (steering off) wheels on each side drives like a tank.</summary>
+        public bool AutoDetect = true;
+
+        /// <summary>Fixed wheels needed on EACH side before a vehicle counts as tracked. 2 keeps normal cars (two fixed rear wheels) unchanged.</summary>
+        public int MinTrackWheelsPerSide = 2;
+
+        /// <summary>Turn strength for auto-detected tanks that have no mode set (0.1-1).</summary>
+        public float AutoTurn = 0.8f;
+
+        /// <summary>Half-tracks (steering front wheels plus fixed track wheels): the tracks push this much of the normal turn, so the front wheels lead.</summary>
+        public float HalfTrackTurnFactor = 0.5f;
+
         /// <summary>Most wheels one tank may have before the plugin refuses to drive it (server load guard).</summary>
         public int MaxWheels = 60;
 
@@ -94,6 +106,9 @@ namespace GwTracks.Core
             if (string.IsNullOrWhiteSpace(ModeTag)) ModeTag = "[Tracks Mode]";
             if (NotifyMs < 500) NotifyMs = 500;
             if (MaxWheels < 2) MaxWheels = 2;
+            if (MinTrackWheelsPerSide < 1) MinTrackWheelsPerSide = 1;
+            AutoTurn = Clamp(AutoTurn, 0.1f, 1f);
+            HalfTrackTurnFactor = Clamp(HalfTrackTurnFactor, 0.1f, 1f);
             if (!OverrideModes.IsValid(OverrideMode)) OverrideMode = OverrideModes.Relative;
             if (Presets == null || Presets.Count == 0) Presets = DefaultPresets();
             Presets = Presets.Where(p => p != null && !string.IsNullOrWhiteSpace(p.Name))
@@ -176,16 +191,39 @@ namespace GwTracks.Core
         }
     }
 
+    public enum VehicleKind { Wheeled, Tank, HalfTrack }
+
+    public static class Classify
+    {
+        /// <summary>
+        /// What a vehicle is, from its wheels. sides: -1 left, +1 right, 0 middle. steers: that wheel's Steering checkbox.
+        /// Tank = enough fixed wheels on both sides and none steering. HalfTrack = the same plus some steering wheels.
+        /// Anything else (a normal car, even one with 2 fixed rear wheels) is left alone.
+        /// </summary>
+        public static VehicleKind Of(IList<int> sides, IList<bool> steers, int minPerSide)
+        {
+            int left = 0, right = 0, steering = 0;
+            for (int i = 0; i < sides.Count; i++)
+            {
+                if (steers[i]) { steering++; continue; }
+                if (sides[i] < 0) left++;
+                else if (sides[i] > 0) right++;
+            }
+            if (left < minPerSide || right < minPerSide) return VehicleKind.Wheeled;
+            return steering > 0 ? VehicleKind.HalfTrack : VehicleKind.Tank;
+        }
+    }
+
     /// <summary>The pure maths of tank steering, kept free of game types so it can be tested.</summary>
     public static class Drive
     {
         public const float DeadZone = 0.05f;
 
         /// <summary>Turn sharpness for a tank: its own level (1-10) if set, else the mode's.</summary>
-        public static float TurnFor(TankEntry e, Preset p)
+        public static float TurnFor(TankEntry e, Preset p, float fallback = 0.8f)
         {
             if (e != null && e.TurnLevel >= 1 && e.TurnLevel <= 10) return e.TurnLevel / 10f;
-            return p != null ? p.Turn : 0.8f;
+            return p != null ? p.Turn : fallback;
         }
 
         /// <summary>

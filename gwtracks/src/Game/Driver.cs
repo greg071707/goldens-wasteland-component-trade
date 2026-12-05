@@ -91,15 +91,16 @@ namespace GwTracks.Game
             catch (Exception e) { Log.Debug(e, "GwTracks: notification failed"); }
         }
 
-        /// <summary>Set every wheel on the tank to a mode. Returns how many wheels were set.</summary>
-        public int ApplyPreset(MyCubeGrid grid, Preset p)
+        /// <summary>Set every wheel on the tank to a mode. Steering is left as the player set it (fixed wheels = track wheels),
+        /// unless steeringOff is true (!tracks setup on a plain car). Returns how many wheels were set.</summary>
+        public int ApplyPreset(MyCubeGrid grid, Preset p, bool steeringOff = false)
         {
             int n = 0;
             foreach (var w in Wheels(grid))
             {
                 try
                 {
-                    w.Steering = false;      // tracks turn by pushing against each other, not by steering
+                    if (steeringOff) w.Steering = false;   // tracks turn by pushing against each other, not by steering
                     w.Propulsion = true;
                     w.Strength = p.Strength;
                     w.Friction = p.Friction;
@@ -113,17 +114,32 @@ namespace GwTracks.Game
             return n;
         }
 
-        /// <summary>Give the wheels back to normal driving: steering on, no overrides. Other settings stay.</summary>
+        /// <summary>Stop pushing the wheels (clear overrides). Wheel settings stay as they are.</summary>
         public int Restore(MyCubeGrid grid)
         {
             int n = 0;
             foreach (var w in Wheels(grid))
             {
-                try { w.PropulsionOverride = 0; w.Steering = true; n++; }
+                try { w.PropulsionOverride = 0; n++; }
                 catch (Exception e) { Log.Warn(e, "GwTracks: could not restore wheel " + w.EntityId); }
             }
             Forget(grid.EntityId);
             return n;
+        }
+
+        /// <summary>What the vehicle counts as right now, seen from this seat.</summary>
+        public VehicleKind KindOf(IMyShipController seat, MyCubeGrid grid, out int fixedWheels, out int steeringWheels)
+        {
+            var sides = new List<int>(); var steers = new List<bool>();
+            fixedWheels = steeringWheels = 0;
+            foreach (var w in Wheels(grid))
+            {
+                if (!w.IsAttached) continue;
+                sides.Add(Drive.Side(Vector3D.Dot(w.GetPosition() - seat.CenterOfMass, seat.WorldMatrix.Right), w.CubeGrid.GridSize));
+                steers.Add(w.Steering);
+                if (w.Steering) steeringWheels++; else fixedWheels++;
+            }
+            return Classify.Of(sides, steers, Cfg.MinTrackWheelsPerSide);
         }
 
         static void SetSpeedLimit(IMyMotorSuspension w, float kmh)
@@ -176,15 +192,14 @@ namespace GwTracks.Game
                 Notify(player, "Tracks set up: " + Cfg.Default.Label + " (" + n + " wheels)");
                 st = State(grid, tick);
             }
-            if (entry == null) return;
-
-            // [Tracks Mode] block toggled from the toolbar: next mode.
+            // [Tracks Mode] block toggled from the toolbar: next mode (registers the vehicle if needed).
             if (st.ModeBlock != null && st.ModeBlock.Enabled != st.ModeBlockWasOn)
             {
                 st.ModeBlockWasOn = st.ModeBlock.Enabled;
-                var next = Cfg.Next(entry.Mode);
-                if (next != null)
+                var next = Cfg.Next(entry != null ? entry.Mode : null);
+                if (next != null && MayUse(player, grid) == null)
                 {
+                    if (entry == null) { entry = new TankEntry { Drive = true, Name = grid.DisplayName }; m_plugin.Book.Tanks[grid.EntityId] = entry; }
                     entry.Mode = next.Name;
                     m_plugin.MarkDirty();
                     ApplyPreset(grid, next);
@@ -193,29 +208,46 @@ namespace GwTracks.Game
                 }
             }
 
-            bool on = entry.Drive && (st.Switch == null || st.Switch.Enabled);
+            // Not set up and auto-detect off: leave it alone. "!tracks off" registers a vehicle with Drive = false.
+            if (entry == null && !Cfg.AutoDetect) return;
+            bool on = (entry == null || entry.Drive) && (st.Switch == null || st.Switch.Enabled);
             if (!on) return;
             if (st.Wheels.Count == 0 || st.Wheels.Count > Cfg.MaxWheels) return;
 
+            // Sort the wheels: which side, and does it steer (the normal Steering checkbox in each wheel's terminal).
+            var com = seat.CenterOfMass;
+            var rightDir = seat.WorldMatrix.Right;
+            var sides = new List<int>(st.Wheels.Count);
+            var steers = new List<bool>(st.Wheels.Count);
+            var live = new List<IMyMotorSuspension>(st.Wheels.Count);
+            foreach (var w in st.Wheels)
+            {
+                if (w.Closed || !w.IsAttached || !w.IsWorking) continue;
+                live.Add(w);
+                sides.Add(Drive.Side(Vector3D.Dot(w.GetPosition() - com, rightDir), w.CubeGrid.GridSize));
+                steers.Add(w.Steering);
+            }
+            var kind = Classify.Of(sides, steers, Cfg.MinTrackWheelsPerSide);
+            if (kind == VehicleKind.Wheeled) return;     // a normal car: the game drives it
+
             st.SeenTick = tick;
-            var move = seat.MoveIndicator;               // X: A/D (right +), Z: W/S (forward -)
+            var move = seat.MoveIndicator;               // X: A/D or left stick sideways (right +), Z: W/S or stick forward (forward -)
             float forward = -move.Z, turn = move.X;
-            var preset = Cfg.Find(entry.Mode) ?? Cfg.Default;
+            var preset = entry != null ? (Cfg.Find(entry.Mode) ?? Cfg.Default) : null;
+            float strength = Drive.TurnFor(entry, preset, Cfg.AutoTurn);
+            if (kind == VehicleKind.HalfTrack) strength *= Cfg.HalfTrackTurnFactor;
             float left, right;
-            if (!Drive.Mix(forward, turn, Drive.TurnFor(entry, preset), Cfg.SwapTurn, out left, out right))
+            if (!Drive.Mix(forward, turn, strength, Cfg.SwapTurn, out left, out right))
             {
                 Release(st);                             // no turn input: the game drives the wheels normally
                 return;
             }
 
-            var com = seat.CenterOfMass;
-            var rightDir = seat.WorldMatrix.Right;
-            foreach (var w in st.Wheels)
+            // Only the fixed (track) wheels get pushed. Steering wheels on a half-track steer as normal.
+            for (int i = 0; i < live.Count; i++)
             {
-                if (w.Closed || !w.IsAttached) continue;
-                double sideways = Vector3D.Dot(w.GetPosition() - com, rightDir);
-                int side = Drive.Side(sideways, w.CubeGrid.GridSize);
-                Send(st, w, Drive.ForWheel(side, forward, left, right, Cfg.OverrideMode));
+                if (steers[i]) continue;
+                Send(st, live[i], Drive.ForWheel(sides[i], forward, left, right, Cfg.OverrideMode));
             }
         }
 

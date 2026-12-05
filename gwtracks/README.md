@@ -2,33 +2,32 @@
 
 A Torch plugin. It runs only on the server, so it does nothing in single-player or anyone's own world, and players (Xbox or PC) install nothing.
 
-It turns any wheeled vehicle into a "tank": the wheels stop steering, and turning pushes the left and right wheels against each other like real tracks. Standing still, a tank turns on the spot.
+No setup needed. Any vehicle with at least 2 wheels on each side that have **Steering turned off** (the normal checkbox in each wheel's terminal) drives like a tank by itself. The normal left/right input (A/D or the controller's left stick) turns it by pushing one side forward and the other back, like real tracks. Standing still, it turns on the spot. Forward and back work as usual.
 
-v0.1.0, untested in game. Everything marked GUESS needs checking on a test run.
+v0.2.0, untested in game. Everything marked GUESS needs checking on a test run.
 
-## For players (works with a controller)
+## What counts as what
 
-Sit in the tank's cockpit or seat first.
+| Vehicle | Wheels | How it drives |
+|---|---|---|
+| Normal car | Any steering wheels, and fewer than 2 fixed wheels per side (for example 2 fixed rear wheels) | Untouched, exactly like now |
+| Tank | 2+ fixed wheels on each side, none steering | Left/right pushes the sides against each other. Spins on the spot when standing still |
+| Half-track | Steering front wheels plus 2+ fixed wheels on each side | Front wheels steer as normal, and the fixed "track" wheels push at half strength to help it round. It turns tighter than a car but can't spin on the spot as cleanly as a full tank (GUESS) |
+
+Wheels near the middle line (under the centre) count for neither side and are never pushed.
+
+## Optional extras for players (sit in the vehicle first)
 
 | Do this | What it does |
 |---|---|
-| `!tracks setup` | Makes this vehicle a tank (heavy mode) and sets every wheel at once |
-| `!tracks heavy` / `fast` / `climb` | Changes mode |
+| `!tracks setup` | Turns Steering off on all wheels (makes a car a tank) and applies heavy mode |
+| `!tracks heavy` / `fast` / `climb` | Sets every wheel's grip, power, stiffness and speed limit at once. Steering is left as it is |
 | `!tracks turn 1`-`10` | How sharp it turns |
-| `!tracks on` / `off` | Track turning on or off (off = normal wheel steering) |
-| `!tracks info` | Shows the tank's settings |
-| `!tracks remove` | Back to a normal vehicle |
+| `!tracks off` / `on` | Stop or restart tank turning for this vehicle |
+| `!tracks info` | Says whether it's a tank, a half-track or a normal vehicle, and why |
+| `!tracks remove` | Forget its mode and turn settings |
 
-Xbox players open chat and type with the on-screen keyboard. After that it's all on the toolbar, with no typing:
-
-1. In the terminal, rename any small block on the tank (a timer block is cheap) to `[Tracks]`.
-2. Rename another one to `[Tracks Mode]`.
-3. Drag each block's "On/Off" action onto the cockpit toolbar.
-4. While driving, the `[Tracks]` button turns track turning on and off. The `[Tracks Mode]` button cycles heavy, fast, climb. A message shows on screen each time.
-
-A vehicle with a `[Tracks]` block sets itself up the first time its owner drives it, even without `!tracks setup`.
-
-Driving: W/S or the stick forward and back drive normally. A/D or the stick left and right turn by pushing one side forward and the other back.
+Toolbar (no typing): a block on the vehicle named `[Tracks]` works as an on/off switch for tank turning, and a block named `[Tracks Mode]` cycles heavy, fast and climb each time it's toggled. Put their On/Off actions on the toolbar. A message shows on screen each time.
 
 ## Modes (server defaults, all GUESSES, changeable in `Instance/GwTracks.json`)
 
@@ -47,7 +46,7 @@ Admins can add more modes (for example "mud") in the JSON and run `!tracks admin
 - `!tracks admin flip`: if a test shows one side spinning the wrong way, this cycles a fix (relative, invertright, invertleft). Put the one that works in `GwTracks.json` as `OverrideMode`.
 - `!tracks admin swap`: if A turns right and D turns left, this swaps them (`SwapTurn` in the JSON).
 
-Only the vehicle's owner, or their faction (`FactionMayUse`), can set it up. Admins can set up any vehicle. Tanks with more than `MaxWheels` (60) wheels are refused, to protect server performance.
+`AutoDetect` (on by default) can be switched off in the JSON so only vehicles set up with `!tracks setup` drive like tanks. `MinTrackWheelsPerSide` (2) and `HalfTrackTurnFactor` (0.5) tune the detection and half-track turning. Only the vehicle's owner, or their faction (`FactionMayUse`), can change its mode. Admins can set up any vehicle. Tanks with more than `MaxWheels` (60) wheels are refused, to protect server performance.
 
 ## Install (only when Greg says go)
 
@@ -57,14 +56,15 @@ Only the vehicle's owner, or their faction (`FactionMayUse`), can set it up. Adm
 
 ## First test checklist
 
-1. Build a small 6-wheel rover, sit in it, and type `!tracks setup`. The wheels should lose steering, and the message should say 6 wheels.
+1. Build a 6-wheel rover, turn Steering off on all 6 wheels, and sit in it. `!tracks info` should say "tank".
 2. Hold D while standing still. It should spin right on the spot. If it spins left, `!tracks admin swap`. If it just shudders or creeps forward, `!tracks admin flip` and try again (up to 3 tries).
 3. Drive forward and steer: it should curve smoothly.
 4. Let go of the stick: wheels should coast and brake like normal.
 5. Get out mid-turn: the tank must stop turning.
 6. Toolbar: test `[Tracks]` and `[Tracks Mode]` as above, from an Xbox if you can.
 7. Speed limit: check the wheel terminal shows the mode's speed limit. If not, the "Speed Limit" property name is a GUESS that needs fixing.
-8. `!tracks remove`: steering comes back.
+8. Half-track: turn Steering back on for the 2 front wheels. `!tracks info` should say "half-track", and it should turn tighter than before.
+9. A normal car with 2 fixed rear wheels must drive exactly as before.
 
 ## How it works
 
