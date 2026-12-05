@@ -4,7 +4,7 @@ A Torch plugin. It runs only on the server, so it does nothing in single-player 
 
 No setup needed. Any vehicle with at least 2 wheels on each side that have **Steering turned off** (the normal checkbox in each wheel's terminal) drives like a tank by itself. The normal left/right input (A/D or the controller's left stick) turns it by pushing one side forward and the other back, like real tracks. Standing still, it turns on the spot. Forward and back work as usual.
 
-v0.2.0, untested in game. Everything marked GUESS needs checking on a test run.
+v0.2.1, untested in game. Everything marked GUESS needs checking on a test run.
 
 ## What counts as what
 
@@ -52,7 +52,9 @@ Admins can add more modes (for example "mud") in the JSON and run `!tracks admin
 
 1. Download the "GwTracks" artifact from the green "Build GwTracks plugin" run.
 2. Upload `manifest.xml` and `GwTracks.dll` to `Plugins/GwTracks/`.
-3. Restart. The log should say `GwTracks loaded.`
+3. Restart. The log should say `GwTracks loaded.` and, about 2 seconds after the world loads, `GwTracks: cleared N leftover wheel overrides` (N is normally 0).
+
+To uninstall: delete `Plugins/GwTracks/` and restart. The plugin clears its wheel pushes when the server shuts down, so nothing is left behind. Vehicles keep their Steering settings, so players with all-fixed wheels will need to turn Steering back on.
 
 ## First test checklist
 

@@ -259,6 +259,8 @@ namespace GwTracks.Game
 
             st.ScannedTick = tick;
             st.Wheels = Wheels(grid);
+            foreach (var w in st.Wheels)   // leftover override from a save made mid-turn (see ClearStaleOverrides)
+                if (!st.Sent.ContainsKey(w.EntityId) && !w.Steering && w.PropulsionOverride != 0) { try { w.PropulsionOverride = 0; } catch (Exception) { } }
             var oldMode = st.ModeBlock;
             st.Switch = null; st.ModeBlock = null;
             foreach (var g in Group(grid))
@@ -298,6 +300,27 @@ namespace GwTracks.Game
         {
             TankState st;
             if (m_states.TryGetValue(gridId, out st)) { Release(st); st.ScannedTick = int.MinValue; }
+        }
+
+        /// <summary>
+        /// After a restart: a world save made mid-turn keeps the wheels' propulsion override, which would make a parked tank
+        /// creep by itself. Clears it on every fixed (track) wheel in the world. Steering wheels are not touched.
+        /// </summary>
+        public int ClearStaleOverrides()
+        {
+            int n = 0;
+            foreach (var e in MyEntities.GetEntities())
+            {
+                var g = e as MyCubeGrid;
+                if (g == null || g.Closed) continue;
+                foreach (var b in g.GetFatBlocks())
+                {
+                    var w = b as IMyMotorSuspension;
+                    if (w == null || w.Closed || w.Steering || w.PropulsionOverride == 0) continue;
+                    try { w.PropulsionOverride = 0; n++; } catch (Exception) { }
+                }
+            }
+            return n;
         }
 
         public void ReleaseAll()

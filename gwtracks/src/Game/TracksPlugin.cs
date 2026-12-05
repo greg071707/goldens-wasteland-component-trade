@@ -24,6 +24,7 @@ namespace GwTracks.Game
         volatile bool m_loaded;
         bool m_dirty;
         int m_tick;
+        bool m_cleaned;
 
         public override void Init(ITorchBase torch)
         {
@@ -43,7 +44,7 @@ namespace GwTracks.Game
 
         void OnSessionState(ITorchSession session, TorchSessionState state)
         {
-            if (state == TorchSessionState.Loaded) m_loaded = true;
+            if (state == TorchSessionState.Loaded) { m_loaded = true; m_cleaned = false; m_tick = 0; }
             else if (state == TorchSessionState.Unloading)
             {
                 m_loaded = false;
@@ -67,6 +68,12 @@ namespace GwTracks.Game
         {
             if (!m_loaded || MySession.Static == null || !MySession.Static.Ready) return;
             m_tick++;
+            if (!m_cleaned && m_tick > 120)
+            {
+                m_cleaned = true;
+                try { Log.Info("GwTracks: cleared " + Driver.ClearStaleOverrides() + " leftover wheel overrides from the last save."); }
+                catch (Exception e) { Log.Error(e, "GwTracks: leftover override cleanup failed"); }
+            }
             try
             {
                 if (Config.Enabled && m_tick % Config.DriveEveryTicks == 0) Driver.Tick(m_tick);
