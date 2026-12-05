@@ -38,6 +38,8 @@ namespace GwInfantry.Core
 
     public class InfantryConfig
     {
+        /// <summary>Settings format; older files are updated to new defaults on load.</summary>
+        public int ConfigVersion;
         public bool Enabled = true;
         public int MaxPerPlayer = 2;
         public int MaxPerServer = 20;
@@ -47,7 +49,8 @@ namespace GwInfantry.Core
         public int RespawnSeconds = 30;
         public double MedRoomRange = 300;
         public int RifleMagazines = 30;
-        public double CargoRange = 50;
+        /// <summary>How far from the soldier or the owner soldiers take rifles, ammo and weld parts from your containers.</summary>
+        public double CargoRange = 150;
         public double BackpackFetchRange = 150;
         public double WeldRange = 20;
         public double FoxholeRadius = 1.5;
@@ -76,6 +79,12 @@ namespace GwInfantry.Core
             }
             if (c == null) c = new InfantryConfig();
             if (c.RifleItemIds == null) c.RifleItemIds = new List<string>();
+            if (c.ConfigVersion < 2)
+            {
+                // 1.2.0: soldiers pull gear from any of your inventories, so the old 50 m reach was too short.
+                if (c.CargoRange < 150) c.CargoRange = 150;
+                c.ConfigVersion = 2;
+            }
             File.WriteAllText(path, JsonConvert.SerializeObject(c, Formatting.Indented));
             return c;
         }

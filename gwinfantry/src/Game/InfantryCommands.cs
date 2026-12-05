@@ -318,7 +318,12 @@ namespace GwInfantry.Game
             {
                 var sb = new StringBuilder("Soldiers: " + P.Registry.All.Count + "/" + C.MaxPerServer + ". Internals switched off: " + Internals.FailedList() + "\n");
                 foreach (var r in P.Registry.All)
-                    sb.Append(r.Name).Append(" (owner ").Append(r.OwnerSteamId).Append("): ").Append(r.State).Append(", ").Append(r.Order.Kind).Append('\n');
+                {
+                    sb.Append(r.Name).Append(" (owner ").Append(r.OwnerSteamId).Append("): ").Append(r.State).Append(", ").Append(r.Order.Kind);
+                    var ch = World.Character(r.CharacterEntityId);
+                    if (ch != null) sb.Append(", AI ").Append(Internals.TreeOf(ch));
+                    sb.Append('\n');
+                }
                 Context.Respond(sb.ToString().TrimEnd());
             });
         }

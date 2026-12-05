@@ -27,9 +27,17 @@ namespace GwInfantry.Game
 
         public const string TreeName = "GwInfantryBehavior";
         const string SourceTree = "CombatBehavior";
-        // Branches of CombatBehavior that move the bot on their own when it has nothing to fight;
-        // removed so the plugin's orders are the only thing moving an idle soldier.
-        static readonly string[] PrunedBranches = { "Idle", "Patrol", "GreetNeutral" };
+        // Branches of CombatBehavior that move the bot on their own instead of fighting what it can see. Removed so the
+        // plugin's orders are the only thing moving a soldier that isn't shooting:
+        //   Idle          sits in a "home seat" (cryo pods, cockpits) and wanders around its spawn point (the med room)
+        //   Alerted       after a gunshot or hit, walks off to seek, guard and patrol the spot
+        //   TurretThreat  takes cover near its spawn point when a turret is around
+        //   GridWatch     stands still watching a hostile ship
+        //   GreetNeutral, TargetLostBark  chat lines only
+        // Kept: Engage (shoot or chase a target), SeatedTarget, AggroOnSight (hostiles within 120 m).
+        static readonly string[] PrunedBranches = { "Idle", "Patrol", "GreetNeutral", "Alerted", "TargetLostBark", "GridWatch", "TurretThreat" };
+        // Actions removed wherever they appear: the squad chatter players see in chat.
+        static readonly string[] PrunedActions = { "SayChatMessage", "SetChatTag" };
 
         public static bool TreeInstalled { get; private set; }
 
@@ -73,6 +81,8 @@ namespace GwInfantry.Game
                 if (src == null) throw new InvalidOperationException("CombatBehavior definition not found");
                 var first = (MyObjectBuilder_BehaviorTreeNode)MyObjectBuilderSerializer.Clone(src.FirstNode);
                 int removed = Prune(first);
+                var kept = new List<string>();
+                ListBranches(first, kept, 0);
                 var def = new MyBehaviorDefinition
                 {
                     Id = new MyDefinitionId(typeId, TreeName),
@@ -85,7 +95,7 @@ namespace GwInfantry.Game
                 build.Invoke(trees, new object[] { def });
                 if (!trees.TryGetBehaviorTreeByName(TreeName, out existing)) throw new InvalidOperationException("tree not registered");
                 TreeInstalled = true;
-                Log.Info("GwInfantry: behavior tree installed (" + removed + " idle branches removed).");
+                Log.Info("GwInfantry: behavior tree installed (" + removed + " branches/chat actions removed; kept: " + string.Join(", ", kept) + ").");
             });
         }
 
@@ -99,11 +109,28 @@ namespace GwInfantry.Game
             {
                 var c = child as MyObjectBuilder_BehaviorControlBaseNode;
                 if (c != null && Array.IndexOf(PrunedBranches, c.Name) >= 0) { removed++; continue; }
+                var a = child as MyObjectBuilder_BehaviorTreeActionNode;
+                if (a != null && Array.IndexOf(PrunedActions, a.ActionName) >= 0) { removed++; continue; }
                 removed += Prune(child);
                 keep.Add(child);
             }
+            if (keep.Count == 0) keep.AddRange(ctl.BTNodes); // never leave an empty sequence/selector
             ctl.BTNodes = keep.ToArray();
             return removed;
+        }
+
+        /// <summary>Names of the branches two levels down (the combat mode selector's choices), for the start-up log.</summary>
+        static void ListBranches(MyObjectBuilder_BehaviorTreeNode node, List<string> names, int depth)
+        {
+            var ctl = node as MyObjectBuilder_BehaviorControlBaseNode;
+            if (ctl == null || ctl.BTNodes == null) return;
+            foreach (var child in ctl.BTNodes)
+            {
+                var c = child as MyObjectBuilder_BehaviorControlBaseNode;
+                if (c == null) continue;
+                if (depth == 1 && !string.IsNullOrEmpty(c.Name)) names.Add(c.Name);
+                else if (depth < 1) ListBranches(child, names, depth + 1);
+            }
         }
 
         public static MyAgentBot GetBot(MyCharacter c)
@@ -121,18 +148,42 @@ namespace GwInfantry.Game
         public static bool UseInfantryTree(MyCharacter c)
         {
             if (c == null || !TreeInstalled) return false;
-            if (s_assigned.Contains(c.EntityId)) return true;
             return Guard("assign behavior tree", () =>
             {
                 var bot = GetBot(c);
                 if (bot == null || bot.BotMemory == null) return false;
                 var trees = MyAIComponent.Static.BehaviorTrees;
+                // Checked every tick, not just once: the game can put a newly added bot back on its default tree
+                // after we switched it, and the soldier then idles, wanders and chats like a station NPC.
+                if (trees.GetBehaviorName(bot) == TreeName) { s_assigned.Add(c.EntityId); return true; }
+                bool again = s_assigned.Remove(c.EntityId);
                 trees.RemoveBot(bot);
                 bot.BotMemory.UnassignCurrentBehaviorTree();
                 if (!trees.AssignBotToBehaviorTree(TreeName, bot)) return false;
                 s_assigned.Add(c.EntityId);
+                if (again) Log.Info("GwInfantry: " + c.DisplayName + " had been put back on the game's own AI; switched it to " + TreeName + " again.");
                 return true;
             }, false);
+        }
+
+        /// <summary>The behavior tree a soldier is running, for !npc admin list.</summary>
+        public static string TreeOf(MyCharacter c)
+        {
+            return Guard("read bot tree", () =>
+            {
+                var bot = GetBot(c);
+                return bot == null ? "no bot" : (MyAIComponent.Static.BehaviorTrees.GetBehaviorName(bot) ?? "none");
+            }, "?");
+        }
+
+        /// <summary>Makes the soldier look where it walks (after a fight it keeps aiming at the last target and strafes).</summary>
+        public static void AimWithMovement(MyCharacter c)
+        {
+            Guard("bot aim with movement", () =>
+            {
+                var bot = GetBot(c);
+                if (bot != null && bot.Navigation != null) bot.Navigation.AimWithMovement();
+            });
         }
 
         public static void Forget(long characterEntityId) { s_assigned.Remove(characterEntityId); }
@@ -233,7 +284,7 @@ namespace GwInfantry.Game
             Guard("bot navigation", () =>
             {
                 var bot = GetBot(c);
-                if (bot != null && bot.Navigation != null) bot.Navigation.Goto(pos, radius, relativeTo);
+                if (bot != null && bot.Navigation != null) { bot.Navigation.AimWithMovement(); bot.Navigation.Goto(pos, radius, relativeTo); }
             });
         }
 

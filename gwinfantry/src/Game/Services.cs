@@ -60,15 +60,24 @@ namespace GwInfantry.Game
         public string TryArm(NpcRecord rec, MyCharacter ch)
         {
             var inv = ch.GetInventory();
-            var cargos = World.OwnerCargo(rec.OwnerIdentityId, ch.PositionComp.GetPosition(), C.CargoRange);
-            if (cargos.Count == 0) return "No cargo container of yours within " + C.CargoRange + " m. I'm unarmed.";
+            var points = new List<Vector3D> { ch.PositionComp.GetPosition() };
+            var owner = World.CharacterOf(rec.OwnerIdentityId);
+            if (owner != null) points.Add(owner.PositionComp.GetPosition());
+            var cargos = World.OwnerCargo(rec.OwnerIdentityId, C.CargoRange, points.ToArray());
+            if (cargos.Count == 0) return "None of your containers are within " + C.CargoRange.ToString("0") + " m of me or you. I'm unarmed.";
             var all = new List<ItemStack>();
             foreach (var c in cargos) all.AddRange(World.Items(c));
             var guns = all.Select(s => s.ItemId).Distinct().Where(IsGun).ToList();
             var held = HeldRifle(ch);
             int heldMags = held == null ? 0 : World.Count(inv, AmmoFor(held));
             var pick = GearRules.PickLoadout(all, guns, AmmoFor, C, held, heldMags);
-            if (pick == null) return held != null ? "Already armed." : "No rifle in your cargo. I'm unarmed.";
+            if (pick == null)
+            {
+                if (held != null) return "Already armed.";
+                return guns.Count == 0
+                    ? "Checked " + cargos.Count + " inventories within " + C.CargoRange.ToString("0") + " m: no hand guns. I'm unarmed."
+                    : "Found " + string.Join(", ", guns.Select(g => g.Split('/').Last())) + " but couldn't take one. I'm unarmed.";
+            }
             if (pick.GunId != null)
                 foreach (var c in cargos) if (World.Move(c, inv, pick.GunId, 1) == 1) break;
             int need = pick.Magazines;
@@ -233,7 +242,7 @@ namespace GwInfantry.Game
             ((IMySlimBlock)block).GetMissingComponents(missing);
             if (missing.Count > 0)
             {
-                var cargos = World.OwnerCargo(rec.OwnerIdentityId, bpos, C.CargoRange);
+                var cargos = World.OwnerCargo(rec.OwnerIdentityId, C.CargoRange, bpos);
                 foreach (var kv in missing)
                 {
                     string id = "Component/" + kv.Key;

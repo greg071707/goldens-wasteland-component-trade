@@ -44,6 +44,22 @@ namespace GwInfantry.Tests
         }
 
         [Fact]
+        public void Config_OldFileGetsWiderCargoRange_NewSettingKept()
+        {
+            var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+            File.WriteAllText(path, "{\"HirePrice\": 5000, \"CargoRange\": 50}");
+            var c = InfantryConfig.LoadOrCreate(path);
+            Assert.Equal(150, c.CargoRange);
+            Assert.Equal(2, c.ConfigVersion);
+            Assert.Equal(5000, c.HirePrice);
+            // Once updated, an admin's own choice (even below 150) stays.
+            c.CargoRange = 80;
+            File.WriteAllText(path, Newtonsoft.Json.JsonConvert.SerializeObject(c));
+            Assert.Equal(80, InfantryConfig.LoadOrCreate(path).CargoRange);
+            File.Delete(path);
+        }
+
+        [Fact]
         public void Config_SavedValuesAreRead()
         {
             var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");

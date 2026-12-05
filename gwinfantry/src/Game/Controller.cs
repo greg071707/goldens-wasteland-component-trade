@@ -135,6 +135,7 @@ namespace GwInfantry.Game
 
         void MoveTo(NpcRecord rec, MyCharacter ch, Vector3D dest, float radius)
         {
+            Internals.AimWithMovement(ch); // face the way it walks instead of strafing at an old target
             Vector3D last;
             if (Internals.IsNavigating(ch) && m_lastDest.TryGetValue(rec.Id, out last) && Vector3D.Distance(last, dest) < 3) return;
             m_lastDest[rec.Id] = dest;
@@ -372,8 +373,13 @@ namespace GwInfantry.Game
             if (!m_nextArm.TryGetValue(rec.Id, out next) || now < next) return;
             m_nextArm.Remove(rec.Id);
             var reply = m_p.Gear.TryArm(rec, ch);
-            if (!HasRifle(ch)) World.Tell(rec.OwnerIdentityId, rec.Name, reply);
+            if (HasRifle(ch)) { m_toldUnarmed.Remove(rec.Id); return; }
+            // Keep trying every minute (you may stock a container later), but only say so once.
+            m_nextArm[rec.Id] = now.AddSeconds(60);
+            if (m_toldUnarmed.Add(rec.Id)) World.Tell(rec.OwnerIdentityId, rec.Name, reply);
         }
+
+        readonly HashSet<Guid> m_toldUnarmed = new HashSet<Guid>();
 
         // ------------------------------------------------------------------ death
 

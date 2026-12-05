@@ -52,6 +52,15 @@ namespace GwInfantry.Game
             return d;
         }
 
+        /// <summary>The living character of an online player, or null.</summary>
+        public static MyCharacter CharacterOf(long identityId)
+        {
+            var players = new List<IMyPlayer>();
+            MyAPIGateway.Players.GetPlayers(players, p => p.IdentityId == identityId);
+            var c = players.Count > 0 ? players[0].Character as MyCharacter : null;
+            return c == null || c.IsDead ? null : c;
+        }
+
         public static IMyFaction FactionOf(long identityId)
         {
             return MySession.Static.Factions.TryGetPlayerFaction(identityId);
@@ -219,18 +228,37 @@ namespace GwInfantry.Game
             return true;
         }
 
-        /// <summary>Owner/faction cargo inventories within range (cargo containers and connectors).</summary>
-        public static List<MyInventory> OwnerCargo(long ownerIdentityId, Vector3D at, double range)
+        /// <summary>
+        /// Every inventory the owner's side can use within range of any of the given points: cargo containers,
+        /// connectors, sorters, cockpits, assemblers and so on, on grids of any size, subgrids included. A block counts
+        /// when the owner or their faction owns it, or when it has no owner and the grid belongs to the owner's side.
+        /// Weapons are skipped so soldiers never empty a turret. Nothing has to be walked to: items are moved directly.
+        /// </summary>
+        public static List<MyInventory> OwnerCargo(long ownerIdentityId, double range, params Vector3D[] points)
         {
             var list = new List<MyInventory>();
-            foreach (var b in OwnerBlocksNear<MyCubeBlock>(ownerIdentityId, at, range,
-                x => (x is Sandbox.Game.Entities.MyCargoContainer || x is Sandbox.Game.Entities.Cube.MyShipConnector)
-                     && ((x as Sandbox.Game.Entities.Cube.MyTerminalBlock)?.HasPlayerAccess(ownerIdentityId) ?? false)))
+            var seen = new HashSet<long>();
+            foreach (var at in points)
             {
-                for (int i = 0; i < b.InventoryCount; i++)
+                foreach (var e in InSphere(at, range))
                 {
-                    var inv = MyEntityExtensions.GetInventory(b, i);
-                    if (inv != null) list.Add(inv);
+                    var grid = e as MyCubeGrid;
+                    if (grid == null || grid.Physics == null) continue;
+                    bool gridIsOurs = grid.BigOwners.Any(o => IsOwnerSide(ownerIdentityId, o));
+                    foreach (var b in grid.GetFatBlocks())
+                    {
+                        if (b.InventoryCount == 0 || !seen.Add(b.EntityId)) continue;
+                        if (b is Sandbox.Game.Weapons.MyUserControllableGun) continue;
+                        if (b.OwnerId != 0 ? !IsOwnerSide(ownerIdentityId, b.OwnerId) : !gridIsOurs) continue;
+                        var tb = b as MyTerminalBlock;
+                        if (tb != null && b.OwnerId != 0 && !tb.HasPlayerAccess(ownerIdentityId)) continue;
+                        if (Vector3D.Distance(b.PositionComp.GetPosition(), at) > range) continue;
+                        for (int i = 0; i < b.InventoryCount; i++)
+                        {
+                            var inv = MyEntityExtensions.GetInventory(b, i);
+                            if (inv != null) list.Add(inv);
+                        }
+                    }
                 }
             }
             return list;

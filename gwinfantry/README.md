@@ -17,7 +17,7 @@ Players hire Warfare 3 combat NPCs with space credits and command them by chat. 
 | RespawnSeconds | 30 | delay before respawn |
 | MedRoomRange | 300 | medical room must be this close to the owner |
 | RifleMagazines | 30 | magazines taken from cargo |
-| CargoRange | 50 | how far soldiers look for your cargo |
+| CargoRange | 150 | how far from the soldier or you they take rifles, ammo and weld parts from your inventories |
 | BackpackFetchRange | 150 | max distance to walk back for their death backpack |
 | WeldRange | 20 | weld radius around where you gave the order |
 | FoxholeRadius / FoxholeDepth | 1.5 / 2 | hole size (m) |
@@ -39,6 +39,13 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Spawned with the public `IMyNPCSpawnerSessionComponent.SpawnBot` (CombatAstronaut, owner's faction tag).
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
+
+## Changes in 1.2.0 (after the first in-game test)
+- **Soldiers stop going back to the medical room or cryo pods and ignoring orders.** The game's own NPC AI has an idle mode (sit in a nearby seat, wander around where it spawned), an alert mode (walk off to search after a gunshot) and a cover mode anchored to its spawn point. All three are now removed from the soldiers' AI, which keeps only fighting what it can see. The plugin also checks every second that each soldier is still on this AI and switches it back if the game reset it.
+- **They face where they walk** instead of strafing sideways at an old target.
+- **No more random chat lines** from soldiers (the game's squad chatter is removed).
+- **Arming pulls straight from your inventories:** any container, connector, sorter, cockpit or assembler you or your faction own within 150 m of the soldier or you (`CargoRange`, raised automatically from 50). No walking to a terminal. If they're unarmed they retry every minute and tell you once; `!npc arm` says what it found.
+- `!npc admin list` shows which AI each soldier is running (should be `GwInfantryBehavior`).
 
 ## Changes in 1.1.0
 - **Hiring and respawning never place a soldier inside a wall or rock.** A new hire appears 3 m in front of you, or behind/left/right if you can't see that spot, and the game's free-space check nudges it out of anything solid. If there's no room at all, you get a refund.
