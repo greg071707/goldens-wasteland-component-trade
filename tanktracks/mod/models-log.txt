@@ -1,91 +1,56 @@
 Template materials: PaintedMetal_Colorable, PaintedMetalScratched_Colorable, PaintedMetal_VeryDark, PaintedMetalScratched_VeryDark, SmallTiresMotion, Decals, PanelingColorable
-FAILED GWTrackRoadwheel_Large1x1: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
-   at System.ThrowHelper.ThrowKeyNotFoundException()
-   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+Exporter: Void ExportModelData(System.String, System.Collections.Generic.Dictionary`2[System.String,System.Object], Boolean)
+FAILED GWTrackRoadwheel_Large1x1: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 36341 B
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
    at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackSprocket_Large1x1: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
-   at System.ThrowHelper.ThrowKeyNotFoundException()
-   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+FAILED GWTrackSprocket_Large1x1: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 36341 B
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
    at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackIdler_Large1x1: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
-   at System.ThrowHelper.ThrowKeyNotFoundException()
-   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+FAILED GWTrackIdler_Large1x1: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 36341 B
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
    at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackRoadwheel_Large3x3: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
-   at System.ThrowHelper.ThrowKeyNotFoundException()
-   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+FAILED GWTrackRoadwheel_Large3x3: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 36339 B
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
    at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackSprocket_Large3x3: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
-   at System.ThrowHelper.ThrowKeyNotFoundException()
-   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+FAILED GWTrackSprocket_Large3x3: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 36339 B
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
    at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackIdler_Large3x3: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
-   at System.ThrowHelper.ThrowKeyNotFoundException()
-   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+FAILED GWTrackIdler_Large3x3: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 36339 B
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
    at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackLinkStraight_Large: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
-   at System.ThrowHelper.ThrowKeyNotFoundException()
-   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+FAILED GWTrackLinkStraight_Large: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 773 B
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
    at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackLinkCurve_Large: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
-   at System.ThrowHelper.ThrowKeyNotFoundException()
-   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+FAILED GWTrackLinkCurve_Large: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 773 B
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
    at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackLinkSlope_Large: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
-   at System.ThrowHelper.ThrowKeyNotFoundException()
-   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+FAILED GWTrackLinkSlope_Large: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 773 B
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
    at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackRoadwheel_Small1x1: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
-   at System.ThrowHelper.ThrowKeyNotFoundException()
-   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+FAILED GWTrackRoadwheel_Small1x1: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 151029 B
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
    at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackSprocket_Small1x1: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
-   at System.ThrowHelper.ThrowKeyNotFoundException()
-   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+FAILED GWTrackSprocket_Small1x1: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 151029 B
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
    at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackIdler_Small1x1: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
-   at System.ThrowHelper.ThrowKeyNotFoundException()
-   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+FAILED GWTrackIdler_Small1x1: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 151029 B
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
    at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackRoadwheel_Small3x3: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
-   at System.ThrowHelper.ThrowKeyNotFoundException()
-   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+FAILED GWTrackRoadwheel_Small3x3: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 150643 B
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
    at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackSprocket_Small3x3: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
-   at System.ThrowHelper.ThrowKeyNotFoundException()
-   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+FAILED GWTrackSprocket_Small3x3: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 150643 B
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
    at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackIdler_Small3x3: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
-   at System.ThrowHelper.ThrowKeyNotFoundException()
-   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+FAILED GWTrackIdler_Small3x3: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 150643 B
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
    at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackLinkStraight_Small: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
-   at System.ThrowHelper.ThrowKeyNotFoundException()
-   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+FAILED GWTrackLinkStraight_Small: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 773 B
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
    at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackLinkCurve_Small: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
-   at System.ThrowHelper.ThrowKeyNotFoundException()
-   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+FAILED GWTrackLinkCurve_Small: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 773 B
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
    at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackLinkSlope_Small: System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary.
-   at System.ThrowHelper.ThrowKeyNotFoundException()
-   at System.Collections.Generic.Dictionary`2.get_Item(TKey key)
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 164
+FAILED GWTrackLinkSlope_Small: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 773 B
+   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
    at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
