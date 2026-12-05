@@ -1,56 +1,20 @@
 Template materials: PaintedMetal_Colorable, PaintedMetalScratched_Colorable, PaintedMetal_VeryDark, PaintedMetalScratched_VeryDark, SmallTiresMotion, Decals, PanelingColorable
-Exporter: Void ExportModelData(System.String, System.Collections.Generic.Dictionary`2[System.String,System.Object], Boolean)
-FAILED GWTrackRoadwheel_Large1x1: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 36341 B
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
-   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackSprocket_Large1x1: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 36341 B
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
-   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackIdler_Large1x1: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 36341 B
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
-   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackRoadwheel_Large3x3: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 36339 B
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
-   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackSprocket_Large3x3: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 36339 B
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
-   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackIdler_Large3x3: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 36339 B
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
-   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackLinkStraight_Large: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 773 B
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
-   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackLinkCurve_Large: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 773 B
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
-   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackLinkSlope_Large: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 773 B
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
-   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackRoadwheel_Small1x1: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 151029 B
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
-   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackSprocket_Small1x1: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 151029 B
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
-   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackIdler_Small1x1: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 151029 B
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
-   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackRoadwheel_Small3x3: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 150643 B
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
-   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackSprocket_Small3x3: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 150643 B
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
-   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackIdler_Small3x3: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 150643 B
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
-   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackLinkStraight_Small: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 773 B
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
-   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackLinkCurve_Small: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 773 B
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
-   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
-FAILED GWTrackLinkSlope_Small: System.Exception: no Vertices on read-back; tags: Debug, Dummies, RescaleFactor, UseChannelTextures, BoundingBox, BoundingSphere, SwapWindingOrder, Sections, ModelInfo, Animations, Bones, BoneMapping, HavokCollisionGeometry, PatternScale, LODs; file 773 B
-   at ModelMaker.Program.Check(String path, Mesh mesh) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 177
-   at ModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 physicsFrom) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\tanktracks\modelmaker\Program.cs:line 139
+Exporter: Void ExportModelData(System.String, System.Collections.Generic.Dictionary`2[System.String,System.Object], Boolean) params filename,tagData,exportGeometry
+OK GWTrackRoadwheel_Large1x1            4656 verts   1552 tris 2 parts  havok  17546 B  size {X:2.522572 Y:3.290251 Z:2.522572}  256 KB
+OK GWTrackSprocket_Large1x1             4824 verts   1608 tris 2 parts  havok  17546 B  size {X:2.4837 Y:3.290251 Z:2.501942}  256 KB
+OK GWTrackIdler_Large1x1                3840 verts   1280 tris 2 parts  havok  17546 B  size {X:2.396443 Y:3.290251 Z:2.396443}  256 KB
+OK GWTrackRoadwheel_Large3x3            4656 verts   1552 tris 2 parts  havok  17546 B  size {X:7.51716 Y:4.82113 Z:7.51716}  256 KB
+OK GWTrackSprocket_Large3x3             4824 verts   1608 tris 2 parts  havok  17546 B  size {X:7.401325 Y:4.82113 Z:7.455685}  256 KB
+OK GWTrackIdler_Large3x3                3840 verts   1280 tris 2 parts  havok  17546 B  size {X:7.141302 Y:4.82113 Z:7.141302}  256 KB
+OK GWTrackLinkStraight_Large            1152 verts    384 tris 2 parts  havok      0 B  size {X:2.25 Y:0.6499999 Z:2.52}  64 KB
+OK GWTrackLinkCurve_Large               1608 verts    536 tris 2 parts  havok      0 B  size {X:2.25 Y:2.5 Z:2.5}  64 KB
+OK GWTrackLinkSlope_Large                936 verts    312 tris 2 parts  havok      0 B  size {X:2.25 Y:2.743964 Z:2.743964}  32 KB
+OK GWTrackRoadwheel_Small1x1            4656 verts   1552 tris 2 parts  havok  74890 B  size {X:0.4969576 Y:0.7100751 Z:0.4969576}  256 KB
+OK GWTrackSprocket_Small1x1             4824 verts   1608 tris 2 parts  havok  74890 B  size {X:0.4892997 Y:0.7100751 Z:0.4928935}  256 KB
+OK GWTrackIdler_Small1x1                3840 verts   1280 tris 2 parts  havok  74890 B  size {X:0.4721097 Y:0.7100751 Z:0.4721097}  256 KB
+OK GWTrackRoadwheel_Small3x3            4656 verts   1552 tris 2 parts  havok  74697 B  size {X:1.484078 Y:0.9646896 Z:1.484078}  256 KB
+OK GWTrackSprocket_Small3x3             4824 verts   1608 tris 2 parts  havok  74697 B  size {X:1.461209 Y:0.9646896 Z:1.471941}  256 KB
+OK GWTrackIdler_Small3x3                3840 verts   1280 tris 2 parts  havok  74697 B  size {X:1.409874 Y:0.9646896 Z:1.409874}  256 KB
+OK GWTrackLinkStraight_Small            1152 verts    384 tris 2 parts  havok      0 B  size {X:0.45 Y:0.13 Z:0.504}  64 KB
+OK GWTrackLinkCurve_Small               1608 verts    536 tris 2 parts  havok      0 B  size {X:0.45 Y:0.5 Z:0.5}  64 KB
+OK GWTrackLinkSlope_Small                936 verts    312 tris 2 parts  havok      0 B  size {X:0.45 Y:0.5487927 Z:0.5487927}  32 KB
