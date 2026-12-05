@@ -5,10 +5,11 @@ on:
   push:
     paths:
       - 'gwperfmonitor/**'
+      - '!gwperfmonitor/dist/**'
       - '.github/workflows/build-gwperfmonitor.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -74,3 +75,16 @@ jobs:
           name: GwPerfMonitor
           path: pkg/
           if-no-files-found: error
+
+      # Also keep a copy of the built plugin in the branch (gwperfmonitor/dist/) so it can be fetched without a GitHub login.
+      - name: Commit built plugin to gwperfmonitor/dist
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: |
+          New-Item -ItemType Directory -Force gwperfmonitor/dist | Out-Null
+          Copy-Item pkg/* gwperfmonitor/dist/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gwperfmonitor/dist
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) { git commit -m "GwPerfMonitor: built plugin [skip ci]"; git push }
+          exit 0
