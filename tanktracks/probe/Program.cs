@@ -27,11 +27,12 @@ class Program
         foreach (var a in AppDomain.CurrentDomain.GetAssemblies().ToList())
         {
             Type[] ts; try { ts = a.GetTypes(); } catch (ReflectionTypeLoadException ex) { ts = ex.Types.Where(t => t != null).ToArray(); } catch { continue; }
-            foreach (var t in ts.Where(t => t.FullName != null && (t.FullName.EndsWith(".GImpactQuantizedBvh") || t.FullName.EndsWith(".TriangleIndexVertexArray") || t.FullName.EndsWith("HkShapeBuffer"))))
+            foreach (var t in ts.Where(t => t.FullName != null && (t.FullName.EndsWith(".IPrimitiveManagerBase") || t.FullName.EndsWith(".PrimitiveTriangle") || t.FullName.EndsWith("BulletCollision.AABB") || t.FullName.EndsWith(".VF_Packer") || t.FullName.EndsWith(".IndexedVector3") && t.FullName.StartsWith("BulletXNA") || t.FullName.EndsWith("Import.MyModelBone") || t.FullName.EndsWith("Import.MyLODDescriptor") || t.FullName.EndsWith("TriangleShapeEx"))))
                 Dump(t);
         }
         // load the importer and dump tags of some vanilla models
         var imp = render.GetType("VRageRender.Import.MyModelImporter");
+        return;
         var all = Directory.GetFiles(models, "*.mwm", SearchOption.AllDirectories).OrderBy(x => x).ToList();
         Console.WriteLine("MODEL FILES: " + all.Count);
         foreach (var f in all) { var fn = Path.GetFileName(f).ToLowerInvariant(); if (fn.Contains("wheel") || fn.Contains("suspension") || fn.Contains("armor") && fn.Length < 24) Console.WriteLine("  file " + f.Substring(models.Length)); }
