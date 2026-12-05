@@ -117,6 +117,18 @@ namespace GwTracks.Tests
             Assert.Equal(VehicleKind.Tank, Classify.Of(new[] { -1, 1 }, new[] { false, false }, 1));
         }
 
+        [Theory]
+        [InlineData("GWTrackRoadwheelLarge", true)]
+        [InlineData("gwtracksprocketsmall", true)]
+        [InlineData("Suspension3x3", false)]
+        [InlineData("OffroadSmallSuspension3x3", false)]
+        [InlineData("", false)]
+        [InlineData(null, false)]
+        public void OnlyModTrackBlocksAreDriven(string subtype, bool expected)
+        {
+            Assert.Equal(expected, TrackBlocks.IsTrack(subtype, "GWTrack"));
+        }
+
         [Fact]
         public void AutoTankUsesFallbackTurn()
         {

@@ -53,10 +53,13 @@ namespace GwTracks.Core
         /// <summary>Swap left and right turning if a test shows it backwards.</summary>
         public bool SwapTurn = false;
 
-        /// <summary>No setup needed: any vehicle with at least MinTrackWheelsPerSide fixed (steering off) wheels on each side drives like a tank.</summary>
+        /// <summary>Only blocks from the GW Tank Tracks mod are driven: suspension subtypes starting with this. Vanilla wheels are never touched.</summary>
+        public string TrackSubtypePrefix = "GWTrack";
+
+        /// <summary>No setup needed: any vehicle with at least MinTrackWheelsPerSide track wheels on each side drives like a tank.</summary>
         public bool AutoDetect = true;
 
-        /// <summary>Fixed wheels needed on EACH side before a vehicle counts as tracked. 2 keeps normal cars (two fixed rear wheels) unchanged.</summary>
+        /// <summary>Track wheels (road wheels, sprockets, idlers) needed on EACH side before a vehicle counts as tracked.</summary>
         public int MinTrackWheelsPerSide = 2;
 
         /// <summary>Turn strength for auto-detected tanks that have no mode set (0.1-1).</summary>
@@ -103,6 +106,7 @@ namespace GwTracks.Core
             if (DriveEveryTicks < 1) DriveEveryTicks = 1;
             if (DriveEveryTicks > 60) DriveEveryTicks = 60;
             if (string.IsNullOrWhiteSpace(SwitchTag)) SwitchTag = "[Tracks]";
+            if (string.IsNullOrWhiteSpace(TrackSubtypePrefix)) TrackSubtypePrefix = "GWTrack";
             if (string.IsNullOrWhiteSpace(ModeTag)) ModeTag = "[Tracks Mode]";
             if (NotifyMs < 500) NotifyMs = 500;
             if (MaxWheels < 2) MaxWheels = 2;
@@ -151,6 +155,15 @@ namespace GwTracks.Core
         public static bool IsValid(string m) { return m == Relative || m == InvertRight || m == InvertLeft; }
     }
 
+    public static class TrackBlocks
+    {
+        /// <summary>True for the mod's track wheels (GWTrackRoadwheel..., GWTrackSprocket..., GWTrackIdler...).</summary>
+        public static bool IsTrack(string subtype, string prefix)
+        {
+            return !string.IsNullOrEmpty(subtype) && subtype.StartsWith(prefix ?? "GWTrack", StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
     /// <summary>A tank the plugin drives. Saved in Instance/GwTracks-tanks.json, keyed by grid id.</summary>
     public class TankEntry
     {
@@ -196,9 +209,9 @@ namespace GwTracks.Core
     public static class Classify
     {
         /// <summary>
-        /// What a vehicle is, from its wheels. sides: -1 left, +1 right, 0 middle. steers: that wheel's Steering checkbox.
-        /// Tank = enough fixed wheels on both sides and none steering. HalfTrack = the same plus some steering wheels.
-        /// Anything else (a normal car, even one with 2 fixed rear wheels) is left alone.
+        /// What a vehicle is. One entry per wheel: sides -1 left, +1 right, 0 middle; steers true = a normal (vanilla)
+        /// wheel with Steering on, false = a track wheel. Tank = enough track wheels on both sides and no steering wheels.
+        /// HalfTrack = the same plus steering wheels. Anything else is left alone.
         /// </summary>
         public static VehicleKind Of(IList<int> sides, IList<bool> steers, int minPerSide)
         {

@@ -31,15 +31,15 @@ namespace GwTracks.Game
         string KindText(VehicleKind k)
         {
             if (k == VehicleKind.Tank) return "It drives like a tank: left/right turns it, on the spot when standing still.";
-            if (k == VehicleKind.HalfTrack) return "It's a half-track: the front wheels steer and the tracks help push it round.";
-            return "It drives like a normal vehicle. To make it a tank, it needs at least " + C.MinTrackWheelsPerSide + " wheels on each side with Steering turned off (or type !tracks setup).";
+            if (k == VehicleKind.HalfTrack) return "It's a half-track: the normal front wheels steer and the tracks help push it round.";
+            return "It isn't a tank yet: it needs at least " + C.MinTrackWheelsPerSide + " GW Tank Tracks wheels (road wheels, sprockets or idlers) on each side.";
         }
 
         string Help()
         {
-            return "Tank tracks. Any vehicle with " + C.MinTrackWheelsPerSide + "+ wheels on each side that have Steering turned off drives like a tank by itself: " +
-                   "left/right turns it. Front wheels left steering = half-track. Optional, while seated:\n" +
-                   "!tracks setup - turn steering off on all wheels and use " + (C.Default != null ? C.Default.Name : "") + " mode\n" +
+            return "Tank tracks (GW Tank Tracks mod). Any vehicle with " + C.MinTrackWheelsPerSide + "+ track wheels on each side drives like a tank by itself: " +
+                   "left/right turns it. Add normal steering wheels at the front for a half-track. Vanilla wheels are never changed. Optional, while seated:\n" +
+                   "!tracks setup - use " + (C.Default != null ? C.Default.Name : "") + " mode on all track wheels\n" +
                    "!tracks <mode> - modes: " + Modes + "\n" +
                    "!tracks turn <1-10> - how sharp it turns\n" +
                    "!tracks on / off - tank turning on or off for this vehicle\n" +
@@ -70,13 +70,13 @@ namespace GwTracks.Game
             if (problem != null) { Context.Respond(problem); return; }
 
             var entry = P.Book.Get(grid.EntityId);
-            int wheels = Driver.Wheels(grid).Count;
+            int wheels = P.Driver.Wheels(grid).Count;
 
             if (first == "setup" || C.Find(first) != null)
             {
                 var preset = first == "setup" ? (C.Find(Arg(1)) ?? (entry != null ? C.Find(entry.Mode) : null) ?? C.Default) : C.Find(first);
                 if (preset == null) { Context.Respond("No modes are set up on this server. Ask an admin."); return; }
-                if (wheels == 0) { Context.Respond("'" + grid.DisplayName + "' has no wheels. Build wheel suspensions along both sides first."); return; }
+                if (wheels == 0) { Context.Respond("'" + grid.DisplayName + "' has no track wheels. Build GW Tank Tracks road wheels, sprockets or idlers along both sides first."); return; }
                 if (wheels > C.MaxWheels) { Context.Respond("'" + grid.DisplayName + "' has " + wheels + " wheels; the limit is " + C.MaxWheels + "."); return; }
                 if (entry == null) { entry = new TankEntry(); P.Book.Tanks[grid.EntityId] = entry; }
                 entry.Mode = preset.Name;
@@ -84,10 +84,9 @@ namespace GwTracks.Game
                 entry.Name = grid.DisplayName;
                 P.MarkDirty();
                 int fixedW, steerW;
-                bool plainCar = P.Driver.KindOf(seat, grid, out fixedW, out steerW) == VehicleKind.Wheeled && first == "setup";
-                int n = P.Driver.ApplyPreset(grid, preset, plainCar);
+                int n = P.Driver.ApplyPreset(grid, preset);
                 var kind = P.Driver.KindOf(seat, grid, out fixedW, out steerW);
-                Context.Respond("'" + grid.DisplayName + "': " + preset.Label + ", " + n + " wheels set" + (plainCar ? " (steering turned off: they're track wheels now)" : "") + ". " + KindText(kind));
+                Context.Respond("'" + grid.DisplayName + "': " + preset.Label + ", " + n + " track wheels set. " + KindText(kind));
                 return;
             }
 
@@ -133,7 +132,7 @@ namespace GwTracks.Game
                 case "remove":
                     P.Book.Tanks.Remove(grid.EntityId); P.MarkDirty();
                     P.Driver.Restore(grid);
-                    Context.Respond("Tracks settings for '" + grid.DisplayName + "' removed. It still drives like a tank while it has fixed wheels on both sides; use !tracks off to stop that.");
+                    Context.Respond("Tracks settings for '" + grid.DisplayName + "' removed. It still drives like a tank while it has track wheels on both sides; use !tracks off to stop that.");
                     return;
             }
             Context.Respond("Unknown option '" + first + "'.\n" + Help());

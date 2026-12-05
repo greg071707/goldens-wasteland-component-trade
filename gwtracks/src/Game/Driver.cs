@@ -26,6 +26,7 @@ namespace GwTracks.Game
         class TankState
         {
             public List<IMyMotorSuspension> Wheels = new List<IMyMotorSuspension>();
+            public int SteeringWheels;
             public IMyFunctionalBlock Switch;
             public IMyFunctionalBlock ModeBlock;
             public bool ModeBlockWasOn;
@@ -54,7 +55,18 @@ namespace GwTracks.Game
             return nodes != null && nodes.Count > 0 ? nodes.ToList() : new List<MyCubeGrid> { grid };
         }
 
-        public static List<IMyMotorSuspension> Wheels(MyCubeGrid grid)
+        bool IsTrack(IMyMotorSuspension w) { return TrackBlocks.IsTrack(w.BlockDefinition.SubtypeId, Cfg.TrackSubtypePrefix); }
+
+        /// <summary>The GW Tank Tracks wheels (road wheels, sprockets, idlers) on the vehicle. Vanilla wheels are never in this list.</summary>
+        public List<IMyMotorSuspension> Wheels(MyCubeGrid grid)
+        {
+            var list = new List<IMyMotorSuspension>();
+            foreach (var w in AllWheels(grid)) if (IsTrack(w)) list.Add(w);
+            return list;
+        }
+
+        /// <summary>Every wheel suspension, vanilla included (only read, to spot half-tracks).</summary>
+        public static List<IMyMotorSuspension> AllWheels(MyCubeGrid grid)
         {
             var list = new List<IMyMotorSuspension>();
             foreach (var g in Group(grid))
@@ -64,6 +76,14 @@ namespace GwTracks.Game
                     if (s != null && !s.Closed) list.Add(s);
                 }
             return list;
+        }
+
+        /// <summary>Vanilla (or other mods') wheels with Steering on: a half-track's front wheels. Read only.</summary>
+        int SteeringWheels(MyCubeGrid grid)
+        {
+            int n = 0;
+            foreach (var w in AllWheels(grid)) if (!IsTrack(w) && w.IsAttached && w.Steering) n++;
+            return n;
         }
 
         static bool IsOwnerSide(long ownerId, long playerId, bool factionToo)
@@ -91,16 +111,14 @@ namespace GwTracks.Game
             catch (Exception e) { Log.Debug(e, "GwTracks: notification failed"); }
         }
 
-        /// <summary>Set every wheel on the tank to a mode. Steering is left as the player set it (fixed wheels = track wheels),
-        /// unless steeringOff is true (!tracks setup on a plain car). Returns how many wheels were set.</summary>
-        public int ApplyPreset(MyCubeGrid grid, Preset p, bool steeringOff = false)
+        /// <summary>Set every track wheel on the tank to a mode. Vanilla wheels are not touched. Returns how many were set.</summary>
+        public int ApplyPreset(MyCubeGrid grid, Preset p)
         {
             int n = 0;
             foreach (var w in Wheels(grid))
             {
                 try
                 {
-                    if (steeringOff) w.Steering = false;   // tracks turn by pushing against each other, not by steering
                     w.Propulsion = true;
                     w.Strength = p.Strength;
                     w.Friction = p.Friction;
@@ -128,17 +146,19 @@ namespace GwTracks.Game
         }
 
         /// <summary>What the vehicle counts as right now, seen from this seat.</summary>
-        public VehicleKind KindOf(IMyShipController seat, MyCubeGrid grid, out int fixedWheels, out int steeringWheels)
+        public VehicleKind KindOf(IMyShipController seat, MyCubeGrid grid, out int trackWheels, out int steeringWheels)
         {
             var sides = new List<int>(); var steers = new List<bool>();
-            fixedWheels = steeringWheels = 0;
+            trackWheels = 0;
             foreach (var w in Wheels(grid))
             {
                 if (!w.IsAttached) continue;
                 sides.Add(Drive.Side(Vector3D.Dot(w.GetPosition() - seat.CenterOfMass, seat.WorldMatrix.Right), w.CubeGrid.GridSize));
-                steers.Add(w.Steering);
-                if (w.Steering) steeringWheels++; else fixedWheels++;
+                steers.Add(false);
+                trackWheels++;
             }
+            steeringWheels = SteeringWheels(grid);
+            for (int i = 0; i < steeringWheels; i++) { sides.Add(0); steers.Add(true); }
             return Classify.Of(sides, steers, Cfg.MinTrackWheelsPerSide);
         }
 
@@ -214,7 +234,7 @@ namespace GwTracks.Game
             if (!on) return;
             if (st.Wheels.Count == 0 || st.Wheels.Count > Cfg.MaxWheels) return;
 
-            // Sort the wheels: which side, and does it steer (the normal Steering checkbox in each wheel's terminal).
+            // Sort the track wheels by side. Steering vanilla wheels only count (half-track), they are never pushed.
             var com = seat.CenterOfMass;
             var rightDir = seat.WorldMatrix.Right;
             var sides = new List<int>(st.Wheels.Count);
@@ -225,8 +245,9 @@ namespace GwTracks.Game
                 if (w.Closed || !w.IsAttached || !w.IsWorking) continue;
                 live.Add(w);
                 sides.Add(Drive.Side(Vector3D.Dot(w.GetPosition() - com, rightDir), w.CubeGrid.GridSize));
-                steers.Add(w.Steering);
+                steers.Add(false);
             }
+            for (int i = 0; i < st.SteeringWheels; i++) { sides.Add(0); steers.Add(true); }
             var kind = Classify.Of(sides, steers, Cfg.MinTrackWheelsPerSide);
             if (kind == VehicleKind.Wheeled) return;     // a normal car: the game drives it
 
@@ -243,10 +264,9 @@ namespace GwTracks.Game
                 return;
             }
 
-            // Only the fixed (track) wheels get pushed. Steering wheels on a half-track steer as normal.
+            // Only track wheels get pushed. A half-track's vanilla front wheels steer as normal.
             for (int i = 0; i < live.Count; i++)
             {
-                if (steers[i]) continue;
                 Send(st, live[i], Drive.ForWheel(sides[i], forward, left, right, Cfg.OverrideMode));
             }
         }
@@ -259,8 +279,9 @@ namespace GwTracks.Game
 
             st.ScannedTick = tick;
             st.Wheels = Wheels(grid);
+            st.SteeringWheels = SteeringWheels(grid);
             foreach (var w in st.Wheels)   // leftover override from a save made mid-turn (see ClearStaleOverrides)
-                if (!st.Sent.ContainsKey(w.EntityId) && !w.Steering && w.PropulsionOverride != 0) { try { w.PropulsionOverride = 0; } catch (Exception) { } }
+                if (!st.Sent.ContainsKey(w.EntityId) && w.PropulsionOverride != 0) { try { w.PropulsionOverride = 0; } catch (Exception) { } }
             var oldMode = st.ModeBlock;
             st.Switch = null; st.ModeBlock = null;
             foreach (var g in Group(grid))
@@ -304,7 +325,7 @@ namespace GwTracks.Game
 
         /// <summary>
         /// After a restart: a world save made mid-turn keeps the wheels' propulsion override, which would make a parked tank
-        /// creep by itself. Clears it on every fixed (track) wheel in the world. Steering wheels are not touched.
+        /// creep by itself. Clears it on every track wheel in the world. Vanilla wheels are not touched.
         /// </summary>
         public int ClearStaleOverrides()
         {
@@ -316,7 +337,7 @@ namespace GwTracks.Game
                 foreach (var b in g.GetFatBlocks())
                 {
                     var w = b as IMyMotorSuspension;
-                    if (w == null || w.Closed || w.Steering || w.PropulsionOverride == 0) continue;
+                    if (w == null || w.Closed || !IsTrack(w) || w.PropulsionOverride == 0) continue;
                     try { w.PropulsionOverride = 0; n++; } catch (Exception) { }
                 }
             }
