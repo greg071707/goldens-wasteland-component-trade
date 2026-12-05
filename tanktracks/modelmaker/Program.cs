@@ -135,8 +135,13 @@ namespace ModelMaker
                     tags[MyImporterConstants.TAG_DUMMIES] = new Dictionary<string, MyModelDummy>();
                 }
 
-                Export(path, tags);
-                Check(path, mesh);
+                Exception first = null;
+                foreach (var flag in new[] { ExportFlag, !ExportFlag })
+                {
+                    try { Export(path, tags, flag); Check(path, mesh); ExportFlag = flag; first = null; break; }
+                    catch (Exception e) { if (first == null) first = e; Console.WriteLine("  export flag " + flag + ": " + e.Message); }
+                }
+                if (first != null) throw first;
             }
             catch (Exception e)
             {
@@ -146,15 +151,16 @@ namespace ModelMaker
         }
 
         static bool ExportShown;
-        static void Export(string path, Dictionary<string, object> tags)
+        static bool ExportFlag = true;
+        static void Export(string path, Dictionary<string, object> tags, bool flag)
         {
             var m = typeof(MyModelExporter).GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance)
                 .First(x => x.Name == "ExportModelData");
             var ps = m.GetParameters();
-            if (!ExportShown) { ExportShown = true; Console.WriteLine("Exporter: " + m); }
+            if (!ExportShown) { ExportShown = true; Console.WriteLine("Exporter: " + m + " params " + string.Join(",", ps.Select(x => x.Name))); }
             var argv = new object[ps.Length];
             argv[0] = path; argv[1] = tags;
-            for (int i = 2; i < ps.Length; i++) argv[i] = ps[i].ParameterType == typeof(bool) ? (object)false : (ps[i].HasDefaultValue ? ps[i].DefaultValue : null);
+            for (int i = 2; i < ps.Length; i++) argv[i] = ps[i].ParameterType == typeof(bool) ? (object)flag : (ps[i].HasDefaultValue ? ps[i].DefaultValue : null);
             object target = m.IsStatic ? null : new MyModelExporter();
             m.Invoke(target, argv);
         }
