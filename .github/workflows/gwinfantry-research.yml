@@ -30,14 +30,6 @@ jobs:
             if (Test-Path (Join-Path $dir 'DedicatedServer64/Sandbox.Game.dll')) { break }
           }
           exit 0
-      - name: Behavior tree definitions mentioning Combat
-        run: |
-          Get-ChildItem se_ds/Content -Recurse -Include *.sbc | Select-String -Pattern 'CombatBehavior|CombatAstronaut' -List | ForEach-Object { $_.Path }
-          Get-ChildItem se_ds/Content -Recurse -Include *.sbc | Select-String -Pattern '<BehaviorTreeDefinition|BehaviorTree' -List | ForEach-Object { $_.Path }
-          foreach ($f in (Get-ChildItem se_ds/Content -Recurse -Include *.sbc | Select-String -Pattern 'CombatBehavior' -List)) { Write-Host "===== $($f.Path)"; Get-Content $f.Path }
-      - name: Bot definition
-        run: |
-          foreach ($f in (Get-ChildItem se_ds/Content -Recurse -Include *.sbc | Select-String -Pattern 'HumanoidBot' -List)) { Write-Host "===== $($f.Path)"; Select-String -Path $f.Path -Pattern 'CombatAstronaut' -Context 2,40 | ForEach-Object { $_.ToString() } }
       - name: Decompile AI code
         run: |
           dotnet tool install -g ilspycmd --version 8.2.0.7535
@@ -49,5 +41,7 @@ jobs:
           Get-ChildItem dec -Recurse -Filter *.cs | Where-Object { $_.Name -match 'Combat|Leash|Guard|BotNavigation|AgentBot|NPCSpawner|HumanoidBot' } | ForEach-Object { $_.FullName.Substring($PWD.Path.Length) }
       - name: Print key AI files
         run: |
-          $files = Get-ChildItem dec -Recurse -Filter *.cs | Where-Object { $_.Name -match '^My(Combat|Humanoid).*(Actions|Logic|Bot|Behavior)|^MyBotNavigation\.cs$|^MyBotAiming\.cs$|NPCSpawner' }
+          $files = Get-ChildItem dec -Recurse -Filter *.cs | Where-Object { $_.Name -match '^(MyBehaviorTreeCollection|MyBotAnchorComponent|MyAgentBot|MyBotMemory|MyBehaviorTree|MyNPCSpawnerSessionComponent|MyBotCollection)\.cs$' }
           foreach ($f in $files) { Write-Host "===== $($f.FullName.Substring($PWD.Path.Length))"; Get-Content $f.FullName }
+          Write-Host "===== grep BehaviorTrees usages"
+          Get-ChildItem dec -Recurse -Filter *.cs | Select-String -Pattern 'AssignBotToBehaviorTree|ChangeBehaviorTree|SetBehaviorName|UnassignCurrentBehaviorTree|HomeSeat' | ForEach-Object { "$($_.Path.Substring($PWD.Path.Length)):$($_.LineNumber): $($_.Line.Trim())" }
