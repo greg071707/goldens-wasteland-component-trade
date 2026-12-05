@@ -49,10 +49,34 @@ jobs:
           Remove-Item -Recurse -Force se_ds
           exit 0
 
+      - name: Restore cached vanilla models
+        id: modelcache
+        uses: actions/cache@v4
+        with:
+          path: deps/Models
+          key: se-ds-models-${{ steps.month.outputs.key }}
+
+      - name: Download vanilla models (Dedicated Server content)
+        if: steps.modelcache.outputs.cache-hit != 'true'
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds2, deps/Models | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds2'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path (Join-Path $dir 'Content/Models/Cubes')) { break }
+          }
+          if (-not (Test-Path (Join-Path $dir 'Content/Models/Cubes'))) { throw "No Content/Models in the dedicated server download" }
+          Copy-Item -Recurse (Join-Path $dir 'Content/Models/Cubes') deps/Models/
+          Get-ChildItem deps/Models/Cubes -Recurse -Filter *.mwm | Measure-Object | Select-Object Count
+          Remove-Item -Recurse -Force se_ds2
+          exit 0
+
       - name: Probe
         run: |
           dotnet build tanktracks/probe/Probe.csproj -c Release -o probe-out
-          ./probe-out/Probe.exe "$PWD/deps/DedicatedServer64" | Tee-Object probe.txt
+          ./probe-out/Probe.exe "$PWD/deps/DedicatedServer64" "$PWD/deps/Models" | Tee-Object probe.txt
           New-Item -ItemType Directory -Force tanktracks/probe-result | Out-Null
           Copy-Item probe.txt tanktracks/probe-result/probe.txt
       - name: Save result
