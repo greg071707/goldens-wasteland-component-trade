@@ -73,6 +73,14 @@ mod.io works without this. Steam only lets accounts that **own Space Engineers**
 
 Use an alt account that owns the game if you can. The saved login can expire after a while; if the bot says "Steam login has expired", repeat these steps. Without these secrets, Steam links fall back to the admin pricing by hand.
 
+## Discord command list (automatic)
+
+`.github/workflows/discord-commands.yml` keeps a list of every in-game chat command, from every plugin on every branch, in one Discord channel. It reads the `[Command]` attributes in each plugin's code, groups them by plugin and splits player commands from admin ones. It edits the same messages each time instead of posting new ones (their ids are kept on the `discord-commands-state` branch).
+
+Setup: in Discord, your commands channel → Edit Channel → Integrations → Webhooks → New Webhook → Copy Webhook URL. Add it as the repo secret `DISCORD_COMMANDS_WEBHOOK`, then Actions → *Post server commands to Discord* → *Run workflow*.
+
+It runs again after any plugin build, on pushes to `main`, and once an hour as a safety net (that hourly run only touches Discord when a command changed). When you add a plugin with a new build workflow, add the workflow's name to the `workflow_run` list for instant updates.
+
 ## Good to know
 
 - **Blueprints must be public** on mod.io. Private, hidden or not-yet-approved ones look like they don't exist to the bot; it replies telling the player to set it to Public. Uploads that only contain `bp.sbcB5` (the game's binary cache) can't be read. The bot says so and flags the admin.

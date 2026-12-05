@@ -1,0 +1,94 @@
+name: Post server commands to Discord
+
+# Keeps one set of messages in a Discord channel listing every in-game chat
+# command from every plugin in this repo (all branches). The messages are
+# edited in place; their ids live on the "discord-commands-state" branch.
+#
+# Setup: add the channel's webhook URL as the repo secret
+# DISCORD_COMMANDS_WEBHOOK. Without it the run is a dry run and the list only
+# appears in the run summary.
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Re-send even if nothing changed'
+        type: boolean
+        default: false
+  # A plugin build finished on any branch.
+  workflow_run:
+    workflows:
+      - Build GwCleanup plugin
+      - Build GwTrade plugin
+      - Build Altitude Gun Lock plugin
+      - Build GwInfantry plugin
+      - Build GwArmor plugin
+      - Build GwTracks plugin
+      - Build GW Multigrid Projector plugin
+      - Build GregsFixButton plugin
+      - Build GwPerfMonitor plugin
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - '**/*.cs'
+      - '**/manifest.xml'
+      - 'tools/discord-commands.mjs'
+      - '.github/workflows/discord-commands.yml'
+  # Safety net for new plugins/branches not in the list above. Does nothing
+  # (no Discord call) when the commands haven't changed.
+  schedule:
+    - cron: '17 * * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: discord-commands
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      STATE_BRANCH: discord-commands-state
+      STATE_FILE: ${{ runner.temp }}/discord-commands-state.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0   # all branches + history, to find each plugin's newest code
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Load saved message ids
+        run: git show "origin/$STATE_BRANCH:state.json" > "$STATE_FILE" 2>/dev/null || rm -f "$STATE_FILE"
+
+      - name: Build list and update Discord
+        env:
+          DISCORD_COMMANDS_WEBHOOK: ${{ secrets.DISCORD_COMMANDS_WEBHOOK }}
+          FORCE: ${{ inputs.force && '1' || '' }}
+        run: node tools/discord-commands.mjs
+
+      - name: Save message ids
+        run: |
+          [ -f "$STATE_FILE" ] || exit 0
+          if git show "origin/$STATE_BRANCH:state.json" 2>/dev/null | cmp -s - "$STATE_FILE"; then exit 0; fi
+          dir="$RUNNER_TEMP/state-wt"
+          if git rev-parse -q --verify "origin/$STATE_BRANCH" >/dev/null; then
+            git worktree add "$dir" "origin/$STATE_BRANCH"
+            git -C "$dir" checkout -B "$STATE_BRANCH"
+          else
+            git worktree add --detach "$dir"
+            git -C "$dir" checkout --orphan "$STATE_BRANCH"
+            git -C "$dir" rm -rqf .
+          fi
+          cp "$STATE_FILE" "$dir/state.json"
+          cd "$dir"
+          git add state.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Update Discord command list message ids"
+          git push origin "HEAD:$STATE_BRANCH"
