@@ -221,3 +221,1273 @@
   method BulletXNA.BulletCollision.BT_QUANTIZED_BVH_NODE GetNode(Int32)
   method Void GetNodeBound(Int32, BulletXNA.BulletCollision.AABB ByRef)
   method Int32 GetEscapeNodeIndex(Int32)
+MODEL FILES: 22453
+  file \Cubes\large\ArmorAlphaTest.mwm
+  file \Cubes\large\ArmorCenter.mwm
+  file \Cubes\large\ArmorCenter_LOD0.mwm
+  file \Cubes\large\ArmorCenter_LOD1.mwm
+  file \Cubes\large\ArmorCenter_LOD2.mwm
+  file \Cubes\large\ArmorCorner.mwm
+  file \Cubes\large\ArmorCorner_LOD0.mwm
+  file \Cubes\large\ArmorCorner_LOD1.mwm
+  file \Cubes\large\ArmorCorner_LOD2.mwm
+  file \Cubes\large\ArmorCorner_LOD3.mwm
+  file \Cubes\large\ArmorInvCorner.mwm
+  file \Cubes\large\ArmorInvCorner_LOD0.mwm
+  file \Cubes\large\ArmorInvCorner_LOD1.mwm
+  file \Cubes\large\ArmorInvCorner_LOD2.mwm
+  file \Cubes\large\ArmorSide.mwm
+  file \Cubes\large\ArmorSide_LOD0.mwm
+  file \Cubes\large\ArmorSide_LOD1.mwm
+  file \Cubes\large\ArmorSide_LOD2.mwm
+  file \Cubes\large\ArmorSide_LOD3.mwm
+  file \Cubes\large\HeavyArmorHalfPanel.mwm
+  file \Cubes\large\HeavyArmorPanel.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_Construction_1.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_Construction_1_LOD0.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_Construction_1_LOD1.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_Construction_1_LOD2.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_Construction_1_LOD3.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_Construction_1_LOD4.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_Construction_2.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_Construction_2_LOD0.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_Construction_2_LOD1.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_Construction_2_LOD2.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_Construction_2_LOD3.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_Construction_2_LOD4.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_Construction_3.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_Construction_3_LOD0.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_Construction_3_LOD1.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_Construction_3_LOD2.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_Construction_3_LOD3.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_Construction_3_LOD4.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_LOD0.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_LOD1.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_LOD2.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_LOD3.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Large_LOD4.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_Construction_1.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_Construction_1_LOD0.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_Construction_1_LOD1.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_Construction_1_LOD2.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_Construction_1_LOD3.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_Construction_1_LOD4.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_Construction_2.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_Construction_2_LOD0.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_Construction_2_LOD1.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_Construction_2_LOD2.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_Construction_2_LOD3.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_Construction_2_LOD4.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_Construction_3.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_Construction_3_LOD0.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_Construction_3_LOD1.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_Construction_3_LOD2.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_Construction_3_LOD3.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_Construction_3_LOD4.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_LOD0.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_LOD1.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_LOD2.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_LOD3.mwm
+  file \Cubes\large\LargeShortOffroadWheelsSuspension_Small_LOD4.mwm
+  file \Cubes\large\LightArmorHalfPanel.mwm
+  file \Cubes\large\LightArmorPanel.mwm
+  file \Cubes\large\MotorSuspension.mwm
+  file \Cubes\large\MotorSuspension_LOD0.mwm
+  file \Cubes\large\MotorSuspension_LOD1.mwm
+  file \Cubes\large\MotorSuspension_LOD2.mwm
+  file \Cubes\large\MotorSuspension_LOD3.mwm
+  file \Cubes\large\MotorSuspension1x1.mwm
+  file \Cubes\large\MotorSuspension1x1_LOD0.mwm
+  file \Cubes\large\MotorSuspension1x1_LOD1.mwm
+  file \Cubes\large\MotorSuspension1x1_LOD2.mwm
+  file \Cubes\large\MotorSuspension1x1_LOD3.mwm
+  file \Cubes\large\MotorSuspension1x1_Racing.mwm
+  file \Cubes\large\MotorSuspension1x1_Racing_Construction1.mwm
+  file \Cubes\large\MotorSuspension1x1_Racing_Construction1_LOD0.mwm
+  file \Cubes\large\MotorSuspension1x1_Racing_Construction1_LOD1.mwm
+  file \Cubes\large\MotorSuspension1x1_Racing_Construction1_LOD2.mwm
+  file \Cubes\large\MotorSuspension1x1_Racing_Construction1_LOD3.mwm
+  file \Cubes\large\MotorSuspension1x1_Racing_Construction2.mwm
+  file \Cubes\large\MotorSuspension1x1_Racing_Construction2_LOD0.mwm
+  file \Cubes\large\MotorSuspension1x1_Racing_Construction2_LOD1.mwm
+  file \Cubes\large\MotorSuspension1x1_Racing_Construction2_LOD2.mwm
+  file \Cubes\large\MotorSuspension1x1_Racing_Construction2_LOD3.mwm
+  file \Cubes\large\MotorSuspension1x1_Racing_Construction3.mwm
+  file \Cubes\large\MotorSuspension1x1_Racing_Construction3_LOD0.mwm
+  file \Cubes\large\MotorSuspension1x1_Racing_Construction3_LOD1.mwm
+  file \Cubes\large\MotorSuspension1x1_Racing_Construction3_LOD2.mwm
+  file \Cubes\large\MotorSuspension1x1_Racing_Construction3_LOD3.mwm
+  file \Cubes\large\MotorSuspension1x1_Racing_LOD0.mwm
+  file \Cubes\large\MotorSuspension1x1_Racing_LOD1.mwm
+  file \Cubes\large\MotorSuspension1x1_Racing_LOD2.mwm
+  file \Cubes\large\MotorSuspension1x1_Racing_LOD3.mwm
+  file \Cubes\large\MotorSuspension1x1Construction_1.mwm
+  file \Cubes\large\MotorSuspension1x1Construction_1_LOD0.mwm
+  file \Cubes\large\MotorSuspension1x1Construction_1_LOD1.mwm
+  file \Cubes\large\MotorSuspension1x1Construction_2.mwm
+  file \Cubes\large\MotorSuspension1x1Construction_2_LOD0.mwm
+  file \Cubes\large\MotorSuspension1x1Construction_2_LOD1.mwm
+  file \Cubes\large\MotorSuspension1x1Construction_3.mwm
+  file \Cubes\large\MotorSuspension1x1Construction_3_LOD0.mwm
+  file \Cubes\large\MotorSuspension1x1Construction_3_LOD1.mwm
+  file \Cubes\large\MotorSuspension3x3_Racing.mwm
+  file \Cubes\large\MotorSuspension3x3_Racing_Construction1.mwm
+  file \Cubes\large\MotorSuspension3x3_Racing_Construction1_LOD0.mwm
+  file \Cubes\large\MotorSuspension3x3_Racing_Construction1_LOD1.mwm
+  file \Cubes\large\MotorSuspension3x3_Racing_Construction1_LOD2.mwm
+  file \Cubes\large\MotorSuspension3x3_Racing_Construction1_LOD3.mwm
+  file \Cubes\large\MotorSuspension3x3_Racing_Construction2.mwm
+  file \Cubes\large\MotorSuspension3x3_Racing_Construction2_LOD0.mwm
+  file \Cubes\large\MotorSuspension3x3_Racing_Construction2_LOD1.mwm
+  file \Cubes\large\MotorSuspension3x3_Racing_Construction2_LOD2.mwm
+  file \Cubes\large\MotorSuspension3x3_Racing_Construction2_LOD3.mwm
+  file \Cubes\large\MotorSuspension3x3_Racing_Construction3.mwm
+  file \Cubes\large\MotorSuspension3x3_Racing_Construction3_LOD0.mwm
+  file \Cubes\large\MotorSuspension3x3_Racing_Construction3_LOD1.mwm
+  file \Cubes\large\MotorSuspension3x3_Racing_Construction3_LOD2.mwm
+  file \Cubes\large\MotorSuspension3x3_Racing_Construction3_LOD3.mwm
+  file \Cubes\large\MotorSuspension3x3_Racing_LOD0.mwm
+  file \Cubes\large\MotorSuspension3x3_Racing_LOD1.mwm
+  file \Cubes\large\MotorSuspension3x3_Racing_LOD2.mwm
+  file \Cubes\large\MotorSuspension3x3_Racing_LOD3.mwm
+  file \Cubes\large\MotorSuspension5x5_Racing.mwm
+  file \Cubes\large\MotorSuspension5x5_Racing_Construction1.mwm
+  file \Cubes\large\MotorSuspension5x5_Racing_Construction1_LOD0.mwm
+  file \Cubes\large\MotorSuspension5x5_Racing_Construction1_LOD1.mwm
+  file \Cubes\large\MotorSuspension5x5_Racing_Construction1_LOD2.mwm
+  file \Cubes\large\MotorSuspension5x5_Racing_Construction1_LOD3.mwm
+  file \Cubes\large\MotorSuspension5x5_Racing_Construction2.mwm
+  file \Cubes\large\MotorSuspension5x5_Racing_Construction2_LOD0.mwm
+  file \Cubes\large\MotorSuspension5x5_Racing_Construction2_LOD1.mwm
+  file \Cubes\large\MotorSuspension5x5_Racing_Construction2_LOD2.mwm
+  file \Cubes\large\MotorSuspension5x5_Racing_Construction2_LOD3.mwm
+  file \Cubes\large\MotorSuspension5x5_Racing_Construction3.mwm
+  file \Cubes\large\MotorSuspension5x5_Racing_Construction3_LOD0.mwm
+  file \Cubes\large\MotorSuspension5x5_Racing_Construction3_LOD1.mwm
+  file \Cubes\large\MotorSuspension5x5_Racing_Construction3_LOD2.mwm
+  file \Cubes\large\MotorSuspension5x5_Racing_Construction3_LOD3.mwm
+  file \Cubes\large\MotorSuspension5x5_Racing_LOD0.mwm
+  file \Cubes\large\MotorSuspension5x5_Racing_LOD1.mwm
+  file \Cubes\large\MotorSuspension5x5_Racing_LOD2.mwm
+  file \Cubes\large\MotorSuspension5x5_Racing_LOD3.mwm
+  file \Cubes\large\MotorSuspensionCompact.mwm
+  file \Cubes\large\MotorSuspensionCompact_LOD0.mwm
+  file \Cubes\large\MotorSuspensionCompact_LOD1.mwm
+  file \Cubes\large\MotorSuspensionCompact_LOD2.mwm
+  file \Cubes\large\MotorSuspensionCompact_LOD3.mwm
+  file \Cubes\large\MotorSuspensionCompact_LOD4.mwm
+  file \Cubes\large\MotorSuspensionCompactConstruction_1.mwm
+  file \Cubes\large\MotorSuspensionCompactConstruction_1_LOD0.mwm
+  file \Cubes\large\MotorSuspensionCompactConstruction_1_LOD1.mwm
+  file \Cubes\large\MotorSuspensionCompactConstruction_1_LOD2.mwm
+  file \Cubes\large\MotorSuspensionCompactConstruction_1_LOD3.mwm
+  file \Cubes\large\MotorSuspensionCompactConstruction_1_LOD4.mwm
+  file \Cubes\large\MotorSuspensionCompactConstruction_2.mwm
+  file \Cubes\large\MotorSuspensionCompactConstruction_2_LOD0.mwm
+  file \Cubes\large\MotorSuspensionCompactConstruction_2_LOD1.mwm
+  file \Cubes\large\MotorSuspensionCompactConstruction_2_LOD2.mwm
+  file \Cubes\large\MotorSuspensionCompactConstruction_2_LOD3.mwm
+  file \Cubes\large\MotorSuspensionCompactConstruction_2_LOD4.mwm
+  file \Cubes\large\MotorSuspensionCompactConstruction_3.mwm
+  file \Cubes\large\MotorSuspensionCompactConstruction_3_LOD0.mwm
+  file \Cubes\large\MotorSuspensionCompactConstruction_3_LOD1.mwm
+  file \Cubes\large\MotorSuspensionCompactConstruction_3_LOD2.mwm
+  file \Cubes\large\MotorSuspensionCompactConstruction_3_LOD3.mwm
+  file \Cubes\large\MotorSuspensionCompactConstruction_3_LOD4.mwm
+  file \Cubes\large\MotorSuspensionCompactLarge.mwm
+  file \Cubes\large\MotorSuspensionCompactLarge_LOD0.mwm
+  file \Cubes\large\MotorSuspensionCompactLarge_LOD1.mwm
+  file \Cubes\large\MotorSuspensionCompactLarge_LOD2.mwm
+  file \Cubes\large\MotorSuspensionCompactLarge_LOD3.mwm
+  file \Cubes\large\MotorSuspensionCompactLarge_LOD4.mwm
+  file \Cubes\large\MotorSuspensionCompactLargeConstruction_1.mwm
+  file \Cubes\large\MotorSuspensionCompactLargeConstruction_1_LOD0.mwm
+  file \Cubes\large\MotorSuspensionCompactLargeConstruction_1_LOD1.mwm
+  file \Cubes\large\MotorSuspensionCompactLargeConstruction_1_LOD2.mwm
+  file \Cubes\large\MotorSuspensionCompactLargeConstruction_1_LOD3.mwm
+  file \Cubes\large\MotorSuspensionCompactLargeConstruction_1_LOD4.mwm
+  file \Cubes\large\MotorSuspensionCompactLargeConstruction_2.mwm
+  file \Cubes\large\MotorSuspensionCompactLargeConstruction_2_LOD0.mwm
+  file \Cubes\large\MotorSuspensionCompactLargeConstruction_2_LOD1.mwm
+  file \Cubes\large\MotorSuspensionCompactLargeConstruction_2_LOD2.mwm
+  file \Cubes\large\MotorSuspensionCompactLargeConstruction_2_LOD3.mwm
+  file \Cubes\large\MotorSuspensionCompactLargeConstruction_2_LOD4.mwm
+  file \Cubes\large\MotorSuspensionCompactLargeConstruction_3.mwm
+  file \Cubes\large\MotorSuspensionCompactLargeConstruction_3_LOD0.mwm
+  file \Cubes\large\MotorSuspensionCompactLargeConstruction_3_LOD1.mwm
+  file \Cubes\large\MotorSuspensionCompactLargeConstruction_3_LOD2.mwm
+  file \Cubes\large\MotorSuspensionCompactLargeConstruction_3_LOD3.mwm
+  file \Cubes\large\MotorSuspensionCompactLargeConstruction_3_LOD4.mwm
+  file \Cubes\large\MotorSuspensionConstruction_1.mwm
+  file \Cubes\large\MotorSuspensionConstruction_1_LOD0.mwm
+  file \Cubes\large\MotorSuspensionConstruction_1_LOD1.mwm
+  file \Cubes\large\MotorSuspensionConstruction_2.mwm
+  file \Cubes\large\MotorSuspensionConstruction_2_LOD0.mwm
+  file \Cubes\large\MotorSuspensionConstruction_2_LOD1.mwm
+  file \Cubes\large\MotorSuspensionConstruction_3.mwm
+  file \Cubes\large\MotorSuspensionConstruction_3_LOD0.mwm
+  file \Cubes\large\MotorSuspensionConstruction_3_LOD1.mwm
+  file \Cubes\large\MotorSuspensionLarge.mwm
+  file \Cubes\large\MotorSuspensionLarge_LOD0.mwm
+  file \Cubes\large\MotorSuspensionLarge_LOD1.mwm
+  file \Cubes\large\MotorSuspensionLarge_LOD2.mwm
+  file \Cubes\large\MotorSuspensionLarge_LOD3.mwm
+  file \Cubes\large\MotorSuspensionLargeConstruction_1.mwm
+  file \Cubes\large\MotorSuspensionLargeConstruction_1_LOD0.mwm
+  file \Cubes\large\MotorSuspensionLargeConstruction_1_LOD1.mwm
+  file \Cubes\large\MotorSuspensionLargeConstruction_2.mwm
+  file \Cubes\large\MotorSuspensionLargeConstruction_2_LOD0.mwm
+  file \Cubes\large\MotorSuspensionLargeConstruction_2_LOD1.mwm
+  file \Cubes\large\MotorSuspensionLargeConstruction_3.mwm
+  file \Cubes\large\MotorSuspensionLargeConstruction_3_LOD0.mwm
+  file \Cubes\large\MotorSuspensionLargeConstruction_3_LOD1.mwm
+  file \Cubes\large\MotorSuspensionRacingCompact.mwm
+  file \Cubes\large\MotorSuspensionRacingCompactLarge.mwm
+  file \Cubes\large\Wheel1x1.mwm
+  file \Cubes\large\Wheel1x1_LOD0.mwm
+  file \Cubes\large\Wheel1x1_LOD1.mwm
+  file \Cubes\large\Wheel1x1_LOD2.mwm
+  file \Cubes\large\Wheel1x1_LOD3.mwm
+  file \Cubes\large\Wheel1x1_Racing.mwm
+  file \Cubes\large\Wheel1x1_Racing_Construction1.mwm
+  file \Cubes\large\Wheel1x1_Racing_Construction1_LOD0.mwm
+  file \Cubes\large\Wheel1x1_Racing_Construction1_LOD1.mwm
+  file \Cubes\large\Wheel1x1_Racing_Construction1_LOD2.mwm
+  file \Cubes\large\Wheel1x1_Racing_Construction1_LOD3.mwm
+  file \Cubes\large\Wheel1x1_Racing_Construction2.mwm
+  file \Cubes\large\Wheel1x1_Racing_Construction2_LOD0.mwm
+  file \Cubes\large\Wheel1x1_Racing_Construction2_LOD1.mwm
+  file \Cubes\large\Wheel1x1_Racing_Construction2_LOD2.mwm
+  file \Cubes\large\Wheel1x1_Racing_Construction2_LOD3.mwm
+  file \Cubes\large\Wheel1x1_Racing_Construction3.mwm
+  file \Cubes\large\Wheel1x1_Racing_Construction3_LOD0.mwm
+  file \Cubes\large\Wheel1x1_Racing_Construction3_LOD1.mwm
+  file \Cubes\large\Wheel1x1_Racing_Construction3_LOD2.mwm
+  file \Cubes\large\Wheel1x1_Racing_Construction3_LOD3.mwm
+  file \Cubes\large\Wheel1x1_Racing_LOD0.mwm
+  file \Cubes\large\Wheel1x1_Racing_LOD1.mwm
+  file \Cubes\large\Wheel1x1_Racing_LOD2.mwm
+  file \Cubes\large\Wheel1x1_Racing_LOD3.mwm
+  file \Cubes\large\Wheel1x1Construction_1.mwm
+  file \Cubes\large\Wheel1x1Construction_1_LOD0.mwm
+  file \Cubes\large\Wheel1x1Construction_1_LOD1.mwm
+  file \Cubes\large\Wheel1x1Construction_2.mwm
+  file \Cubes\large\Wheel1x1Construction_2_LOD0.mwm
+  file \Cubes\large\Wheel1x1Construction_2_LOD1.mwm
+  file \Cubes\large\Wheel1x1Construction_3.mwm
+  file \Cubes\large\Wheel1x1Construction_3_LOD0.mwm
+  file \Cubes\large\Wheel1x1Construction_3_LOD1.mwm
+  file \Cubes\large\Wheel2x2.mwm
+  file \Cubes\large\Wheel2x2_LOD0.mwm
+  file \Cubes\large\Wheel2x2_LOD1.mwm
+  file \Cubes\large\Wheel2x2_LOD2.mwm
+  file \Cubes\large\Wheel2x2_LOD3.mwm
+  file \Cubes\large\Wheel2x2_Racing.mwm
+  file \Cubes\large\Wheel2x2_Racing_Construction1.mwm
+  file \Cubes\large\Wheel2x2_Racing_Construction1_LOD0.mwm
+  file \Cubes\large\Wheel2x2_Racing_Construction1_LOD1.mwm
+  file \Cubes\large\Wheel2x2_Racing_Construction1_LOD2.mwm
+  file \Cubes\large\Wheel2x2_Racing_Construction1_LOD3.mwm
+  file \Cubes\large\Wheel2x2_Racing_Construction2.mwm
+  file \Cubes\large\Wheel2x2_Racing_Construction2_LOD0.mwm
+  file \Cubes\large\Wheel2x2_Racing_Construction2_LOD1.mwm
+  file \Cubes\large\Wheel2x2_Racing_Construction2_LOD2.mwm
+  file \Cubes\large\Wheel2x2_Racing_Construction2_LOD3.mwm
+  file \Cubes\large\Wheel2x2_Racing_Construction3.mwm
+  file \Cubes\large\Wheel2x2_Racing_Construction3_LOD0.mwm
+  file \Cubes\large\Wheel2x2_Racing_Construction3_LOD1.mwm
+  file \Cubes\large\Wheel2x2_Racing_Construction3_LOD2.mwm
+  file \Cubes\large\Wheel2x2_Racing_Construction3_LOD3.mwm
+  file \Cubes\large\Wheel2x2_Racing_LOD0.mwm
+  file \Cubes\large\Wheel2x2_Racing_LOD1.mwm
+  file \Cubes\large\Wheel2x2_Racing_LOD2.mwm
+  file \Cubes\large\Wheel2x2_Racing_LOD3.mwm
+  file \Cubes\large\Wheel2x2Construction_1.mwm
+  file \Cubes\large\Wheel2x2Construction_1_LOD0.mwm
+  file \Cubes\large\Wheel2x2Construction_1_LOD1.mwm
+  file \Cubes\large\Wheel2x2Construction_2.mwm
+  file \Cubes\large\Wheel2x2Construction_2_LOD0.mwm
+  file \Cubes\large\Wheel2x2Construction_2_LOD1.mwm
+  file \Cubes\large\Wheel2x2Construction_3.mwm
+  file \Cubes\large\Wheel2x2Construction_3_LOD0.mwm
+  file \Cubes\large\Wheel2x2Construction_3_LOD1.mwm
+  file \Cubes\large\Wheel3x3.mwm
+  file \Cubes\large\Wheel3x3_LOD0.mwm
+  file \Cubes\large\Wheel3x3_LOD1.mwm
+  file \Cubes\large\Wheel3x3_LOD2.mwm
+  file \Cubes\large\Wheel3x3_LOD3.mwm
+  file \Cubes\large\Wheel3x3_Racing.mwm
+  file \Cubes\large\Wheel3x3_Racing_Construction1.mwm
+  file \Cubes\large\Wheel3x3_Racing_Construction1_LOD0.mwm
+  file \Cubes\large\Wheel3x3_Racing_Construction1_LOD1.mwm
+  file \Cubes\large\Wheel3x3_Racing_Construction1_LOD2.mwm
+  file \Cubes\large\Wheel3x3_Racing_Construction1_LOD3.mwm
+  file \Cubes\large\Wheel3x3_Racing_Construction2.mwm
+  file \Cubes\large\Wheel3x3_Racing_Construction2_LOD0.mwm
+  file \Cubes\large\Wheel3x3_Racing_Construction2_LOD1.mwm
+  file \Cubes\large\Wheel3x3_Racing_Construction2_LOD2.mwm
+  file \Cubes\large\Wheel3x3_Racing_Construction2_LOD3.mwm
+  file \Cubes\large\Wheel3x3_Racing_Construction3.mwm
+  file \Cubes\large\Wheel3x3_Racing_Construction3_LOD0.mwm
+  file \Cubes\large\Wheel3x3_Racing_Construction3_LOD1.mwm
+  file \Cubes\large\Wheel3x3_Racing_Construction3_LOD2.mwm
+  file \Cubes\large\Wheel3x3_Racing_Construction3_LOD3.mwm
+  file \Cubes\large\Wheel3x3_Racing_LOD0.mwm
+  file \Cubes\large\Wheel3x3_Racing_LOD1.mwm
+  file \Cubes\large\Wheel3x3_Racing_LOD2.mwm
+  file \Cubes\large\Wheel3x3_Racing_LOD3.mwm
+  file \Cubes\large\Wheel3x3Construction_1.mwm
+  file \Cubes\large\Wheel3x3Construction_1_LOD0.mwm
+  file \Cubes\large\Wheel3x3Construction_1_LOD1.mwm
+  file \Cubes\large\Wheel3x3Construction_2.mwm
+  file \Cubes\large\Wheel3x3Construction_2_LOD0.mwm
+  file \Cubes\large\Wheel3x3Construction_2_LOD1.mwm
+  file \Cubes\large\Wheel3x3Construction_3.mwm
+  file \Cubes\large\Wheel3x3Construction_3_LOD0.mwm
+  file \Cubes\large\Wheel3x3Construction_3_LOD1.mwm
+  file \Cubes\large\Wheel5x5.mwm
+  file \Cubes\large\Wheel5x5_LOD0.mwm
+  file \Cubes\large\Wheel5x5_LOD1.mwm
+  file \Cubes\large\Wheel5x5_LOD2.mwm
+  file \Cubes\large\Wheel5x5_LOD3.mwm
+  file \Cubes\large\Wheel5x5_Racing.mwm
+  file \Cubes\large\Wheel5x5_Racing_Construction1.mwm
+  file \Cubes\large\Wheel5x5_Racing_Construction1_LOD0.mwm
+  file \Cubes\large\Wheel5x5_Racing_Construction1_LOD1.mwm
+  file \Cubes\large\Wheel5x5_Racing_Construction1_LOD2.mwm
+  file \Cubes\large\Wheel5x5_Racing_Construction1_LOD3.mwm
+  file \Cubes\large\Wheel5x5_Racing_Construction2.mwm
+  file \Cubes\large\Wheel5x5_Racing_Construction2_LOD0.mwm
+  file \Cubes\large\Wheel5x5_Racing_Construction2_LOD1.mwm
+  file \Cubes\large\Wheel5x5_Racing_Construction2_LOD2.mwm
+  file \Cubes\large\Wheel5x5_Racing_Construction2_LOD3.mwm
+  file \Cubes\large\Wheel5x5_Racing_Construction3.mwm
+  file \Cubes\large\Wheel5x5_Racing_Construction3_LOD0.mwm
+  file \Cubes\large\Wheel5x5_Racing_Construction3_LOD1.mwm
+  file \Cubes\large\Wheel5x5_Racing_Construction3_LOD2.mwm
+  file \Cubes\large\Wheel5x5_Racing_Construction3_LOD3.mwm
+  file \Cubes\large\Wheel5x5_Racing_LOD0.mwm
+  file \Cubes\large\Wheel5x5_Racing_LOD1.mwm
+  file \Cubes\large\Wheel5x5_Racing_LOD2.mwm
+  file \Cubes\large\Wheel5x5_Racing_LOD3.mwm
+  file \Cubes\large\Wheel5x5Construction_1.mwm
+  file \Cubes\large\Wheel5x5Construction_1_LOD0.mwm
+  file \Cubes\large\Wheel5x5Construction_1_LOD1.mwm
+  file \Cubes\large\Wheel5x5Construction_2.mwm
+  file \Cubes\large\Wheel5x5Construction_2_LOD0.mwm
+  file \Cubes\large\Wheel5x5Construction_2_LOD1.mwm
+  file \Cubes\large\Wheel5x5Construction_3.mwm
+  file \Cubes\large\Wheel5x5Construction_3_LOD0.mwm
+  file \Cubes\large\Wheel5x5Construction_3_LOD1.mwm
+  file \Cubes\large\WheelSuspension.mwm
+  file \Cubes\large\WheelSuspension1x1.mwm
+  file \Cubes\large\WheelSuspension1x1_LOD0.mwm
+  file \Cubes\large\WheelSuspension1x1_LOD1.mwm
+  file \Cubes\large\WheelSuspension1x1_LOD2.mwm
+  file \Cubes\large\WheelSuspension1x1_LOD3.mwm
+  file \Cubes\large\WheelSuspension1x1_Motion1.mwm
+  file \Cubes\large\WheelSuspension1x1_Motion1_LOD0.mwm
+  file \Cubes\large\WheelSuspension1x1_Motion1_LOD1.mwm
+  file \Cubes\large\WheelSuspension1x1_Motion1_LOD2.mwm
+  file \Cubes\large\WheelSuspension1x1_Racing.mwm
+  file \Cubes\large\WheelSuspension1x1_Racing_Construction1.mwm
+  file \Cubes\large\WheelSuspension1x1_Racing_Construction1_LOD0.mwm
+  file \Cubes\large\WheelSuspension1x1_Racing_Construction1_LOD1.mwm
+  file \Cubes\large\WheelSuspension1x1_Racing_Construction1_LOD2.mwm
+  file \Cubes\large\WheelSuspension1x1_Racing_Construction1_LOD3.mwm
+  file \Cubes\large\WheelSuspension1x1_Racing_Construction2.mwm
+  file \Cubes\large\WheelSuspension1x1_Racing_Construction2_LOD0.mwm
+  file \Cubes\large\WheelSuspension1x1_Racing_Construction2_LOD1.mwm
+  file \Cubes\large\WheelSuspension1x1_Racing_Construction2_LOD2.mwm
+  file \Cubes\large\WheelSuspension1x1_Racing_Construction2_LOD3.mwm
+  file \Cubes\large\WheelSuspension1x1_Racing_Construction3.mwm
+  file \Cubes\large\WheelSuspension1x1_Racing_Construction3_LOD0.mwm
+  file \Cubes\large\WheelSuspension1x1_Racing_Construction3_LOD1.mwm
+  file \Cubes\large\WheelSuspension1x1_Racing_Construction3_LOD2.mwm
+  file \Cubes\large\WheelSuspension1x1_Racing_Construction3_LOD3.mwm
+  file \Cubes\large\WheelSuspension1x1_Racing_LOD0.mwm
+  file \Cubes\large\WheelSuspension1x1_Racing_LOD1.mwm
+  file \Cubes\large\WheelSuspension1x1_Racing_LOD2.mwm
+  file \Cubes\large\WheelSuspension1x1_Racing_LOD3.mwm
+  file \Cubes\large\WheelSuspension1x1Construction_1.mwm
+  file \Cubes\large\WheelSuspension1x1Construction_1_LOD0.mwm
+  file \Cubes\large\WheelSuspension1x1Construction_1_LOD1.mwm
+  file \Cubes\large\WheelSuspension1x1Construction_2.mwm
+  file \Cubes\large\WheelSuspension1x1Construction_2_LOD0.mwm
+  file \Cubes\large\WheelSuspension1x1Construction_2_LOD1.mwm
+  file \Cubes\large\WheelSuspension1x1Construction_3.mwm
+  file \Cubes\large\WheelSuspension1x1Construction_3_LOD0.mwm
+  file \Cubes\large\WheelSuspension1x1Construction_3_LOD1.mwm
+  file \Cubes\large\WheelSuspension1x1mirrored.mwm
+  file \Cubes\large\WheelSuspension1x1mirrored_LOD0.mwm
+  file \Cubes\large\WheelSuspension1x1mirrored_LOD1.mwm
+  file \Cubes\large\WheelSuspension1x1mirrored_LOD2.mwm
+  file \Cubes\large\WheelSuspension1x1mirrored_LOD3.mwm
+  file \Cubes\large\WheelSuspension1x1Mirrored_Racing.mwm
+  file \Cubes\large\WheelSuspension1x1Mirrored_Racing_LOD0.mwm
+  file \Cubes\large\WheelSuspension1x1Mirrored_Racing_LOD1.mwm
+  file \Cubes\large\WheelSuspension1x1Mirrored_Racing_LOD2.mwm
+  file \Cubes\large\WheelSuspension1x1Mirrored_Racing_LOD3.mwm
+  file \Cubes\large\WheelSuspension2x2.mwm
+  file \Cubes\large\WheelSuspension2x2_LOD0.mwm
+  file \Cubes\large\WheelSuspension2x2_LOD1.mwm
+  file \Cubes\large\WheelSuspension2x2_LOD2.mwm
+  file \Cubes\large\WheelSuspension2x2_LOD3.mwm
+  file \Cubes\large\WheelSuspension2x2_Motion1.mwm
+  file \Cubes\large\WheelSuspension2x2_Motion1_LOD0.mwm
+  file \Cubes\large\WheelSuspension2x2_Motion1_LOD1.mwm
+  file \Cubes\large\WheelSuspension2x2_Motion1_LOD2.mwm
+  file \Cubes\large\WheelSuspension2x2_Racing.mwm
+  file \Cubes\large\WheelSuspension2x2_Racing_Construction1.mwm
+  file \Cubes\large\WheelSuspension2x2_Racing_Construction1_LOD0.mwm
+  file \Cubes\large\WheelSuspension2x2_Racing_Construction1_LOD1.mwm
+  file \Cubes\large\WheelSuspension2x2_Racing_Construction1_LOD2.mwm
+  file \Cubes\large\WheelSuspension2x2_Racing_Construction1_LOD3.mwm
+  file \Cubes\large\WheelSuspension2x2_Racing_Construction2.mwm
+  file \Cubes\large\WheelSuspension2x2_Racing_Construction2_LOD0.mwm
+  file \Cubes\large\WheelSuspension2x2_Racing_Construction2_LOD1.mwm
+  file \Cubes\large\WheelSuspension2x2_Racing_Construction2_LOD2.mwm
+  file \Cubes\large\WheelSuspension2x2_Racing_Construction2_LOD3.mwm
+  file \Cubes\large\WheelSuspension2x2_Racing_Construction3.mwm
+  file \Cubes\large\WheelSuspension2x2_Racing_Construction3_LOD0.mwm
+  file \Cubes\large\WheelSuspension2x2_Racing_Construction3_LOD1.mwm
+  file \Cubes\large\WheelSuspension2x2_Racing_Construction3_LOD2.mwm
+  file \Cubes\large\WheelSuspension2x2_Racing_Construction3_LOD3.mwm
+  file \Cubes\large\WheelSuspension2x2_Racing_LOD0.mwm
+  file \Cubes\large\WheelSuspension2x2_Racing_LOD1.mwm
+  file \Cubes\large\WheelSuspension2x2_Racing_LOD2.mwm
+  file \Cubes\large\WheelSuspension2x2_Racing_LOD3.mwm
+  file \Cubes\large\WheelSuspension2x2Construction_1.mwm
+  file \Cubes\large\WheelSuspension2x2Construction_1_LOD0.mwm
+  file \Cubes\large\WheelSuspension2x2Construction_1_LOD1.mwm
+  file \Cubes\large\WheelSuspension2x2Construction_2.mwm
+  file \Cubes\large\WheelSuspension2x2Construction_2_LOD0.mwm
+  file \Cubes\large\WheelSuspension2x2Construction_2_LOD1.mwm
+  file \Cubes\large\WheelSuspension2x2Construction_3.mwm
+  file \Cubes\large\WheelSuspension2x2Construction_3_LOD0.mwm
+  file \Cubes\large\WheelSuspension2x2Construction_3_LOD1.mwm
+  file \Cubes\large\WheelSuspension2x2mirrored.mwm
+  file \Cubes\large\WheelSuspension2x2mirrored_LOD0.mwm
+  file \Cubes\large\WheelSuspension2x2mirrored_LOD1.mwm
+  file \Cubes\large\WheelSuspension2x2mirrored_LOD2.mwm
+  file \Cubes\large\WheelSuspension2x2mirrored_LOD3.mwm
+  file \Cubes\large\WheelSuspension2x2Mirrored_Racing.mwm
+  file \Cubes\large\WheelSuspension2x2Mirrored_Racing_LOD0.mwm
+  file \Cubes\large\WheelSuspension2x2Mirrored_Racing_LOD1.mwm
+  file \Cubes\large\WheelSuspension2x2Mirrored_Racing_LOD2.mwm
+  file \Cubes\large\WheelSuspension2x2Mirrored_Racing_LOD3.mwm
+  file \Cubes\large\WheelSuspension3x3.mwm
+  file \Cubes\large\WheelSuspension3x3_LOD0.mwm
+  file \Cubes\large\WheelSuspension3x3_LOD1.mwm
+  file \Cubes\large\WheelSuspension3x3_LOD2.mwm
+  file \Cubes\large\WheelSuspension3x3_LOD3.mwm
+  file \Cubes\large\WheelSuspension3x3_Motion1.mwm
+  file \Cubes\large\WheelSuspension3x3_Motion1_LOD0.mwm
+  file \Cubes\large\WheelSuspension3x3_Motion1_LOD1.mwm
+  file \Cubes\large\WheelSuspension3x3_Motion1_LOD2.mwm
+  file \Cubes\large\WheelSuspension3x3_Racing.mwm
+  file \Cubes\large\WheelSuspension3x3_Racing_Construction1.mwm
+  file \Cubes\large\WheelSuspension3x3_Racing_Construction1_LOD0.mwm
+  file \Cubes\large\WheelSuspension3x3_Racing_Construction1_LOD1.mwm
+  file \Cubes\large\WheelSuspension3x3_Racing_Construction1_LOD2.mwm
+  file \Cubes\large\WheelSuspension3x3_Racing_Construction1_LOD3.mwm
+  file \Cubes\large\WheelSuspension3x3_Racing_Construction2.mwm
+  file \Cubes\large\WheelSuspension3x3_Racing_Construction2_LOD0.mwm
+  file \Cubes\large\WheelSuspension3x3_Racing_Construction2_LOD1.mwm
+  file \Cubes\large\WheelSuspension3x3_Racing_Construction2_LOD2.mwm
+  file \Cubes\large\WheelSuspension3x3_Racing_Construction2_LOD3.mwm
+  file \Cubes\large\WheelSuspension3x3_Racing_Construction3.mwm
+  file \Cubes\large\WheelSuspension3x3_Racing_Construction3_LOD0.mwm
+  file \Cubes\large\WheelSuspension3x3_Racing_Construction3_LOD1.mwm
+  file \Cubes\large\WheelSuspension3x3_Racing_Construction3_LOD2.mwm
+  file \Cubes\large\WheelSuspension3x3_Racing_Construction3_LOD3.mwm
+  file \Cubes\large\WheelSuspension3x3_Racing_LOD0.mwm
+  file \Cubes\large\WheelSuspension3x3_Racing_LOD1.mwm
+  file \Cubes\large\WheelSuspension3x3_Racing_LOD2.mwm
+  file \Cubes\large\WheelSuspension3x3_Racing_LOD3.mwm
+  file \Cubes\large\WheelSuspension3x3Construction_1.mwm
+  file \Cubes\large\WheelSuspension3x3Construction_1_LOD0.mwm
+  file \Cubes\large\WheelSuspension3x3Construction_1_LOD1.mwm
+  file \Cubes\large\WheelSuspension3x3Construction_2.mwm
+  file \Cubes\large\WheelSuspension3x3Construction_2_LOD0.mwm
+  file \Cubes\large\WheelSuspension3x3Construction_2_LOD1.mwm
+  file \Cubes\large\WheelSuspension3x3Construction_3.mwm
+  file \Cubes\large\WheelSuspension3x3Construction_3_LOD0.mwm
+  file \Cubes\large\WheelSuspension3x3Construction_3_LOD1.mwm
+  file \Cubes\large\WheelSuspension3x3mirrored.mwm
+  file \Cubes\large\WheelSuspension3x3mirrored_LOD0.mwm
+  file \Cubes\large\WheelSuspension3x3mirrored_LOD1.mwm
+  file \Cubes\large\WheelSuspension3x3mirrored_LOD2.mwm
+  file \Cubes\large\WheelSuspension3x3mirrored_LOD3.mwm
+  file \Cubes\large\WheelSuspension3x3mirrored_Racing.mwm
+  file \Cubes\large\WheelSuspension3x3Mirrored_Racing_LOD0.mwm
+  file \Cubes\large\WheelSuspension3x3mirrored_Racing_LOD1.mwm
+  file \Cubes\large\WheelSuspension3x3Mirrored_Racing_LOD2.mwm
+  file \Cubes\large\WheelSuspension3x3Mirrored_Racing_LOD3.mwm
+  file \Cubes\large\WheelSuspension5x5.mwm
+  file \Cubes\large\WheelSuspension5x5_LOD0.mwm
+  file \Cubes\large\WheelSuspension5x5_LOD1.mwm
+  file \Cubes\large\WheelSuspension5x5_LOD2.mwm
+  file \Cubes\large\WheelSuspension5x5_LOD3.mwm
+  file \Cubes\large\WheelSuspension5x5_Motion1.mwm
+  file \Cubes\large\WheelSuspension5x5_Motion1_LOD0.mwm
+  file \Cubes\large\WheelSuspension5x5_Motion1_LOD1.mwm
+  file \Cubes\large\WheelSuspension5x5_Motion1_LOD2.mwm
+  file \Cubes\large\WheelSuspension5x5_Racing.mwm
+  file \Cubes\large\WheelSuspension5x5_Racing_Construction1.mwm
+  file \Cubes\large\WheelSuspension5x5_Racing_Construction1_LOD0.mwm
+  file \Cubes\large\WheelSuspension5x5_Racing_Construction1_LOD1.mwm
+  file \Cubes\large\WheelSuspension5x5_Racing_Construction1_LOD2.mwm
+  file \Cubes\large\WheelSuspension5x5_Racing_Construction1_LOD3.mwm
+  file \Cubes\large\WheelSuspension5x5_Racing_Construction2.mwm
+  file \Cubes\large\WheelSuspension5x5_Racing_Construction2_LOD0.mwm
+  file \Cubes\large\WheelSuspension5x5_Racing_Construction2_LOD1.mwm
+  file \Cubes\large\WheelSuspension5x5_Racing_Construction2_LOD2.mwm
+  file \Cubes\large\WheelSuspension5x5_Racing_Construction2_LOD3.mwm
+  file \Cubes\large\WheelSuspension5x5_Racing_Construction3.mwm
+  file \Cubes\large\WheelSuspension5x5_Racing_Construction3_LOD0.mwm
+  file \Cubes\large\WheelSuspension5x5_Racing_Construction3_LOD1.mwm
+  file \Cubes\large\WheelSuspension5x5_Racing_Construction3_LOD2.mwm
+  file \Cubes\large\WheelSuspension5x5_Racing_Construction3_LOD3.mwm
+  file \Cubes\large\WheelSuspension5x5_Racing_LOD0.mwm
+  file \Cubes\large\WheelSuspension5x5_Racing_LOD1.mwm
+  file \Cubes\large\WheelSuspension5x5_Racing_LOD2.mwm
+  file \Cubes\large\WheelSuspension5x5_Racing_LOD3.mwm
+  file \Cubes\large\WheelSuspension5x5Construction_1.mwm
+  file \Cubes\large\WheelSuspension5x5Construction_1_LOD0.mwm
+  file \Cubes\large\WheelSuspension5x5Construction_1_LOD1.mwm
+  file \Cubes\large\WheelSuspension5x5Construction_2.mwm
+  file \Cubes\large\WheelSuspension5x5Construction_2_LOD0.mwm
+  file \Cubes\large\WheelSuspension5x5Construction_2_LOD1.mwm
+  file \Cubes\large\WheelSuspension5x5Construction_3.mwm
+  file \Cubes\large\WheelSuspension5x5Construction_3_LOD0.mwm
+  file \Cubes\large\WheelSuspension5x5Construction_3_LOD1.mwm
+  file \Cubes\large\WheelSuspension5x5mirrored.mwm
+  file \Cubes\large\WheelSuspension5x5mirrored_LOD0.mwm
+  file \Cubes\large\WheelSuspension5x5mirrored_LOD1.mwm
+  file \Cubes\large\WheelSuspension5x5mirrored_LOD2.mwm
+  file \Cubes\large\WheelSuspension5x5mirrored_LOD3.mwm
+  file \Cubes\large\WheelSuspension5x5Mirrored_Racing.mwm
+  file \Cubes\large\WheelSuspension5x5Mirrored_Racing_LOD0.mwm
+  file \Cubes\large\WheelSuspension5x5Mirrored_Racing_LOD1.mwm
+  file \Cubes\large\WheelSuspension5x5Mirrored_Racing_LOD2.mwm
+  file \Cubes\large\WheelSuspension5x5Mirrored_Racing_LOD3.mwm
+  file \Cubes\small\ArmorCenter.mwm
+  file \Cubes\small\ArmorCenter_LOD0.mwm
+  file \Cubes\small\ArmorCenter_LOD1.mwm
+  file \Cubes\small\ArmorCenter_LOD2.mwm
+  file \Cubes\small\ArmorCorner.mwm
+  file \Cubes\small\ArmorCorner_LOD0.mwm
+  file \Cubes\small\ArmorCorner_LOD1.mwm
+  file \Cubes\small\ArmorCorner_LOD2.mwm
+  file \Cubes\small\ArmorCorner_LOD3.mwm
+  file \Cubes\small\ArmorInvCorner.mwm
+  file \Cubes\small\ArmorInvCorner_LOD0.mwm
+  file \Cubes\small\ArmorInvCorner_LOD1.mwm
+  file \Cubes\small\ArmorInvCorner_LOD2.mwm
+  file \Cubes\small\ArmorSide.mwm
+  file \Cubes\small\ArmorSide_LOD0.mwm
+  file \Cubes\small\ArmorSide_LOD1.mwm
+  file \Cubes\small\ArmorSide_LOD2.mwm
+  file \Cubes\small\ArmorSide_LOD3.mwm
+  file \Cubes\small\HeavyArmorHalfPanel.mwm
+  file \Cubes\small\HeavyArmorPanel.mwm
+  file \Cubes\small\LightArmorHalfPanel.mwm
+  file \Cubes\small\LightArmorPanel.mwm
+  file \Cubes\small\MotorSuspension.mwm
+  file \Cubes\small\MotorSuspension_LOD0.mwm
+  file \Cubes\small\MotorSuspension_LOD1.mwm
+  file \Cubes\small\MotorSuspension_LOD2.mwm
+  file \Cubes\small\MotorSuspension_LOD3.mwm
+  file \Cubes\small\MotorSuspension3x3_Racing.mwm
+  file \Cubes\small\MotorSuspension3x3_Racing_Construction1.mwm
+  file \Cubes\small\MotorSuspension3x3_Racing_Construction1_LOD0.mwm
+  file \Cubes\small\MotorSuspension3x3_Racing_Construction1_LOD1.mwm
+  file \Cubes\small\MotorSuspension3x3_Racing_Construction1_LOD2.mwm
+  file \Cubes\small\MotorSuspension3x3_Racing_Construction1_LOD3.mwm
+  file \Cubes\small\MotorSuspension3x3_Racing_Construction2.mwm
+  file \Cubes\small\MotorSuspension3x3_Racing_Construction2_LOD0.mwm
+  file \Cubes\small\MotorSuspension3x3_Racing_Construction2_LOD1.mwm
+  file \Cubes\small\MotorSuspension3x3_Racing_Construction2_LOD2.mwm
+  file \Cubes\small\MotorSuspension3x3_Racing_Construction2_LOD3.mwm
+  file \Cubes\small\MotorSuspension3x3_Racing_LOD0.mwm
+  file \Cubes\small\MotorSuspension3x3_Racing_LOD1.mwm
+  file \Cubes\small\MotorSuspension3x3_Racing_LOD2.mwm
+  file \Cubes\small\MotorSuspension3x3_Racing_LOD3.mwm
+  file \Cubes\small\MotorSuspension5x5_Racing.mwm
+  file \Cubes\small\MotorSuspension5x5_Racing_Construction1.mwm
+  file \Cubes\small\MotorSuspension5x5_Racing_Construction1_LOD0.mwm
+  file \Cubes\small\MotorSuspension5x5_Racing_Construction1_LOD1.mwm
+  file \Cubes\small\MotorSuspension5x5_Racing_Construction1_LOD2.mwm
+  file \Cubes\small\MotorSuspension5x5_Racing_Construction1_LOD3.mwm
+  file \Cubes\small\MotorSuspension5x5_Racing_Construction2.mwm
+  file \Cubes\small\MotorSuspension5x5_Racing_Construction2_LOD0.mwm
+  file \Cubes\small\MotorSuspension5x5_Racing_Construction2_LOD1.mwm
+  file \Cubes\small\MotorSuspension5x5_Racing_Construction2_LOD2.mwm
+  file \Cubes\small\MotorSuspension5x5_Racing_Construction2_LOD3.mwm
+  file \Cubes\small\MotorSuspension5x5_Racing_LOD0.mwm
+  file \Cubes\small\MotorSuspension5x5_Racing_LOD1.mwm
+  file \Cubes\small\MotorSuspension5x5_Racing_LOD2.mwm
+  file \Cubes\small\MotorSuspension5x5_Racing_LOD3.mwm
+  file \Cubes\small\MotorSuspensionCompact.mwm
+  file \Cubes\small\MotorSuspensionCompact_LOD0.mwm
+  file \Cubes\small\MotorSuspensionCompact_LOD1.mwm
+  file \Cubes\small\MotorSuspensionCompact_LOD2.mwm
+  file \Cubes\small\MotorSuspensionCompact_LOD3.mwm
+  file \Cubes\small\MotorSuspensionCompactConstruction_1.mwm
+  file \Cubes\small\MotorSuspensionCompactConstruction_1_LOD0.mwm
+  file \Cubes\small\MotorSuspensionCompactConstruction_1_LOD1.mwm
+  file \Cubes\small\MotorSuspensionCompactConstruction_1_LOD2.mwm
+  file \Cubes\small\MotorSuspensionCompactConstruction_1_LOD3.mwm
+  file \Cubes\small\MotorSuspensionCompactConstruction_2.mwm
+  file \Cubes\small\MotorSuspensionCompactConstruction_2_LOD0.mwm
+  file \Cubes\small\MotorSuspensionCompactConstruction_2_LOD1.mwm
+  file \Cubes\small\MotorSuspensionCompactConstruction_2_LOD2.mwm
+  file \Cubes\small\MotorSuspensionCompactConstruction_2_LOD3.mwm
+  file \Cubes\small\MotorSuspensionCompactLarge.mwm
+  file \Cubes\small\MotorSuspensionCompactLarge_LOD0.mwm
+  file \Cubes\small\MotorSuspensionCompactLarge_LOD1.mwm
+  file \Cubes\small\MotorSuspensionCompactLarge_LOD2.mwm
+  file \Cubes\small\MotorSuspensionCompactLarge_LOD3.mwm
+  file \Cubes\small\MotorSuspensionCompactLargeConstruction_1.mwm
+  file \Cubes\small\MotorSuspensionCompactLargeConstruction_1_LOD0.mwm
+  file \Cubes\small\MotorSuspensionCompactLargeConstruction_1_LOD1.mwm
+  file \Cubes\small\MotorSuspensionCompactLargeConstruction_1_LOD2.mwm
+  file \Cubes\small\MotorSuspensionCompactLargeConstruction_1_LOD3.mwm
+  file \Cubes\small\MotorSuspensionCompactLargeConstruction_2.mwm
+  file \Cubes\small\MotorSuspensionCompactLargeConstruction_2_LOD0.mwm
+  file \Cubes\small\MotorSuspensionCompactLargeConstruction_2_LOD1.mwm
+  file \Cubes\small\MotorSuspensionCompactLargeConstruction_2_LOD2.mwm
+  file \Cubes\small\MotorSuspensionCompactLargeConstruction_2_LOD3.mwm
+  file \Cubes\small\MotorSuspensionConstruction_1.mwm
+  file \Cubes\small\MotorSuspensionConstruction_1_LOD0.mwm
+  file \Cubes\small\MotorSuspensionConstruction_1_LOD1.mwm
+  file \Cubes\small\MotorSuspensionConstruction_2.mwm
+  file \Cubes\small\MotorSuspensionConstruction_2_LOD0.mwm
+  file \Cubes\small\MotorSuspensionConstruction_2_LOD1.mwm
+  file \Cubes\small\MotorSuspensionLarge.mwm
+  file \Cubes\small\MotorSuspensionLarge_LOD0.mwm
+  file \Cubes\small\MotorSuspensionLarge_LOD1.mwm
+  file \Cubes\small\MotorSuspensionLarge_LOD2.mwm
+  file \Cubes\small\MotorSuspensionLarge_LOD3.mwm
+  file \Cubes\small\MotorSuspensionLargeConstruction_1.mwm
+  file \Cubes\small\MotorSuspensionLargeConstruction_1_LOD0.mwm
+  file \Cubes\small\MotorSuspensionLargeConstruction_1_LOD1.mwm
+  file \Cubes\small\MotorSuspensionLargeConstruction_2.mwm
+  file \Cubes\small\MotorSuspensionLargeConstruction_2_LOD0.mwm
+  file \Cubes\small\MotorSuspensionLargeConstruction_2_LOD1.mwm
+  file \Cubes\small\MotorSuspensionRacingCompact.mwm
+  file \Cubes\small\MotorSuspensionRacingCompactLarge.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Large.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Large_Construction_1.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Large_Construction_1_LOD0.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Large_Construction_1_LOD1.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Large_Construction_1_LOD2.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Large_Construction_1_LOD3.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Large_Construction_2.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Large_Construction_2_LOD0.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Large_Construction_2_LOD1.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Large_Construction_2_LOD2.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Large_Construction_2_LOD3.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Large_LOD0.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Large_LOD1.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Large_LOD2.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Large_LOD3.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Small.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Small_Construction_1.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Small_Construction_1_LOD0.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Small_Construction_1_LOD1.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Small_Construction_1_LOD2.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Small_Construction_1_LOD3.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Small_Construction_2.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Small_Construction_2_LOD0.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Small_Construction_2_LOD1.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Small_Construction_2_LOD2.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Small_Construction_2_LOD3.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Small_LOD0.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Small_LOD1.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Small_LOD2.mwm
+  file \Cubes\small\SmallShortOffroadWheelsSuspension_Small_LOD3.mwm
+  file \Cubes\small\Wheel1x1.mwm
+  file \Cubes\small\Wheel1x1_LOD1.mwm
+  file \Cubes\small\Wheel1x1_LOD2.mwm
+  file \Cubes\small\Wheel1x1_LOD3.mwm
+  file \Cubes\small\Wheel1x1_Racing.mwm
+  file \Cubes\small\Wheel1x1_Racing_Construction1.mwm
+  file \Cubes\small\Wheel1x1_Racing_Construction1_LOD0.mwm
+  file \Cubes\small\Wheel1x1_Racing_Construction1_LOD1.mwm
+  file \Cubes\small\Wheel1x1_Racing_Construction1_LOD2.mwm
+  file \Cubes\small\Wheel1x1_Racing_Construction1_LOD3.mwm
+  file \Cubes\small\Wheel1x1_Racing_Construction2.mwm
+  file \Cubes\small\Wheel1x1_Racing_Construction2_LOD0.mwm
+  file \Cubes\small\Wheel1x1_Racing_Construction2_LOD1.mwm
+  file \Cubes\small\Wheel1x1_Racing_Construction2_LOD2.mwm
+  file \Cubes\small\Wheel1x1_Racing_Construction2_LOD3.mwm
+  file \Cubes\small\Wheel1x1_Racing_LOD0.mwm
+  file \Cubes\small\Wheel1x1_Racing_LOD1.mwm
+  file \Cubes\small\Wheel1x1_Racing_LOD2.mwm
+  file \Cubes\small\Wheel1x1_Racing_LOD3.mwm
+  file \Cubes\small\Wheel1x1Construction_1.mwm
+  file \Cubes\small\Wheel1x1Construction_1_LOD0.mwm
+  file \Cubes\small\Wheel1x1Construction_1_LOD1.mwm
+  file \Cubes\small\Wheel1x1Construction_2.mwm
+  file \Cubes\small\Wheel1x1Construction_2_LOD0.mwm
+  file \Cubes\small\Wheel1x1Construction_2_LOD1.mwm
+  file \Cubes\small\Wheel1x1Construction_3.mwm
+  file \Cubes\small\Wheel1x1Construction_3_LOD0.mwm
+  file \Cubes\small\Wheel1x1Construction_3_LOD1.mwm
+  file \Cubes\small\Wheel2x2.mwm
+  file \Cubes\small\Wheel2x2_LOD0.mwm
+  file \Cubes\small\Wheel2x2_LOD1.mwm
+  file \Cubes\small\Wheel2x2_LOD2.mwm
+  file \Cubes\small\Wheel2x2_LOD3.mwm
+  file \Cubes\small\Wheel2x2_Racing.mwm
+  file \Cubes\small\Wheel2x2_Racing_Construction1.mwm
+  file \Cubes\small\Wheel2x2_Racing_Construction1_LOD0.mwm
+  file \Cubes\small\Wheel2x2_Racing_Construction1_LOD1.mwm
+  file \Cubes\small\Wheel2x2_Racing_Construction1_LOD2.mwm
+  file \Cubes\small\Wheel2x2_Racing_Construction1_LOD3.mwm
+  file \Cubes\small\Wheel2x2_Racing_Construction2.mwm
+  file \Cubes\small\Wheel2x2_Racing_Construction2_LOD0.mwm
+  file \Cubes\small\Wheel2x2_Racing_Construction2_LOD1.mwm
+  file \Cubes\small\Wheel2x2_Racing_Construction2_LOD2.mwm
+  file \Cubes\small\Wheel2x2_Racing_Construction2_LOD3.mwm
+  file \Cubes\small\Wheel2x2_Racing_LOD0.mwm
+  file \Cubes\small\Wheel2x2_Racing_LOD1.mwm
+  file \Cubes\small\Wheel2x2_Racing_LOD2.mwm
+  file \Cubes\small\Wheel2x2_Racing_LOD3.mwm
+  file \Cubes\small\Wheel2x2Construction_1.mwm
+  file \Cubes\small\Wheel2x2Construction_1_LOD0.mwm
+  file \Cubes\small\Wheel2x2Construction_1_LOD1.mwm
+  file \Cubes\small\Wheel2x2Construction_2.mwm
+  file \Cubes\small\Wheel2x2Construction_2_LOD0.mwm
+  file \Cubes\small\Wheel2x2Construction_2_LOD1.mwm
+  file \Cubes\small\Wheel2x2Construction_3.mwm
+  file \Cubes\small\Wheel2x2Construction_3_LOD0.mwm
+  file \Cubes\small\Wheel2x2Construction_3_LOD1.mwm
+  file \Cubes\small\Wheel3x3.mwm
+  file \Cubes\small\Wheel3x3_LOD0.mwm
+  file \Cubes\small\Wheel3x3_LOD1.mwm
+  file \Cubes\small\Wheel3x3_LOD2.mwm
+  file \Cubes\small\Wheel3x3_LOD3.mwm
+  file \Cubes\small\Wheel3x3_Racing.mwm
+  file \Cubes\small\Wheel3x3_Racing_Construction1.mwm
+  file \Cubes\small\Wheel3x3_Racing_Construction1_LOD0.mwm
+  file \Cubes\small\Wheel3x3_Racing_Construction1_LOD1.mwm
+  file \Cubes\small\Wheel3x3_Racing_Construction1_LOD2.mwm
+  file \Cubes\small\Wheel3x3_Racing_Construction1_LOD3.mwm
+  file \Cubes\small\Wheel3x3_Racing_Construction2.mwm
+  file \Cubes\small\Wheel3x3_Racing_Construction2_LOD0.mwm
+  file \Cubes\small\Wheel3x3_Racing_Construction2_LOD1.mwm
+  file \Cubes\small\Wheel3x3_Racing_Construction2_LOD2.mwm
+  file \Cubes\small\Wheel3x3_Racing_Construction2_LOD3.mwm
+  file \Cubes\small\Wheel3x3_Racing_LOD0.mwm
+  file \Cubes\small\Wheel3x3_Racing_LOD1.mwm
+  file \Cubes\small\Wheel3x3_Racing_LOD2.mwm
+  file \Cubes\small\Wheel3x3_Racing_LOD3.mwm
+  file \Cubes\small\Wheel3x3Construction_1.mwm
+  file \Cubes\small\Wheel3x3Construction_1_LOD0.mwm
+  file \Cubes\small\Wheel3x3Construction_1_LOD1.mwm
+  file \Cubes\small\Wheel3x3Construction_2.mwm
+  file \Cubes\small\Wheel3x3Construction_2_LOD0.mwm
+  file \Cubes\small\Wheel3x3Construction_2_LOD1.mwm
+  file \Cubes\small\Wheel3x3Construction_3.mwm
+  file \Cubes\small\Wheel3x3Construction_3_LOD0.mwm
+  file \Cubes\small\Wheel3x3Construction_3_LOD1.mwm
+  file \Cubes\small\Wheel5x5.mwm
+  file \Cubes\small\Wheel5x5_LOD0.mwm
+  file \Cubes\small\Wheel5x5_LOD1.mwm
+  file \Cubes\small\Wheel5x5_LOD2.mwm
+  file \Cubes\small\Wheel5x5_LOD3.mwm
+  file \Cubes\small\Wheel5x5_Motion1.mwm
+  file \Cubes\small\Wheel5x5_Racing.mwm
+  file \Cubes\small\Wheel5x5_Racing_Construction1.mwm
+  file \Cubes\small\Wheel5x5_Racing_Construction1_LOD0.mwm
+  file \Cubes\small\Wheel5x5_Racing_Construction1_LOD1.mwm
+  file \Cubes\small\Wheel5x5_Racing_Construction1_LOD2.mwm
+  file \Cubes\small\Wheel5x5_Racing_Construction1_LOD3.mwm
+  file \Cubes\small\Wheel5x5_Racing_Construction2.mwm
+  file \Cubes\small\Wheel5x5_Racing_Construction2_LOD0.mwm
+  file \Cubes\small\Wheel5x5_Racing_Construction2_LOD1.mwm
+  file \Cubes\small\Wheel5x5_Racing_Construction2_LOD2.mwm
+  file \Cubes\small\Wheel5x5_Racing_Construction2_LOD3.mwm
+  file \Cubes\small\Wheel5x5_Racing_LOD0.mwm
+  file \Cubes\small\Wheel5x5_Racing_LOD1.mwm
+  file \Cubes\small\Wheel5x5_Racing_LOD2.mwm
+  file \Cubes\small\Wheel5x5_Racing_LOD3.mwm
+  file \Cubes\small\Wheel5x5Construction_1.mwm
+  file \Cubes\small\Wheel5x5Construction_1_LOD0.mwm
+  file \Cubes\small\Wheel5x5Construction_1_LOD1.mwm
+  file \Cubes\small\Wheel5x5Construction_2.mwm
+  file \Cubes\small\Wheel5x5Construction_2_LOD0.mwm
+  file \Cubes\small\Wheel5x5Construction_2_LOD1.mwm
+  file \Cubes\small\Wheel5x5Construction_3.mwm
+  file \Cubes\small\Wheel5x5Construction_3_LOD0.mwm
+  file \Cubes\small\Wheel5x5Construction_3_LOD1.mwm
+  file \Cubes\small\WheelSuspension.mwm
+  file \Cubes\small\WheelSuspension1x1.mwm
+  file \Cubes\small\WheelSuspension1x1_LOD0.mwm
+  file \Cubes\small\WheelSuspension1x1_LOD1.mwm
+  file \Cubes\small\WheelSuspension1x1_LOD2.mwm
+  file \Cubes\small\WheelSuspension1x1_LOD3.mwm
+  file \Cubes\small\WheelSuspension1x1_Motion1.mwm
+  file \Cubes\small\WheelSuspension1x1_Motion1_LOD0.mwm
+  file \Cubes\small\WheelSuspension1x1_Motion1_LOD1.mwm
+  file \Cubes\small\WheelSuspension1x1_Motion1_LOD2.mwm
+  file \Cubes\small\WheelSuspension1x1_Racing.mwm
+  file \Cubes\small\WheelSuspension1x1_Racing_Construction1.mwm
+  file \Cubes\small\WheelSuspension1x1_Racing_Construction1_LOD0.mwm
+  file \Cubes\small\WheelSuspension1x1_Racing_Construction1_LOD1.mwm
+  file \Cubes\small\WheelSuspension1x1_Racing_Construction1_LOD2.mwm
+  file \Cubes\small\WheelSuspension1x1_Racing_Construction1_LOD3.mwm
+  file \Cubes\small\WheelSuspension1x1_Racing_Construction2.mwm
+  file \Cubes\small\WheelSuspension1x1_Racing_Construction2_LOD0.mwm
+  file \Cubes\small\WheelSuspension1x1_Racing_Construction2_LOD1.mwm
+  file \Cubes\small\WheelSuspension1x1_Racing_Construction2_LOD2.mwm
+  file \Cubes\small\WheelSuspension1x1_Racing_Construction2_LOD3.mwm
+  file \Cubes\small\WheelSuspension1x1_Racing_LOD0.mwm
+  file \Cubes\small\WheelSuspension1x1_Racing_LOD1.mwm
+  file \Cubes\small\WheelSuspension1x1_Racing_LOD2.mwm
+  file \Cubes\small\WheelSuspension1x1_Racing_LOD3.mwm
+  file \Cubes\small\WheelSuspension1x1Construction_1.mwm
+  file \Cubes\small\WheelSuspension1x1Construction_1_LOD0.mwm
+  file \Cubes\small\WheelSuspension1x1Construction_1_LOD1.mwm
+  file \Cubes\small\WheelSuspension1x1Construction_2.mwm
+  file \Cubes\small\WheelSuspension1x1Construction_2_LOD0.mwm
+  file \Cubes\small\WheelSuspension1x1Construction_2_LOD1.mwm
+  file \Cubes\small\WheelSuspension1x1Construction_3.mwm
+  file \Cubes\small\WheelSuspension1x1Construction_3_LOD0.mwm
+  file \Cubes\small\WheelSuspension1x1Construction_3_LOD1.mwm
+  file \Cubes\small\WheelSuspension1x1mirrored.mwm
+  file \Cubes\small\WheelSuspension1x1mirrored_LOD0.mwm
+  file \Cubes\small\WheelSuspension1x1mirrored_LOD1.mwm
+  file \Cubes\small\WheelSuspension1x1mirrored_LOD2.mwm
+  file \Cubes\small\WheelSuspension1x1mirrored_LOD3.mwm
+  file \Cubes\small\WheelSuspension1x1Mirrored_Racing.mwm
+  file \Cubes\small\WheelSuspension1x1Mirrored_Racing_LOD0.mwm
+  file \Cubes\small\WheelSuspension1x1Mirrored_Racing_LOD1.mwm
+  file \Cubes\small\WheelSuspension1x1Mirrored_Racing_LOD2.mwm
+  file \Cubes\small\WheelSuspension1x1Mirrored_Racing_LOD3.mwm
+  file \Cubes\small\WheelSuspension2x2.mwm
+  file \Cubes\small\WheelSuspension2x2_LOD0.mwm
+  file \Cubes\small\WheelSuspension2x2_LOD1.mwm
+  file \Cubes\small\WheelSuspension2x2_LOD2.mwm
+  file \Cubes\small\WheelSuspension2x2_LOD3.mwm
+  file \Cubes\small\WheelSuspension2x2_Motion1.mwm
+  file \Cubes\small\WheelSuspension2x2_Racing.mwm
+  file \Cubes\small\WheelSuspension2x2_Racing_Construction1.mwm
+  file \Cubes\small\WheelSuspension2x2_Racing_Construction1_LOD0.mwm
+  file \Cubes\small\WheelSuspension2x2_Racing_Construction1_LOD1.mwm
+  file \Cubes\small\WheelSuspension2x2_Racing_Construction1_LOD2.mwm
+  file \Cubes\small\WheelSuspension2x2_Racing_Construction1_LOD3.mwm
+  file \Cubes\small\WheelSuspension2x2_Racing_Construction2.mwm
+  file \Cubes\small\WheelSuspension2x2_Racing_Construction2_LOD0.mwm
+  file \Cubes\small\WheelSuspension2x2_Racing_Construction2_LOD1.mwm
+  file \Cubes\small\WheelSuspension2x2_Racing_Construction2_LOD2.mwm
+  file \Cubes\small\WheelSuspension2x2_Racing_Construction2_LOD3.mwm
+  file \Cubes\small\WheelSuspension2x2_Racing_LOD0.mwm
+  file \Cubes\small\WheelSuspension2x2_Racing_LOD1.mwm
+  file \Cubes\small\WheelSuspension2x2_Racing_LOD2.mwm
+  file \Cubes\small\WheelSuspension2x2_Racing_LOD3.mwm
+  file \Cubes\small\WheelSuspension2x2Construction_1.mwm
+  file \Cubes\small\WheelSuspension2x2Construction_1_LOD0.mwm
+  file \Cubes\small\WheelSuspension2x2Construction_1_LOD1.mwm
+  file \Cubes\small\WheelSuspension2x2Construction_2.mwm
+  file \Cubes\small\WheelSuspension2x2Construction_2_LOD0.mwm
+  file \Cubes\small\WheelSuspension2x2Construction_2_LOD1.mwm
+  file \Cubes\small\WheelSuspension2x2Construction_3.mwm
+  file \Cubes\small\WheelSuspension2x2Construction_3_LOD0.mwm
+  file \Cubes\small\WheelSuspension2x2Construction_3_LOD1.mwm
+  file \Cubes\small\WheelSuspension2x2mirrored.mwm
+  file \Cubes\small\WheelSuspension2x2mirrored_LOD0.mwm
+  file \Cubes\small\WheelSuspension2x2mirrored_LOD1.mwm
+  file \Cubes\small\WheelSuspension2x2mirrored_LOD2.mwm
+  file \Cubes\small\WheelSuspension2x2mirrored_LOD3.mwm
+  file \Cubes\small\WheelSuspension2x2Mirrored_Racing.mwm
+  file \Cubes\small\WheelSuspension2x2Mirrored_Racing_LOD0.mwm
+  file \Cubes\small\WheelSuspension2x2Mirrored_Racing_LOD1.mwm
+  file \Cubes\small\WheelSuspension2x2Mirrored_Racing_LOD2.mwm
+  file \Cubes\small\WheelSuspension2x2Mirrored_Racing_LOD3.mwm
+  file \Cubes\small\WheelSuspension3x3.mwm
+  file \Cubes\small\WheelSuspension3x3_LOD0.mwm
+  file \Cubes\small\WheelSuspension3x3_LOD1.mwm
+  file \Cubes\small\WheelSuspension3x3_LOD2.mwm
+  file \Cubes\small\WheelSuspension3x3_LOD3.mwm
+  file \Cubes\small\WheelSuspension3x3_Motion1.mwm
+  file \Cubes\small\WheelSuspension3x3_Motion1_LOD0.mwm
+  file \Cubes\small\WheelSuspension3x3_Motion1_LOD1.mwm
+  file \Cubes\small\WheelSuspension3x3_Motion1_LOD2.mwm
+  file \Cubes\small\WheelSuspension3x3_Racing.mwm
+  file \Cubes\small\WheelSuspension3x3_Racing_Construction1.mwm
+  file \Cubes\small\WheelSuspension3x3_Racing_Construction1_LOD0.mwm
+  file \Cubes\small\WheelSuspension3x3_Racing_Construction1_LOD1.mwm
+  file \Cubes\small\WheelSuspension3x3_Racing_Construction1_LOD2.mwm
+  file \Cubes\small\WheelSuspension3x3_Racing_Construction1_LOD3.mwm
+  file \Cubes\small\WheelSuspension3x3_Racing_Construction2.mwm
+  file \Cubes\small\WheelSuspension3x3_Racing_Construction2_LOD0.mwm
+  file \Cubes\small\WheelSuspension3x3_Racing_Construction2_LOD1.mwm
+  file \Cubes\small\WheelSuspension3x3_Racing_Construction2_LOD2.mwm
+  file \Cubes\small\WheelSuspension3x3_Racing_Construction2_LOD3.mwm
+  file \Cubes\small\WheelSuspension3x3_Racing_LOD0.mwm
+  file \Cubes\small\WheelSuspension3x3_Racing_LOD1.mwm
+  file \Cubes\small\WheelSuspension3x3_Racing_LOD2.mwm
+  file \Cubes\small\WheelSuspension3x3_Racing_LOD3.mwm
+  file \Cubes\small\WheelSuspension3x3Construction_1.mwm
+  file \Cubes\small\WheelSuspension3x3Construction_1_LOD0.mwm
+  file \Cubes\small\WheelSuspension3x3Construction_1_LOD1.mwm
+  file \Cubes\small\WheelSuspension3x3Construction_2.mwm
+  file \Cubes\small\WheelSuspension3x3Construction_2_LOD0.mwm
+  file \Cubes\small\WheelSuspension3x3Construction_2_LOD1.mwm
+  file \Cubes\small\WheelSuspension3x3Construction_3.mwm
+  file \Cubes\small\WheelSuspension3x3Construction_3_LOD0.mwm
+  file \Cubes\small\WheelSuspension3x3Construction_3_LOD1.mwm
+  file \Cubes\small\WheelSuspension3x3mirrored.mwm
+  file \Cubes\small\WheelSuspension3x3mirrored_LOD0.mwm
+  file \Cubes\small\WheelSuspension3x3mirrored_LOD1.mwm
+  file \Cubes\small\WheelSuspension3x3mirrored_LOD2.mwm
+  file \Cubes\small\WheelSuspension3x3mirrored_LOD3.mwm
+  file \Cubes\small\WheelSuspension3x3Mirrored_Racing.mwm
+  file \Cubes\small\WheelSuspension3x3Mirrored_Racing_LOD0.mwm
+  file \Cubes\small\WheelSuspension3x3Mirrored_Racing_LOD1.mwm
+  file \Cubes\small\WheelSuspension3x3Mirrored_Racing_LOD2.mwm
+  file \Cubes\small\WheelSuspension3x3Mirrored_Racing_LOD3.mwm
+  file \Cubes\small\WheelSuspension5x5.mwm
+  file \Cubes\small\WheelSuspension5x5_LOD0.mwm
+  file \Cubes\small\WheelSuspension5x5_LOD1.mwm
+  file \Cubes\small\WheelSuspension5x5_LOD2.mwm
+  file \Cubes\small\WheelSuspension5x5_LOD3.mwm
+  file \Cubes\small\WheelSuspension5x5_Motion1.mwm
+  file \Cubes\small\WheelSuspension5x5_Motion1_LOD0.mwm
+  file \Cubes\small\WheelSuspension5x5_Motion1_LOD1.mwm
+  file \Cubes\small\WheelSuspension5x5_Motion1_LOD2.mwm
+  file \Cubes\small\WheelSuspension5x5_Racing.mwm
+  file \Cubes\small\WheelSuspension5x5_Racing_Construction1.mwm
+  file \Cubes\small\WheelSuspension5x5_Racing_Construction1_LOD0.mwm
+  file \Cubes\small\WheelSuspension5x5_Racing_Construction1_LOD1.mwm
+  file \Cubes\small\WheelSuspension5x5_Racing_Construction1_LOD2.mwm
+  file \Cubes\small\WheelSuspension5x5_Racing_Construction1_LOD3.mwm
+  file \Cubes\small\WheelSuspension5x5_Racing_Construction2.mwm
+  file \Cubes\small\WheelSuspension5x5_Racing_Construction2_LOD0.mwm
+  file \Cubes\small\WheelSuspension5x5_Racing_Construction2_LOD1.mwm
+  file \Cubes\small\WheelSuspension5x5_Racing_Construction2_LOD2.mwm
+  file \Cubes\small\WheelSuspension5x5_Racing_Construction2_LOD3.mwm
+  file \Cubes\small\WheelSuspension5x5_Racing_LOD0.mwm
+  file \Cubes\small\WheelSuspension5x5_Racing_LOD1.mwm
+  file \Cubes\small\WheelSuspension5x5_Racing_LOD2.mwm
+  file \Cubes\small\WheelSuspension5x5_Racing_LOD3.mwm
+  file \Cubes\small\WheelSuspension5x5Construction_1.mwm
+  file \Cubes\small\WheelSuspension5x5Construction_1_LOD0.mwm
+  file \Cubes\small\WheelSuspension5x5Construction_1_LOD1.mwm
+  file \Cubes\small\WheelSuspension5x5Construction_2.mwm
+  file \Cubes\small\WheelSuspension5x5Construction_2_LOD0.mwm
+  file \Cubes\small\WheelSuspension5x5Construction_2_LOD1.mwm
+  file \Cubes\small\WheelSuspension5x5Construction_3.mwm
+  file \Cubes\small\WheelSuspension5x5Construction_3_LOD0.mwm
+  file \Cubes\small\WheelSuspension5x5Construction_3_LOD1.mwm
+  file \Cubes\small\WheelSuspension5x5mirrored.mwm
+  file \Cubes\small\WheelSuspension5x5mirrored_LOD0.mwm
+  file \Cubes\small\WheelSuspension5x5mirrored_LOD1.mwm
+  file \Cubes\small\WheelSuspension5x5mirrored_LOD2.mwm
+  file \Cubes\small\WheelSuspension5x5mirrored_LOD3.mwm
+  file \Cubes\small\WheelSuspension5x5Mirrored_Racing.mwm
+  file \Cubes\small\WheelSuspension5x5Mirrored_Racing_LOD0.mwm
+  file \Cubes\small\WheelSuspension5x5Mirrored_Racing_LOD1.mwm
+  file \Cubes\small\WheelSuspension5x5Mirrored_Racing_LOD2.mwm
+  file \Cubes\small\WheelSuspension5x5Mirrored_Racing_LOD3.mwm
+=== \Cubes\large\MotorSuspension1x1.mwm
+  Debug : String[][1]
+  Dummies : Dictionary`2 count 1
+    dummy electric_motor
+  RescaleFactor : Single = 0.01
+  UseChannelTextures : Boolean = False
+  BoundingBox : BoundingBox
+    Min = {X:-1.882998 Y:-2.5 Z:-2.439644}
+    Max = {X:1.882999 Y:2.905554 Z:2.380634}
+  BoundingSphere : BoundingSphere
+    Center = {X:5.960464E-07 Y:0.2027768 Z:-0.0295049}
+    Radius = 3.638932
+  SwapWindingOrder : Boolean = False
+  Sections : List`1 count 0
+  ModelInfo : MyModelInfo
+    TrianglesCount = 16979
+    VerticesCount = 22496
+    BoundingBoxSize = {X:3.765997 Y:5.405554 Z:4.820278}
+  Animations : ModelAnimations
+  Bones : MyModelBone[][20]
+  BoneMapping : Vector3I[][0]
+  HavokCollisionGeometry : Byte[][4750]
+  PatternScale : Single = 1
+  LODs : MyLODDescriptor[][3]
+  FBXHash : Hash
+  HKTHash : Hash
+  XMLHash : Hash
+  GeometryDataAsset : String = Models\Cubes\large\MotorSuspension1x1_LOD0
+=== \Cubes\large\Wheel1x1.mwm
+  Debug : String[][1]
+  Dummies : Dictionary`2 count 0
+  RescaleFactor : Single = 0.01
+  UseChannelTextures : Boolean = False
+  BoundingBox : BoundingBox
+    Min = {X:-1.279026 Y:-1.251191 Z:-1.269185}
+    Max = {X:1.277212 Y:1.251191 Z:1.287012}
+  BoundingSphere : BoundingSphere
+    Center = {X:-0.0009070039 Y:0 Z:0.008913577}
+    Radius = 1.692179
+  SwapWindingOrder : Boolean = False
+  Sections : List`1 count 0
+  ModelInfo : MyModelInfo
+    TrianglesCount = 11026
+    VerticesCount = 12364
+    BoundingBoxSize = {X:2.556237 Y:2.502382 Z:2.556196}
+  Animations : ModelAnimations
+  Bones : MyModelBone[][11]
+  BoneMapping : Vector3I[][0]
+  HavokCollisionGeometry : Byte[][14702]
+  PatternScale : Single = 1
+  LODs : MyLODDescriptor[][3]
+  FBXHash : Hash
+  HKTHash : Hash
+  GeometryDataAsset : String = Models\Cubes\large\Wheel1x1_LOD0
+=== \Cubes\large\WheelSuspension1x1.mwm
+  Debug : String[][1]
+  Dummies : Dictionary`2 count 1
+    dummy wheel
+  RescaleFactor : Single = 0.01
+  UseChannelTextures : Boolean = False
+  BoundingBox : BoundingBox
+    Min = {X:-1.279035 Y:-2.230586 Z:-1.269189}
+    Max = {X:1.277231 Y:1.178981 Z:1.287026}
+  BoundingSphere : BoundingSphere
+    Center = {X:-0.0009020567 Y:-0.5258026 Z:0.008918405}
+    Radius = 2.050807
+  SwapWindingOrder : Boolean = False
+  Sections : List`1 count 0
+  ModelInfo : MyModelInfo
+    TrianglesCount = 10142
+    VerticesCount = 11261
+    BoundingBoxSize = {X:2.556267 Y:3.409566 Z:2.556216}
+  Animations : ModelAnimations
+  Bones : MyModelBone[][15]
+  BoneMapping : Vector3I[][0]
+  HavokCollisionGeometry : Byte[][17546]
+  PatternScale : Single = 1
+  LODs : MyLODDescriptor[][3]
+  FBXHash : Hash
+  HKTHash : Hash
+  GeometryDataAsset : String = Models\Cubes\large\WheelSuspension1x1_LOD0
+=== \Cubes\large\WheelSuspension3x3.mwm
+  Debug : String[][1]
+  Dummies : Dictionary`2 count 1
+    dummy wheel
+  RescaleFactor : Single = 0.01
+  UseChannelTextures : Boolean = False
+  BoundingBox : BoundingBox
+    Min = {X:-3.822628 Y:-2.140846 Z:-3.826484}
+    Max = {X:3.835286 Y:2.464153 Z:3.816997}
+  BoundingSphere : BoundingSphere
+    Center = {X:0.006328583 Y:0.1616536 Z:-0.004743576}
+    Radius = 4.311503
+  SwapWindingOrder : Boolean = False
+  Sections : List`1 count 0
+  ModelInfo : MyModelInfo
+    TrianglesCount = 13518
+    VerticesCount = 15030
+    BoundingBoxSize = {X:7.657914 Y:4.604999 Z:7.643481}
+  Animations : ModelAnimations
+  Bones : MyModelBone[][37]
+  BoneMapping : Vector3I[][0]
+  HavokCollisionGeometry : Byte[][17546]
+  PatternScale : Single = 1
+  LODs : MyLODDescriptor[][3]
+  FBXHash : Hash
+  HKTHash : Hash
+  GeometryDataAsset : String = Models\Cubes\large\WheelSuspension3x3_LOD0
+=== \Cubes\small\Wheel1x1.mwm
+  Debug : String[][1]
+  Dummies : Dictionary`2 count 0
+  Vertices : HalfVector4[][1655]
+  Normals : Byte4[][1655]
+  TexCoords0 : HalfVector2[][1655]
+  Binormals : Byte4[][1655]
+  Tangents : Byte4[][1655]
+  TexCoords1 : HalfVector2[][0]
+  BlendIndices : Vector4I[][0]
+  BlendWeights : Vector4[][0]
+  ModelBvh : GImpactQuantizedBvh
+  MeshParts : List`1 count 7
+    m_MaterialHash = -1253334058
+    m_MaterialDesc = VRageRender.Import.MyMaterialDescriptor
+      <MaterialName>k__BackingField = PaintedMetal_Colorable
+      Textures = System.Collections.Generic.Dictionary`2[System.String,System.String]
+        ColorMetalTexture => Textures\Models\Cubes\PaintedMetalColorable_cm.dds
+        NormalGlossTexture => Textures\Models\Cubes\PaintedMetalColorable_ng.dds
+        AddMapsTexture => Textures\Models\Cubes\PaintedMetalColorable_add.dds
+      UserData = System.Collections.Generic.Dictionary`2[System.String,System.String]
+      <Technique>k__BackingField = MESH
+      <GlassCW>k__BackingField = null
+      <GlassCCW>k__BackingField = null
+      <GlassSmoothNormals>k__BackingField = False
+    m_indices = System.Collections.Generic.List`1[System.Int32]
+    Technique = MESH
+    m_MaterialHash = 1120268958
+    m_MaterialDesc = VRageRender.Import.MyMaterialDescriptor
+      <MaterialName>k__BackingField = PaintedMetalScratched_Colorable
+      Textures = System.Collections.Generic.Dictionary`2[System.String,System.String]
+        ColorMetalTexture => Textures\Models\Cubes\PaintedMetalColorable_cm.dds
+        NormalGlossTexture => Textures\Models\Cubes\PaintedMetalColorable_ng.dds
+        AddMapsTexture => Textures\Models\Cubes\PaintedMetalColorable_add.dds
+      UserData = System.Collections.Generic.Dictionary`2[System.String,System.String]
+      <Technique>k__BackingField = MESH
+      <GlassCW>k__BackingField = null
+      <GlassCCW>k__BackingField = null
+      <GlassSmoothNormals>k__BackingField = False
+    m_indices = System.Collections.Generic.List`1[System.Int32]
+    Technique = MESH
+    m_MaterialHash = -1225983803
+    m_MaterialDesc = VRageRender.Import.MyMaterialDescriptor
+      <MaterialName>k__BackingField = PaintedMetal_VeryDark
+      Textures = System.Collections.Generic.Dictionary`2[System.String,System.String]
+        ColorMetalTexture => Textures\Models\Cubes\PaintedMetal_VeryDark_cm.dds
+        NormalGlossTexture => Textures\Models\Cubes\PaintedMetalColorable_ng.dds
+      UserData = System.Collections.Generic.Dictionary`2[System.String,System.String]
+      <Technique>k__BackingField = MESH
+      <GlassCW>k__BackingField = null
+      <GlassCCW>k__BackingField = null
+      <GlassSmoothNormals>k__BackingField = False
+    m_indices = System.Collections.Generic.List`1[System.Int32]
+    Technique = MESH
+    m_MaterialHash = 1995177795
+    m_MaterialDesc = VRageRender.Import.MyMaterialDescriptor
+      <MaterialName>k__BackingField = PaintedMetalScratched_VeryDark
+      Textures = System.Collections.Generic.Dictionary`2[System.String,System.String]
+        ColorMetalTexture => Textures\Models\Cubes\PaintedMetal_VeryDark_cm.dds
+        NormalGlossTexture => Textures\Models\Cubes\PaintedMetalColorable_ng.dds
+      UserData = System.Collections.Generic.Dictionary`2[System.String,System.String]
+      <Technique>k__BackingField = MESH
+      <GlassCW>k__BackingField = null
+      <GlassCCW>k__BackingField = null
+      <GlassSmoothNormals>k__BackingField = False
+    m_indices = System.Collections.Generic.List`1[System.Int32]
+    Technique = MESH
+    m_MaterialHash = 963612835
+    m_MaterialDesc = VRageRender.Import.MyMaterialDescriptor
+      <MaterialName>k__BackingField = SmallTiresMotion
+      Textures = System.Collections.Generic.Dictionary`2[System.String,System.String]
+        ColorMetalTexture => Textures\Models\Cubes\lods\SmallTires_cm.dds
+        NormalGlossTexture => Textures\Models\Cubes\lods\SmallTires_ng.dds
+        AddMapsTexture => Textures\Models\Cubes\lods\SmallTires_add.dds
+      UserData = System.Collections.Generic.Dictionary`2[System.String,System.String]
+      <Technique>k__BackingField = MESH
+      <GlassCW>k__BackingField = null
+      <GlassCCW>k__BackingField = null
+      <GlassSmoothNormals>k__BackingField = False
+    m_indices = System.Collections.Generic.List`1[System.Int32]
+    Technique = MESH
+    m_MaterialHash = -1176398679
+    m_MaterialDesc = VRageRender.Import.MyMaterialDescriptor
+      <MaterialName>k__BackingField = Decals
+      Textures = System.Collections.Generic.Dictionary`2[System.String,System.String]
+        ColorMetalTexture => Textures\Models\Cubes\Decals_Atlas_A_01_cm.dds
+        NormalGlossTexture => Textures\Models\Cubes\Decals_Atlas_A_01_ng.dds
+        AddMapsTexture => Textures\Models\Cubes\Decals_Atlas_A_02_add.dds
+        AlphamaskTexture => Textures\Models\Cubes\Decals_Atlas_A_01_alphamask.dds
+      UserData = System.Collections.Generic.Dictionary`2[System.String,System.String]
+      <Technique>k__BackingField = DECAL_CUTOUT
+      <GlassCW>k__BackingField = null
+      <GlassCCW>k__BackingField = null
+      <GlassSmoothNormals>k__BackingField = False
+    m_indices = System.Collections.Generic.List`1[System.Int32]
+    Technique = DECAL_CUTOUT
+    m_MaterialHash = -368915769
+    m_MaterialDesc = VRageRender.Import.MyMaterialDescriptor
+      <MaterialName>k__BackingField = PanelingColorable
+      Textures = System.Collections.Generic.Dictionary`2[System.String,System.String]
+        ColorMetalTexture => Textures\Models\Cubes\Decals_Atlas_A_01_cm.dds
+        NormalGlossTexture => Textures\Models\Cubes\Decals_Atlas_A_01_ng.dds
+        AddMapsTexture => Textures\Models\Cubes\Decals_Atlas_A_01_add.dds
+        AlphamaskTexture => Textures\Models\Cubes\Decals_Atlas_A_01_alphamask.dds
+      UserData = System.Collections.Generic.Dictionary`2[System.String,System.String]
+      <Technique>k__BackingField = DECAL_CUTOUT
+      <GlassCW>k__BackingField = null
+      <GlassCCW>k__BackingField = null
+      <GlassSmoothNormals>k__BackingField = False
+    m_indices = System.Collections.Generic.List`1[System.Int32]
+    Technique = DECAL_CUTOUT
+  RescaleFactor : Single = 0.01
+  UseChannelTextures : Boolean = False
+  BoundingBox : BoundingBox
+    Min = {X:-0.2535388 Y:-0.2497034 Z:-0.2535498}
+    Max = {X:0.2534866 Y:0.2494429 Z:0.2534863}
+  BoundingSphere : BoundingSphere
+    Center = {X:-2.609193E-05 Y:-0.0001302585 Z:-3.172457E-05}
+    Radius = 0.3347581
+  SwapWindingOrder : Boolean = False
+  Sections : List`1 count 0
+  ModelInfo : MyModelInfo
+    TrianglesCount = 1468
+    VerticesCount = 1655
+    BoundingBoxSize = {X:0.5070255 Y:0.4991463 Z:0.5070361}
+  Animations : ModelAnimations
+  Bones : MyModelBone[][11]
+  BoneMapping : Vector3I[][0]
+  HavokCollisionGeometry : Byte[][14702]
+  PatternScale : Single = 1
+  LODs : MyLODDescriptor[][0]
+  FBXHash : Hash
+  HKTHash : Hash
+=== \Cubes\small\WheelSuspension1x1.mwm
+  Debug : String[][1]
+  Dummies : Dictionary`2 count 1
+    dummy wheel
+  RescaleFactor : Single = 0.01
+  UseChannelTextures : Boolean = False
+  BoundingBox : BoundingBox
+    Min = {X:-0.2535388 Y:-0.5015208 Z:-0.2535498}
+    Max = {X:0.2534866 Y:0.2352477 Z:0.2534863}
+  BoundingSphere : BoundingSphere
+    Center = {X:-2.609193E-05 Y:-0.1331365 Z:-3.172457E-05}
+    Radius = 0.4306776
+  SwapWindingOrder : Boolean = False
+  Sections : List`1 count 0
+  ModelInfo : MyModelInfo
+    TrianglesCount = 1752
+    VerticesCount = 1985
+    BoundingBoxSize = {X:0.5070255 Y:0.7367685 Z:0.5070361}
+  Animations : ModelAnimations
+  Bones : MyModelBone[][15]
+  BoneMapping : Vector3I[][0]
+  HavokCollisionGeometry : Byte[][74890]
+  PatternScale : Single = 1
+  LODs : MyLODDescriptor[][3]
+  FBXHash : Hash
+  HKTHash : Hash
+  GeometryDataAsset : String = Models\Cubes\small\WheelSuspension1x1_LOD0
+=== \Cubes\small\WheelSuspension3x3.mwm
+  Debug : String[][1]
+  Dummies : Dictionary`2 count 1
+    dummy wheel
+  RescaleFactor : Single = 0.01
+  UseChannelTextures : Boolean = False
+  BoundingBox : BoundingBox
+    Min = {X:-0.7571759 Y:-0.4281693 Z:-0.7571826}
+    Max = {X:0.7571759 Y:0.4931718 Z:0.7571777}
+  BoundingSphere : BoundingSphere
+    Center = {X:0 Y:0.03250125 Z:-2.44379E-06}
+    Radius = 0.8578141
+  SwapWindingOrder : Boolean = False
+  Sections : List`1 count 0
+  ModelInfo : MyModelInfo
+    TrianglesCount = 4956
+    VerticesCount = 5603
+    BoundingBoxSize = {X:1.514352 Y:0.921341 Z:1.51436}
+  Animations : ModelAnimations
+  Bones : MyModelBone[][37]
+  BoneMapping : Vector3I[][0]
+  HavokCollisionGeometry : Byte[][74697]
+  PatternScale : Single = 1
+  LODs : MyLODDescriptor[][3]
+  FBXHash : Hash
+  HKTHash : Hash
+  GeometryDataAsset : String = Models\Cubes\small\WheelSuspension3x3_LOD0
