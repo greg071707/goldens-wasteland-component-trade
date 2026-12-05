@@ -28,7 +28,7 @@ namespace GwInfantry.Game
         readonly Dictionary<Guid, DateTime> m_digUntil = new Dictionary<Guid, DateTime>();
         public readonly ProvocationLog Provoked = new ProvocationLog();
         // Bot player numbers by character, so a body that vanishes without a death event can still have its bot removed.
-        readonly Dictionary<long, int> m_serials = new Dictionary<long, int>();
+        readonly Dictionary<long, MyPlayer.PlayerId> m_serials = new Dictionary<long, MyPlayer.PlayerId>();
         // Bodies handed to the game for removal; closed by us on the next tick if the game didn't (e.g. still seated).
         readonly List<long> m_closeLater = new List<long>();
         // Dead soldiers' bodies, cleared once their backpack is out (see SweepCorpses).
@@ -87,22 +87,22 @@ namespace GwInfantry.Game
         void RememberSerial(MyCharacter ch)
         {
             if (ch == null || m_serials.ContainsKey(ch.EntityId)) return;
-            int serial = Internals.BotSerial(ch);
-            if (serial != 0) m_serials[ch.EntityId] = serial;
+            var id = Internals.BotId(ch);
+            if (id.HasValue) m_serials[ch.EntityId] = id.Value;
         }
 
-        int TakeSerial(long characterEntityId, MyCharacter ch)
+        MyPlayer.PlayerId? TakeSerial(long characterEntityId, MyCharacter ch)
         {
-            int serial;
-            if (!m_serials.TryGetValue(characterEntityId, out serial)) serial = Internals.BotSerial(ch);
+            MyPlayer.PlayerId id;
+            MyPlayer.PlayerId? result = m_serials.TryGetValue(characterEntityId, out id) ? id : Internals.BotId(ch);
             m_serials.Remove(characterEntityId);
-            return serial;
+            return result;
         }
 
         /// <summary>Removes a living soldier's body and its bot from the game, so the game can't respawn it by itself.</summary>
         void RemoveBody(MyCharacter ch)
         {
-            int serial = TakeSerial(ch.EntityId, ch);
+            var serial = TakeSerial(ch.EntityId, ch);
             if (Internals.RemoveBot(serial, removeCharacter: true)) m_closeLater.Add(ch.EntityId);
             else ch.Close();
         }
@@ -382,7 +382,7 @@ namespace GwInfantry.Game
             try
             {
                 var rec = Reg.FindByCharacter(ch.EntityId);
-                int serial = TakeSerial(ch.EntityId, ch);
+                var serial = TakeSerial(ch.EntityId, ch);
                 m_hooked.Remove(ch.EntityId);
                 Internals.Forget(ch.EntityId);
                 ch.CharacterDied -= OnDied;

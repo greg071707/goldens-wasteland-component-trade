@@ -7,6 +7,7 @@ using Sandbox.Game.AI;
 using Sandbox.Game.AI.BehaviorTree;
 using Sandbox.Game.Entities;
 using Sandbox.Game.Entities.Character;
+using Sandbox.Game.World;
 using VRage.Game;
 using VRage.Game.Entity;
 using VRage.ObjectBuilders;
@@ -136,15 +137,16 @@ namespace GwInfantry.Game
 
         public static void Forget(long characterEntityId) { s_assigned.Remove(characterEntityId); }
 
-        /// <summary>The bot's player number (used to remove it from the game's AI), or 0 when it can't be read.</summary>
-        public static int BotSerial(MyCharacter c)
+        /// <summary>The bot's player id (used to remove it from the game's AI), or null when it can't be read.</summary>
+        public static MyPlayer.PlayerId? BotId(MyCharacter c)
         {
-            if (c == null) return 0;
-            return Guard("read bot id", () =>
+            if (c == null) return null;
+            return Guard<MyPlayer.PlayerId?>("read bot id", () =>
             {
                 var bot = GetBot(c);
-                return bot == null || bot.Player == null ? 0 : bot.Player.Id.SerialId;
-            }, 0);
+                if (bot == null || bot.Player == null) return null;
+                return bot.Player.Id;
+            }, null);
         }
 
         /// <summary>
@@ -153,12 +155,12 @@ namespace GwInfantry.Game
         /// world's bot limit. With <paramref name="removeCharacter"/> the game also closes the body (not while it sits in
         /// a cryo pod). The removal runs at the end of the current game frame.
         /// </summary>
-        public static bool RemoveBot(int serial, bool removeCharacter)
+        public static bool RemoveBot(MyPlayer.PlayerId? id, bool removeCharacter)
         {
-            if (serial == 0) return false;
+            if (!id.HasValue || id.Value.SerialId == 0) return false; // serial 0 is a real player, never a bot
             return Guard("remove bot", () =>
             {
-                MyAIComponent.Static.RemoveBot(serial, removeCharacter);
+                MyAIComponent.Static.RemoveBot(id.Value, removeCharacter);
                 return true;
             }, false);
         }
