@@ -29,7 +29,13 @@ internal static class Program
 
         searchDirs = args.Take(3).Select(Path.GetFullPath).ToArray();
         AppDomain.CurrentDomain.AssemblyResolve += Resolve;
+        return Run(args);
+    }
 
+    // Separate method so the plugin assembly is only needed after the resolver is registered.
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static int Run(string[] args)
+    {
         PluginLog.Logger = new ConsoleLogger();
         PluginLog.Prefix = "";
 
