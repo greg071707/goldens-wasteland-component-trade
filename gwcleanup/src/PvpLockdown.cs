@@ -20,6 +20,30 @@ namespace GwCleanup
         public DateTime StartedUtc;
         // Entity ids of blocks that were ON when !pvp ran. Only these come back on at !pvpoff.
         public List<long> WasOn = new List<long>();
+        // Same blocks by grid name + position + block type, so a block still comes back on if its grid
+        // got a new entity id during PvP (hangar save/load, !fixship cut-and-paste).
+        public List<BlockRef> WasOnRefs = new List<BlockRef>();
+    }
+
+    public class BlockRef
+    {
+        public long Id;
+        public string Grid;
+        public int X, Y, Z;
+        public string Def;
+
+        public static BlockRef Of(MyFunctionalBlock b)
+        {
+            return new BlockRef
+            {
+                Id = b.EntityId,
+                Grid = b.CubeGrid != null ? b.CubeGrid.DisplayName : "",
+                X = b.Min.X, Y = b.Min.Y, Z = b.Min.Z,
+                Def = b.BlockDefinition.Id.ToString()
+            };
+        }
+
+        public string Key() { return (Grid ?? "") + "|" + X + "," + Y + "," + Z + "|" + Def; }
     }
 
     // !pvp: welders, drills, refineries, assemblers, projectors, lights and pistons are switched off
@@ -33,6 +57,7 @@ namespace GwCleanup
         private readonly string _path;
         private PvpState _state = new PvpState();
         private HashSet<long> _wasOn = new HashSet<long>();
+        private List<BlockRef> _wasOnRefs = new List<BlockRef>();
 
         // Blocks being held off. Rechecked every second; the whole world is rescanned
         // every RescanSeconds to pick up blocks built, pasted or loaded during PvP.
@@ -53,7 +78,9 @@ namespace GwCleanup
                 catch (Exception e) { Log.Warn(e, "GwCleanup could not read GwCleanupPvp.json; PvP lockdown starts as off."); _state = new PvpState(); }
             }
             if (_state.WasOn == null) _state.WasOn = new List<long>();
+            if (_state.WasOnRefs == null) _state.WasOnRefs = new List<BlockRef>();
             _wasOn = new HashSet<long>(_state.WasOn);
+            _wasOnRefs = _state.WasOnRefs;
             if (_state.Active) Log.Info("GwCleanup: PvP lockdown was active before the restart; it stays on (" + _wasOn.Count + " blocks to restore later).");
         }
 
@@ -64,6 +91,7 @@ namespace GwCleanup
             try
             {
                 _state.WasOn = _wasOn.ToList();
+                _state.WasOnRefs = _wasOnRefs;
                 File.WriteAllText(_path, JsonConvert.SerializeObject(_state, Formatting.Indented));
             }
             catch (Exception e) { Log.Warn(e, "GwCleanup could not save GwCleanupPvp.json."); }
@@ -133,6 +161,7 @@ namespace GwCleanup
 
             var on = all.Where(b => b.Enabled).ToList();
             _wasOn = new HashSet<long>(on.Select(b => b.EntityId));
+            _wasOnRefs = on.Select(BlockRef.Of).ToList();
             _state.Active = true;
             _state.StartedUtc = DateTime.UtcNow;
             Save(); // save the list BEFORE switching, so a crash can't lose it
@@ -161,25 +190,51 @@ namespace GwCleanup
             if (MySession.Static == null) return "World not ready.";
             if (!_state.Active) return "PvP lockdown is not on. Nothing to switch back on.";
 
-            int restored = 0, gone = 0;
+            int restored = 0, gone = 0, moved = 0;
             var back = new List<MyFunctionalBlock>();
-            foreach (var id in _wasOn)
+            var done = new HashSet<long>();
+
+            // Blocks that exist now, by grid name + position + type, for blocks whose entity id changed.
+            Dictionary<string, List<MyFunctionalBlock>> byKey = null;
+
+            // Old state files (no refs) fall back to plain ids.
+            var refs = _wasOnRefs.Count > 0 ? _wasOnRefs : _wasOn.Select(id => new BlockRef { Id = id }).ToList();
+            foreach (var r in refs)
             {
                 MyEntity ent;
-                var b = MyEntities.TryGetEntityById(id, out ent) ? ent as MyFunctionalBlock : null;
-                if (b == null || b.Closed || b.MarkedForClose) { gone++; continue; }
+                var b = MyEntities.TryGetEntityById(r.Id, out ent) ? ent as MyFunctionalBlock : null;
+                if (b == null || b.Closed || b.MarkedForClose)
+                {
+                    b = null;
+                    if (!string.IsNullOrEmpty(r.Def))
+                    {
+                        if (byKey == null)
+                            byKey = FindCovered().GroupBy(x => BlockRef.Of(x).Key()).ToDictionary(g => g.Key, g => g.ToList());
+                        List<MyFunctionalBlock> cands;
+                        // Only when exactly one block matches, so two grids with the same name can't mix up.
+                        if (byKey.TryGetValue(r.Key(), out cands) && cands.Count == 1 && !_wasOn.Contains(cands[0].EntityId))
+                        {
+                            b = cands[0];
+                            moved++;
+                        }
+                    }
+                    if (b == null) { gone++; continue; }
+                }
+                if (!done.Add(b.EntityId)) continue;
                 try { b.Enabled = true; restored++; back.Add(b); }
-                catch (Exception e) { Log.Warn(e, "GwCleanup could not switch on block " + id); }
+                catch (Exception e) { Log.Warn(e, "GwCleanup could not switch on block " + b.EntityId); }
             }
 
             _state.Active = false;
             _wasOn.Clear();
+            _wasOnRefs = new List<BlockRef>();
             _held.Clear();
             Save();
 
             var text = "PvP lockdown OFF. Switched back on " + Counts(back) + " (" + restored + " blocks). " +
                        "Blocks that were off before !pvp, or were built during PvP, stay off." +
-                       (gone > 0 ? " " + gone + " remembered blocks no longer exist (destroyed or ground down)." : "");
+                       (moved > 0 ? " " + moved + " of them were found on a grid that got a new id (hangar or !fixship)." : "") +
+                       (gone > 0 ? " " + gone + " remembered blocks could not be found (destroyed, ground down, or the grid was renamed or moved into a same-named copy)." : "");
             Log.Info(text);
             _plugin.PostPublic("PvP lockdown OFF: switched back on " + restored + " blocks.");
             Broadcast("PvP is over. Blocks that were on before PvP are switched back on.");
