@@ -18,7 +18,7 @@ jobs:
       run:
         shell: pwsh
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Cache key (refreshes monthly to follow game updates)
         id: month
@@ -26,7 +26,7 @@ jobs:
 
       - name: Restore cached game DLLs
         id: secache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: deps/DedicatedServer64
           key: se-ds-refs-${{ steps.month.outputs.key }}
@@ -81,7 +81,7 @@ jobs:
 
       # The downloaded artifact "GwMultigridProjector.zip" IS the plugin folder:
       # manifest.xml + GwMultigridProjector.dll + 0Harmony.dll (+ LICENSE.txt) at its root.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: GwMultigridProjector
           path: pkg/
