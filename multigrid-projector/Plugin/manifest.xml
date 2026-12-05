@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<PluginManifest xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<Name>GW Multigrid Projector</Name>
+	<Guid>bc62040b-504a-43c3-8196-d3e2a9104ab4</Guid>
+	<Repository>greg071707/goldens-wasteland-component-trade</Repository>
+	<Version>v1.7.0-gw1</Version>
+</PluginManifest>
