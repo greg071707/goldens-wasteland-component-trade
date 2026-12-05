@@ -53,6 +53,8 @@ namespace GwArmor.Game
             Catalog = Defs.BuildCatalog();
             Log.Info("GwArmor: " + Catalog.Count + " convertible armor blocks found.");
             foreach (var w in Catalog.Warnings) Log.Debug("GwArmor catalog: " + w);
+            var skin = Skins.Pick(Config.ConcreteSkin, Defs.SkinNames());
+            Log.Info("GwArmor: concrete skin setting '" + Config.ConcreteSkin + "' -> " + (skin ?? "(keep each block's skin)"));
             return Catalog;
         }
 

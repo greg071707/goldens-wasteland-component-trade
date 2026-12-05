@@ -45,6 +45,32 @@ namespace GwArmor.Game
             return new Catalog(list);
         }
 
+        /// <summary>Subtypes of every loaded skin (asset modifier definitions), vanilla and modded.</summary>
+        public static List<string> SkinNames()
+        {
+            var names = new List<string>();
+            foreach (var d in MyDefinitionManager.Static.GetAllDefinitions())
+                if (d != null && d.Id.TypeId.ToString() == "MyObjectBuilder_AssetModifierDefinition") names.Add(d.Id.SubtypeName);
+            if (names.Count == 0)
+            {
+                // some game versions keep skins out of GetAllDefinitions; ask the dedicated list by name
+                try
+                {
+                    var m = MyDefinitionManager.Static.GetType().GetMethod("GetAssetModifierDefinitions", System.Type.EmptyTypes);
+                    var list = m != null ? m.Invoke(MyDefinitionManager.Static, null) as System.Collections.IEnumerable : null;
+                    if (list != null)
+                        foreach (var o in list)
+                        {
+                            var d = o as MyDefinitionBase;
+                            if (d != null) names.Add(d.Id.SubtypeName);
+                        }
+                }
+                catch (System.Exception) { }
+            }
+            names.Sort(System.StringComparer.OrdinalIgnoreCase);
+            return names.Distinct().ToList();
+        }
+
         /// <summary>Friendly component name from its definition ("Steel Plate"), else a tidied subtype.</summary>
         public static string ComponentName(string subtype)
         {

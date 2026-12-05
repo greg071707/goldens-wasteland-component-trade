@@ -37,9 +37,10 @@ namespace GwArmor.Core
         /// <summary>No conversions while GwCleanup's !pvp lockdown is on (reads Instance/GwCleanupPvp.json).</summary>
         public bool BlockDuringPvpLockdown = true;
 
-        /// <summary>Skin subtype put on blocks converted to a concrete family, e.g. the mod's concrete skin.
-        /// Empty = keep each block's current skin. (The 6 basic GW_LG_ shapes look like heavy armor without it.)</summary>
-        public string ConcreteSkin = "";
+        /// <summary>Skin put on blocks that become one of the 6 basic GW_LG_ concrete shapes (they look like heavy
+        /// armor without it). "auto" = the loaded skin whose name contains "Concrete" (see !armor admin skins);
+        /// a skin subtype = that skin; "" or "none" = keep each block's current skin.</summary>
+        public string ConcreteSkin = "auto";
 
         /// <summary>A copy of every grid group is saved here before it is rebuilt (relative to Instance/).</summary>
         public string BackupFolder = "GwArmorBackups";
@@ -81,6 +82,43 @@ namespace GwArmor.Core
             if (string.IsNullOrWhiteSpace(BackupFolder)) BackupFolder = "GwArmorBackups";
             if (KeepBackups < 1) KeepBackups = 1;
             if (ConcreteSkin == null) ConcreteSkin = "";
+            ConcreteSkin = ConcreteSkin.Trim();
+        }
+    }
+
+    public static class Skins
+    {
+        /// <summary>True for the blocks the concrete skin is put on: the 6 basic GW_LG_ concrete shapes.</summary>
+        public static bool NeedsConcreteSkin(string blockId)
+        {
+            var sub = blockId ?? "";
+            int i = sub.IndexOf('/');
+            if (i >= 0) sub = sub.Substring(i + 1);
+            return sub.StartsWith("GW_LG_");
+        }
+
+        /// <summary>The skin to use for the ConcreteSkin setting, given the skins the server has loaded. Null = keep skins.</summary>
+        public static string Pick(string setting, IEnumerable<string> loaded)
+        {
+            var s = (setting ?? "").Trim();
+            if (s.Length == 0 || s.Equals("none", StringComparison.OrdinalIgnoreCase)) return null;
+            var list = new List<string>(loaded ?? new string[0]);
+            if (!s.Equals("auto", StringComparison.OrdinalIgnoreCase))
+            {
+                foreach (var k in list) if (k.Equals(s, StringComparison.OrdinalIgnoreCase)) return k;
+                return null;
+            }
+            var concrete = list.FindAll(k => k.IndexOf("Concrete", StringComparison.OrdinalIgnoreCase) >= 0);
+            if (concrete.Count == 0) return null;
+            concrete.Sort((a, b) =>
+            {
+                // Golden's own skin first, then the shortest (plainest) name
+                int ga = a.StartsWith("GW", StringComparison.OrdinalIgnoreCase) ? 0 : 1, gb = b.StartsWith("GW", StringComparison.OrdinalIgnoreCase) ? 0 : 1;
+                if (ga != gb) return ga - gb;
+                if (a.Length != b.Length) return a.Length - b.Length;
+                return string.CompareOrdinal(a, b);
+            });
+            return concrete[0];
         }
     }
 

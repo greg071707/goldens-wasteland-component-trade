@@ -99,7 +99,16 @@ namespace GwArmor.Game
                 Context.Respond("GwArmor settings reloaded. " + P.GetCatalog().Count + " armor blocks known.");
                 return;
             }
-            if (sub == "backups")
+            if (sub == "skins")
+            {
+                var names = Defs.SkinNames();
+                var chosen = Skins.Pick(C.ConcreteSkin, names);
+                Context.Respond("Concrete skin setting: '" + C.ConcreteSkin + "' -> " + (chosen ?? "none (blocks keep their skin)") + ".\n" +
+                                "Loaded skins (" + names.Count + "): " + string.Join(", ", names) + "\n" +
+                                "To pick one: set ConcreteSkin in Instance/GwArmor.json, then !armor admin reload.");
+                return;
+            }
+                        if (sub == "backups")
             {
                 var files = Backups.List(P).Take(15).ToList();
                 if (files.Count == 0) { Context.Respond("No backups yet."); return; }
@@ -118,7 +127,7 @@ namespace GwArmor.Game
                 Context.Respond(P.Converter.Restore(grids, name, Context.Player));
                 return;
             }
-            Context.Respond("!armor admin reload | backups | restore <number>");
+            Context.Respond("!armor admin reload | skins | backups | restore <number>");
         }
     }
 }

@@ -189,6 +189,32 @@ namespace GwArmor.Tests
         }
 
         [Fact]
+        public void Concrete_skin_choice()
+        {
+            var loaded = new[] { "Clean_Armor", "Concrete_Armor", "GW_Concrete", "Rusty_Armor" };
+            Assert.Equal("GW_Concrete", Skins.Pick("auto", loaded));
+            Assert.Equal("Concrete_Armor", Skins.Pick("auto", new[] { "Clean_Armor", "Concrete_Armor" }));
+            Assert.Null(Skins.Pick("auto", new[] { "Clean_Armor" }));
+            Assert.Equal("Rusty_Armor", Skins.Pick("rusty_armor", loaded));
+            Assert.Null(Skins.Pick("Missing_Skin", loaded));
+            Assert.Null(Skins.Pick("", loaded));
+            Assert.Null(Skins.Pick("none", loaded));
+            Assert.True(Skins.NeedsConcreteSkin("CubeBlock/GW_LG_Concrete_Slope"));
+            Assert.False(Skins.NeedsConcreteSkin("CubeBlock/GW_BR_Concrete_SlopeID_1x2"));
+            Assert.False(Skins.NeedsConcreteSkin("CubeBlock/LargeHeavyBlockArmorBlock"));
+        }
+
+        [Fact]
+        public void Defaults_are_sensible()
+        {
+            var c = new ArmorConfig();
+            Assert.Equal(100, c.RefundPercent);
+            Assert.Equal(300, c.CooldownSeconds);
+            Assert.Equal("auto", c.ConcreteSkin);
+            Assert.Equal(Tiers.All.Length, c.AllowedTiers.Count);
+        }
+
+        [Fact]
         public void Config_cleans_itself()
         {
             var path = Path.Combine(Path.GetTempPath(), "gwarmor-test-" + Guid.NewGuid() + ".json");

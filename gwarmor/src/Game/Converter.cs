@@ -314,7 +314,7 @@ namespace GwArmor.Game
             // 3) edit the object builders (taken after payment so the cargo is right)
             var converted = group.Select(g => (MyObjectBuilder_CubeGrid)g.GetObjectBuilder(true)).ToList();
             var cat = m_plugin.GetCatalog();
-            bool concrete = tier == Tiers.Concrete || tier == Tiers.Reinforced || tier == Tiers.CondensedConcrete;
+            var skin = Skins.Pick(Cfg.ConcreteSkin, Defs.SkinNames());
             int changed = 0;
             foreach (var gob in converted)
             {
@@ -332,7 +332,7 @@ namespace GwArmor.Game
                     b.IntegrityPercent = 1f;
                     b.BuildPercent = 1f;
                     b.ConstructionStockpile = null;
-                    if (concrete && !string.IsNullOrEmpty(Cfg.ConcreteSkin)) b.SkinSubtypeId = Cfg.ConcreteSkin;
+                    if (skin != null && Skins.NeedsConcreteSkin(to)) b.SkinSubtypeId = skin;
                     changed++;
                 }
             }
