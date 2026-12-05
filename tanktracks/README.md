@@ -34,3 +34,12 @@ Vanilla wheels and suspensions are not redefined or changed in any way.
 - How the generated models look in game (shading, paint, size against the suspension).
 - Left-side (mirrored) wheels reuse the right-side model.
 - Track links have no custom collision shape, so they collide as a full block.
+
+## Commands (GwTracks 0.4.0, server only; also listed on the mod.io page)
+Sit in the tank's seat and type in chat:
+- `!tracks` help
+- `!tracks wrap` link frames over the top and round both ends of each side's track wheels; weld them up. `!tracks wrap full` adds a run underneath.
+- `!tracks unwrap` removes link frames that aren't welded yet
+- `!tracks heavy|fast|climb`, `!tracks setup`, `!tracks turn 1-10`, `!tracks on|off`, `!tracks info`, `!tracks remove`
+- Toolbar switches: a block named [Tracks] (on/off), a block named [Tracks Mode] (cycle mode)
+- Admin: `!tracks admin reload|list|flip|swap`
