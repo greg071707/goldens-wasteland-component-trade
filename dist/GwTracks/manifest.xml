@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PluginManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Name>GwTracks</Name>
+  <Guid>5bcbf15f-2725-431f-a5ee-5aca4174f48f</Guid>
+  <Repository></Repository>
+  <Version>v0.4.1</Version>
+</PluginManifest>
