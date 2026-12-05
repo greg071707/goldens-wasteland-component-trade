@@ -24,17 +24,32 @@ which is why we build from the Torch fork.
 - CI check (`Verify/`): after building, it runs the plugin's own startup safety check against the
   freshly downloaded game DLLs and does a Harmony dry run. A green build means the plugin will
   load on the current game version; a red one means it would switch itself off.
-- No gameplay code changes.
+- No changes to the projection code itself.
+- **gw2:** `!mgp` chat commands that load a full multigrid blueprint on the server (see below).
 
 ## What players get (crossplay notes)
 
-- **Ship welders** (welder walls, printers) are run by the server, so they build every subgrid of
-  the projection for **all players, Xbox included**. This is the main way to use it.
-- **Hand welding:** a player's own game draws the hologram. Xbox and PC players without the client
-  plugin only see the main grid's hologram, so they can hand weld the main grid only; subgrids
-  appear as the welders build their rotor/hinge/piston heads. PC players with the client plugin
-  (Pulsar) see and hand weld everything.
+- **Why picking a blueprint in the projector gives only the largest grid:** the game itself, on the
+  player's PC or Xbox, keeps only the largest grid of a blueprint and sends just that to the
+  server (`MyProjectorBase.InitFromObjectBuilder`, client side, shows the "multiple grids"
+  warning). A server plugin never sees the other grids. Only PC players with the client plugin
+  (Pulsar) send the full blueprint.
+- **Fix for everyone else (gw2):** the server loads the full blueprint itself with a chat command,
+  then sends it to every player the way the game does:
+  - `!mgp copy "ship name" ["projector name"]` copies a ship you own, with every rotor, hinge and
+    piston subgrid, into your projector. Works on Xbox.
+  - `!mgp list` and `!mgp load "blueprint" ["projector name"]` load a blueprint file that Greg
+    put on the server: `Instance/MultigridBlueprints/<name>/bp.sbc` (the folder a PC blueprint is
+    saved in) or `Instance/MultigridBlueprints/<name>.sbc`.
+  - `!mgp help` prints these. Without a projector name, the nearest projector you can use within
+    15 m is used. It must be on, powered and have no blueprint loaded.
+- **Ship welders** (welder walls, printers) are run by the server, so once the full blueprint is
+  loaded they build every subgrid for **all players, Xbox included**.
+- **Hand welding:** players without the client plugin can hand weld the main grid only. Use ship
+  welders for subgrids.
 - Block limits, PCU limits and component checks are enforced by the server (from Viktor 1.0.5).
+  Scripts in programmable blocks are removed from loaded blueprints for players who may not use
+  scripts, like the game does.
 
 ## Build
 
@@ -68,16 +83,16 @@ About 10 minutes plus a restart. Do it when few players are on.
 8. Good: `Config loaded from ...MultigridProjector.cfg` then `Loaded server plugin`.
 9. Bad: `Disabled the plugin due to potentially incompatible code changes`. The plugin stays off
    and nothing else breaks; send me the lines under it.
-10. Torch's Plugins tab should list **GW Multigrid Projector v1.7.0-gw1**, and not the old one.
+10. Torch's Plugins tab should list **GW Multigrid Projector v1.7.0-gw2**, and not the old one.
 
 **Test in game** (10 minutes)
-11. Load a blueprint with a rotor turret or hinge arm into a projector next to a welder wall.
-12. PC player: the projector shows the subgrid holograms if you have the client plugin; welders
-    build the rotor head and then the subgrid blocks.
-13. Xbox player: same blueprint, welders only. The subgrid should get built even though the Xbox
-    player only sees the main grid hologram.
-14. Check the projector's block count goes down as subgrids get built, and the finished grid
-    has its rotor/hinge attached (not floating free).
+11. Build or find a small ship with a rotor or hinge subgrid, named e.g. `MGP Test`.
+12. Stand next to a projector (on, powered, no blueprint) by a welder wall and type
+    `!mgp copy "MGP Test"`. The reply should say `2 grids` (or more). The Torch log shows
+    `loaded ship "MGP Test" ... grids`.
+13. Xbox player: welders build the main grid, the rotor head, then the subgrid blocks.
+14. Check the finished subgrid is attached to its rotor/hinge (not floating free) and the
+    projector's block count goes down as subgrids get built.
 
 **Roll back** (if anything is wrong)
 15. Stop the server, delete `Plugins/GwMultigridProjector/`, upload the backed-up
