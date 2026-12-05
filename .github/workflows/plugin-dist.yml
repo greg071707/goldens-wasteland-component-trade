@@ -1,0 +1,36 @@
+name: Copy plugin builds to dist
+
+# Copies finished plugin builds (artifacts) into dist/<name>/ on this branch,
+# so they can be fetched from raw.githubusercontent.com without a GitHub login.
+on:
+  push:
+    branches: [plugin-dist]
+    paths: ['dist/runs.txt', '.github/workflows/plugin-dist.yml']
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download listed artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          grep -v '^#' dist/runs.txt | while read name run; do
+            [ -z "$name" ] && continue
+            rm -rf "dist/$name"; mkdir -p "dist/$name"
+            gh run download "$run" -R "$GITHUB_REPOSITORY" -n "$name" -D "dist/$name"
+            echo "$run" > "dist/$name/RUN"
+            ls -l "dist/$name"
+          done
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist
+          git diff --cached --quiet || { git commit -m "dist: plugin builds [skip ci]"; git push; }
