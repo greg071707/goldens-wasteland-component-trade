@@ -42,6 +42,12 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
 
+## Changes in 1.7.0
+
+- !npc cryo [name|count|all]: soldiers get into free working cryo pods of yours within 300 m (CryoSearchRange) and
+  switch off. They stay in, also across your logins and restarts, until !uncryo [name|all] (or !npc uncryo, or
+  !npc deploy). Upkeep keeps running while they're stowed.
+
 ## Changes in 1.6.0
 
 - Soldiers that lose their AI (the game shows an unplugged icon over them and they stand switched off, seen after

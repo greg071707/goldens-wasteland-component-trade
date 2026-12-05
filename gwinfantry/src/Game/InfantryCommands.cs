@@ -48,6 +48,7 @@ namespace GwInfantry.Game
                 "!npc list - your soldiers\n" +
                 "!npc follow [name] - follow in single file on your path; !npc ffollow - follow in formation\n" +
                 "!npc fanout - spread wide and follow; !npc hold|recall [name]\n" +
+                "!npc cryo [name|count|all] - stow them in your cryo pods, switched off; !uncryo wakes them\n" +
                 "!npc lend <player> <count|name|all> - a faction mate leads them; !npc reclaim [count|all]\n" +
                 "!npc goto <paste GPS> [name]\n" +
                 "!npc attack [name] - attack the player you're aiming at\n" +
@@ -129,6 +130,44 @@ namespace GwInfantry.Game
             }
             P.Registry.Add(rec);
             return null;
+        }
+
+        [Command("cryo", "Put soldiers in your free cryo pods (within 300 m), switched off until !uncryo: !npc cryo [name|count|all].")]
+        [Permission(MyPromoteLevel.None)]
+        public void Cryo()
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            if (p.Character == null) { Context.Respond("You need to be alive."); return; }
+            var what = Rest(0);
+            var mine = P.Registry.ForOwner(p.SteamUserId).Where(r => r.State == NpcState.Active).ToList();
+            int count;
+            List<NpcRecord> go;
+            if (what == null || string.Equals(what.Trim(), "all", StringComparison.OrdinalIgnoreCase)) go = mine;
+            else if (int.TryParse(what.Trim(), out count)) go = mine.Take(Math.Max(0, count)).ToList();
+            else go = mine.Where(r => string.Equals(r.Name, what.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
+            if (go.Count == 0) { Context.Respond("No soldiers of yours on duty to put in cryo."); return; }
+            var lines = P.Controller.Stow(go, p.IdentityId, p.Character.WorldMatrix.Translation);
+            Context.Respond(string.Join("\n", lines) + "\nType !uncryo to wake them.");
+        }
+
+        [Command("uncryo", "Wake soldiers you put in cryo: !npc uncryo [name|all].")]
+        [Permission(MyPromoteLevel.None)]
+        public void Uncryo()
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            Context.Respond(UncryoFor(P, p, Rest(0)));
+        }
+
+        /// <summary>Shared by !npc uncryo and !uncryo.</summary>
+        public static string UncryoFor(InfantryPlugin plugin, IMyPlayer p, string what)
+        {
+            var mine = plugin.Registry.ForOwner(p.SteamUserId).Where(r => r.State == NpcState.InCryo).ToList();
+            if (what != null && !string.Equals(what.Trim(), "all", StringComparison.OrdinalIgnoreCase))
+                mine = mine.Where(r => string.Equals(r.Name, what.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
+            if (mine.Count == 0) return "None of your soldiers are in cryo.";
+            return string.Join("\n", plugin.Controller.Unstow(mine));
         }
 
         [Command("lend", "Lend soldiers to a faction mate: !npc lend <player> <count|name|all>. They follow and obey that player.")]
@@ -625,6 +664,21 @@ namespace GwInfantry.Game
                 var r2 = Internals.BotRoom();
                 Context.Respond("Saved. Price " + C.HirePrice + ", upkeep/day " + C.UpkeepPerDay + ", limits " + C.MaxPerPlayer + " per player/" + C.MaxPerFaction + " per faction/" + C.MaxPerServer + " server, health " + C.Health + ", world bots " + (r2.HasValue ? r2.Value.Value + "/" + r2.Value.Key : "?") + ".");
             });
+        }
+    }
+
+    /// <summary>!uncryo without the npc prefix.</summary>
+    public class UncryoCommand : CommandModule
+    {
+        [Command("uncryo", "Wake the soldiers you put in cryo (!npc cryo): !uncryo [name|all].")]
+        [Permission(MyPromoteLevel.None)]
+        public void Uncryo()
+        {
+            var p = Context.Player;
+            var plugin = InfantryPlugin.Instance;
+            if (p == null || plugin == null) { Context.Respond("Use this in game."); return; }
+            var what = Context.Args.Count > 0 ? string.Join(" ", Context.Args) : null;
+            Context.Respond(InfantryCommands.UncryoFor(plugin, p, what));
         }
     }
 }

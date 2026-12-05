@@ -153,6 +153,8 @@ namespace GwInfantry.Core
         public bool FanOut;
         /// <summary>Faction mate this soldier is lent to (follows and takes orders from them); 0 = with its owner.</summary>
         public long LeaderIdentityId;
+        /// <summary>Put in cryo on purpose (!npc cryo): stays switched off until !uncryo, even when the owner logs in.</summary>
+        public bool Stowed;
         /// <summary>Saved suit from !npc copysuit (character model and HSV colour); null = the bot's own.</summary>
         public string SuitModel;
         public double SuitH, SuitS, SuitV;

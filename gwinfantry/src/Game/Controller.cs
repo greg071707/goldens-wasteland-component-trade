@@ -229,6 +229,7 @@ namespace GwInfantry.Game
         /// <summary>Soldiers in cryo wake up by themselves once their owner is back in the game with a living body.</summary>
         void TickInCryo(NpcRecord rec, IMyPlayer owner)
         {
+            if (rec.Stowed) return; // stays in until !uncryo
             var ownerCh = owner == null ? null : owner.Character as MyCharacter;
             if (ownerCh == null || ownerCh.IsDead) return;
             if (WakeFromCryo(rec)) World.Tell(rec.OwnerIdentityId, rec.Name, "Out of cryo, coming to you.");
@@ -250,6 +251,7 @@ namespace GwInfantry.Game
         {
             var ch = World.Character(rec.CharacterEntityId);
             rec.CryoBlockEntityId = 0;
+            rec.Stowed = false;
             if (ch == null || ch.Closed || ch.IsDead)
             {
                 rec.State = NpcState.Stored;
@@ -884,6 +886,51 @@ namespace GwInfantry.Game
             }
             Despawn(rec, keepGear: true);
             rec.State = NpcState.Stored;
+        }
+
+        /// <summary>
+        /// !npc cryo: puts on-duty soldiers into free working cryo pods of the owner's side within CryoSearchRange of
+        /// <paramref name="near"/>, switched off until !uncryo. Returns one line per soldier.
+        /// </summary>
+        public List<string> Stow(IEnumerable<NpcRecord> recs, long ownerIdentityId, Vector3D near)
+        {
+            var lines = new List<string>();
+            var pods = World.OwnerBlocksNear<Sandbox.Game.Entities.Blocks.MyCryoChamber>(ownerIdentityId, near, C.CryoSearchRange, p => p.Pilot == null && p.IsFunctional);
+            foreach (var rec in recs)
+            {
+                var ch = World.Character(rec.CharacterEntityId);
+                if (ch == null || ch.IsDead || rec.State != NpcState.Active) continue;
+                Internals.Unseat(ch);
+                bool done = false;
+                while (pods.Count > 0 && !done)
+                {
+                    var pod = pods[0];
+                    pods.RemoveAt(0);
+                    if (pod.Pilot != null || !Internals.Seat(pod, ch)) continue;
+                    Halt(rec, ch);
+                    Internals.Suspend(ch);
+                    rec.State = NpcState.InCryo;
+                    rec.CryoBlockEntityId = pod.EntityId;
+                    rec.Stowed = true;
+                    done = true;
+                }
+                lines.Add(rec.Name + (done ? ": in cryo." : ": no free cryo pod of yours within " + C.CryoSearchRange.ToString("0") + " m."));
+            }
+            m_p.Save();
+            return lines;
+        }
+
+        /// <summary>!uncryo: wakes stowed soldiers; they come out and follow.</summary>
+        public List<string> Unstow(IEnumerable<NpcRecord> recs)
+        {
+            var lines = new List<string>();
+            foreach (var rec in recs)
+            {
+                if (rec.State != NpcState.InCryo) continue;
+                lines.Add(WakeFromCryo(rec) ? rec.Name + ": out of cryo, coming to you." : rec.Name + ": couldn't get out; type !npc deploy near a medical room.");
+            }
+            m_p.Save();
+            return lines;
         }
 
         void OnOwnerJoined(IMyPlayer owner)
