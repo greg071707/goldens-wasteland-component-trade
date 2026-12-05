@@ -51,6 +51,7 @@ namespace GwInfantry.Game
             Skins.OwnerSkinSeen = (owner, proof) => Controller.OnOwnerSkin(owner, proof);
             Skins.OwnerToCopy = soldier => Controller.OwnerToCopySkinsFrom(soldier);
             Skins.Install(torch.Managers.GetManager<Torch.Managers.PatchManager.PatchManager>());
+            Combat.Install(torch.Managers.GetManager<Torch.Managers.PatchManager.PatchManager>());
 
             var sessions = torch.Managers.GetManager<TorchSessionManager>();
             if (sessions != null) sessions.SessionStateChanged += OnSessionState;

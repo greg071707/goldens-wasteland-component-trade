@@ -81,6 +81,7 @@ namespace GwInfantry.Game
         public void Attach(NpcRecord rec, MyCharacter ch)
         {
             if (ch == null) return;
+            Combat.MarkSoldier(ch.EntityId, true);
             Internals.UseInfantryTree(ch);
             if (m_hooked.Add(ch.EntityId)) ch.CharacterDied += OnDied;
             RememberSerial(ch);
@@ -204,15 +205,19 @@ namespace GwInfantry.Game
                 return;
             }
             if (ch.IsDead) return; // death event handles it
-            if (owner == null) { StoreForOffline(rec); return; }
-            var ownerCh = owner.Character as MyCharacter;
+            // Lent to a faction mate: follows them, even while the owner is offline.
+            var leaderCh = LeaderCharacter(rec);
+            if (owner == null && leaderCh == null) { StoreForOffline(rec); return; }
+            var ownerCh = leaderCh ?? owner.Character as MyCharacter;
             if (ownerCh == null || ownerCh.IsDead) { Internals.Stop(ch); return; }
 
             // A soldier on duty never belongs in a cryo pod; and its bot must be driving its body, or it just stands there.
             if (ch.Parent is Sandbox.Game.Entities.Blocks.MyCryoChamber) Internals.LeaveSeat(ch, SerialOf(ch));
             Internals.EnsureControl(ch, SerialOf(ch));
+            if (CheckDetached(rec, ch, now)) return;
             Internals.SetHealth(ch, C.Health, fill: false);
             LimitJetpack(rec, ch, ownerCh, now);
+            DuckUnderThings(rec, ch, now);
             if (rec.CopySkins) Skins.AskOwner(ownerCh, 180); // keeps soldiers dressed for players who joined since
             Internals.UseInfantryTree(ch);
             RememberSerial(ch);
@@ -275,6 +280,71 @@ namespace GwInfantry.Game
             return false;
         }
 
+        // ---------------------------------------------------------- rifle range
+
+        /// <summary>Soldiers close in on a target only when it's beyond this (80% of the held rifle's reach).</summary>
+        static double ApproachRange(MyCharacter ch)
+        {
+            var r = Combat.Installed ? Combat.HeldRifleRange(ch) : null;
+            return r.HasValue ? Math.Max(45, r.Value * 0.8) : 45;
+        }
+
+        /// <summary>How far hostile mode looks for targets: HostileRange, or the held rifle's reach if that's farther.</summary>
+        double SearchRange(MyCharacter ch)
+        {
+            var r = Combat.Installed ? Combat.HeldRifleRange(ch) : null;
+            return Math.Max(C.HostileRange, r.HasValue ? r.Value : 0);
+        }
+
+        // ---------------------------------------------------------- lent soldiers (teams)
+
+        /// <summary>Who the soldier follows: the faction mate it's lent to, else its owner (identity id).</summary>
+        static long LeaderOf(NpcRecord r) { return r.LeaderIdentityId != 0 ? r.LeaderIdentityId : r.OwnerIdentityId; }
+
+        /// <summary>The living, online faction mate a soldier is lent to; null when not lent or that player isn't here.</summary>
+        MyCharacter LeaderCharacter(NpcRecord rec)
+        {
+            if (rec.LeaderIdentityId == 0) return null;
+            var f = World.FactionOf(rec.OwnerIdentityId);
+            if (f == null || !f.IsMember(rec.LeaderIdentityId)) { rec.LeaderIdentityId = 0; return null; } // left the faction: back to owner
+            return World.CharacterOf(rec.LeaderIdentityId);
+        }
+
+        // ---------------------------------------------------------- detached bodies
+
+        readonly Dictionary<Guid, int> m_detached = new Dictionary<Guid, int>();
+
+        /// <summary>
+        /// A soldier whose body has lost its bot (the game shows the unplugged icon; it stands there switched off) for
+        /// 5 s gets a fresh body in the same spot, with its gear. True when it was replaced this tick.
+        /// </summary>
+        bool CheckDetached(NpcRecord rec, MyCharacter ch, DateTime now)
+        {
+            if (Internals.BodyHasBot(ch, SerialOf(ch))) { m_detached.Remove(rec.Id); return false; }
+            int n;
+            m_detached.TryGetValue(rec.Id, out n);
+            m_detached[rec.Id] = ++n;
+            if (n < 5) return false;
+            m_detached.Remove(rec.Id);
+            Log.Warn("GwInfantry: " + rec.Name + " lost its AI; replacing its body.");
+            var at = ch.WorldMatrix;
+            var keepOrder = rec.Order;
+            Despawn(rec, keepGear: true);
+            if (Spawn(rec, at, rec.StoredItems) != 0)
+            {
+                rec.StoredItems = new List<ItemStack>();
+                rec.Order = keepOrder;
+                World.Tell(rec.OwnerIdentityId, rec.Name, "Back online.");
+            }
+            else
+            {
+                rec.State = NpcState.Stored;
+                World.Tell(rec.OwnerIdentityId, rec.Name, "I lost contact and couldn't get back up here. Type !npc deploy near a medical room.");
+            }
+            m_p.Save();
+            return true;
+        }
+
         void TickDead(NpcRecord rec, IMyPlayer owner, bool ownerOnline, double seconds)
         {
             double? dist = null;
@@ -327,7 +397,7 @@ namespace GwInfantry.Game
                 if (r.State != NpcState.Active) continue;
                 var k = r.Order.Kind;
                 string key;
-                if (IsFollowKind(k)) key = r.OwnerSteamId + "|follow";
+                if (IsFollowKind(k)) key = LeaderOf(r) + "|follow";
                 else if (k == OrderKind.Hold || k == OrderKind.Goto) key = r.OwnerSteamId + "|" + r.Order.Point;
                 else continue;
                 List<NpcRecord> g;
@@ -374,7 +444,9 @@ namespace GwInfantry.Game
             Vector3D f, r, u;
             Heading(owner, out f, out r, out u);
             var s = SlotOf(rec);
-            var p = FormationRules.FollowSlot(World.ToPos(owner.PositionComp.GetPosition()), World.ToPos(-f), World.ToPos(r), s.Key, s.Value, C.FormationSpacing, C.FollowDistance);
+            var p = rec.FanOut
+                ? FormationRules.FanSlot(World.ToPos(owner.PositionComp.GetPosition()), World.ToPos(-f), World.ToPos(r), s.Key, C.FanOutSpacing, C.FollowDistance)
+                : FormationRules.FollowSlot(World.ToPos(owner.PositionComp.GetPosition()), World.ToPos(-f), World.ToPos(r), s.Key, s.Value, C.FormationSpacing, C.FollowDistance);
             return World.ToV(p);
         }
 
@@ -420,7 +492,7 @@ namespace GwInfantry.Game
             var ownerPos = owner.PositionComp.GetPosition();
             DateTime stuck;
             bool wasStuck = m_stuckUntil.TryGetValue(rec.Id, out stuck) && now < stuck;
-            if (rec.Formation && !wasStuck)
+            if ((rec.Formation || rec.FanOut) && !wasStuck)
             {
                 var slot = FollowSlot(rec, owner);
                 if (SlotUsable(owner, ownerPos, slot, me)) { inFormation = true; return slot; }
@@ -464,6 +536,30 @@ namespace GwInfantry.Game
             Internals.JetpackOff(ch);
         }
 
+        /// <summary>
+        /// Crouches under low ceilings, pipes and vehicles (no headroom over the soldier, or stuck), and stands up again
+        /// once there is room. The game itself refuses to stand a soldier up where it wouldn't fit.
+        /// </summary>
+        void DuckUnderThings(NpcRecord rec, MyCharacter ch, DateTime now)
+        {
+            if (ch.Parent != null || Internals.JetpackOn(ch)) return;
+            var me = ch.PositionComp.GetPosition();
+            var up = World.UpAt(me, ch.WorldMatrix.Up);
+            IHitInfo hit;
+            bool low = MyAPIGateway.Physics.CastRay(me + up * 0.4, me + up * 2.0, out hit) && hit != null && !(hit.HitEntity is IMyCharacter);
+            if (!low)
+            {
+                // Something just ahead at head height but clear at waist height: a low gap to duck through.
+                var fwd = ch.WorldMatrix.Forward;
+                bool headBlocked = MyAPIGateway.Physics.CastRay(me + up * 1.6, me + up * 1.6 + fwd * 1.2, out hit) && hit != null && !(hit.HitEntity is IMyCharacter);
+                bool waistClear = !(MyAPIGateway.Physics.CastRay(me + up * 0.6, me + up * 0.6 + fwd * 1.2, out hit) && hit != null);
+                low = headBlocked && waistClear && Internals.IsNavigating(ch);
+            }
+            DateTime stuck;
+            bool wasStuck = m_stuckUntil.TryGetValue(rec.Id, out stuck) && now < stuck;
+            Internals.SetCrouch(ch, low || wasStuck);
+        }
+
         /// <summary>Notices a soldier that hasn't moved a metre in 4 s while it should be walking; it then follows the owner's path for a while.</summary>
         void TrackProgress(NpcRecord rec, Vector3D me, double off, DateTime now)
         {
@@ -488,7 +584,7 @@ namespace GwInfantry.Game
             var a = Vector3D.Normalize(Vector3D.CalculatePerpendicularVector(up));
             var b = Vector3D.Normalize(Vector3D.Cross(a, up));
             var s = SlotOf(rec);
-            return World.ToV(FormationRules.SpreadSlot(World.ToPos(center), World.ToPos(a), World.ToPos(b), s.Key, s.Value, C.FormationSpacing));
+            return World.ToV(FormationRules.SpreadSlot(World.ToPos(center), World.ToPos(a), World.ToPos(b), s.Key, s.Value, rec.FanOut ? C.FanOutSpacing : C.FormationSpacing));
         }
 
         void Drive(NpcRecord rec, MyCharacter ch, MyCharacter owner, DateTime now)
@@ -564,7 +660,7 @@ namespace GwInfantry.Game
                     {
                         // Hostile mode presses towards targets out of rifle range, but never more than HostileRange from its spot.
                         Vector3D tp;
-                        if (rec.Hostile && Internals.TargetPosition(ch, out tp) && Vector3D.Distance(me, tp) > 45 && Vector3D.Distance(spot, tp) < C.HostileRange)
+                        if (rec.Hostile && Internals.TargetPosition(ch, out tp) && Vector3D.Distance(me, tp) > ApproachRange(ch) && Vector3D.Distance(spot, tp) < SearchRange(ch))
                             MoveTo(rec, ch, tp, 30f, aimAtTarget: true);
                         return;
                     }
@@ -584,7 +680,7 @@ namespace GwInfantry.Game
                         return;
                     }
                     if (!fighting) Internals.SetTarget(ch, t);
-                    if (Vector3D.Distance(me, t.PositionComp.GetPosition()) > 45) MoveTo(rec, ch, t.PositionComp.GetPosition(), 30f, aimAtTarget: true);
+                    if (Vector3D.Distance(me, t.PositionComp.GetPosition()) > ApproachRange(ch)) MoveTo(rec, ch, t.PositionComp.GetPosition(), 30f, aimAtTarget: true);
                     return;
                 }
 
@@ -631,7 +727,8 @@ namespace GwInfantry.Game
             DateTime next;
             if (m_nextScan.TryGetValue(rec.Id, out next) && now < next) return false;
             m_nextScan[rec.Id] = now.AddSeconds(2);
-            var near = World.InSphere(me, C.HostileRange);
+            double range = SearchRange(ch);
+            var near = World.InSphere(me, range);
 
             MyCharacter bestChar = null;
             double bestD = double.MaxValue;
@@ -655,7 +752,7 @@ namespace GwInfantry.Game
                 {
                     if (!b.IsFunctional) continue;
                     double d = Vector3D.Distance(me, b.PositionComp.GetPosition());
-                    if (d > C.HostileRange) continue;
+                    if (d > range) continue;
                     double score = d - (b is Sandbox.Game.Weapons.MyUserControllableGun ? 1000 : 0);
                     if (score < bestScore) { bestScore = score; bestBlock = b; }
                 }
@@ -764,7 +861,7 @@ namespace GwInfantry.Game
         void OnOwnerLeft(ulong steamId)
         {
             foreach (var rec in Reg.ForOwner(steamId))
-                if (rec.State == NpcState.Active) StoreForOffline(rec);
+                if (rec.State == NpcState.Active && LeaderCharacter(rec) == null) StoreForOffline(rec);
             m_p.Save();
         }
 

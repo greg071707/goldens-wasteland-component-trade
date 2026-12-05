@@ -55,6 +55,19 @@ namespace GwInfantry.Tests
         }
 
         [Fact]
+        public void FanOut_WideLineCentredBehindOwner()
+        {
+            var owner = new Pos(0, 0, 0); var back = new Pos(0, -1, 0); var right = new Pos(1, 0, 0);
+            var a = FormationRules.FanSlot(owner, back, right, 0, 8, 4);
+            var b = FormationRules.FanSlot(owner, back, right, 1, 8, 4);
+            var c = FormationRules.FanSlot(owner, back, right, 2, 8, 4);
+            var d = FormationRules.FanSlot(owner, back, right, 3, 8, 4);
+            Assert.Equal(0, a.X, 3); Assert.Equal(-4, a.Y, 3);
+            Assert.Equal(8, b.X, 3); Assert.Equal(-8, c.X, 3); Assert.Equal(16, d.X, 3);
+            Assert.Equal(-4, d.Y, 3);
+        }
+
+        [Fact]
         public void Trail_PointFoundAlongOwnerPath()
         {
             // Owner walked east 10 m, then north 10 m (up some stairs); trail is oldest first.

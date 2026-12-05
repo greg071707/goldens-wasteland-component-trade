@@ -42,6 +42,19 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
 
+## Changes in 1.6.0
+
+- Soldiers that lose their AI (the game shows an unplugged icon over them and they stand switched off, seen after
+  disconnects) get a fresh body on the spot after 5 s, with their gear and orders.
+- Teams: !npc lend <player> <count|name|all> lends soldiers to an online faction mate; they follow and obey that
+  player (also while the owner is offline). !npc reclaim [count|name|all] takes them back. The owner keeps paying upkeep.
+- !npc fanout: a wide line abreast (FanOutSpacing, 8 m) that follows the owner; while holding, they spread that wide too.
+- Rifle range: soldiers fire out to their held rifle's maximum range (its ammo's MaxTrajectory, so modded rifles
+  count) and spot targets that far out; hostile mode searches that far and only closes in beyond 80% of it.
+  Station NPCs keep the game's 150 m.
+- Crouching: soldiers duck under low ceilings, pipes and vehicles, and when they get stuck, and stand up again
+  once there's room.
+
 ## Changes in 1.5.0
 
 - !npc follow: soldiers follow in single file along the owner's own path (up the same stairs, through the same

@@ -289,6 +289,17 @@ namespace GwInfantry.Core
         /// oldest first, ending near <paramref name="owner"/>). Walking the owner's own path gets soldiers up stairs and
         /// through doors. Past the end of the trail: its oldest point; no trail: the owner.
         /// </summary>
+        /// <summary>
+        /// Fan out: a wide line abreast <paramref name="gap"/> metres behind the owner, soldiers <paramref name="spacing"/>
+        /// apart, the first in the middle, then alternating right and left outwards.
+        /// </summary>
+        public static Pos FanSlot(Pos owner, Pos back, Pos right, int index, double spacing, double gap)
+        {
+            int k = (index + 1) / 2;
+            double side = index == 0 ? 0 : (index % 2 == 1 ? 1 : -1) * k * spacing;
+            return owner + back * gap + right * side;
+        }
+
         public static Pos TrailPoint(IList<Pos> trail, Pos owner, double distance)
         {
             var prev = owner;

@@ -74,6 +74,8 @@ namespace GwInfantry.Core
         public double FormationSpacing = 3;
         /// <summary>Hostile mode: how far from itself a soldier looks for enemy players, NPCs and grids to attack.</summary>
         public double HostileRange = 150;
+        /// <summary>Gap between soldiers in !npc fanout (metres).</summary>
+        public double FanOutSpacing = 8;
         /// <summary>Soldiers' health (a player has 100).</summary>
         public float Health = 300;
         /// <summary>
@@ -147,6 +149,10 @@ namespace GwInfantry.Core
         public bool Formation;
         /// <summary>Wears the owner's current armor skins (set by !npc copysuit).</summary>
         public bool CopySkins;
+        /// <summary>Follow in a wide line abreast (!npc fanout).</summary>
+        public bool FanOut;
+        /// <summary>Faction mate this soldier is lent to (follows and takes orders from them); 0 = with its owner.</summary>
+        public long LeaderIdentityId;
         /// <summary>Saved suit from !npc copysuit (character model and HSV colour); null = the bot's own.</summary>
         public string SuitModel;
         public double SuitH, SuitS, SuitV;

@@ -352,6 +352,34 @@ namespace GwInfantry.Game
             }, false);
         }
 
+        static PropertyInfo s_wantsCrouch;
+
+        /// <summary>Crouches or stands the soldier up (the game only stands it up where there's headroom).</summary>
+        public static void SetCrouch(MyCharacter c, bool crouch)
+        {
+            Guard("bot crouch", () =>
+            {
+                if (s_wantsCrouch == null) s_wantsCrouch = typeof(MyCharacter).GetProperty("WantsCrouch", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                bool wants = s_wantsCrouch != null ? (bool)s_wantsCrouch.GetValue(c) : c.IsCrouching;
+                if (wants != crouch) c.Crouch();
+            });
+        }
+
+        /// <summary>True when the soldier's body is driven by its bot (directly, or through the seat it sits in).</summary>
+        public static bool BodyHasBot(MyCharacter c, MyPlayer.PlayerId? id)
+        {
+            if (c == null) return false;
+            return Guard("check bot body", () =>
+            {
+                if (!id.HasValue) return false;
+                var player = MySession.Static.Players.GetPlayerById(id.Value);
+                if (player == null || player.Controller == null) return false;
+                var ce = player.Controller.ControlledEntity;
+                if (ReferenceEquals(ce, c)) return true;
+                return c.Parent != null && ReferenceEquals(ce, c.Parent);
+            }, true); // if the check itself breaks, never replace bodies
+        }
+
         /// <summary>Switches the soldier's jetpack off (the bot's pathing likes to fly over obstacles it could walk round).</summary>
         public static void JetpackOff(MyCharacter c)
         {

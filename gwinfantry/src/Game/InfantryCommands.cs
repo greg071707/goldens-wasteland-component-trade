@@ -32,7 +32,8 @@ namespace GwInfantry.Game
 
         List<NpcRecord> Pick(IMyPlayer p, string name, bool activeOnly = true)
         {
-            var mine = P.Registry.ForOwner(p.SteamUserId).Where(r => !activeOnly || r.State == NpcState.Active).ToList();
+            // Your own soldiers, plus those a faction mate lent you (!npc lend).
+            var mine = P.Registry.All.Where(r => (r.OwnerSteamId == p.SteamUserId || r.LeaderIdentityId == p.IdentityId) && (!activeOnly || r.State == NpcState.Active)).ToList();
             if (name == null) return mine;
             return mine.Where(r => string.Equals(r.Name, name, StringComparison.OrdinalIgnoreCase)).ToList();
         }
@@ -46,7 +47,8 @@ namespace GwInfantry.Game
                 "!npc hire [name] - hire one (needs a faction); !npc hire <count> - hire several\n" +
                 "!npc list - your soldiers\n" +
                 "!npc follow [name] - follow in single file on your path; !npc ffollow - follow in formation\n" +
-                "!npc hold|recall [name]\n" +
+                "!npc fanout - spread wide and follow; !npc hold|recall [name]\n" +
+                "!npc lend <player> <count|name|all> - a faction mate leads them; !npc reclaim [count|all]\n" +
                 "!npc goto <paste GPS> [name]\n" +
                 "!npc attack [name] - attack the player you're aiming at\n" +
                 "!npc board / !npc exit - get in/out of your vehicle's seats\n" +
@@ -127,6 +129,57 @@ namespace GwInfantry.Game
             }
             P.Registry.Add(rec);
             return null;
+        }
+
+        [Command("lend", "Lend soldiers to a faction mate: !npc lend <player> <count|name|all>. They follow and obey that player.")]
+        [Permission(MyPromoteLevel.None)]
+        public void Lend()
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            if (Context.Args.Count < 2) { Context.Respond("!npc lend <player> <count|soldier name|all>. !npc reclaim [count|name|all] takes them back."); return; }
+            var f = World.FactionOf(p.IdentityId);
+            if (f == null) { Context.Respond("Join a faction first."); return; }
+            var who = Arg(0);
+            var mate = World.OnlinePlayers().Values.FirstOrDefault(x => x.IdentityId != p.IdentityId && f.IsMember(x.IdentityId)
+                && (string.Equals(x.DisplayName, who, StringComparison.OrdinalIgnoreCase) || x.DisplayName.StartsWith(who, StringComparison.OrdinalIgnoreCase)));
+            if (mate == null) { Context.Respond("No online faction mate called " + who + "."); return; }
+            var what = Rest(1).Trim();
+            var free = P.Registry.ForOwner(p.SteamUserId).Where(r => r.State == NpcState.Active && r.LeaderIdentityId == 0).ToList();
+            List<NpcRecord> go;
+            int count;
+            if (string.Equals(what, "all", StringComparison.OrdinalIgnoreCase)) go = free;
+            else if (int.TryParse(what, out count)) go = free.Take(Math.Max(0, count)).ToList();
+            else go = free.Where(r => string.Equals(r.Name, what, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (go.Count == 0) { Context.Respond("No soldiers of yours on duty to lend (lent ones must be reclaimed first)."); return; }
+            foreach (var r in go) { r.LeaderIdentityId = mate.IdentityId; r.Order = new Order { Kind = OrderKind.Follow }; }
+            P.Save();
+            World.Tell(mate.IdentityId, "Soldiers", p.DisplayName + " lent you " + go.Count + " soldier(s): " + string.Join(", ", go.Select(r => r.Name)) + ". Command them with !npc as usual.");
+            Context.Respond(go.Count + " soldier(s) now follow " + mate.DisplayName + ". !npc reclaim takes them back. You still pay their upkeep.");
+        }
+
+        [Command("reclaim", "Take back soldiers you lent: !npc reclaim [count|name|all].")]
+        [Permission(MyPromoteLevel.None)]
+        public void Reclaim()
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            var lent = P.Registry.ForOwner(p.SteamUserId).Where(r => r.LeaderIdentityId != 0).ToList();
+            var what = Rest(0);
+            List<NpcRecord> go;
+            int count;
+            if (what == null || string.Equals(what.Trim(), "all", StringComparison.OrdinalIgnoreCase)) go = lent;
+            else if (int.TryParse(what.Trim(), out count)) go = lent.Take(Math.Max(0, count)).ToList();
+            else go = lent.Where(r => string.Equals(r.Name, what.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
+            if (go.Count == 0) { Context.Respond("None of your soldiers are lent out."); return; }
+            foreach (var r in go)
+            {
+                World.Tell(r.LeaderIdentityId, r.Name, "Going back to " + p.DisplayName + ".");
+                r.LeaderIdentityId = 0;
+                r.Order = new Order { Kind = OrderKind.Follow };
+            }
+            P.Save();
+            Context.Respond(go.Count + " soldier(s) coming back to you.");
         }
 
         [Command("fire", "Let soldiers go for good (no refund): !npc fire <name>, !npc fire <count> or !npc fire all.")]
@@ -242,7 +295,7 @@ namespace GwInfantry.Game
             Context.Respond(sb.ToString().TrimEnd());
         }
 
-        void OrderCmd(string verb, bool? formation = null)
+        void OrderCmd(string verb, bool? formation = null, bool fanOut = false)
         {
             IMyPlayer p;
             if (!Player(out p)) return;
@@ -282,11 +335,11 @@ namespace GwInfantry.Game
             foreach (var n in npcs)
             {
                 n.Order = new Order { Kind = r.Order.Kind, Point = r.Order.Point, TargetEntityId = r.Order.TargetEntityId };
-                if (formation.HasValue) n.Formation = formation.Value;
+                if (formation.HasValue) { n.Formation = formation.Value; n.FanOut = fanOut; }
                 var ch = World.Character(n.CharacterEntityId);
                 if (ch != null && ch.Parent is MyCockpit && r.Order.Kind != OrderKind.Board) Internals.Unseat(ch);
             }
-            var what = r.Order.Kind == OrderKind.Follow && formation.HasValue ? (formation.Value ? "follow in formation" : "follow in single file") : r.Order.Kind.ToString().ToLowerInvariant();
+            var what = r.Order.Kind == OrderKind.Follow && formation.HasValue ? (fanOut ? "fan out and follow" : formation.Value ? "follow in formation" : "follow in single file") : r.Order.Kind.ToString().ToLowerInvariant();
             Context.Respond(npcs.Count + " soldier(s): " + what + (r.Order.Kind == OrderKind.Goto ? " " + r.Order.Point : "") + ".");
         }
 
@@ -310,6 +363,7 @@ namespace GwInfantry.Game
 
         [Command("follow", "Soldiers follow you in single file, along your own path (best for stairs and corridors).")] [Permission(MyPromoteLevel.None)] public void Follow() { OrderCmd("follow", formation: false); }
         [Command("ffollow", "Soldiers follow you in formation (two columns); single file where the formation doesn't fit.")] [Permission(MyPromoteLevel.None)] public void FormationFollow() { OrderCmd("follow", formation: true); }
+        [Command("fanout", "Soldiers spread into a wide line and follow you like that (or spread wide where they hold).")] [Permission(MyPromoteLevel.None)] public void FanOut() { OrderCmd("follow", formation: true, fanOut: true); }
         [Command("hold", "Soldiers hold your current spot.")] [Permission(MyPromoteLevel.None)] public void Hold() { OrderCmd("hold"); }
         [Command("recall", "Soldiers drop everything and come to you.")] [Permission(MyPromoteLevel.None)] public void Recall() { OrderCmd("recall"); }
         [Command("goto", "Soldiers go to a GPS point.")] [Permission(MyPromoteLevel.None)] public void Goto() { OrderCmd("goto"); }
