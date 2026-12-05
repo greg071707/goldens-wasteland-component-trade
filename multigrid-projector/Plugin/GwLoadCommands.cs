@@ -7,6 +7,7 @@ using MultigridProjector.Logic;
 using MultigridProjector.Utilities;
 using Sandbox;
 using Sandbox.Common.ObjectBuilders;
+using Sandbox.Engine.Physics;
 using Sandbox.Game.Entities;
 using Sandbox.Game.Entities.Blocks;
 using Sandbox.Game.Entities.Cube;
