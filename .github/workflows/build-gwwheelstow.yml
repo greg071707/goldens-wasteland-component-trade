@@ -70,6 +70,19 @@ jobs:
           $g = $sg.GetType('Sandbox.Game.Entities.MyCubeGrid')
           $g.GetMethods() | Where-Object { $_.Name -match 'ConvertToStatic|ConvertToDynamic|ConvertedTo' } | ForEach-Object { "$_  attrs: " + (($_.GetCustomAttributesData() | ForEach-Object { $_.AttributeType.Name }) -join ',') }
 
+      - name: Inspect how a suspension loses and regains its wheel (log only)
+        continue-on-error: true
+        run: |
+          dotnet tool install -g ilspycmd --version 8.2.0.7535 | Out-Null
+          $bin = "$PWD/deps/DedicatedServer64"
+          ilspycmd -t Sandbox.Game.Entities.Blocks.MyMechanicalConnectionBlockBase -r $bin "$bin/Sandbox.Game.dll" -o ilspy 2>&1 | Select-Object -Last 3
+          $f = Get-ChildItem ilspy -Recurse -Filter *.cs | Select-Object -First 1
+          if ($f) {
+            $src = Get-Content $f.FullName
+            $hit = $src | Select-String -Pattern 'TopBlockId = null|TopBlockId == null|TopBlockId = 0|RecreateTop\(|CreateTopPartAndAttach|void Detach|OnTopBlockClosed|TopBlock_OnClosing|m_connectionState.Value = ' -Context 2,4
+            $hit | ForEach-Object { "----- line " + $_.LineNumber; $_.Context.PreContext; ">> " + $_.Line; $_.Context.PostContext }
+          }
+
       - name: Build
         run: dotnet build gwwheelstow/GwWheelStow.csproj -c Release -o out "-p:TorchDir=$PWD/deps/torch" "-p:SEBin=$PWD/deps/DedicatedServer64"
 
