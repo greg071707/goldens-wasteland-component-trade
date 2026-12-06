@@ -104,6 +104,10 @@ namespace GwInfantry.Core
         public string BotDefinition = "MyObjectBuilder_HumanoidBot/CombatAstronaut";
         public string StarterWelder = "PhysicalGunObject/WelderItem";
         public string StarterDrill = "PhysicalGunObject/HandDrillItem";
+        /// <summary>Rifle every soldier spawns with when it has none (empty = spawn unarmed). Kept out of death backpacks.</summary>
+        public string StarterRifle = "PhysicalGunObject/AutomaticRifleItem";
+        /// <summary>Magazines for the starter rifle.</summary>
+        public int StarterMagazines = 5;
         /// <summary>Extra rifle item ids (mods). Vanilla rifles are always allowed.</summary>
         public List<string> RifleItemIds = new List<string>();
 

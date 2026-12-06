@@ -65,9 +65,15 @@ namespace GwInfantry.Game
             {
                 ch.SwitchToWeapon((MyDefinitionId?)null);
                 inv.Clear(true);
-                World.Add(inv, C.StarterWelder, 1);
-                World.Add(inv, C.StarterDrill, 1);
+                // No welder or drill: the game's combat AI fires whatever is in its hands, so soldiers only get those
+                // for !npc weld / !npc dig (ManageTools). A rifle instead, unless the soldier brings its own.
                 if (extraItems != null) foreach (var s in extraItems) World.Add(inv, s.ItemId, s.Amount);
+                if (m_p.Gear.HeldRifle(ch) == null && !string.IsNullOrEmpty(C.StarterRifle) && World.Add(inv, C.StarterRifle, 1))
+                {
+                    var mag = m_p.Gear.AmmoFor(C.StarterRifle);
+                    if (mag != null && C.StarterMagazines > 0) World.Add(inv, mag, C.StarterMagazines);
+                }
+                // HoldGun takes the rifle out on the next tick (not in the spawn tick).
             }
             rec.CharacterEntityId = id;
             rec.State = NpcState.Active;
@@ -235,6 +241,7 @@ namespace GwInfantry.Game
             Internals.UseInfantryTree(ch);
             RememberSerial(ch);
             SyncFaction(rec, ch);
+            ManageTools(rec, ch);
             AutoArm(rec, ch, now);
             Drive(rec, ch, ownerCh, now);
         }
@@ -764,6 +771,29 @@ namespace GwInfantry.Game
                 World.Tell(rec.OwnerIdentityId, rec.Name, "I'm in a fight with no rifle or ammo. Put rifles and magazines in a container near me, or type !npc arm.");
         }
 
+        /// <summary>
+        /// Welder only during !npc weld, drill only during !npc dig; otherwise neither is in the soldier's inventory, so
+        /// the game's combat AI can't take one out and "shoot" an enemy with it. A tool in its hands is put away first
+        /// and taken out of the inventory on a later tick.
+        /// </summary>
+        void ManageTools(NpcRecord rec, MyCharacter ch)
+        {
+            var inv = ch.GetInventory();
+            if (inv == null) return;
+            NeedTool(ch, inv, C.StarterWelder, rec.Order.Kind == OrderKind.Weld);
+            NeedTool(ch, inv, C.StarterDrill, rec.Order.Kind == OrderKind.Dig);
+        }
+
+        static void NeedTool(MyCharacter ch, Sandbox.Game.MyInventory inv, string itemId, bool want)
+        {
+            if (string.IsNullOrEmpty(itemId)) return;
+            int n = World.Count(inv, itemId);
+            if (want) { if (n == 0) World.Add(inv, itemId, 1); return; }
+            if (n == 0) return;
+            if (Internals.HoldingTool(ch)) { ch.SwitchToWeapon((MyDefinitionId?)null); return; }
+            inv.RemoveItemsOfType(n, World.DefId(itemId));
+        }
+
         void HoldGun(NpcRecord rec, MyCharacter ch, DateTime now)
         {
             if (rec.Order.Kind == OrderKind.Weld || rec.Order.Kind == OrderKind.Dig) return;
@@ -836,8 +866,8 @@ namespace GwInfantry.Game
                 // Drop the free starter tools so dying can't be used to farm them. The rest goes into the death backpack.
                 var inv = ch.GetInventory();
                 if (inv != null)
-                    foreach (var tool in StarterTools(C))
-                        inv.RemoveItemsOfType(1, World.DefId(tool));
+                    foreach (var tool in StarterTools(C).Concat(string.IsNullOrEmpty(C.StarterRifle) ? new string[0] : new[] { C.StarterRifle }))
+                        if (World.Count(inv, tool) > 0) inv.RemoveItemsOfType(1, World.DefId(tool));
                 MarkDead(rec, ch);
                 // The plugin respawns soldiers itself, so the dead bot must go: otherwise the game may respawn it too
                 // (a second, uncontrolled soldier), and it keeps counting toward the bot limit. The body stays for now.
