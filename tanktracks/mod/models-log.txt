@@ -1,4 +1,18 @@
 Template materials: PaintedMetal_Colorable, PaintedMetalScratched_Colorable, PaintedMetal_VeryDark, PaintedMetalScratched_VeryDark, SmallTiresMotion, Decals, PanelingColorable
+DUMP Cubes\small\MotorSuspension.mwm bbox {X:-0.324813 Y:-0.4999979 Z:-0.4872516} .. {X:0.3248132 Y:0.5823117 Z:0.4761268} verts -1 havok 4756 geoAsset True
+  dummy electric_motor_01 at {X:1.560934E-14 Y:0.5269508 Z:8.274735E-09} fwd {X:-3.49691E-08 Y:-3.90212E-07 Z:-0.2} up {X:-6.822683E-14 Y:0.2 Z:-3.90212E-07} scale {X:0.2 Y:0.2 Z:0.2}
+DUMP Cubes\large\MotorSuspension.mwm bbox {X:-1.882998 Y:-2.499999 Z:-2.439644} .. {X:1.882999 Y:2.905554 Z:2.380635} verts -1 havok 4746 geoAsset True
+  dummy electric_motor at {X:2.303376E-07 Y:2.634754 Z:2.717111E-07} fwd {X:-1.748455E-07 Y:-1.95106E-06 Z:-0.9999998} up {X:-3.411341E-13 Y:0.9999998 Z:-1.95106E-06} scale {X:0.9999998 Y:0.9999998 Z:0.9999998}
+DUMP Cubes\large\MotorSuspension1x1.mwm bbox {X:-1.882998 Y:-2.5 Z:-2.439644} .. {X:1.882999 Y:2.905554 Z:2.380634} verts -1 havok 4750 geoAsset True
+  dummy electric_motor at {X:2.303375E-07 Y:2.634754 Z:2.717111E-07} fwd {X:-1.748455E-07 Y:-1.95106E-06 Z:-0.9999998} up {X:-3.411341E-13 Y:0.9999998 Z:-1.95106E-06} scale {X:0.9999998 Y:0.9999998 Z:0.9999998}
+DUMP Cubes\small\WheelSuspension1x1.mwm bbox {X:-0.2535388 Y:-0.5015208 Z:-0.2535498} .. {X:0.2534866 Y:0.2352477 Z:0.2534863} verts -1 havok 74890 geoAsset True
+  dummy wheel at {X:2.703461E-09 Y:-0.3078383 Z:-8.580988E-09} fwd {X:0 Y:-1.939028E-09 Z:-0.0443598} up {X:0 Y:0.0443598 Z:-1.939028E-09} scale {X:0.0443598 Y:0.0443598 Z:0.0443598}
+DUMP Cubes\small\WheelSuspension3x3.mwm bbox {X:-0.7571759 Y:-0.4281693 Z:-0.7571826} .. {X:0.7571759 Y:0.4931718 Z:0.7571777} verts -1 havok 74697 geoAsset True
+  dummy wheel at {X:5.414952E-10 Y:-0.3479125 Z:1.560154E-08} fwd {X:0 Y:-4.705376E-09 Z:-0.1076464} up {X:0 Y:0.1076464 Z:-4.705376E-09} scale {X:0.1076464 Y:0.1076464 Z:0.1076464}
+DUMP Cubes\large\WheelSuspension1x1.mwm bbox {X:-1.279035 Y:-2.230586 Z:-1.269189} .. {X:1.277231 Y:1.178981 Z:1.287026} verts -1 havok 17546 geoAsset True
+  dummy wheel at {X:2.703461E-09 Y:-1.900924 Z:8.632207E-08} fwd {X:0 Y:-2.881408E-08 Z:-0.6591892} up {X:0 Y:0.6591892 Z:-2.881408E-08} scale {X:0.6591892 Y:0.6591892 Z:0.6591892}
+DUMP Cubes\large\WheelSuspension3x3.mwm bbox {X:-3.822628 Y:-2.140846 Z:-3.826484} .. {X:3.835286 Y:2.464153 Z:3.816997} verts -1 havok 17546 geoAsset True
+  dummy wheel at {X:2.703461E-09 Y:-1.711077 Z:5.218353E-08} fwd {X:0 Y:-2.881407E-08 Z:-0.6591891} up {X:0 Y:0.6591892 Z:-2.881408E-08} scale {X:0.6591891 Y:0.6591892 Z:0.6591891}
 Exporter: Void ExportModelData(System.String, System.Collections.Generic.Dictionary`2[System.String,System.Object], Boolean) params filename,tagData,exportGeometry
 OK GWTrackRoadwheel_Large1x1            4656 verts   1552 tris 2 parts  havok  17546 B  size {X:2.522572 Y:3.290251 Z:2.522572}  256 KB
 OK GWTrackSprocket_Large1x1             4824 verts   1608 tris 2 parts  havok  17546 B  size {X:2.4837 Y:3.290251 Z:2.501942}  256 KB
