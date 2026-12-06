@@ -11,6 +11,8 @@ using Sandbox.Game.Entities.Cube;
 using Sandbox.Game.World;
 using VRage.Game;
 using VRage.Game.Entity;
+using VRage.Game.ModAPI;
+using Sandbox.Game.Weapons;
 using VRage.ObjectBuilders;
 using VRage.ObjectBuilders.Private;
 using VRageMath;
@@ -396,6 +398,28 @@ namespace GwInfantry.Game
         }
 
         /// <summary>Turns a standing soldier to look at a point (used to face the way the formation faces).</summary>
+        /// <summary>Pulls the trigger (held until StopShooting). Used for enemy grids, which the game's combat AI won't shoot.</summary>
+        public static void StartShooting(MyCharacter c)
+        {
+            Guard("start shooting", () => { if (!c.IsShooting(MyShootActionEnum.PrimaryAction)) c.BeginShoot(MyShootActionEnum.PrimaryAction); });
+        }
+
+        public static void StopShooting(MyCharacter c)
+        {
+            Guard("stop shooting", () => { if (c.IsShooting(MyShootActionEnum.PrimaryAction)) c.EndShoot(MyShootActionEnum.PrimaryAction); });
+        }
+
+        /// <summary>The physical item id ("PhysicalGunObject/...") of the gun in the soldier's hands, or null.</summary>
+        public static string HeldItemId(MyCharacter c)
+        {
+            return Guard("read held gun", () =>
+            {
+                var h = c.CurrentWeapon as IMyHandheldGunObject<MyDeviceBase>;
+                var def = h != null ? h.PhysicalItemDefinition : null;
+                return def == null ? null : World.ItemId(def.Id);
+            }, (string)null);
+        }
+
         public static void FaceToward(MyCharacter c, Vector3D point)
         {
             Guard("bot face toward", () =>

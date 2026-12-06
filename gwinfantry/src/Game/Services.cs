@@ -50,10 +50,17 @@ namespace GwInfantry.Game
             return itemId.StartsWith("PhysicalGunObject/") && AmmoFor(itemId) != null;
         }
 
+        /// <summary>The gun the soldier should use: any gun other than the free starter rifle (modded ones) first.</summary>
         public string HeldRifle(MyCharacter ch)
         {
-            foreach (var s in World.Items(ch.GetInventory())) if (IsGun(s.ItemId)) return s.ItemId;
-            return null;
+            string starter = null;
+            foreach (var s in World.Items(ch.GetInventory()))
+            {
+                if (!IsGun(s.ItemId)) continue;
+                if (s.ItemId == C.StarterRifle) starter = s.ItemId;
+                else return s.ItemId;
+            }
+            return starter;
         }
 
         /// <summary>Takes 1 rifle and up to RifleMagazines of its magazines from owner/faction cargo near the soldier.</summary>
@@ -69,6 +76,8 @@ namespace GwInfantry.Game
             foreach (var c in cargos) all.AddRange(World.Items(c));
             var guns = all.Select(s => s.ItemId).Distinct().Where(IsGun).ToList();
             var held = HeldRifle(ch);
+            // Only the free starter rifle: still take a better (e.g. modded) gun from the cargo if there is one.
+            if (held == C.StarterRifle && guns.Any(g => g != C.StarterRifle)) { guns = guns.Where(g => g != C.StarterRifle).ToList(); held = null; }
             int heldMags = held == null ? 0 : World.Count(inv, AmmoFor(held));
             var pick = GearRules.PickLoadout(all, guns, AmmoFor, C, held, heldMags);
             if (pick == null)

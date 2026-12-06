@@ -9,6 +9,7 @@ using Sandbox.Game.World;
 using Sandbox.ModAPI;
 using SpaceEngineers.Game.Entities.Blocks;
 using VRage.Game;
+using Sandbox.Game.Entities.Cube;
 using VRage.Game.ModAPI;
 using VRageMath;
 
@@ -598,6 +599,7 @@ namespace GwInfantry.Game
 
             if (!fighting) HoldGun(rec, ch, now);
             else if (Internals.HoldingTool(ch)) FightWithGun(rec, ch);
+            bool shootingBlock = ShootBlock(rec, ch, me);
 
             switch (rec.Order.Kind)
             {
@@ -653,6 +655,21 @@ namespace GwInfantry.Game
 
                 case OrderKind.Attack:
                 {
+                    if (!(MyEntities.GetEntityById(rec.Order.TargetEntityId) is MyCharacter))
+                    {
+                        // A block on an enemy grid (!npc attack aimed at a grid).
+                        var blk = AttackBlock(rec);
+                        if (blk == null || Vector3D.Distance(me, BlockPos(blk)) > C.AttackRange)
+                        {
+                            StopBlock(rec, ch);
+                            World.Tell(rec.OwnerIdentityId, rec.Name, "Block destroyed or out of range. Following you.");
+                            rec.Order = new Order { Kind = OrderKind.Follow };
+                            return;
+                        }
+                        m_blockTargets[rec.Id] = blk;
+                        if (!shootingBlock && Vector3D.Distance(me, BlockPos(blk)) > ApproachRange(ch) * 0.9) MoveTo(rec, ch, BlockPos(blk), 30f);
+                        return;
+                    }
                     var t = World.Character(rec.Order.TargetEntityId);
                     if (t == null || t.IsDead || Vector3D.Distance(me, t.PositionComp.GetPosition()) > C.AttackRange)
                     {
@@ -734,7 +751,7 @@ namespace GwInfantry.Game
                 double d = Vector3D.Distance(me, c.PositionComp.GetPosition());
                 if (d < bestD) { bestD = d; bestChar = c; }
             }
-            if (bestChar != null) return Internals.SetTarget(ch, bestChar);
+            if (bestChar != null) { m_blockTargets.Remove(rec.Id); return Internals.SetTarget(ch, bestChar); }
 
             MyCubeBlock bestBlock = null;
             double bestScore = double.MaxValue;
@@ -751,7 +768,77 @@ namespace GwInfantry.Game
                     if (score < bestScore) { bestScore = score; bestBlock = b; }
                 }
             }
-            return bestBlock != null && Internals.SetTargetBlock(ch, bestBlock.SlimBlock);
+            if (bestBlock == null) return false;
+            m_blockTargets[rec.Id] = bestBlock.SlimBlock;
+            Internals.SetTargetBlock(ch, bestBlock.SlimBlock);
+            return true;
+        }
+
+        // ------------------------------------------------------------------ shooting grids
+
+        // The game's combat AI only shoots characters (its grid branches are pruned: they made soldiers hide and wander),
+        // so the plugin aims and pulls the trigger itself at enemy blocks picked by hostile mode or !npc attack.
+        readonly Dictionary<Guid, MySlimBlock> m_blockTargets = new Dictionary<Guid, MySlimBlock>();
+
+        static bool BlockGone(MySlimBlock b)
+        {
+            return b == null || b.IsDestroyed || b.CubeGrid == null || b.CubeGrid.Closed || b.CubeGrid.MarkedForClose
+                || (b.FatBlock != null && (b.FatBlock.Closed || !b.FatBlock.IsFunctional));
+        }
+
+        static Vector3D BlockPos(MySlimBlock b) { return b.CubeGrid.GridIntegerToWorld(b.Position); }
+
+        void StopBlock(NpcRecord rec, MyCharacter ch)
+        {
+            if (m_blockTargets.Remove(rec.Id) && ch != null) Internals.StopShooting(ch);
+        }
+
+        /// <summary>True while the soldier is shooting its block target (in range, in sight, gun in hand).</summary>
+        bool ShootBlock(NpcRecord rec, MyCharacter ch, Vector3D me)
+        {
+            MySlimBlock b;
+            if (!m_blockTargets.TryGetValue(rec.Id, out b)) return false;
+            if (BlockGone(b) || (!rec.Hostile && rec.Order.Kind != OrderKind.Attack)) { StopBlock(rec, ch); return false; }
+            var pos = BlockPos(b);
+            var range = Combat.Installed ? (Combat.HeldRifleRange(ch) ?? 100f) : 100f;
+            if (!Internals.HoldingGun(ch))
+            {
+                var gun = m_p.Gear.HeldRifle(ch);
+                if (gun != null) Internals.EquipGun(ch, gun);
+                return false;
+            }
+            if (Vector3D.Distance(me, pos) > range || !CanSee(ch, me, b.CubeGrid, pos))
+            {
+                Internals.StopShooting(ch);
+                return false;
+            }
+            Internals.FaceToward(ch, pos);
+            Internals.StartShooting(ch);
+            return true;
+        }
+
+        static bool CanSee(MyCharacter ch, Vector3D me, MyCubeGrid grid, Vector3D pos)
+        {
+            var eye = me + ch.WorldMatrix.Up * 1.6;
+            var hits = new List<IHitInfo>();
+            MyAPIGateway.Physics.CastRay(eye, pos, hits);
+            foreach (var h in hits)
+            {
+                var e = h.HitEntity;
+                if (e == null || e == ch) continue;
+                var top = e.GetTopMostParent();
+                return top == grid || e == grid;
+            }
+            return true;
+        }
+
+        /// <summary>!npc attack on a grid: that block becomes the soldier's target.</summary>
+        static MySlimBlock AttackBlock(NpcRecord rec)
+        {
+            var grid = MyEntities.GetEntityById(rec.Order.TargetEntityId) as MyCubeGrid;
+            if (grid == null || grid.Closed) return null;
+            var b = grid.GetCubeBlock(grid.WorldToGridInteger(World.ToV(rec.Order.Point)));
+            return BlockGone(b) ? null : b;
         }
 
         /// <summary>Soldiers carry their rifle out while walking (not while welding or digging).</summary>
@@ -782,6 +869,14 @@ namespace GwInfantry.Game
             if (inv == null) return;
             NeedTool(ch, inv, C.StarterWelder, rec.Order.Kind == OrderKind.Weld);
             NeedTool(ch, inv, C.StarterDrill, rec.Order.Kind == OrderKind.Dig);
+            // Has a better gun now (e.g. a modded rifle): hand back the free starter rifle, after switching off it,
+            // so neither this code nor the game's own weapon pick ever takes the vanilla one again.
+            var best = m_p.Gear.HeldRifle(ch);
+            if (best != null && best != C.StarterRifle && World.Count(inv, C.StarterRifle) > 0)
+            {
+                if (Internals.HeldItemId(ch) == C.StarterRifle) { Internals.EquipGun(ch, best); return; }
+                inv.RemoveItemsOfType(1, World.DefId(C.StarterRifle));
+            }
         }
 
         static void NeedTool(MyCharacter ch, Sandbox.Game.MyInventory inv, string itemId, bool want)
@@ -800,9 +895,10 @@ namespace GwInfantry.Game
             DateTime next;
             if (m_nextEquip.TryGetValue(rec.Id, out next) && now < next) return;
             m_nextEquip[rec.Id] = now.AddSeconds(5);
-            if (Internals.HoldingGun(ch)) return;
             var gun = m_p.Gear.HeldRifle(ch);
-            if (gun != null) Internals.EquipGun(ch, gun);
+            if (gun == null) return;
+            if (Internals.HoldingGun(ch)) { var held = Internals.HeldItemId(ch); if (held == null || held == gun) return; }
+            Internals.EquipGun(ch, gun);
         }
 
         static MyCharacter FindCharacterOf(long identityId, Vector3D near, double range)

@@ -333,7 +333,18 @@ namespace GwInfantry.Game
                 case OrderKind.Attack:
                 {
                     var target = AimedCharacter(p);
-                    if (target == null) { Context.Respond("Aim at a player or creature within " + C.AttackRange + " m, then type !npc attack."); return; }
+                    if (target == null)
+                    {
+                        // Aimed at a grid instead: shoot that block, if the grid belongs to an enemy.
+                        Vector3D blockPos;
+                        var grid = AimedGrid(p, out blockPos);
+                        if (grid == null) { Context.Respond("Aim at a player, creature or enemy grid within " + C.AttackRange + " m, then type !npc attack."); return; }
+                        var owner = grid.BigOwners.Count > 0 ? grid.BigOwners[0] : 0;
+                        if (owner == 0 || World.RelationTo(p.IdentityId, owner) != Relation.Hostile) { Context.Respond("They only shoot grids owned by enemies."); return; }
+                        r.Order.TargetEntityId = grid.EntityId;
+                        r.Order.Point = World.ToPos(blockPos);
+                        break;
+                    }
                     var tid = (target as MyCharacter)?.GetPlayerIdentityId() ?? 0;
                     var rel = tid == 0 ? Relation.Hostile : World.RelationTo(p.IdentityId, tid);
                     bool provoked = tid != 0 && P.Controller.Provoked.IsProvoked(p.IdentityId, tid, DateTime.UtcNow, C);
@@ -434,6 +445,26 @@ namespace GwInfantry.Game
                 npcs[i].Order = new Order { Kind = OrderKind.Hold, Point = spots[i] };
             }
             Context.Respond(npcs.Count + " soldier(s) spreading out " + (line ? "in a line across where you face" : "round you") + ", " + spacing.ToString("0") + " m apart, and holding. !npc dig to dig in there, !npc follow to move on.");
+        }
+
+        /// <summary>The grid the player is aiming at within AttackRange (and the point hit), or null.</summary>
+        Sandbox.Game.Entities.MyCubeGrid AimedGrid(IMyPlayer p, out Vector3D point)
+        {
+            point = Vector3D.Zero;
+            var ch = p.Character;
+            if (ch == null) return null;
+            var head = ch.GetHeadMatrix(true);
+            var hits = new List<IHitInfo>();
+            MyAPIGateway.Physics.CastRay(head.Translation + head.Forward * 0.5, head.Translation + head.Forward * C.AttackRange, hits);
+            foreach (var h in hits)
+            {
+                if (h.HitEntity == null || h.HitEntity == ch) continue;
+                var g = (h.HitEntity.GetTopMostParent() ?? h.HitEntity) as Sandbox.Game.Entities.MyCubeGrid ?? h.HitEntity as Sandbox.Game.Entities.MyCubeGrid;
+                if (g == null) return null;
+                point = h.Position + head.Forward * 0.2; // just inside the block that was hit
+                return g;
+            }
+            return null;
         }
 
         IMyCharacter AimedCharacter(IMyPlayer p)
