@@ -69,6 +69,27 @@ namespace GwInfantry.Game
             return v;
         }
 
+        /// <summary>How far a gun's rounds fly (its first magazine's ammo max trajectory), or 0 when unknown.</summary>
+        public double AmmoRange(string gunItemId)
+        {
+            try
+            {
+                var ammo = AmmoFor(gunItemId);
+                var mag = ammo == null ? null : MyDefinitionManager.Static.GetAmmoMagazineDefinition(World.DefId(ammo));
+                var ad = mag == null ? null : MyDefinitionManager.Static.GetAmmoDefinition(mag.AmmoDefinitionId);
+                return ad == null ? 0 : Math.Max(0, (double)ad.MaxTrajectory);
+            }
+            catch { return 0; }
+        }
+
+        /// <summary>How far a soldier fires rockets from this launcher: LauncherMaxRange, or the rocket's own range when that is 0.</summary>
+        public double LauncherRange(string launcherItemId)
+        {
+            double r = AmmoRange(launcherItemId);
+            if (r <= 0) r = 300;
+            return C.LauncherMaxRange > 0 ? Math.Min(C.LauncherMaxRange, r) : r;
+        }
+
         /// <summary>A rocket launcher the soldier carries with rockets for it in its inventory, or null.</summary>
         public string LauncherWithRockets(MyCharacter ch)
         {
@@ -293,6 +314,89 @@ namespace GwInfantry.Game
     {
         readonly InfantryPlugin m_p;
         public SeatService(InfantryPlugin p) { m_p = p; }
+
+        class DismountJob { public Guid RecId; public int Index; public int Count; }
+        readonly Queue<DismountJob> m_dismount = new Queue<DismountJob>();
+
+        /// <summary>
+        /// !npc dismount: seated soldiers get out and are put down on the ground round their vehicle, spread evenly,
+        /// two a second (all at once once crashed the server), then hold there.
+        /// </summary>
+        public string Dismount(IEnumerable<NpcRecord> npcs)
+        {
+            var byGrid = new Dictionary<long, List<NpcRecord>>();
+            foreach (var rec in npcs)
+            {
+                var ch = World.Character(rec.CharacterEntityId);
+                var seat = ch == null ? null : ch.Parent as MyCockpit;
+                if (seat == null || seat.CubeGrid == null) continue;
+                List<NpcRecord> l;
+                if (!byGrid.TryGetValue(seat.CubeGrid.EntityId, out l)) byGrid[seat.CubeGrid.EntityId] = l = new List<NpcRecord>();
+                l.Add(rec);
+            }
+            int n = 0;
+            foreach (var l in byGrid.Values)
+                for (int i = 0; i < l.Count; i++) { m_dismount.Enqueue(new DismountJob { RecId = l[i].Id, Index = i, Count = l.Count }); n++; }
+            return n == 0 ? "Nobody is seated." : n + " dismounting round the vehicle, two a second. They hold there; !npc follow to move on.";
+        }
+
+        /// <summary>Called every plugin tick: gets up to two queued soldiers out and onto the ground round their vehicle.</summary>
+        public void StepDismount()
+        {
+            for (int done = 0; done < 2 && m_dismount.Count > 0; done++)
+            {
+                var job = m_dismount.Dequeue();
+                var rec = m_p.Registry.All.FirstOrDefault(r => r.Id == job.RecId);
+                if (rec == null || rec.State != NpcState.Active) continue;
+                var ch = World.Character(rec.CharacterEntityId);
+                var seat = ch == null ? null : ch.Parent as MyCockpit;
+                if (seat == null) continue;
+                var grid = seat.CubeGrid;
+                var spot = DismountSpot(grid, job.Index, job.Count);
+                Internals.Unseat(ch);
+                if (ch.Parent != null) { World.Tell(rec.OwnerIdentityId, rec.Name, "I can't get out of this seat."); continue; }
+                Vector3D at = ch.PositionComp.GetPosition();
+                if (spot.HasValue)
+                {
+                    var center = grid.PositionComp.WorldVolume.Center;
+                    Internals.Teleport(ch, spot.Value, World.UpAt(spot.Value, grid.WorldMatrix.Up), spot.Value - center);
+                    at = spot.Value;
+                }
+                rec.Order = new Order { Kind = OrderKind.Hold, Point = World.ToPos(at) };
+            }
+        }
+
+        /// <summary>A free spot on the ground just outside the grid, slot <paramref name="index"/> of <paramref name="count"/> round it; null if none.</summary>
+        static Vector3D? DismountSpot(MyCubeGrid grid, int index, int count)
+        {
+            var vol = grid.PositionComp.WorldVolume;
+            var center = vol.Center;
+            var up = World.UpAt(center, grid.WorldMatrix.Up);
+            var a = Vector3D.Normalize(Vector3D.CalculatePerpendicularVector(up));
+            var b = Vector3D.Normalize(Vector3D.Cross(a, up));
+            double r = vol.Radius + 2.5;
+            var hits = new List<VRage.Game.ModAPI.IHitInfo>();
+            for (int k = 0; k < 6; k++)
+            {
+                double ang = 2 * Math.PI * (index + k / 6.0) / Math.Max(1, count);
+                var p = center + (a * Math.Cos(ang) + b * Math.Sin(ang)) * r;
+                var ground = p;
+                hits.Clear();
+                MyAPIGateway.Physics.CastRay(p + up * vol.Radius, p - up * (vol.Radius + 40), hits);
+                foreach (var h in hits)
+                {
+                    var e = h.HitEntity;
+                    if (e == null) continue;
+                    if (e.GetTopMostParent() == grid) continue;
+                    if (e is VRage.Game.ModAPI.IMyCharacter) continue;
+                    ground = h.Position;
+                    break;
+                }
+                var free = Internals.FreeSpot(ground + up * 1.0, 0.6f);
+                if (free.HasValue && Vector3D.Distance(free.Value, ground + up * 1.0) <= 4) return free.Value - up * 1.0;
+            }
+            return null;
+        }
 
         /// <summary>The grid the owner is seated in, else standing on/next to (within 15 m), owned by the owner's side.</summary>
         static MyCubeGrid OwnerGrid(IMyPlayer owner)

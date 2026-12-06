@@ -63,6 +63,9 @@ namespace GwInfantry.Game
             Combat.HostileSight = (float)Config.HostileRange;
             WeaponLock.BestRifle = ch => Gear.HeldRifle(ch);
             WeaponLock.IsRifleItem = id => Gear.IsGun(id) && !Gear.IsLauncher(id);
+            WeaponLock.RocketRange = id => Gear.IsGun(id) && Gear.IsLauncher(id) ? Gear.LauncherRange(id) : 0;
+            Combat.RocketRange = id => Gear.IsGun(id) && Gear.IsLauncher(id) ? Gear.LauncherRange(id) : 0;
+            Combat.RifleEngageRange = (float)Config.RifleEngageRange;
             WeaponLock.CooldownMs = (int)(Config.WeaponSwitchCooldownSeconds * 1000);
             WeaponLock.Install(torch.Managers.GetManager<Torch.Managers.PatchManager.PatchManager>());
 
@@ -86,7 +89,7 @@ namespace GwInfantry.Game
             }
         }
 
-        public void ReloadConfig() { Config = InfantryConfig.LoadOrCreate(m_cfgPath); BurstFire.BurstMs = Config.BurstMs; BurstFire.PauseMs = Config.BurstPauseMs; WeaponLock.CooldownMs = (int)(Config.WeaponSwitchCooldownSeconds * 1000); Combat.HostileSight = (float)Config.HostileRange; }
+        public void ReloadConfig() { Config = InfantryConfig.LoadOrCreate(m_cfgPath); BurstFire.BurstMs = Config.BurstMs; BurstFire.PauseMs = Config.BurstPauseMs; WeaponLock.CooldownMs = (int)(Config.WeaponSwitchCooldownSeconds * 1000); Combat.HostileSight = (float)Config.HostileRange; Combat.RifleEngageRange = (float)Config.RifleEngageRange; }
 
         public void SaveConfig()
         {

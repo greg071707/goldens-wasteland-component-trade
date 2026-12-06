@@ -697,6 +697,21 @@ namespace GwInfantry.Game
             }, false);
         }
 
+        /// <summary>Puts a standing soldier at <paramref name="feet"/>, upright, facing <paramref name="facing"/> (flattened).</summary>
+        public static void Teleport(MyCharacter c, Vector3D feet, Vector3D up, Vector3D facing)
+        {
+            Guard("teleport soldier", () =>
+            {
+                up = Vector3D.Normalize(up);
+                var fwd = Vector3D.Reject(facing, up);
+                if (fwd.LengthSquared() < 1e-4) fwd = Vector3D.CalculatePerpendicularVector(up);
+                fwd.Normalize();
+                var m = MatrixD.CreateWorld(feet, fwd, up);
+                ((VRage.ModAPI.IMyEntity)c).SetWorldMatrix(m);
+                if (c.Physics != null) c.Physics.LinearVelocity = Vector3.Zero;
+            });
+        }
+
         public static void Unseat(MyCharacter c)
         {
             Guard("unseat bot", () =>

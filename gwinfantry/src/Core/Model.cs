@@ -83,6 +83,8 @@ namespace GwInfantry.Core
         public double FollowDistance = 4;
         /// <summary>Follow: an NPC fighting farther than this from its owner drops the fight and comes back.</summary>
         public double FollowLeash = 120;
+        /// <summary>A soldier whose AI came unplugged is only replaced (packed up) when a player is this close; farther away it is left alone.</summary>
+        public double DetachedRepairRange = 250;
         /// <summary>!npc attack: how far you can aim to give a target, and how far soldiers chase it before giving up.</summary>
         public double AttackRange = 1200;
         /// <summary>Metres between soldiers in a formation (follow columns, hold/goto spread).</summary>
@@ -124,9 +126,9 @@ namespace GwInfantry.Core
         /// </summary>
         public float AimToleranceDeg = 2.5f;
         /// <summary>Soldiers fire in bursts this long (ms) instead of holding the trigger, so rifle recoil can't walk their aim off. 0 = off.</summary>
-        public int BurstMs = 400;
+        public int BurstMs = 250;
         /// <summary>Pause between bursts (ms). Never shorter than the gun's own recoil reset time, so each burst starts on target.</summary>
-        public int BurstPauseMs = 300;
+        public int BurstPauseMs = 350;
         /// <summary>!npc arm: how many different guns (rifles, pistols; launchers not counted) a soldier carries.</summary>
         public int ArmGuns = 3;
         /// <summary>!npc arm: magazines taken per gun.</summary>
@@ -137,8 +139,10 @@ namespace GwInfantry.Core
         public int LauncherRockets = 6;
         /// <summary>Soldiers fire rockets at enemy grids only from at least this far (metres; they're hurt by their own blast).</summary>
         public double LauncherMinRange = 15;
-        /// <summary>...and at most this far.</summary>
-        public double LauncherMaxRange = 300;
+        /// <summary>...and at most this far. 0 = as far as the rocket flies (its ammo's max trajectory).</summary>
+        public double LauncherMaxRange = 0;
+        /// <summary>Rifles and pistols open fire only within this many metres (or the gun's own reach, if shorter); farther out they close in first. Long shots mostly miss.</summary>
+        public double RifleEngageRange = 500;
         /// <summary>Extra rifle item ids (mods). Vanilla rifles are always allowed.</summary>
         public List<string> RifleItemIds = new List<string>();
 
@@ -184,6 +188,14 @@ namespace GwInfantry.Core
                 if (c.AttackRange < 1200) c.AttackRange = 1200;
                 if (c.AimToleranceDeg < 2.5f) c.AimToleranceDeg = 2.5f;
                 c.ConfigVersion = 6;
+            }
+            if (c.ConfigVersion < 7)
+            {
+                // 1.11.7: rockets use their full range; shorter rifle bursts for accuracy.
+                if (c.LauncherMaxRange == 300) c.LauncherMaxRange = 0;
+                if (c.BurstMs == 400) c.BurstMs = 250;
+                if (c.BurstPauseMs == 300) c.BurstPauseMs = 350;
+                c.ConfigVersion = 7;
             }
             File.WriteAllText(path, JsonConvert.SerializeObject(c, Formatting.Indented));
             return c;

@@ -173,6 +173,7 @@ namespace GwInfantry.Game
             var online = World.OnlinePlayers();
             var now = DateTime.UtcNow;
             FinishRemovals();
+            m_p.Seats.StepDismount();
             SweepCorpses(now);
             RunSpawnQueue(online, now);
             BuildFormations();
@@ -210,6 +211,7 @@ namespace GwInfantry.Game
             {
                 // Character vanished without a death event (cleanup, admin delete): treat as a death,
                 // and take the bodiless bot out of the game so it can't come back on its own.
+                Log.Warn("GwInfantry: " + rec.Name + "'s body disappeared without dying (removed by the game or another plugin); counted as a death.");
                 Internals.RemoveBot(TakeSerial(rec.CharacterEntityId, null), removeCharacter: false);
                 rec.CharacterEntityId = 0;
                 MarkDead(rec, null);
@@ -319,10 +321,22 @@ namespace GwInfantry.Game
             m_detached.TryGetValue(rec.Id, out n);
             m_detached[rec.Id] = ++n;
             if (n < 5) return false;
+            // Far from every player the game can leave a bot idle/unlinked; that's harmless, so only replace a body
+            // someone can actually see standing there switched off. Soldiers may stay away from players as long as they like.
+            if (!AnyPlayerNear(ch.PositionComp.GetPosition(), C.DetachedRepairRange)) { m_detached[rec.Id] = 5; return false; }
             m_detached.Remove(rec.Id);
             Log.Warn("GwInfantry: " + rec.Name + " lost its AI; replacing its body.");
             PackUp(rec, "I lost contact, so I packed up with my gear. Type !npc deploy near a medical room.");
             return true;
+        }
+
+        static bool AnyPlayerNear(Vector3D pos, double range)
+        {
+            var players = new List<IMyPlayer>();
+            MyAPIGateway.Players.GetPlayers(players, pl => !pl.IsBot && pl.Character != null);
+            foreach (var pl in players)
+                if (Vector3D.Distance(pl.Character.GetPosition(), pos) <= range) return true;
+            return false;
         }
 
         void TickDead(NpcRecord rec, IMyPlayer owner, bool ownerOnline, double seconds)
@@ -660,6 +674,7 @@ namespace GwInfantry.Game
                 fighting = PickHostileTarget(rec, ch, me, now);
 
             if (!fighting && !m_blockTargets.ContainsKey(rec.Id)) HoldGun(rec, ch, now);
+            else if (fighting && !m_blockTargets.ContainsKey(rec.Id)) RifleBeyondRocketRange(rec, ch, me);
             else if (Internals.HoldingTool(ch)) FightWithGun(rec, ch);
             bool shootingBlock = ShootBlock(rec, ch, me);
 
@@ -876,7 +891,7 @@ namespace GwInfantry.Game
             double dist = Vector3D.Distance(me, pos);
             // Rockets first against grids (in launcher range, not so close the blast hits the soldier), rifle otherwise.
             var launcher = m_p.Gear.LauncherWithRockets(ch);
-            bool rockets = launcher != null && dist >= C.LauncherMinRange && dist <= C.LauncherMaxRange;
+            bool rockets = launcher != null && dist >= C.LauncherMinRange && dist <= m_p.Gear.LauncherRange(launcher);
             bool holdingGun = Internals.HoldingGun(ch);
             bool holdingLauncher = holdingGun && Internals.HoldingLauncher(ch);
             var want = rockets ? launcher : m_p.Gear.HeldRifle(ch);
@@ -888,7 +903,7 @@ namespace GwInfantry.Game
                 if (want != null) Internals.EquipGun(ch, want);
                 return false;
             }
-            double range = rockets ? C.LauncherMaxRange : (Combat.Installed ? (Combat.HeldRifleRange(ch) ?? 100f) : 100f);
+            double range = rockets ? m_p.Gear.LauncherRange(launcher) : (Combat.Installed ? (Combat.HeldRifleRange(ch) ?? 100f) : 100f);
             if (dist > range || !CanSee(ch, me, b.CubeGrid, pos))
             {
                 m_fire.Remove(rec.Id);
@@ -1022,6 +1037,23 @@ namespace GwInfantry.Game
             if (n == 0) return;
             if (Internals.HoldingTool(ch)) { ch.SwitchToWeapon((MyDefinitionId?)null); return; }
             inv.RemoveItemsOfType(n, World.DefId(itemId));
+        }
+
+        /// <summary>
+        /// The game's AI draws the launcher against any player 50 m or more away and then just holds it while the target
+        /// is too far for a rocket. Past the rocket's range the soldier uses its rifle instead (WeaponLock keeps the game
+        /// from drawing the launcher again until the target is in rocket range).
+        /// </summary>
+        void RifleBeyondRocketRange(NpcRecord rec, MyCharacter ch, Vector3D me)
+        {
+            if (!Internals.HoldingLauncher(ch) || Internals.Reloading(ch)) return;
+            Vector3D tp;
+            if (!Internals.TargetPosition(ch, out tp)) return;
+            var held = Internals.HeldItemId(ch);
+            double r = held != null ? m_p.Gear.LauncherRange(held) : 0;
+            if (r <= 0 || Vector3D.Distance(me, tp) <= r) return;
+            var rifle = m_p.Gear.HeldRifle(ch);
+            if (rifle != null) Internals.EquipGun(ch, rifle);
         }
 
         void HoldGun(NpcRecord rec, MyCharacter ch, DateTime now)

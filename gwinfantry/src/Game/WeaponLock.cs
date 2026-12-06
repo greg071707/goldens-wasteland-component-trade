@@ -6,6 +6,7 @@ using Sandbox;
 using Sandbox.Game.Entities.Character;
 using Torch.Managers.PatchManager;
 using VRage.Game;
+using VRageMath;
 
 namespace GwInfantry.Game
 {
@@ -29,6 +30,8 @@ namespace GwInfantry.Game
         public static Func<MyCharacter, string> BestRifle;
         /// <summary>True for a gun item id that is a rifle or pistol (not a launcher, not a tool).</summary>
         public static Func<string, bool> IsRifleItem;
+        /// <summary>For a launcher item id: how far its rockets reach (0 = not a launcher).</summary>
+        public static Func<string, double> RocketRange;
         public static int CooldownMs = 6000;
         public static bool Installed { get; private set; }
 
@@ -88,6 +91,19 @@ namespace GwInfantry.Game
                 int now = Now, last;
                 if (c.CurrentWeapon != null && s_lastSwitch.TryGetValue(c.EntityId, out last) && now - last < CooldownMs) return false;
 
+                // The game picked the launcher for a target beyond rocket range: keep (or take) the rifle instead.
+                if (weaponDefinition.HasValue && RocketRange != null)
+                {
+                    var req = World.ItemIdOfAny(weaponDefinition.Value);
+                    double rr = req != null ? RocketRange(req) : 0;
+                    Vector3D tp;
+                    if (rr > 0 && Internals.TargetPosition(c, out tp) && Vector3D.Distance(c.PositionComp.GetPosition(), tp) > rr)
+                    {
+                        var rifle = BestRifle != null ? BestRifle(c) : null;
+                        if (rifle == null || Internals.IsHolding(c, rifle)) return false;
+                        weaponDefinition = Internals.HandIdOf(rifle);
+                    }
+                }
                 // The game picked a rifle or pistol: make it the soldier's best one.
                 if (weaponDefinition.HasValue && BestRifle != null && IsRifleItem != null)
                 {

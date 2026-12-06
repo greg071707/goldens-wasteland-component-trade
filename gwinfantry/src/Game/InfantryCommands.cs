@@ -52,10 +52,10 @@ namespace GwInfantry.Game
                 "!npc lend <player> <count|name|all> - a faction mate leads them; !npc reclaim [count|all]\n" +
                 "!npc goto <paste GPS> [name]\n" +
                 "!npc attack [name] - attack the player you're aiming at\n" +
-                "!npc board / !npc exit - get in/out of your vehicle's seats\n" +
+                "!npc board / !npc exit - get in/out of your vehicle's seats; !npc dismount - get out and spread round the outside of the vehicle\n" +
                 "!npc weld [name] - weld your unfinished blocks here\n" +
                 "!npc dig [name] - each digs its own foxhole and holds it\n" +
-                "!npc arm [name] - take a rifle + 30 mags from your containers\n" +
+                "!npc arm [name] - take up to " + C.ArmGuns + " guns (modded first) + " + C.ArmMagazinesPerGun + " mags each, and a launcher + rockets, from your containers\n" +
                 "!npc hostile [name] - hunt enemy players, soldiers and grids nearby; !npc defensive to stop\n" +
                 "!npc copysuit [live] [name] - copy your suit colour and armor skins (e.g. Scavenger); kept until you run it again\n" +
                 "!npc inv [name] - what they carry; !npc stash [name] - drop extras in your container\n" +
@@ -494,6 +494,18 @@ namespace GwInfantry.Game
         [Command("attack", "Soldiers attack who you aim at.")] [Permission(MyPromoteLevel.None)] public void Attack() { OrderCmd("attack"); }
         [Command("board", "Soldiers get in your vehicle's free seats.")] [Permission(MyPromoteLevel.None)] public void Board() { OrderCmd("board"); }
         [Command("exit", "Soldiers get out of seats.")] [Permission(MyPromoteLevel.None)] public void Exit() { OrderCmd("exit"); }
+
+        [Command("dismount", "Seated soldiers get out and spread round the outside of the vehicle, then hold: !npc dismount [name].")]
+        [Permission(MyPromoteLevel.None)]
+        public void Dismount()
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            string name = Context.Args.Count > 0 ? Context.Args[0] : null;
+            var npcs = Pick(p, name);
+            if (npcs.Count == 0) { Context.Respond(name == null ? "No soldiers on duty. !npc list" : "No soldier on duty called " + name + "."); return; }
+            Context.Respond(P.Seats.Dismount(npcs));
+        }
         [Command("weld", "Soldiers weld your unfinished blocks near you.")] [Permission(MyPromoteLevel.None)] public void Weld() { OrderCmd("weld"); }
         [Command("dig", "Soldiers dig a foxhole where they stand.")] [Permission(MyPromoteLevel.None)] public void Dig() { OrderCmd("dig"); }
 

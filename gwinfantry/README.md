@@ -42,6 +42,14 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
 
+## Changes in 1.11.7
+
+- `!npc dismount [name]`: seated soldiers get out and are put down on the ground round the outside of their vehicle, spread evenly, two a second, then hold there (`!npc follow` to move on). `!npc follow` etc. still get them out of their seats inside the vehicle.
+- Rockets use their full range: `LauncherMaxRange` 0 = as far as the rocket flies (its ammo's max trajectory). Launcher sight is raised to that range so they fire at max range. Past it, soldiers use their rifle instead of standing there holding the launcher (and the game's AI can't draw the launcher again until the target is in rocket range).
+- Accuracy: shorter bursts (`BurstMs` 250, `BurstPauseMs` 350), and rifles/pistols open fire only within `RifleEngageRange` (500 m); farther out they close in first.
+- Soldiers far from every player are left alone: an unplugged bot is only replaced when a player is within `DetachedRepairRange` (250 m). A body the game removes without a death is logged.
+- Config v7 updates older files once (LauncherMaxRange 300 -> 0, bursts 400/300 -> 250/350).
+
 ## Changes in 1.11.6
 
 - `!npc hostile` reaches 1.2 km: `HostileRange` and `AttackRange` 1200 m (config v6 raises older files once). Hostile soldiers also *see* that far (the game's sight range for them is raised), and the game's AI no longer drops a far target after 2 s out of sight: its hunt radius in the soldiers' behavior tree is raised from 200 m to `HostileRange`. That drop was a big part of the patchy firing. They still only fire inside their gun's range and walk in until they are. In follow mode they stay within `FollowLeash` of you.

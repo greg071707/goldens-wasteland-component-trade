@@ -94,7 +94,7 @@ namespace GwInfantry.Tests
             File.WriteAllText(path, "{\"HirePrice\": 5000, \"CargoRange\": 50}");
             var c = InfantryConfig.LoadOrCreate(path);
             Assert.Equal(150, c.CargoRange);
-            Assert.Equal(6, c.ConfigVersion);
+            Assert.Equal(7, c.ConfigVersion);
             Assert.Equal(5000, c.HirePrice);
             // Once updated, an admin's own choice (even below 150) stays.
             c.CargoRange = 80;
@@ -406,7 +406,7 @@ namespace GwInfantry.Tests
             System.IO.File.WriteAllText(path, "{\"ConfigVersion\":4,\"GiveStarterRifle\":true}");
             var c = InfantryConfig.LoadOrCreate(path);
             Assert.False(c.GiveStarterRifle);
-            Assert.Equal(6, c.ConfigVersion);
+            Assert.Equal(7, c.ConfigVersion);
             System.IO.File.WriteAllText(path, "{\"ConfigVersion\":5,\"GiveStarterRifle\":true}");
             Assert.True(InfantryConfig.LoadOrCreate(path).GiveStarterRifle);
         }
@@ -646,7 +646,7 @@ namespace GwInfantry.Tests
             System.IO.File.WriteAllText(path, "{\"ConfigVersion\":3,\"HirePrice\":1000000}");
             var c = InfantryConfig.LoadOrCreate(path);
             Assert.True(c.PurgeAllOnStart);
-            Assert.Equal(6, c.ConfigVersion);
+            Assert.Equal(7, c.ConfigVersion);
             Assert.Equal(1000000, c.HirePrice);
             c.PurgeAllOnStart = false;
             System.IO.File.WriteAllText(path, Newtonsoft.Json.JsonConvert.SerializeObject(c));

@@ -31,6 +31,10 @@ namespace GwInfantry.Game
         }
         /// <summary>Sight range of hostile-mode soldiers (HostileRange), so targets picked far away aren't dropped as "unseen".</summary>
         public static float HostileSight = 0;
+        /// <summary>Rifles/pistols open fire only inside this (RifleEngageRange); 0 = the gun's full reach.</summary>
+        public static float RifleEngageRange = 0;
+        /// <summary>Launcher item id -> rocket range (0 for other items).</summary>
+        public static Func<string, double> RocketRange;
 
         public static void MarkSoldier(long characterEntityId, bool isSoldier)
         {
@@ -68,7 +72,8 @@ namespace GwInfantry.Game
                 var gun = c == null ? null : c.CurrentWeapon as MyAutomaticRifleGun;
                 var ammo = gun == null || gun.GunBase == null ? null : gun.GunBase.CurrentAmmoDefinition;
                 if (ammo == null || ammo.MaxTrajectory <= 0 || ammo.AmmoType == MyAmmoType.Missile) return null;
-                return Math.Min(ammo.MaxTrajectory, MaxRange);
+                float r = Math.Min(ammo.MaxTrajectory, MaxRange);
+                return RifleEngageRange > 0 ? Math.Min(r, RifleEngageRange) : r;
             }
             catch { return null; }
         }
@@ -149,6 +154,13 @@ namespace GwInfantry.Game
                 if (humanoid == null || !s_soldiers.Contains(humanoid.EntityId)) return true;
                 var range = HeldRifleRange(humanoid);
                 float want = range.HasValue ? range.Value : 0;
+                // A launcher sees (and so fires) as far as its rockets fly, not just the game's 400 m launcher sight.
+                if (!range.HasValue && RocketRange != null)
+                {
+                    var held = Internals.HeldItemId(humanoid);
+                    double rr = held != null ? RocketRange(held) : 0;
+                    if (rr > want) want = (float)Math.Min(rr, MaxRange);
+                }
                 if (HostileSight > want && s_hostile.Contains(humanoid.EntityId)) want = HostileSight;
                 if (want <= 200 || want <= __result) return true;
                 __result = want;
