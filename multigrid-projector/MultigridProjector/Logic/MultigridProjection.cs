@@ -2451,7 +2451,9 @@ System.NullReferenceException: Object reference not set to an instance of an obj
             if (!MyEntities.TryGetEntityById(builder, out var entity))
                 return false;
 
-            if (MyEventContext.Current.IsLocallyInvoked && entity is MyCubeBlock && !(entity is IMyShipWelder))
+            // gw3 / upstream v1.7.1: a client can't name a block as the builder, so block builders
+            // (ToolCore-style welders) pass whatever the invocation context.
+            if (entity is MyCubeBlock && !(entity is IMyShipWelder))
                 return true;
 
             if (!(entity is MyCharacter || entity is IMyShipWelder))

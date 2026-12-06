@@ -25,6 +25,7 @@ which is why we build from the Torch fork.
   freshly downloaded game DLLs and does a Harmony dry run. A green build means the plugin will
   load on the current game version; a red one means it would switch itself off.
 - No changes to the projection code itself.
+- **gw3:** fixes projections not welding with ship welders and mod welders (gw1/gw2 refused every server-side build as if it were a client RPC). Same fix as upstream v1.7.1.
 - **gw2:** `!mgp` chat commands that load a full multigrid blueprint on the server (see below).
 
 ## What players get (crossplay notes)
@@ -83,7 +84,7 @@ About 10 minutes plus a restart. Do it when few players are on.
 8. Good: `Config loaded from ...MultigridProjector.cfg` then `Loaded server plugin`.
 9. Bad: `Disabled the plugin due to potentially incompatible code changes`. The plugin stays off
    and nothing else breaks; send me the lines under it.
-10. Torch's Plugins tab should list **GW Multigrid Projector v1.7.0-gw2**, and not the old one.
+10. Torch's Plugins tab should list **GW Multigrid Projector v1.7.0-gw3**, and not the old one.
 
 **Test in game** (10 minutes)
 11. Build or find a small ship with a rotor or hinge subgrid, named e.g. `MGP Test`.

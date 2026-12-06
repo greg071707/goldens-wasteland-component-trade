@@ -35,10 +35,16 @@ namespace MultigridProjectorServer.Patches
                 if (!MultigridProjection.TryFindProjectionByProjector(projector, out var projection))
                     return true;
 
-                var sender = MyEventContext.Current.Sender.Value;
-                BuildRequests.NoteRpc(sender, owner, builtBy);
-                if (!BuildRequests.IsRpcAllowed(sender, builder, builtBy))
-                    return false;
+                // gw3: RPC checks apply to client RPCs only. Server-side calls (ship welders, mod
+                // welders like ToolCore, and MGP's own Build patches that pass the subgrid index in
+                // builtBy) are not RPCs and were wrongly refused in gw1/gw2. Same fix as upstream v1.7.1.
+                if (!MyEventContext.Current.IsLocallyInvoked)
+                {
+                    var sender = MyEventContext.Current.Sender.Value;
+                    BuildRequests.NoteRpc(sender, owner, builtBy);
+                    if (!BuildRequests.IsRpcAllowed(sender, builder, builtBy))
+                        return false;
+                }
 
                 // We use the builtBy field to pass the subgrid index
                 projection.BuildInternal(cubeBlockPosition, owner, builder, requestInstant, builtBy);
