@@ -45,7 +45,12 @@ jobs:
       - name: Download vanilla block definitions
         if: github.event_name != 'workflow_dispatch' || inputs.vanilla
         run: |
-          ~/steamcmd/steamcmd.sh +@sSteamCmdForcePlatformType windows +force_install_dir "$HOME/seds" +login anonymous +app_update 298740 +quit || true
+          # SteamCMD often answers "Missing configuration" on a fresh runner; asking again usually works.
+          for i in 1 2 3; do
+            ~/steamcmd/steamcmd.sh +@sSteamCmdForcePlatformType windows +force_install_dir "$HOME/seds" +login anonymous +app_info_update 1 +app_update 298740 validate +quit || true
+            [ -d "$HOME/seds/Content/Data/CubeBlocks" ] && break
+            sleep 10
+          done
           if [ -d "$HOME/seds/Content/Data/CubeBlocks" ]; then echo "VANILLA_DIR=$HOME/seds/Content/Data" >> "$GITHUB_ENV"; else echo "::warning::Vanilla download failed; using built-in recipes"; fi
 
       - name: Steam login for Steam mods (optional)
