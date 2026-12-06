@@ -23,6 +23,7 @@ namespace GwInfantry.Game
         readonly InfantryPlugin m_p;
         InfantryConfig C { get { return m_p.Config; } }
         readonly Dictionary<string, string> m_ammoCache = new Dictionary<string, string>();
+        readonly Dictionary<string, bool> m_launcherCache = new Dictionary<string, bool>();
 
         public GearService(InfantryPlugin p) { m_p = p; }
 
@@ -50,13 +51,44 @@ namespace GwInfantry.Game
             return itemId.StartsWith("PhysicalGunObject/") && AmmoFor(itemId) != null;
         }
 
-        /// <summary>The gun the soldier should use: any gun other than the free starter rifle (modded ones) first.</summary>
+        /// <summary>True for a hand gun whose magazine holds missiles (rocket launchers, vanilla or modded).</summary>
+        public bool IsLauncher(string gunItemId)
+        {
+            bool v;
+            if (m_launcherCache.TryGetValue(gunItemId, out v)) return v;
+            v = false;
+            try
+            {
+                var ammo = AmmoFor(gunItemId);
+                var mag = ammo == null ? null : MyDefinitionManager.Static.GetAmmoMagazineDefinition(World.DefId(ammo));
+                var ad = mag == null ? null : MyDefinitionManager.Static.GetAmmoDefinition(mag.AmmoDefinitionId);
+                v = ad != null && ad.AmmoType == MyAmmoType.Missile;
+            }
+            catch { v = false; }
+            m_launcherCache[gunItemId] = v;
+            return v;
+        }
+
+        /// <summary>A rocket launcher the soldier carries with rockets for it in its inventory, or null.</summary>
+        public string LauncherWithRockets(MyCharacter ch)
+        {
+            var inv = ch.GetInventory();
+            foreach (var s in World.Items(inv))
+            {
+                if (!IsGun(s.ItemId) || !IsLauncher(s.ItemId)) continue;
+                var ammo = AmmoFor(s.ItemId);
+                if (ammo != null && World.Count(inv, ammo) > 0) return s.ItemId;
+            }
+            return null;
+        }
+
+        /// <summary>The soldier's main gun: any rifle or pistol other than the free starter rifle (modded ones) first. Never a launcher.</summary>
         public string HeldRifle(MyCharacter ch)
         {
             string starter = null;
             foreach (var s in World.Items(ch.GetInventory()))
             {
-                if (!IsGun(s.ItemId)) continue;
+                if (!IsGun(s.ItemId) || IsLauncher(s.ItemId)) continue;
                 if (s.ItemId == C.StarterRifle) starter = s.ItemId;
                 else return s.ItemId;
             }
@@ -74,7 +106,8 @@ namespace GwInfantry.Game
             if (cargos.Count == 0) return "None of your containers are within " + C.CargoRange.ToString("0") + " m of me or you. I'm unarmed.";
             var all = new List<ItemStack>();
             foreach (var c in cargos) all.AddRange(World.Items(c));
-            var guns = all.Select(s => s.ItemId).Distinct().Where(IsGun).ToList();
+            var launcherNote = TakeLauncher(ch, inv, cargos, all);
+            var guns = all.Select(s => s.ItemId).Distinct().Where(g => IsGun(g) && !IsLauncher(g)).ToList();
             var held = HeldRifle(ch);
             // Only the free starter rifle: still take a better (e.g. modded) gun from the cargo if there is one.
             if (held == C.StarterRifle && guns.Any(g => g != C.StarterRifle)) { guns = guns.Where(g => g != C.StarterRifle).ToList(); held = null; }
@@ -82,7 +115,7 @@ namespace GwInfantry.Game
             var pick = GearRules.PickLoadout(all, guns, AmmoFor, C, held, heldMags);
             if (pick == null)
             {
-                if (held != null) return "Already armed.";
+                if (held != null) return "Already armed." + launcherNote;
                 return guns.Count == 0
                     ? "Checked " + cargos.Count + " inventories within " + C.CargoRange.ToString("0") + " m: no hand guns. I'm unarmed."
                     : "Found " + string.Join(", ", guns.Select(g => g.Split('/').Last())) + " but couldn't take one. I'm unarmed.";
@@ -97,7 +130,37 @@ namespace GwInfantry.Game
             }
             int got = pick.Magazines - need;
             var gun = pick.GunId ?? held;
-            return "Took " + (pick.GunId != null ? "a " + gun.Split('/').Last() + " and " : "") + got + " magazines.";
+            return "Took " + (pick.GunId != null ? "a " + gun.Split('/').Last() + " and " : "") + got + " magazines." + launcherNote;
+        }
+
+        /// <summary>
+        /// !npc arm: tops the soldier's rockets up to LauncherRockets, taking a launcher too if it has none and the
+        /// containers hold one with rockets for it. Returns a sentence to add to the reply ("" when nothing to do).
+        /// </summary>
+        string TakeLauncher(MyCharacter ch, Sandbox.Game.MyInventory inv, List<Sandbox.Game.MyInventory> cargos, List<ItemStack> all)
+        {
+            if (C.LauncherRockets <= 0) return "";
+            string launcher = World.Items(inv).Select(s => s.ItemId).FirstOrDefault(g => IsGun(g) && IsLauncher(g));
+            bool took = false;
+            if (launcher == null)
+            {
+                launcher = all.Select(s => s.ItemId).Distinct().FirstOrDefault(g => IsGun(g) && IsLauncher(g)
+                    && AmmoFor(g) != null && all.Any(s => s.ItemId == AmmoFor(g) && s.Amount >= 1));
+                if (launcher == null) return "";
+                foreach (var c in cargos) if (World.Move(c, inv, launcher, 1) == 1) { took = true; break; }
+                if (!took) return "";
+            }
+            var ammo = AmmoFor(launcher);
+            if (ammo == null) return "";
+            int need = C.LauncherRockets - World.Count(inv, ammo);
+            int got = 0;
+            foreach (var c in cargos)
+            {
+                if (need - got <= 0) break;
+                got += World.Move(c, inv, ammo, need - got);
+            }
+            if (!took && got == 0) return "";
+            return " " + (took ? "Took a " + launcher.Split('/').Last() + " and " : "Took ") + got + " rockets.";
         }
 
         /// <summary>
@@ -110,6 +173,8 @@ namespace GwInfantry.Game
             if (inv == null) return "nothing to stash.";
             var gun = HeldRifle(ch);
             var ammo = gun == null ? null : AmmoFor(gun);
+            var launcher = World.Items(inv).Select(s => s.ItemId).FirstOrDefault(g => IsGun(g) && IsLauncher(g));
+            var rockets = launcher == null ? null : AmmoFor(launcher);
             var targets = new List<Sandbox.Game.MyInventory>();
             if (owner != null)
             {
@@ -124,6 +189,8 @@ namespace GwInfantry.Game
                 double keep = 0;
                 if (item == gun) keep = 1;
                 else if (item == ammo) keep = C.RifleMagazines;
+                else if (item == launcher) keep = 1;
+                else if (item == rockets) keep = C.LauncherRockets;
                 else if (item == C.StarterWelder || item == C.StarterDrill) keep = 1;
                 double extra = World.CountExact(inv, item) - keep;
                 if (extra <= 0.0001) continue;

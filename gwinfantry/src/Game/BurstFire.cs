@@ -6,6 +6,7 @@ using Sandbox;
 using Sandbox.Game.Entities.Character;
 using Sandbox.Game.Weapons;
 using Torch.Managers.PatchManager;
+using VRage.Game;
 using VRage.Game.ModAPI;
 
 namespace GwInfantry.Game
@@ -61,6 +62,7 @@ namespace GwInfantry.Game
             try
             {
                 if (BurstMs <= 0 || action != MyShootActionEnum.PrimaryAction || __instance == null || IsSoldier == null) return true;
+                if (IsLauncher(__instance)) return true; // one rocket per pull; no bursts
                 Shooter s;
                 if (!s_shooters.TryGetValue(__instance.EntityId, out s))
                 {
@@ -88,7 +90,7 @@ namespace GwInfantry.Game
                 var ch = s.Ch;
                 if (ch == null || ch.Closed || ch.MarkedForClose || ch.IsDead) { s_drop.Add(kv.Key); continue; }
                 if (s.StartedMs < 0) continue;
-                if (!ch.IsShooting(MyShootActionEnum.PrimaryAction)) { s.StartedMs = -1; continue; }
+                if (!ch.IsShooting(MyShootActionEnum.PrimaryAction) || IsLauncher(ch)) { s.StartedMs = -1; continue; }
                 if (now - s.StartedMs < BurstMs) continue;
                 try
                 {
@@ -99,6 +101,13 @@ namespace GwInfantry.Game
                 s.StartedMs = -1;
             }
             foreach (var id in s_drop) s_shooters.Remove(id);
+        }
+
+        static bool IsLauncher(MyCharacter ch)
+        {
+            var gun = ch.CurrentWeapon as MyAutomaticRifleGun;
+            var ammo = gun == null || gun.GunBase == null ? null : gun.GunBase.CurrentAmmoDefinition;
+            return ammo != null && ammo.AmmoType == MyAmmoType.Missile;
         }
 
         static int RecoilResetMs(MyCharacter ch)

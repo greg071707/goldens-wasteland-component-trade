@@ -658,7 +658,7 @@ namespace GwInfantry.Game
             if (!fighting && rec.Hostile && rec.Order.Kind != OrderKind.Weld && rec.Order.Kind != OrderKind.Dig && rec.Order.Kind != OrderKind.Recall)
                 fighting = PickHostileTarget(rec, ch, me, now);
 
-            if (!fighting) HoldGun(rec, ch, now);
+            if (!fighting && !m_blockTargets.ContainsKey(rec.Id)) HoldGun(rec, ch, now);
             else if (Internals.HoldingTool(ch)) FightWithGun(rec, ch);
             bool shootingBlock = ShootBlock(rec, ch, me);
 
@@ -868,14 +868,21 @@ namespace GwInfantry.Game
             if (!m_blockTargets.TryGetValue(rec.Id, out b)) return false;
             if (BlockGone(b) || (!rec.Hostile && rec.Order.Kind != OrderKind.Attack)) { StopBlock(rec, ch); return false; }
             var pos = BlockPos(b);
-            var range = Combat.Installed ? (Combat.HeldRifleRange(ch) ?? 100f) : 100f;
-            if (!Internals.HoldingGun(ch))
+            double dist = Vector3D.Distance(me, pos);
+            // Rockets first against grids (in launcher range, not so close the blast hits the soldier), rifle otherwise.
+            var launcher = m_p.Gear.LauncherWithRockets(ch);
+            bool rockets = launcher != null && dist >= C.LauncherMinRange && dist <= C.LauncherMaxRange;
+            var held = Internals.HoldingGun(ch) ? Internals.HeldItemId(ch) : null;
+            bool holdingLauncher = held != null && m_p.Gear.IsLauncher(held);
+            if (held == null || (rockets && held != launcher) || (!rockets && holdingLauncher))
             {
-                var gun = m_p.Gear.HeldRifle(ch);
+                Internals.StopShooting(ch);
+                var gun = rockets ? launcher : m_p.Gear.HeldRifle(ch);
                 if (gun != null) Internals.EquipGun(ch, gun);
                 return false;
             }
-            if (Vector3D.Distance(me, pos) > range || !CanSee(ch, me, b.CubeGrid, pos))
+            double range = rockets ? C.LauncherMaxRange : (Combat.Installed ? (Combat.HeldRifleRange(ch) ?? 100f) : 100f);
+            if (dist > range || !CanSee(ch, me, b.CubeGrid, pos))
             {
                 Internals.StopShooting(ch);
                 return false;

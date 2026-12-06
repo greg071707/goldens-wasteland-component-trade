@@ -121,6 +121,12 @@ namespace GwInfantry.Core
         public int BurstMs = 400;
         /// <summary>Pause between bursts (ms). Never shorter than the gun's own recoil reset time, so each burst starts on target.</summary>
         public int BurstPauseMs = 300;
+        /// <summary>Rockets a soldier keeps with its launcher (!npc arm takes up to this many, !npc stash leaves them).</summary>
+        public int LauncherRockets = 6;
+        /// <summary>Soldiers fire rockets at enemy grids only from at least this far (metres; they're hurt by their own blast).</summary>
+        public double LauncherMinRange = 15;
+        /// <summary>...and at most this far.</summary>
+        public double LauncherMaxRange = 300;
         /// <summary>Extra rifle item ids (mods). Vanilla rifles are always allowed.</summary>
         public List<string> RifleItemIds = new List<string>();
 

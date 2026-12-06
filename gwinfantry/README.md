@@ -46,6 +46,8 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 
 - Accuracy: soldiers fire short bursts (`BurstMs` 400 ms, then a `BurstPauseMs` 300 ms pause, never shorter than the gun's recoil reset) instead of holding the trigger. Holding it let each round's recoil turn the soldier's head up to 10 degrees off target. Works for shots at players and at grids. `BurstMs` 0 = old full auto.
 - Soldiers only open fire when their aim is within `AimToleranceDeg` (1.5) of the target. The game's combat AI uses 3 degrees, about 2.6 m off at 50 m. Needs a restart to change.
+- Rocket launchers: the plugin treated a launcher as just another "rifle", so it could pick it as the main gun, swap it away again a few seconds after the game drew it, burst-fire it, and `!npc stash` put the rockets away. Now the launcher is a second weapon: the main gun is always a rifle or pistol, the launcher is never swapped away mid-fight, `!npc stash` leaves it and `LauncherRockets` (6) rockets, and `!npc arm` tops rockets up (and takes a launcher from your containers if the soldier has none).
+- Rockets at grids: in hostile mode and with `!npc attack`, a soldier carrying a launcher and rockets fires rockets at enemy grids between `LauncherMinRange` (15 m, so its own blast can't hit it) and `LauncherMaxRange` (300 m), and switches back to its rifle when out of rockets or too close. Against players the game's own AI still decides (it draws the launcher for players 50 m or more away, 4 rockets per soldier, one back every 30 s).
 - 1.11.2 was never released; its changes are below and are part of this build.
 
 ## Changes in 1.11.2

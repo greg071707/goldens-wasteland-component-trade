@@ -5,6 +5,7 @@ using NLog;
 using Sandbox.Game.Entities.Character;
 using Sandbox.Game.Weapons;
 using Torch.Managers.PatchManager;
+using VRage.Game;
 
 namespace GwInfantry.Game
 {
@@ -58,7 +59,7 @@ namespace GwInfantry.Game
             {
                 var gun = c == null ? null : c.CurrentWeapon as MyAutomaticRifleGun;
                 var ammo = gun == null || gun.GunBase == null ? null : gun.GunBase.CurrentAmmoDefinition;
-                if (ammo == null || ammo.MaxTrajectory <= 0) return null;
+                if (ammo == null || ammo.MaxTrajectory <= 0 || ammo.AmmoType == MyAmmoType.Missile) return null;
                 return Math.Min(ammo.MaxTrajectory, MaxRange);
             }
             catch { return null; }
