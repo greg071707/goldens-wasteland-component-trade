@@ -4,6 +4,7 @@ using Newtonsoft.Json;
 using NLog;
 using Torch;
 using Torch.API;
+using Torch.API.Managers;
 using Torch.API.Session;
 using Torch.Session;
 
