@@ -11,7 +11,8 @@ TH:["Thrust","Thruster Comp.",{Iron:30,Cobalt:10,Gold:1,Platinum:.4}],PC:["Power
 DE:["Detector","Detector Comp.",{Iron:5,Nickel:15}],RC:["RadioCommunication","Radio-comm Comp.",{Iron:8,Silicon:1}],
 ME:["Medical","Medical Comp.",{Iron:60,Nickel:70,Silver:20}],GG:["GravityGenerator","Gravity Comp.",{Iron:600,Cobalt:220,Silver:5,Gold:10}],
 SC:["Superconductor","Superconductor",{Iron:10,Gold:2}],SO:["SolarCell","Solar Cell",{Nickel:3,Silicon:6}],EX:["Explosives","Explosives",{Magnesium:2,Silicon:.5}],
-CA:["Canvas","Canvas",{Iron:2,Silicon:35}],ZC:["ZoneChip","Zone Chip",{}]};
+CA:["Canvas","Canvas",{Iron:2,Silicon:35}],ZC:["ZoneChip","Zone Chip",{}],
+GC:["GW_Concrete","Concrete",{Stone:20}]}; /* Golden's Building Blocks Mod (mod.io 6572679) */
 const BYID={};for(const k in COMP)BYID[COMP[k][0]]=k;
 /* built-in vanilla recipes. key = SubtypeId, or "T:TypeId" when the subtype is empty */
 const R={
