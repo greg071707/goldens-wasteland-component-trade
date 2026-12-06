@@ -44,6 +44,8 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 
 ## Changes in 1.11.2
 
+- No friendly fire: soldiers don't damage their own side (owner, faction mates, allied factions, other soldiers of that side, or their grids), and their own side doesn't damage them. Damage with no shooter (falls, collisions) still counts.
+- Modded rifles: once a soldier carries a gun other than the free starter rifle, it holsters, hands the starter rifle back and draws the other gun. Hand guns the plugin can't recognise (no magazine in their weapon definition) are logged once; add them to `RifleItemIds`.
 - Doors: walking soldiers open your (or your faction's) closed doors within `DoorOpenRange` (2.5 m) and close them again a few seconds after the last soldier is through. Near a door they drop to single file, `DoorSpacing` (3 m) apart, so they don't jam the doorway.
 
 ## Changes in 1.11.1

@@ -138,6 +138,23 @@ namespace GwInfantry.Game
         {
             try
             {
+                // No friendly fire: soldiers don't hurt their own side (players, soldiers, grids), and their own side
+                // doesn't hurt them. Damage with no shooter (falls, collisions, explosions of unknown source) still counts.
+                long attackerId = AttackerIdentity(info.AttackerId);
+                if (attackerId != 0 && info.Amount > 0)
+                {
+                    long attackerSide = Controller.OwnerOfSoldierIdentity(attackerId);
+                    long victimOwner = VictimIdentity(target);
+                    long victimSide = Controller.OwnerOfSoldierIdentity(victimOwner);
+                    bool soldierInvolved = attackerSide != 0 || victimSide != 0;
+                    long a = attackerSide != 0 ? attackerSide : attackerId;
+                    long v = victimSide != 0 ? victimSide : victimOwner;
+                    if (soldierInvolved && v != 0 && (a == v || World.IsOwnerSide(a, v)))
+                    {
+                        info.Amount = 0;
+                        return;
+                    }
+                }
                 var victim = target as IMyCharacter;
                 if (victim == null) return;
                 long victimId = (victim as MyCharacter)?.GetPlayerIdentityId() ?? 0;
@@ -145,6 +162,21 @@ namespace GwInfantry.Game
                 Controller.OnOwnerShot(victimId, AttackerIdentity(info.AttackerId));
             }
             catch (Exception) { /* never break damage */ }
+        }
+
+        /// <summary>Who owns what got hit: a character's identity, or a block's (or its grid's) owner.</summary>
+        static long VictimIdentity(object target)
+        {
+            var ch = target as MyCharacter;
+            if (ch != null) return ch.GetPlayerIdentityId();
+            var slim = target as VRage.Game.ModAPI.IMySlimBlock;
+            if (slim != null)
+            {
+                if (slim.FatBlock != null && slim.FatBlock.OwnerId != 0) return slim.FatBlock.OwnerId;
+                var g = slim.CubeGrid as MyCubeGrid;
+                if (g != null && g.BigOwners.Count > 0) return g.BigOwners[0];
+            }
+            return 0;
         }
 
         static long AttackerIdentity(long attackerEntityId)

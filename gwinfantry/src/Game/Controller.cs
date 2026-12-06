@@ -493,6 +493,7 @@ namespace GwInfantry.Game
         // ------------------------------------------------------------------ doors
 
         readonly HashSet<Guid> m_atDoor = new HashSet<Guid>();
+        static readonly HashSet<string> m_unknownGuns = new HashSet<string>();
         // Doors the soldiers opened, and when; closed again once nobody is near.
         readonly Dictionary<long, DateTime> m_openedDoors = new Dictionary<long, DateTime>();
         DateTime m_nextDoorClose;
@@ -941,8 +942,18 @@ namespace GwInfantry.Game
             var best = m_p.Gear.HeldRifle(ch);
             if (best != null && best != C.StarterRifle && World.Count(inv, C.StarterRifle) > 0)
             {
-                if (Internals.HeldItemId(ch) == C.StarterRifle) { Internals.EquipGun(ch, best); return; }
-                inv.RemoveItemsOfType(1, World.DefId(C.StarterRifle));
+                // Put whatever gun is out away first (we can't always tell which one it is), take the starter rifle out
+                // of the inventory on a later tick, then HoldGun draws the better gun right away.
+                if (Internals.HoldingGun(ch) && Internals.HeldItemId(ch) != best) { ch.SwitchToWeapon((MyDefinitionId?)null); return; }
+                inv.RemoveItemsOfType(World.Count(inv, C.StarterRifle), World.DefId(C.StarterRifle));
+                m_nextEquip[rec.Id] = DateTime.UtcNow;
+                Log.Info("GwInfantry: " + rec.Name + " switched to its " + best.Split('/')[1] + "; starter rifle handed back.");
+            }
+            foreach (var it in World.Items(inv))
+            {
+                if (!it.ItemId.StartsWith("PhysicalGunObject/") || it.ItemId == C.StarterWelder || it.ItemId == C.StarterDrill || m_p.Gear.IsGun(it.ItemId)) continue;
+                if (m_unknownGuns.Add(it.ItemId))
+                    Log.Warn("GwInfantry: " + it.ItemId + " isn't recognised as a gun (its weapon definition lists no magazine). Add it to RifleItemIds in GwInfantry.json if soldiers should use it.");
             }
         }
 
@@ -1318,6 +1329,19 @@ namespace GwInfantry.Game
             if (attackerIdentityId == 0 || attackerIdentityId == ownerIdentityId) return;
             if (World.RelationTo(ownerIdentityId, attackerIdentityId) == Relation.Neutral)
                 Provoked.Record(ownerIdentityId, attackerIdentityId, DateTime.UtcNow);
+        }
+
+        /// <summary>The owner of the soldier whose bot identity is <paramref name="npcIdentityId"/>, or 0 when it isn't a soldier.</summary>
+        public long OwnerOfSoldierIdentity(long npcIdentityId)
+        {
+            if (npcIdentityId == 0) return 0;
+            foreach (var r in Reg.All)
+            {
+                if (r.State != NpcState.Active) continue;
+                var c = World.Character(r.CharacterEntityId);
+                if (c != null && c.GetPlayerIdentityId() == npcIdentityId) return r.OwnerIdentityId;
+            }
+            return 0;
         }
 
         public bool OwnsAnySoldier(long identityId)
