@@ -1,0 +1,121 @@
+{
+ "meta": {
+  "id": "CB8WMGLD",
+  "t": 1796589928081,
+  "player": "NoObPuNiShEr698",
+  "faction": "Golden Syndicate",
+  "image": "quotes/CB8WMGLD.png"
+ },
+ "quote": {
+  "name": "Pandaemonium Bunker",
+  "total": 19840,
+  "grids": 15,
+  "unk": 0,
+  "est": 0,
+  "rows": [
+   {
+    "id": "SteelPlate",
+    "base": 977729,
+    "need": 1173275
+   },
+   {
+    "id": "MetalGrid",
+    "base": 285636,
+    "need": 342764
+   },
+   {
+    "id": "InteriorPlate",
+    "base": 104139,
+    "need": 124967
+   },
+   {
+    "id": "Construction",
+    "base": 68997,
+    "need": 82797
+   },
+   {
+    "id": "SmallTube",
+    "base": 17260,
+    "need": 20712
+   },
+   {
+    "id": "Motor",
+    "base": 6736,
+    "need": 8084
+   },
+   {
+    "id": "Computer",
+    "base": 2889,
+    "need": 3467
+   },
+   {
+    "id": "BulletproofGlass",
+    "base": 2093,
+    "need": 2512
+   },
+   {
+    "id": "Reactor",
+    "base": 2050,
+    "need": 2460
+   },
+   {
+    "id": "PowerCell",
+    "base": 1200,
+    "need": 1440
+   },
+   {
+    "id": "LargeTube",
+    "base": 981,
+    "need": 1178
+   },
+   {
+    "id": "Girder",
+    "base": 790,
+    "need": 948
+   },
+   {
+    "id": "Display",
+    "base": 621,
+    "need": 746
+   },
+   {
+    "id": "Detector",
+    "base": 186,
+    "need": 224
+   },
+   {
+    "id": "Superconductor",
+    "base": 150,
+    "need": 180
+   },
+   {
+    "id": "RadioCommunication",
+    "base": 71,
+    "need": 86
+   },
+   {
+    "id": "Medical",
+    "base": 67,
+    "need": 81
+   },
+   {
+    "id": "Thrust",
+    "base": 50,
+    "need": 60
+   },
+   {
+    "id": "GravityGenerator",
+    "base": 16,
+    "need": 20
+   }
+  ],
+  "fee": [
+   "Uranium Ingot",
+   100
+  ],
+  "parts": 1766001,
+  "banned": []
+ },
+ "compNames": {},
+ "post": "**Price for NoObPuNiShEr698's request: Pandaemonium Bunker**  (#CB8WMGLD)\nFaction: Golden Syndicate | Player: NoObPuNiShEr698 | Xbox\nBlocks: 19,840 across 15 grid(s) | Spawn: Planet surface\n\n**Payment (120% + fee)**\n- Steel Plate × 1,173,275\n- Metal Grid × 342,764\n- Interior Plate × 124,967\n- Construction Comp. × 82,797\n- Small Steel Tube × 20,712\n- Motor × 8,084\n- Computer × 3,467\n- Bulletproof Glass × 2,512\n- Reactor Comp. × 2,460\n- Power Cell × 1,440\n- Large Steel Tube × 1,178\n- Girder × 948\n- Display × 746\n- Detector Comp. × 224\n- Superconductor × 180\n- Radio-comm Comp. × 86\n- Medical Comp. × 81\n- Thruster Comp. × 60\n- Gravity Comp. × 20\n- Uranium Ingot × 100 (fee)\n\nBring all of this and ping the admin when you're ready.\n`GWCT:eyJ2IjoxLCJpZCI6IkNCOFdNR0xEIiwidCI6MTc5NjU4OTkyODA4MSwiYnAiOiJQYW5kYWVtb25pdW0gQnVua2VyIiwiZiI6IkdvbGRlbiBTeW5kaWNhdGUiLCJwIjoiTm9PYlB1TmlTaEVyNjk4IiwidyI6IiIsInBsIjoiWGJveCIsInNwIjoiUGxhbmV0IHN1cmZhY2UiLCJuIjoiIiwiYiI6MTk4NDAsImciOjE1LCJ1IjowLCJtIjoxMjAsImZlZSI6WyJVcmFuaXVtIEluZ290IiwxMDBdLCJjIjp7IlN0ZWVsUGxhdGUiOjExNzMyNzUsIk1ldGFsR3JpZCI6MzQyNzY0LCJJbnRlcmlvclBsYXRlIjoxMjQ5NjcsIkNvbnN0cnVjdGlvbiI6ODI3OTcsIlNtYWxsVHViZSI6MjA3MTIsIk1vdG9yIjo4MDg0LCJDb21wdXRlciI6MzQ2NywiQnVsbGV0cHJvb2ZHbGFzcyI6MjUxMiwiUmVhY3RvciI6MjQ2MCwiUG93ZXJDZWxsIjoxNDQwLCJMYXJnZVR1YmUiOjExNzgsIkdpcmRlciI6OTQ4LCJEaXNwbGF5Ijo3NDYsIkRldGVjdG9yIjoyMjQsIlN1cGVyY29uZHVjdG9yIjoxODAsIlJhZGlvQ29tbXVuaWNhdGlvbiI6ODYsIk1lZGljYWwiOjgxLCJUaHJ1c3QiOjYwLCJHcmF2aXR5R2VuZXJhdG9yIjoyMH0sInJlcGx5IjoxLCJib3QiOjF9`"
+}
