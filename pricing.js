@@ -89,6 +89,9 @@ function lookup(type,sub,size,srcs,custom){
  const key=type+"/"+sub;
  if(custom&&custom[key])return[custom[key],"custom"];
  for(const s of srcs||[])if(s&&s.recipes&&s.recipes[key])return[s.recipes[key],"exact"];
+ /* Old AQD concrete IDs (blueprints made before the 2026-12-04 swap) price as their Golden's Building Blocks Mod twins */
+ const gw=sub&&sub.replace(/^AQD_Condensed_/,"GW_CondensedArmor_").replace(/^AQD_(BR|LG)_/,"GW_$1_");
+ if(gw&&gw!==sub)for(const s of srcs||[])if(s&&s.recipes&&s.recipes[type+"/"+gw])return[s.recipes[type+"/"+gw],"exact"];
  if(sub&&R[sub])return[parseR(R[sub]),"built"];
  if(!sub&&R["T:"+type])return[parseR(R["T:"+type]),"built"];
  const L=size==="Large";
