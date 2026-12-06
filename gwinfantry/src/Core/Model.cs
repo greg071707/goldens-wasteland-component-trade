@@ -94,6 +94,10 @@ namespace GwInfantry.Core
         public double SpreadSpacing = 6;
         /// <summary>!npc dig: metres between foxholes, so each soldier gets its own pit.</summary>
         public double FoxholeSpacing = 3.5;
+        /// <summary>Soldiers open their owner's (or faction's) closed doors within this many metres while walking, and close them again after.</summary>
+        public double DoorOpenRange = 2.5;
+        /// <summary>Near a door soldiers go single file, this many metres apart, so they don't jam it.</summary>
+        public double DoorSpacing = 3;
         /// <summary>Soldiers' health (a player has 100).</summary>
         public float Health = 300;
         /// <summary>

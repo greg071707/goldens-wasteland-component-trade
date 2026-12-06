@@ -42,6 +42,10 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
 
+## Changes in 1.11.2
+
+- Doors: walking soldiers open your (or your faction's) closed doors within `DoorOpenRange` (2.5 m) and close them again a few seconds after the last soldier is through. Near a door they drop to single file, `DoorSpacing` (3 m) apart, so they don't jam the doorway.
+
 ## Changes in 1.11.1
 
 - Soldiers shoot enemy grids. The game's combat AI only shoots characters, so the plugin aims and fires at the block itself: in `!npc hostile` mode (nearest working block of an enemy grid in rifle range, weapons first) and with `!npc attack` aimed at an enemy grid.

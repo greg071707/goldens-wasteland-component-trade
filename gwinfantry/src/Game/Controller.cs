@@ -238,6 +238,7 @@ namespace GwInfantry.Game
             Internals.SetHealth(ch, C.Health, fill: false);
             LimitJetpack(rec, ch, ownerCh, now);
             DuckUnderThings(rec, ch, now);
+            UseDoors(rec, ch, now);
             if (rec.CopySkins) KeepDressed(rec, ch, ownerCh, now); // keeps soldiers dressed for players who joined since
             Internals.UseInfantryTree(ch);
             RememberSerial(ch);
@@ -474,16 +475,75 @@ namespace GwInfantry.Game
             var ownerPos = owner.PositionComp.GetPosition();
             DateTime stuck;
             bool wasStuck = m_stuckUntil.TryGetValue(rec.Id, out stuck) && now < stuck;
-            if ((rec.Formation || rec.FanOut) && !wasStuck)
+            bool atDoor = m_atDoor.Contains(rec.Id);
+            if ((rec.Formation || rec.FanOut) && !wasStuck && !atDoor)
             {
                 var slot = FollowSlot(rec, owner);
                 if (SlotUsable(owner, ownerPos, slot, me)) { inFormation = true; return slot; }
             }
             var s = SlotOf(rec);
-            double back = C.FollowDistance + s.Key * Math.Max(1.5, C.FormationSpacing * 0.7);
+            // Single file; wider gaps at doors so the squad doesn't pile up in the doorway.
+            double gap = atDoor ? Math.Max(C.DoorSpacing, 1.5) : Math.Max(1.5, C.FormationSpacing * 0.7);
+            double back = C.FollowDistance + s.Key * gap;
             List<Pos> trail;
             if (!m_trails.TryGetValue(owner.EntityId, out trail)) trail = new List<Pos>();
             return World.ToV(FormationRules.TrailPoint(trail, World.ToPos(ownerPos), back));
+        }
+
+        // ------------------------------------------------------------------ doors
+
+        readonly HashSet<Guid> m_atDoor = new HashSet<Guid>();
+        // Doors the soldiers opened, and when; closed again once nobody is near.
+        readonly Dictionary<long, DateTime> m_openedDoors = new Dictionary<long, DateTime>();
+        DateTime m_nextDoorClose;
+
+        /// <summary>
+        /// Notes whether the soldier is near a door (then it follows single file, DoorSpacing apart) and, while it is
+        /// walking, opens a closed door of its owner's side within DoorOpenRange. Doors it opened shut again a few
+        /// seconds after the last soldier is clear, so bases aren't left open (or venting air).
+        /// </summary>
+        void UseDoors(NpcRecord rec, MyCharacter ch, DateTime now)
+        {
+            m_atDoor.Remove(rec.Id);
+            if (ch.Parent != null) return;
+            var me = ch.PositionComp.GetPosition();
+            var sphere = new BoundingSphereD(me, Math.Max(4, C.DoorOpenRange));
+            var near = MyEntities.GetEntitiesInSphere(ref sphere);
+            try
+            {
+                bool walking = Internals.IsNavigating(ch);
+                foreach (var e in near)
+                {
+                    var door = e as Sandbox.ModAPI.IMyDoor;
+                    if (door == null || door.Closed) continue;
+                    m_atDoor.Add(rec.Id);
+                    if (!walking || !door.IsFunctional || !door.Enabled) continue;
+                    if (door.Status != Sandbox.ModAPI.Ingame.DoorStatus.Closed && door.Status != Sandbox.ModAPI.Ingame.DoorStatus.Closing) continue;
+                    if (Vector3D.Distance(me, door.GetPosition()) > C.DoorOpenRange) continue;
+                    if (door.OwnerId != 0 && !World.IsOwnerSide(rec.OwnerIdentityId, door.OwnerId)) continue;
+                    door.OpenDoor();
+                    m_openedDoors[door.EntityId] = now;
+                }
+            }
+            finally { near.Clear(); }
+            CloseDoorsBehind(now);
+        }
+
+        void CloseDoorsBehind(DateTime now)
+        {
+            if (m_openedDoors.Count == 0 || now < m_nextDoorClose) return;
+            m_nextDoorClose = now.AddSeconds(1);
+            foreach (var id in m_openedDoors.Keys.ToList())
+            {
+                var door = MyEntities.GetEntityById(id) as Sandbox.ModAPI.IMyDoor;
+                if (door == null || door.Closed) { m_openedDoors.Remove(id); continue; }
+                if ((now - m_openedDoors[id]).TotalSeconds < 4) continue;
+                var pos = door.GetPosition();
+                bool someoneThere = Reg.All.Any(r => r.State == NpcState.Active && World.Character(r.CharacterEntityId) is MyCharacter c && Vector3D.Distance(c.PositionComp.GetPosition(), pos) < 3);
+                if (someoneThere) { m_openedDoors[id] = now; continue; }
+                if (door.Status == Sandbox.ModAPI.Ingame.DoorStatus.Open || door.Status == Sandbox.ModAPI.Ingame.DoorStatus.Opening) door.CloseDoor();
+                m_openedDoors.Remove(id);
+            }
         }
 
         bool SlotUsable(MyCharacter owner, Vector3D ownerPos, Vector3D slot, Vector3D me)
