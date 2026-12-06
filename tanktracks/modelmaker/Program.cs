@@ -53,6 +53,22 @@ namespace ModelMaker
             foreach (var p in (List<MyMeshPartInfo>)Template[MyImporterConstants.TAG_MESH_PARTS])
                 if (p.m_MaterialDesc != null && !Materials.ContainsKey(p.m_MaterialDesc.MaterialName)) Materials[p.m_MaterialDesc.MaterialName] = p;
             Console.WriteLine("Template materials: " + string.Join(", ", Materials.Keys));
+            foreach (var rel in new[] { @"Cubes\small\MotorSuspension.mwm", @"Cubes\large\MotorSuspension.mwm", @"Cubes\large\MotorSuspension1x1.mwm",
+                                        @"Cubes\small\WheelSuspension1x1.mwm", @"Cubes\small\WheelSuspension3x3.mwm", @"Cubes\large\WheelSuspension1x1.mwm", @"Cubes\large\WheelSuspension3x3.mwm" })
+            {
+                try
+                {
+                    var t = Load(rel);
+                    var bb = (BoundingBox)t[MyImporterConstants.TAG_BOUNDING_BOX];
+                    int nv = t.ContainsKey(MyImporterConstants.TAG_VERTICES) ? ((Array)t[MyImporterConstants.TAG_VERTICES]).Length : -1;
+                    int hk = t.ContainsKey(MyImporterConstants.TAG_HAVOK_COLLISION_GEOMETRY) && t[MyImporterConstants.TAG_HAVOK_COLLISION_GEOMETRY] != null ? ((byte[])t[MyImporterConstants.TAG_HAVOK_COLLISION_GEOMETRY]).Length : -1;
+                    Console.WriteLine("DUMP " + rel + " bbox " + bb.Min + " .. " + bb.Max + " verts " + nv + " havok " + hk + " geoAsset " + t.ContainsKey(MyImporterConstants.TAG_GEOMETRY_DATA_ASSET));
+                    if (t.ContainsKey(MyImporterConstants.TAG_DUMMIES))
+                        foreach (var kv in (Dictionary<string, MyModelDummy>)t[MyImporterConstants.TAG_DUMMIES])
+                            Console.WriteLine("  dummy " + kv.Key + " at " + kv.Value.Matrix.Translation + " fwd " + kv.Value.Matrix.Forward + " up " + kv.Value.Matrix.Up + " scale " + kv.Value.Matrix.Scale);
+                }
+                catch (Exception e) { Console.WriteLine("DUMP " + rel + " failed: " + e.Message); }
+            }
 
             foreach (var grid in new[] { "large", "small" })
             {
