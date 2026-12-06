@@ -42,6 +42,11 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
 
+## Changes in 1.8.1
+
+- Fixed: in a fight the game's AI sometimes took out the welder or drill and "welded" the enemy. A fighting soldier
+  holding a tool now switches to its rifle; with no rifle or no magazines it puts the tool away and tells the owner once.
+
 ## Changes in 1.8.0
 
 - Fixed: soldiers sitting in cryo pods came back from a server restart as enemies (the game put the reloaded bots

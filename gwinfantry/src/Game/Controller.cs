@@ -629,6 +629,7 @@ namespace GwInfantry.Game
                 fighting = PickHostileTarget(rec, ch, me, now);
 
             if (!fighting) HoldGun(rec, ch, now);
+            else if (Internals.HoldingTool(ch)) FightWithGun(rec, ch);
 
             switch (rec.Order.Kind)
             {
@@ -774,6 +775,22 @@ namespace GwInfantry.Game
         }
 
         /// <summary>Soldiers carry their rifle out while walking (not while welding or digging).</summary>
+        readonly HashSet<Guid> m_toldNoGun = new HashSet<Guid>();
+
+        /// <summary>
+        /// In a fight the game's AI sometimes takes out the welder or drill and "welds" the enemy. Swap to the rifle;
+        /// with no rifle, put the tool away (and tell the owner once).
+        /// </summary>
+        void FightWithGun(NpcRecord rec, MyCharacter ch)
+        {
+            var gun = m_p.Gear.HeldRifle(ch);
+            var ammo = gun == null ? null : m_p.Gear.AmmoFor(gun);
+            if (gun != null && (ammo == null || World.Count(ch.GetInventory(), ammo) > 0)) { Internals.EquipGun(ch, gun); return; }
+            ch.SwitchToWeapon((MyDefinitionId?)null);
+            if (m_toldNoGun.Add(rec.Id))
+                World.Tell(rec.OwnerIdentityId, rec.Name, "I'm in a fight with no rifle or ammo. Put rifles and magazines in a container near me, or type !npc arm.");
+        }
+
         void HoldGun(NpcRecord rec, MyCharacter ch, DateTime now)
         {
             if (rec.Order.Kind == OrderKind.Weld || rec.Order.Kind == OrderKind.Dig) return;

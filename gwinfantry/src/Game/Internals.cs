@@ -438,6 +438,13 @@ namespace GwInfantry.Game
         }
 
         /// <summary>True when the soldier has a gun (not a welder, grinder or drill) in its hands.</summary>
+        /// <summary>True when the soldier holds a welder, grinder or hand drill.</summary>
+        public static bool HoldingTool(MyCharacter c)
+        {
+            var w = c.CurrentWeapon;
+            return w is Sandbox.Game.Weapons.MyEngineerToolBase || w is Sandbox.Game.Weapons.MyHandDrill;
+        }
+
         public static bool HoldingGun(MyCharacter c)
         {
             return c.CurrentWeapon is Sandbox.Game.Weapons.MyAutomaticRifleGun;
