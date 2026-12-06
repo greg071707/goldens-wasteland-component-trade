@@ -521,7 +521,7 @@ namespace GwInfantry.Game
             Guard("unseat bot", () =>
             {
                 var seat = c.Parent as MyCockpit;
-                if (seat != null) SeatLock.Allow(c, seat.RemovePilot);
+                if (seat != null) SeatLock.Allow(c, () => seat.RemovePilot());
             });
         }
 
@@ -536,7 +536,7 @@ namespace GwInfantry.Game
             return Guard("leave seat", () =>
             {
                 var seat = c.Parent as MyCockpit;
-                if (seat != null) SeatLock.Allow(c, seat.RemovePilot);
+                if (seat != null) SeatLock.Allow(c, () => seat.RemovePilot());
                 if (c.Parent != null || !c.InScene) return false;
                 if (c.Physics != null && !c.Physics.Enabled) c.Physics.Enabled = true;
                 EnsureControl(c, id);
