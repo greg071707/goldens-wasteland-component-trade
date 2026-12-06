@@ -858,6 +858,7 @@ namespace GwInfantry.Game
 
         void StopBlock(NpcRecord rec, MyCharacter ch)
         {
+            m_fire.Remove(rec.Id);
             if (m_blockTargets.Remove(rec.Id) && ch != null) { Internals.StopShooting(ch); WeaponLock.Force(ch, null); }
         }
 
@@ -878,6 +879,7 @@ namespace GwInfantry.Game
             WeaponLock.Force(ch, want);
             if (!holdingGun || (rockets && !Internals.IsHolding(ch, launcher)) || (!rockets && holdingLauncher))
             {
+                m_fire.Remove(rec.Id);
                 Internals.StopShooting(ch);
                 if (want != null) Internals.EquipGun(ch, want);
                 return false;
@@ -885,12 +887,42 @@ namespace GwInfantry.Game
             double range = rockets ? C.LauncherMaxRange : (Combat.Installed ? (Combat.HeldRifleRange(ch) ?? 100f) : 100f);
             if (dist > range || !CanSee(ch, me, b.CubeGrid, pos))
             {
+                m_fire.Remove(rec.Id);
                 Internals.StopShooting(ch);
                 return false;
             }
-            Internals.FaceToward(ch, pos);
-            Internals.StartShooting(ch);
+            m_fire[rec.Id] = new FireOrder { Ch = ch, Block = b, Rocket = rockets };
             return true;
+        }
+
+        class FireOrder { public MyCharacter Ch; public MySlimBlock Block; public bool Rocket; }
+        readonly Dictionary<Guid, FireOrder> m_fire = new Dictionary<Guid, FireOrder>();
+        readonly List<Guid> m_fireDone = new List<Guid>();
+
+        /// <summary>
+        /// Every game tick, for soldiers shooting a grid: aim at the block (leading a moving grid; rockets also aimed
+        /// above it by their drop in gravity) and pull the trigger only once the aim has settled on it (rockets 1 degree,
+        /// rifles AimToleranceDeg). The once-a-second tick picks the target and gun; this does the shooting.
+        /// </summary>
+        public void UpdateFire()
+        {
+            if (m_fire.Count == 0) return;
+            m_fireDone.Clear();
+            foreach (var kv in m_fire)
+            {
+                var o = kv.Value;
+                var ch = o.Ch;
+                if (ch == null || ch.Closed || ch.MarkedForClose || ch.IsDead) { m_fireDone.Add(kv.Key); continue; }
+                if (BlockGone(o.Block) || !m_blockTargets.ContainsKey(kv.Key)) { Internals.StopShooting(ch); m_fireDone.Add(kv.Key); continue; }
+                var grid = o.Block.CubeGrid;
+                var vel = grid.Physics != null ? grid.Physics.LinearVelocity : Vector3.Zero;
+                var aim = Internals.LeadPoint(ch, BlockPos(o.Block), vel);
+                Internals.FaceToward(ch, aim);
+                double tol = o.Rocket ? 1.0 : Math.Max(0.5, C.AimToleranceDeg);
+                if (Internals.AimErrorDeg(ch, aim) <= tol) Internals.StartShooting(ch);
+                else Internals.StopShooting(ch);
+            }
+            foreach (var id in m_fireDone) m_fire.Remove(id);
         }
 
         static bool CanSee(MyCharacter ch, Vector3D me, MyCubeGrid grid, Vector3D pos)

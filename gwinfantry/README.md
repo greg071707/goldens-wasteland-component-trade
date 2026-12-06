@@ -42,6 +42,12 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
 
+## Changes in 1.11.5
+
+- Spin-up guns (modded miniguns): a gun that fires nothing during a whole burst gets the trigger held instead of burst-fired (logged once per gun). Hand guns of any class now count as guns, not only the vanilla rifle class, so soldiers stop re-drawing them.
+- Rockets and shots at grids: aimed every game tick instead of once a second, fired only once the aim has settled (rockets within 1 degree, rifles `AimToleranceDeg`), leading a moving grid by the round's flight time, and for rockets that fall in gravity aimed above the target by the drop. Rockets at players are still aimed by the game's own AI.
+- 1.11.4 was never released; its changes are below and are part of this build.
+
 ## Changes in 1.11.4
 
 - No default weapon: new soldiers no longer get the vanilla starter rifle (`GiveStarterRifle`, now false; config v5 switches it off once). They arm from your containers right after spawning, or with `!npc arm`. A gun the game puts in a soldier's hands at spawn that isn't in its inventory (the bot's built-in rifle or launcher) is put away.

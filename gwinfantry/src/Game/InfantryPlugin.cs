@@ -135,7 +135,7 @@ namespace GwInfantry.Game
                 m_ready = true;
                 m_lastTick = DateTime.UtcNow;
             }
-            try { BurstFire.Update(); }
+            try { BurstFire.Update(); if (Controller != null) Controller.UpdateFire(); }
             catch (Exception e) { Log.Error(e, "GwInfantry: burst update failed"); }
             if (++m_ticks < 60) return;
             m_ticks = 0;

@@ -32,11 +32,20 @@ namespace GwInfantry.Game
         {
             public MyCharacter Ch;
             public int StartedMs = -1;
+            public int StartRounds;
             public int PauseUntilMs;
         }
 
         static readonly Dictionary<long, Shooter> s_shooters = new Dictionary<long, Shooter>();
         static readonly List<long> s_drop = new List<long>();
+        // Guns that fired nothing in a whole burst (spin-up guns such as miniguns): they get the trigger held, no bursts.
+        static readonly HashSet<string> s_holdTrigger = new HashSet<string>();
+
+        static string GunKey(MyCharacter ch)
+        {
+            var h = Internals.HeldHandId(ch);
+            return h.HasValue ? h.Value.ToString() : null;
+        }
 
         public static void Install(PatchManager pm)
         {
@@ -63,6 +72,8 @@ namespace GwInfantry.Game
             {
                 if (BurstMs <= 0 || action != MyShootActionEnum.PrimaryAction || __instance == null || IsSoldier == null) return true;
                 if (IsLauncher(__instance)) return true; // one rocket per pull; no bursts
+                var key = GunKey(__instance);
+                if (key != null && s_holdTrigger.Contains(key)) return true;
                 Shooter s;
                 if (!s_shooters.TryGetValue(__instance.EntityId, out s))
                 {
@@ -73,6 +84,7 @@ namespace GwInfantry.Game
                 int now = Now;
                 if (now < s.PauseUntilMs) return false;
                 s.StartedMs = now;
+                s.StartRounds = Internals.LoadedRounds(__instance);
                 return true;
             }
             catch (Exception e) { Log.Warn(e, "GwInfantry: burst check failed"); return true; }
@@ -92,6 +104,14 @@ namespace GwInfantry.Game
                 if (s.StartedMs < 0) continue;
                 if (!ch.IsShooting(MyShootActionEnum.PrimaryAction) || IsLauncher(ch)) { s.StartedMs = -1; continue; }
                 if (now - s.StartedMs < BurstMs) continue;
+                if (Internals.LoadedRounds(ch) == s.StartRounds && !Internals.Reloading(ch))
+                {
+                    // Not one round left the gun in a whole burst: it needs the trigger held (spin-up). Stop bursting it.
+                    var key = GunKey(ch);
+                    if (key != null && s_holdTrigger.Add(key)) Log.Info("GwInfantry: " + key + " fired nothing in a " + BurstMs + " ms burst (spin-up gun?); soldiers hold the trigger with it.");
+                    s.StartedMs = -1;
+                    continue;
+                }
                 try
                 {
                     ch.EndShootSync(MyShootActionEnum.PrimaryAction);

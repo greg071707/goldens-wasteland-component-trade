@@ -443,9 +443,12 @@ namespace GwInfantry.Game
         /// <summary>Hand item id of the gun in the soldier's hands (several items, e.g. a mod's and vanilla's, can share one), or null.</summary>
         public static MyDefinitionId? HeldHandId(MyCharacter c)
         {
-            var g = c == null ? null : c.CurrentWeapon as Sandbox.Game.Weapons.MyAutomaticRifleGun;
-            if (g == null) return null;
-            return Guard("read held hand item", () => (MyDefinitionId?)g.DefinitionId, (MyDefinitionId?)null);
+            if (c == null || c.CurrentWeapon == null) return null;
+            var g = c.CurrentWeapon as Sandbox.Game.Weapons.MyAutomaticRifleGun;
+            if (g != null) return Guard("read held hand item", () => (MyDefinitionId?)g.DefinitionId, (MyDefinitionId?)null);
+            // Other hand-gun classes (some modded guns): go through the physical item.
+            var item = HeldItemId(c);
+            return item == null ? (MyDefinitionId?)null : Guard("read held hand item", () => (MyDefinitionId?)HandIdOf(item), (MyDefinitionId?)null);
         }
 
         /// <summary>Hand item id a physical gun item is drawn as.</summary>
@@ -548,7 +551,58 @@ namespace GwInfantry.Game
 
         public static bool HoldingGun(MyCharacter c)
         {
-            return c.CurrentWeapon is Sandbox.Game.Weapons.MyAutomaticRifleGun;
+            // Any hand gun, also modded classes (miniguns etc.), but not welders/grinders/drills.
+            return c.CurrentWeapon is IMyHandheldGunObject<MyDeviceBase> && !HoldingTool(c);
+        }
+
+        /// <summary>Angle in degrees between where the soldier's head looks (its shots go that way) and the point.</summary>
+        public static double AimErrorDeg(MyCharacter c, Vector3D point)
+        {
+            return Guard("read aim", () =>
+            {
+                var head = c.GetHeadMatrix(true);
+                var to = point - head.Translation;
+                if (to.LengthSquared() < 1e-6) return 0.0;
+                to.Normalize();
+                return MathHelper.ToDegrees(Math.Acos(MathHelper.Clamp(Vector3D.Dot(head.Forward, to), -1.0, 1.0)));
+            }, 180.0);
+        }
+
+        /// <summary>
+        /// Where to aim a shot at <paramref name="target"/> (moving with <paramref name="targetVel"/>): leads it by the
+        /// round's flight time and, for rockets that fall in gravity, aims above it by the drop.
+        /// </summary>
+        public static Vector3D LeadPoint(MyCharacter c, Vector3D target, Vector3 targetVel)
+        {
+            return Guard("lead aim", () =>
+            {
+                var g = c.CurrentWeapon as Sandbox.Game.Weapons.MyAutomaticRifleGun;
+                var ammo = g == null || g.GunBase == null ? null : g.GunBase.CurrentAmmoDefinition;
+                if (ammo == null) return target;
+                var from = c.GetHeadMatrix(true).Translation;
+                var rel = targetVel - (c.Physics != null ? c.Physics.LinearVelocity : Vector3.Zero);
+                var missile = ammo as MyMissileAmmoDefinition;
+                Vector3 gravity = missile != null && missile.MissileGravityEnabled
+                    ? Sandbox.Game.GameSystems.MyGravityProviderSystem.CalculateNaturalGravityInPoint(from) : Vector3.Zero;
+                var aim = target;
+                for (int i = 0; i < 3; i++)
+                {
+                    double t = FlightTime(ammo, missile, Vector3D.Distance(from, aim));
+                    aim = target + (Vector3D)rel * t - (Vector3D)gravity * (0.5 * t * t);
+                }
+                return aim;
+            }, target);
+        }
+
+        static double FlightTime(MyAmmoDefinition ammo, MyMissileAmmoDefinition missile, double d)
+        {
+            double vmax = Math.Max(1.0, ammo.DesiredSpeed);
+            if (missile == null || missile.MissileSkipAcceleration || missile.MissileAcceleration <= 0) return d / vmax;
+            double v0 = Math.Max(0.0, missile.MissileInitialSpeed), a = missile.MissileAcceleration;
+            if (v0 >= vmax) return d / vmax;
+            double t1 = (vmax - v0) / a, d1 = v0 * t1 + 0.5 * a * t1 * t1;
+            if (d <= d1) return (-v0 + Math.Sqrt(v0 * v0 + 2 * a * d)) / a;
+            return t1 + (d - d1) / vmax;
         }
 
         /// <summary>Takes the given hand gun (physical item id like "PhysicalGunObject/AutomaticRifleItem") into its hands.</summary>
