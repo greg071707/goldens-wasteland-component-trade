@@ -42,6 +42,13 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
 
+## Changes in 1.11.6
+
+- `!npc hostile` reaches 1.2 km: `HostileRange` and `AttackRange` 1200 m (config v6 raises older files once). Hostile soldiers also *see* that far (the game's sight range for them is raised), and the game's AI no longer drops a far target after 2 s out of sight: its hunt radius in the soldiers' behavior tree is raised from 200 m to `HostileRange`. That drop was a big part of the patchy firing. They still only fire inside their gun's range and walk in until they are. In follow mode they stay within `FollowLeash` of you.
+- Grid targets out to 1.2 km: only the 3 nearest enemy grids are searched for blocks, to keep the scan cheap.
+- `AimToleranceDeg` back up to 2.5 (from 1.5 in 1.11.3): 1.5 held fire too often on moving targets.
+- 1.11.5 was never released; its changes are below and are part of this build.
+
 ## Changes in 1.11.5
 
 - Spin-up guns (modded miniguns): a gun that fires nothing during a whole burst gets the trigger held instead of burst-fired (logged once per gun). Hand guns of any class now count as guns, not only the vanilla rifle class, so soldiers stop re-drawing them.

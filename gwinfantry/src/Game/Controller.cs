@@ -636,6 +636,7 @@ namespace GwInfantry.Game
             var ownerPos = owner.PositionComp.GetPosition();
             double toOwner = Vector3D.Distance(me, ownerPos);
             bool seated = ch.Parent is MyCockpit;
+            Combat.MarkHostile(ch.EntityId, rec.Hostile);
             bool fighting = Internals.HasTarget(ch);
 
             if (seated)
@@ -823,10 +824,13 @@ namespace GwInfantry.Game
 
             MyCubeBlock bestBlock = null;
             double bestScore = double.MaxValue;
-            foreach (var g in near.OfType<MyCubeGrid>())
+            // Out to 1.2 km there can be many grids: only look at blocks of the 3 nearest enemy grids.
+            var enemyGrids = near.OfType<MyCubeGrid>()
+                .Where(g => g.Physics != null && g.BigOwners.Count > 0 && World.RelationTo(rec.OwnerIdentityId, g.BigOwners[0]) == Relation.Hostile)
+                .OrderBy(g => Vector3D.Distance(me, g.PositionComp.WorldVolume.Center) - g.PositionComp.WorldVolume.Radius)
+                .Take(3);
+            foreach (var g in enemyGrids)
             {
-                if (g.Physics == null || g.BigOwners.Count == 0) continue;
-                if (World.RelationTo(rec.OwnerIdentityId, g.BigOwners[0]) != Relation.Hostile) continue;
                 foreach (var b in g.GetFatBlocks())
                 {
                     if (!b.IsFunctional) continue;

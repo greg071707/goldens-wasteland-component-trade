@@ -103,7 +103,7 @@ namespace GwInfantry.Game
                 if (!trees.TryGetBehaviorTreeByName(TreeName, out existing)) throw new InvalidOperationException("tree not registered");
                 TreeInstalled = true;
                 Log.Info("GwInfantry: behavior tree installed (" + removed + " branches/chat actions removed; kept: " + string.Join(", ", kept) + ").");
-                if (s_toleranceChanged > 0) Log.Info("GwInfantry: aim tolerance " + AimToleranceDeg + " deg on " + s_toleranceChanged + " shoot actions.");
+                if (s_toleranceChanged > 0) Log.Info("GwInfantry: aim tolerance " + AimToleranceDeg + " deg, hunt radius " + HuntRadius + " m (" + s_toleranceChanged + " actions changed).");
             });
         }
 
@@ -156,9 +156,34 @@ namespace GwInfantry.Game
         /// Copies a ShootTarget / HoverAndShootTarget node with its first float parameter (aimToleranceDeg) set to
         /// AimToleranceDeg. The game's node and parameter objects are cloned, never changed. Other nodes pass through.
         /// </summary>
+        /// <summary>
+        /// huntRadius (2nd float of IsTargetSeenRecently) is raised to this: a target that slips out of sight farther
+        /// away than it is dropped for good, which dropped far targets picked by hostile mode after 2 s.
+        /// </summary>
+        public static float HuntRadius;
+
         static MyObjectBuilder_BehaviorTreeNode WithAimTolerance(MyObjectBuilder_BehaviorTreeActionNode act)
         {
-            if (AimToleranceDeg <= 0 || act.Parameters == null) return act;
+            if (act.Parameters == null) return act;
+            if (act.ActionName == "IsTargetSeenRecently" && HuntRadius > 0)
+            {
+                int n = 0;
+                for (int i = 0; i < act.Parameters.Length; i++)
+                {
+                    var f = act.Parameters[i] as MyObjectBuilder_BehaviorTreeActionNode.FloatType;
+                    if (f == null || ++n != 2) continue;
+                    if (f.FloatValue >= HuntRadius) return act;
+                    var copy = (MyObjectBuilder_BehaviorTreeActionNode)s_memberwiseClone.Invoke(act, null);
+                    copy.Parameters = (MyObjectBuilder_BehaviorTreeActionNode.TypeValue[])act.Parameters.Clone();
+                    var nf = (MyObjectBuilder_BehaviorTreeActionNode.FloatType)s_memberwiseClone.Invoke(f, null);
+                    nf.FloatValue = HuntRadius;
+                    copy.Parameters[i] = nf;
+                    s_toleranceChanged++;
+                    return copy;
+                }
+                return act;
+            }
+            if (AimToleranceDeg <= 0) return act;
             if (act.ActionName != "ShootTarget" && act.ActionName != "HoverAndShootTarget") return act;
             for (int i = 0; i < act.Parameters.Length; i++)
             {

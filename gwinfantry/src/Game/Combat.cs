@@ -23,6 +23,14 @@ namespace GwInfantry.Game
         public static bool Installed { get; private set; }
         /// <summary>Upper bound on the range used, whatever a modded rifle claims.</summary>
         public static float MaxRange = 2000;
+        static readonly HashSet<long> s_hostile = new HashSet<long>();
+        /// <summary>Called every tick for each active soldier: hostile-mode soldiers see as far as HostileSight.</summary>
+        public static void MarkHostile(long characterEntityId, bool hostile)
+        {
+            if (hostile) s_hostile.Add(characterEntityId); else s_hostile.Remove(characterEntityId);
+        }
+        /// <summary>Sight range of hostile-mode soldiers (HostileRange), so targets picked far away aren't dropped as "unseen".</summary>
+        public static float HostileSight = 0;
 
         public static void MarkSoldier(long characterEntityId, bool isSoldier)
         {
@@ -140,8 +148,10 @@ namespace GwInfantry.Game
             {
                 if (humanoid == null || !s_soldiers.Contains(humanoid.EntityId)) return true;
                 var range = HeldRifleRange(humanoid);
-                if (!range.HasValue || range.Value <= 200) return true;
-                __result = range.Value;
+                float want = range.HasValue ? range.Value : 0;
+                if (HostileSight > want && s_hostile.Contains(humanoid.EntityId)) want = HostileSight;
+                if (want <= 200 || want <= __result) return true;
+                __result = want;
                 return false;
             }
             catch { return true; }

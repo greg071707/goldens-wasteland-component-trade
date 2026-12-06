@@ -60,6 +60,7 @@ namespace GwInfantry.Game
             BurstFire.PauseMs = Config.BurstPauseMs;
             BurstFire.Install(torch.Managers.GetManager<Torch.Managers.PatchManager.PatchManager>());
             WeaponLock.IsSoldier = BurstFire.IsSoldier;
+            Combat.HostileSight = (float)Config.HostileRange;
             WeaponLock.BestRifle = ch => Gear.HeldRifle(ch);
             WeaponLock.IsRifleItem = id => Gear.IsGun(id) && !Gear.IsLauncher(id);
             WeaponLock.CooldownMs = (int)(Config.WeaponSwitchCooldownSeconds * 1000);
@@ -85,7 +86,7 @@ namespace GwInfantry.Game
             }
         }
 
-        public void ReloadConfig() { Config = InfantryConfig.LoadOrCreate(m_cfgPath); BurstFire.BurstMs = Config.BurstMs; BurstFire.PauseMs = Config.BurstPauseMs; WeaponLock.CooldownMs = (int)(Config.WeaponSwitchCooldownSeconds * 1000); }
+        public void ReloadConfig() { Config = InfantryConfig.LoadOrCreate(m_cfgPath); BurstFire.BurstMs = Config.BurstMs; BurstFire.PauseMs = Config.BurstPauseMs; WeaponLock.CooldownMs = (int)(Config.WeaponSwitchCooldownSeconds * 1000); Combat.HostileSight = (float)Config.HostileRange; }
 
         public void SaveConfig()
         {
@@ -116,6 +117,7 @@ namespace GwInfantry.Game
                 try
                 {
                     Internals.AimToleranceDeg = Config.AimToleranceDeg;
+                    Internals.HuntRadius = (float)Config.HostileRange;
                     Internals.InstallTree();
                     if (Config.WorldBotLimit > 0 && Internals.SetWorldBotLimit(Config.WorldBotLimit))
                         Log.Info("GwInfantry: world bot limit set to " + Config.WorldBotLimit);

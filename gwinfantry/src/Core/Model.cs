@@ -83,11 +83,12 @@ namespace GwInfantry.Core
         public double FollowDistance = 4;
         /// <summary>Follow: an NPC fighting farther than this from its owner drops the fight and comes back.</summary>
         public double FollowLeash = 120;
-        public double AttackRange = 300;
+        /// <summary>!npc attack: how far you can aim to give a target, and how far soldiers chase it before giving up.</summary>
+        public double AttackRange = 1200;
         /// <summary>Metres between soldiers in a formation (follow columns, hold/goto spread).</summary>
         public double FormationSpacing = 3;
         /// <summary>Hostile mode: how far from itself a soldier looks for enemy players, NPCs and grids to attack.</summary>
-        public double HostileRange = 150;
+        public double HostileRange = 1200;
         /// <summary>Gap between soldiers in !npc fanout (metres).</summary>
         public double FanOutSpacing = 8;
         /// <summary>!npc spread: metres between soldiers (rings round you, or a line with "line").</summary>
@@ -121,7 +122,7 @@ namespace GwInfantry.Core
         /// Soldiers only pull the trigger when their aim is within this many degrees of the target (the game uses 3,
         /// which is about 2.6 m off at 50 m). Smaller = fewer wasted rounds, but a bit slower to open fire. Restart to apply.
         /// </summary>
-        public float AimToleranceDeg = 1.5f;
+        public float AimToleranceDeg = 2.5f;
         /// <summary>Soldiers fire in bursts this long (ms) instead of holding the trigger, so rifle recoil can't walk their aim off. 0 = off.</summary>
         public int BurstMs = 400;
         /// <summary>Pause between bursts (ms). Never shorter than the gun's own recoil reset time, so each burst starts on target.</summary>
@@ -175,6 +176,14 @@ namespace GwInfantry.Core
                 // 1.11.4: Greg asked for no default weapon; soldiers arm from the base instead.
                 c.GiveStarterRifle = false;
                 c.ConfigVersion = 5;
+            }
+            if (c.ConfigVersion < 6)
+            {
+                // 1.11.6: Greg asked for hostile mode out to 1.2 km; 1.5 deg aim tolerance made firing patchy.
+                if (c.HostileRange < 1200) c.HostileRange = 1200;
+                if (c.AttackRange < 1200) c.AttackRange = 1200;
+                if (c.AimToleranceDeg < 2.5f) c.AimToleranceDeg = 2.5f;
+                c.ConfigVersion = 6;
             }
             File.WriteAllText(path, JsonConvert.SerializeObject(c, Formatting.Indented));
             return c;
