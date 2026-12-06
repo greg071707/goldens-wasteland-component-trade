@@ -73,6 +73,7 @@ namespace ModelMaker
             foreach (var grid in new[] { "large", "small" })
             {
                 float cell = grid == "large" ? 2.5f : 0.5f;
+                float zc = grid == "large" ? 1.5f : 0.32f;      // wheel rest position = -MinHeight of the vanilla suspension (height is locked there)
                 foreach (var size in new[] { "1x1", "3x3" })
                 {
                     var src = Load(@"Cubes\" + grid + @"\WheelSuspension" + size + ".mwm");
@@ -84,11 +85,24 @@ namespace ModelMaker
                     Write("GWTrackRoadwheel_" + tag, Designs.RoadWheel(r, hw, stub), src);
                     Write("GWTrackSprocket_" + tag, Designs.Sprocket(r, hw, stub), src);
                     Write("GWTrackIdler_" + tag, Designs.Idler(r, hw, stub), src);
+
+                    // the belt lives on the suspension block, round where the game puts the wheel
+                    var susp = Load(@"Cubes\" + grid + @"\" + (grid == "large" && size == "1x1" ? "MotorSuspension1x1.mwm" : "MotorSuspension.mwm"));
+                    var sd = (Dictionary<string, MyModelDummy>)susp[MyImporterConstants.TAG_DUMMIES];
+                    var wd = (Dictionary<string, MyModelDummy>)src[MyImporterConstants.TAG_DUMMIES];
+                    float motorY = sd.First(kv => kv.Key.StartsWith("electric_motor")).Value.Matrix.Translation.Y;
+                    float wheelY = wd.First(kv => kv.Key.StartsWith("wheel")).Value.Matrix.Translation.Y;
+                    var sbb = (BoundingBox)susp[MyImporterConstants.TAG_BOUNDING_BOX];
+                    var fit = new Belts.Fit
+                    {
+                        R = r, Wy = motorY - wheelY, Zc = zc, HalfW = hw * 1.15f, Len = cell * (size == "3x3" ? 3 : 1),
+                        MountMin = new Vector3(sbb.Min.X * 0.8f, -cell, sbb.Min.Z * 0.8f), MountMax = new Vector3(sbb.Max.X * 0.8f, cell * 0.9f, sbb.Max.Z * 0.8f),
+                    };
+                    Console.WriteLine(string.Format("FIT {0}: r {1:0.###} wheelY {2:0.###} zc {3} halfW {4:0.###} len {5}", tag, r, fit.Wy, zc, fit.HalfW, fit.Len));
+                    Write("GWTrackBeltMid_" + tag, Belts.Middle(fit), susp);
+                    Write("GWTrackBeltEndA_" + tag, Belts.End(fit, 1), susp);
+                    Write("GWTrackBeltEndB_" + tag, Belts.End(fit, -1), susp);
                 }
-                string g = grid == "large" ? "Large" : "Small";
-                Write("GWTrackLinkStraight_" + g, Designs.LinkStraight(cell), null);
-                Write("GWTrackLinkCurve_" + g, Designs.LinkCurve(cell), null);
-                Write("GWTrackLinkSlope_" + g, Designs.LinkSlope(cell), null);
             }
         }
 
