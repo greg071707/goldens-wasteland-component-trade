@@ -30,8 +30,8 @@ namespace ModelMaker
         /// at the bottom its grouser tips line up with the bottom of the wheel so it doesn't dig in.</summary>
         static float Rad(Fit f, double fromTop) // 0 = top, 1 = bottom
         {
-            float top = f.R + T(f) / 2, bot = f.R - G(f) - T(f) / 2;
-            return (float)(top + (bot - top) * fromTop);
+            // sits just outside the wheels' own rolling tread
+            return f.R * 1.02f + T(f) / 2;
         }
 
         static Vector2 At(Fit f, double ang) // ang 0 = top (-Z), PI/2 = +X, PI = bottom (+Z)
@@ -84,8 +84,8 @@ namespace ModelMaker
         {
             var m = Mount(f);
             int n = Links(f, f.Len);
+            // top run only: underneath, the wheels' own tread rolls on the ground
             Path(m, f, Straight(-f.Len / 2, f.Len / 2, f.Zc - Rad(f, 0), n), 1);
-            Path(m, f, Straight(f.Len / 2, -f.Len / 2, f.Zc + Rad(f, 1), n), 1);
             return m;
         }
 
@@ -95,14 +95,13 @@ namespace ModelMaker
             var m = Mount(f);
             int n = Links(f, f.Len / 2);
             var pts = Straight(-sign * f.Len / 2, 0, f.Zc - Rad(f, 0), n);
-            int arc = Math.Max(10, Links(f, (float)Math.PI * f.R));
+            // guard wraps from the top round the end, stopping above the ground so the rolling tread shows below it
+            int arc = Math.Max(8, Links(f, (float)Math.PI * 0.7f * f.R));
             for (int i = 1; i <= arc; i++)
             {
-                var p = At(f, Math.PI * i / arc);
+                var p = At(f, Math.PI * 0.7 * i / arc);
                 pts.Add(new Vector2(p.X * sign, p.Y));
             }
-            var back = Straight(0, -sign * f.Len / 2, f.Zc + Rad(f, 1), n);
-            for (int i = 1; i < back.Count; i++) pts.Add(back[i]);
             Path(m, f, pts, sign);
             return m;
         }

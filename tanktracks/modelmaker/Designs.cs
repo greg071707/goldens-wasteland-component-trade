@@ -29,9 +29,11 @@ namespace ModelMaker
         }
 
         /// <summary>Twin road wheels with rubber tyres, like a real tank's bogie wheel.</summary>
-        public static Mesh RoadWheel(float r, float hw, float stub)
+        public static Mesh RoadWheel(float r, float hw, float stub) { var m = RoadWheelCore(r * 0.86f, hw, stub, r); Tread(m, r, hw); return m; }
+
+        static Mesh RoadWheelCore(float r, float hw, float stub, float rFull)
         {
-            var m = New(r);
+            var m = New(rFull);
             foreach (var sgn in new[] { 1f, -1f })
             {
                 float a = sgn * 0.12f * hw, b = sgn * hw;
@@ -45,9 +47,11 @@ namespace ModelMaker
         }
 
         /// <summary>Drive sprocket: toothed ring that the track wraps round. Gives the pull.</summary>
-        public static Mesh Sprocket(float r, float hw, float stub)
+        public static Mesh Sprocket(float r, float hw, float stub) { var m = SprocketCore(r * 0.86f, hw, stub, r); Tread(m, r, hw); return m; }
+
+        static Mesh SprocketCore(float r, float hw, float stub, float rFull)
         {
-            var m = New(r);
+            var m = New(rFull);
             m.CylY(P, P, 0.80f * r, -0.55f * hw, 0.55f * hw, Seg);          // core
             m.CylY(D, P, 0.62f * r, -0.95f * hw, 0.95f * hw, Seg);          // inner drum
             const int teeth = 13;
@@ -65,9 +69,11 @@ namespace ModelMaker
         }
 
         /// <summary>Idler: plain wheel at the other end of the track that keeps it tight. Little or no drive.</summary>
-        public static Mesh Idler(float r, float hw, float stub)
+        public static Mesh Idler(float r, float hw, float stub) { var m = IdlerCore(r * 0.86f, hw, stub, r); Tread(m, r, hw); return m; }
+
+        static Mesh IdlerCore(float r, float hw, float stub, float rFull)
         {
-            var m = New(r);
+            var m = New(rFull);
             m.CylY(D, P, 0.95f * r, -0.8f * hw, 0.8f * hw, Seg);
             m.CylY(P, P, 0.60f * r, -0.9f * hw, 0.9f * hw, Seg);
             for (int i = 0; i < 5; i++)                                      // lightening holes look: raised bosses
@@ -81,6 +87,29 @@ namespace ModelMaker
             }
             Hub(m, r, hw, stub);
             return m;
+        }
+
+        /// <summary>
+        /// Ring of track links round the rim. It is part of the wheel, so it turns with the wheel and the links roll
+        /// along the ground like a real track (works on Xbox: no scripts). Outer edge = the wheel's real radius.
+        /// </summary>
+        public static void Tread(Mesh m, float r, float hw)
+        {
+            const int links = 20;
+            float w = hw * 1.12f, tIn = 0.87f * r, tOut = 0.96f * r;
+            double step = Math.PI * 2 / links;
+            for (int i = 0; i < links; i++)
+            {
+                double a = step * i;
+                var radial = new Vector3((float)Math.Cos(a), 0, (float)Math.Sin(a));
+                var tangent = new Vector3(-(float)Math.Sin(a), 0, (float)Math.Cos(a));
+                float half = (float)(Math.Tan(step / 2) * tOut) * 0.94f;
+                m.OBox(D, radial * (tIn + tOut) / 2, radial * (tOut - tIn) / 2, Vector3.Up * w, tangent * half);           // link plate
+                m.OBox(D, radial * (tOut + 0.02f * r), radial * 0.02f * r, Vector3.Up * w * 0.96f, tangent * half * 0.3f);  // grouser (tip = r)
+                m.OBox(P, radial * (tIn - 0.03f * r), radial * 0.03f * r, Vector3.Up * w * 0.12f, tangent * half * 0.4f);  // guide horn
+                foreach (var sy in new[] { -1f, 1f })                                                                       // pin ends
+                    m.OBox(P, radial * (tIn + tOut) / 2 + tangent * half + Vector3.Up * sy * w * 1.01f, radial * 0.025f * r, Vector3.Up * w * 0.02f, tangent * 0.025f * r);
+            }
         }
 
         // ---------------------------------------------------------------- track links
