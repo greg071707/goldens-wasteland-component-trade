@@ -58,32 +58,6 @@ jobs:
           if (-not $t) { throw "Torch.dll not found in torch-server.zip" }
           Copy-Item (Join-Path $t.DirectoryName '*.dll') deps/torch/
 
-      - name: Inspect game API used by the plugin (log only)
-        continue-on-error: true
-        run: |
-          $bin = "$PWD/deps/DedicatedServer64"
-          [AppDomain]::CurrentDomain.add_AssemblyResolve({ param($s, $e) $f = Join-Path $bin (($e.Name -split ',')[0] + '.dll'); if (Test-Path $f) { [Reflection.Assembly]::LoadFrom($f) } else { $null } })
-          $vg = [Reflection.Assembly]::LoadFrom("$bin/VRage.Game.dll")
-          $ef = $vg.GetType('VRage.ModAPI.EntityFlags')
-          if ($ef) { [Enum]::GetValues($ef) | ForEach-Object { "EntityFlags {0} = {1}" -f $_, [int]$_ } }
-          $sg = [Reflection.Assembly]::LoadFrom("$bin/Sandbox.Game.dll")
-          $g = $sg.GetType('Sandbox.Game.Entities.MyCubeGrid')
-          $g.GetMethods() | Where-Object { $_.Name -match 'ConvertToStatic|ConvertToDynamic|ConvertedTo' } | ForEach-Object { "$_  attrs: " + (($_.GetCustomAttributesData() | ForEach-Object { $_.AttributeType.Name }) -join ',') }
-
-      - name: Inspect how a suspension loses and regains its wheel (log only)
-        continue-on-error: true
-        run: |
-          $env:DOTNET_ROLL_FORWARD = "Major"
-          dotnet tool install -g ilspycmd | Out-Null
-          $bin = "$PWD/deps/DedicatedServer64"
-          ilspycmd -t Sandbox.Game.Entities.Blocks.MyMechanicalConnectionBlockBase -r $bin "$bin/Sandbox.Game.dll" -o ilspy 2>&1 | Select-Object -Last 3
-          $f = Get-ChildItem ilspy -Recurse -Filter *.cs | Select-Object -First 1
-          if ($f) {
-            $src = Get-Content $f.FullName
-            $hit = $src | Select-String -Pattern 'TopBlockId = null|TopBlockId == null|TopBlockId = 0|RecreateTop\(|CreateTopPartAndAttach|void Detach|OnTopBlockClosed|TopBlock_OnClosing|m_connectionState.Value = ' -Context 2,4
-            $hit | ForEach-Object { "----- line " + $_.LineNumber; $_.Context.PreContext; ">> " + $_.Line; $_.Context.PostContext }
-          }
-
       - name: Build
         run: dotnet build gwwheelstow/GwWheelStow.csproj -c Release -o out "-p:TorchDir=$PWD/deps/torch" "-p:SEBin=$PWD/deps/DedicatedServer64"
 
