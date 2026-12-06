@@ -1,0 +1,61 @@
+name: Decompile respawn code (reference only)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [gwnospacepod]
+    paths:
+      - '.github/workflows/decompile-respawn.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  decompile:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Cache key
+        id: month
+        run: echo "key=$(Get-Date -Format yyyy-MM)" >> $env:GITHUB_OUTPUT
+      - name: Restore cached game DLLs
+        id: secache
+        uses: actions/cache@v4
+        with:
+          path: deps/DedicatedServer64
+          key: se-ds-refs-${{ steps.month.outputs.key }}
+      - name: Download SE Dedicated Server
+        if: steps.secache.outputs.cache-hit != 'true'
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds, deps/DedicatedServer64 | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds'
+          $dll = Join-Path $dir 'DedicatedServer64/Sandbox.Game.dll'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path $dll) { break }
+          }
+          if (-not (Test-Path $dll)) { throw "download failed" }
+          Copy-Item (Join-Path $dir 'DedicatedServer64/*.dll') deps/DedicatedServer64/
+          exit 0
+      - name: Decompile
+        run: |
+          dotnet tool install -g ilspycmd
+          $refs = "deps/DedicatedServer64"
+          New-Item -ItemType Directory -Force dec/seg, dec/sg, out | Out-Null
+          ilspycmd -p -o dec/seg -r $refs deps/DedicatedServer64/SpaceEngineers.Game.dll
+          ilspycmd -p -o dec/sg -r $refs deps/DedicatedServer64/Sandbox.Game.dll
+          Get-ChildItem dec -Recurse -Filter *.cs | Where-Object { $_.Name -match 'Respawn|Medical|SpawnPoint|MyPlayerCollection|MyDefinitionManager|MySpaceRespawn|MyRespawn|SurvivalKit' } | ForEach-Object { Copy-Item $_.FullName (Join-Path out ($_.Directory.Name + '__' + $_.Name)) }
+          Get-ChildItem dec -Recurse -Filter *.cs | Select-String -List -Pattern 'RespawnShip|SpacePod|RespawnRequest' | ForEach-Object { Copy-Item $_.Path (Join-Path out ((Split-Path (Split-Path $_.Path) -Leaf) + '__' + (Split-Path $_.Path -Leaf))) -Force }
+          Get-ChildItem out | Select-Object Name, Length
+      - name: Respawn ship definitions (vanilla)
+        run: |
+          if (Test-Path se_ds/Content/Data) { Get-ChildItem se_ds/Content/Data -Recurse -Filter *.sbc | Select-String -List 'RespawnShip' | ForEach-Object { Copy-Item $_.Path out/ -Force } }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: respawn-decompiled
+          path: out/
