@@ -45,6 +45,18 @@ namespace GwPerfMonitor
         // Optional: also send every row to a private receiver (Cloudflare Worker). Empty = files only.
         public string PushUrl = "";
         public string PushKey = "";
+
+        // Chat complaints (public chat only; private messages are never read).
+        public bool ReadChat = true;
+        public bool ReadFactionChat = false;
+        public string ComplaintWords = "lag,laggy,lagging,rubber,rubberband,rubberbanding,desync,stutter,freez,frozen,stuck,crash,crashed,kicked,disconnect,dc,timed out,timeout,ping,sim speed,simspeed,slow,teleport,glitch,bug,broken,cant build,can't build,server down,restart,fps,warped,jitter,clang";
+        public int ComplaintRadiusM = 300;
+
+        // A game tick longer than this (ms) is written to freezes-YYYY-MM-DD.csv.
+        public int FreezeMs = 1000;
+
+        // Grids farther than this from every player count as concealed (matches Concealment's ConcealDistance).
+        public int ConcealDistanceM = 3000;
     }
 
     public class Sample
@@ -95,6 +107,9 @@ namespace GwPerfMonitor
         private List<Vector3D> _censusPlayers;
         private DateTime _censusUtc;
 
+        public ChatAndFreezes Chat;
+        private long _lastMem;
+
         private static PropertyInfo _cpuProp;
         private static FieldInfo _cpuField;
 
@@ -120,6 +135,8 @@ namespace GwPerfMonitor
                 if (_cpuProp == null) _cpuField = sync.GetField("ServerCPULoad", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
             }
             _nextCensus = DateTime.UtcNow.AddMinutes(5);
+            Chat = new ChatAndFreezes(this);
+            if (Config.ReadChat) Chat.Attach(torch);
             Log.Info("GwPerfMonitor loaded (read-only). Data folder: " + _dataDir);
         }
 
@@ -146,7 +163,9 @@ namespace GwPerfMonitor
                 _tickSum += ms; _tickCount++;
                 if (ms > _tickMax) _tickMax = ms;
                 if (ms > 50) _hitches++;
+                Chat.Tick(ms, _lastMem);
             }
+            _lastMem = GC.GetTotalMemory(false);
             _tickWatch.Restart();
 
             double sim = Sandbox.Game.Multiplayer.Sync.ServerSimulationRatio;
@@ -182,7 +201,7 @@ namespace GwPerfMonitor
                 TickMsAvg = _tickCount > 0 ? _tickSum / _tickCount : 0,
                 TickMsMax = _tickMax,
                 Hitches = _hitches,
-                Players = MySession.Static.Players.GetOnlinePlayers().Count,
+                Players = RealPlayers(),
                 MemMb = Process.GetCurrentProcess().WorkingSet64 / (1024 * 1024)
             };
             foreach (var e in MyEntities.GetEntities())
@@ -192,13 +211,14 @@ namespace GwPerfMonitor
                 {
                     if (g.IsPreview || g.Closed) continue;
                     s.Grids++;
-                    if (g.Physics != null && g.Physics.Enabled) s.ActiveGrids++;
+                    if (NearPlayer(g.PositionComp.GetPosition())) s.ActiveGrids++;
                 }
                 else if (e is MyFloatingObject) s.Floating++;
                 else if (e is MyCharacter) s.Characters++;
             }
             _simSum = 0; _simCount = 0; _simMin = double.MaxValue; _tickSum = 0; _tickCount = 0; _tickMax = 0; _hitches = 0;
             _sampleStart = now;
+            Chat.MinuteReset();
 
             Recent.Add(s);
             Recent.RemoveAll(r => (now - r.Utc).TotalHours > 24);
@@ -230,7 +250,7 @@ namespace GwPerfMonitor
             _censusRows = new List<GridRow>(_censusQueue.Count);
             _censusPlayers = new List<Vector3D>();
             foreach (var p in MySession.Static.Players.GetOnlinePlayers())
-                if (p.Character != null && !p.Character.Closed) _censusPlayers.Add(p.Character.PositionComp.GetPosition());
+                if (p.Id.SerialId == 0 && p.Character != null && !p.Character.Closed) _censusPlayers.Add(p.Character.PositionComp.GetPosition());
         }
 
         private void StepCensus()
@@ -261,7 +281,7 @@ namespace GwPerfMonitor
             {
                 Utc = _censusUtc, Id = g.EntityId, Name = g.DisplayName ?? "",
                 Size = g.GridSizeEnum == MyCubeSize.Large ? "L" : "S",
-                Static = g.IsStatic, Active = g.Physics != null && g.Physics.Enabled,
+                Static = g.IsStatic, Active = false,
                 Blocks = g.BlocksCount, Pcu = g.BlocksPCU,
                 Speed = g.Physics != null ? g.Physics.LinearVelocity.Length() : 0,
                 X = pos.X, Y = pos.Y, Z = pos.Z, NearestPlayerKm = -1
@@ -271,6 +291,7 @@ namespace GwPerfMonitor
                 double km = Vector3D.Distance(p, pos) / 1000.0;
                 if (r.NearestPlayerKm < 0 || km < r.NearestPlayerKm) r.NearestPlayerKm = km;
             }
+            r.Active = r.NearestPlayerKm >= 0 && r.NearestPlayerKm * 1000.0 <= Config.ConcealDistanceM;
             var ownerId = g.BigOwners.Count > 0 ? g.BigOwners[0] : 0;
             if (ownerId != 0)
             {
@@ -320,7 +341,37 @@ namespace GwPerfMonitor
 
         // ---- Files and optional push ----
 
-        private static string Csv(string s)
+        // Real players only: hired NPC soldiers (bots) have a non-zero serial id.
+        public int RealPlayers()
+        {
+            return MySession.Static.Players.GetOnlinePlayers().Count(p => p.Id.SerialId == 0);
+        }
+
+        private List<Vector3D> _playerPos = new List<Vector3D>();
+        private DateTime _playerPosAt = DateTime.MinValue;
+
+        private bool NearPlayer(Vector3D pos)
+        {
+            if ((DateTime.UtcNow - _playerPosAt).TotalSeconds > 5)
+            {
+                _playerPosAt = DateTime.UtcNow;
+                _playerPos = MySession.Static.Players.GetOnlinePlayers()
+                    .Where(p => p.Id.SerialId == 0 && p.Character != null && !p.Character.Closed)
+                    .Select(p => p.Character.PositionComp.GetPosition()).ToList();
+            }
+            double r2 = (double)Config.ConcealDistanceM * Config.ConcealDistanceM;
+            foreach (var p in _playerPos) if (Vector3D.DistanceSquared(p, pos) <= r2) return true;
+            return false;
+        }
+
+        // Appends one line to <prefix>YYYY-MM-DD.csv in the data folder, off the game thread.
+        public void WriteLine(string prefix, string header, string line, DateTime utc)
+        {
+            var path = Path.Combine(_dataDir, prefix + utc.ToString("yyyy-MM-dd", Inv) + ".csv");
+            Task.Run(() => Append(path, header, new[] { line }));
+        }
+
+        public static string Csv(string s)
         {
             if (s == null) return "";
             s = s.Replace("\r", " ").Replace("\n", " ");
@@ -388,7 +439,7 @@ namespace GwPerfMonitor
                     foreach (var f in Directory.GetFiles(_dataDir, "*.csv"))
                     {
                         var n = Path.GetFileName(f);
-                        if ((n.StartsWith("perf-") || n.StartsWith("grids-")) && File.GetLastWriteTimeUtc(f) < cutoff) File.Delete(f);
+                        if ((n.StartsWith("perf-") || n.StartsWith("grids-") || n.StartsWith("freezes-")) && File.GetLastWriteTimeUtc(f) < cutoff) File.Delete(f);
                     }
             }
             catch (Exception e) { Log.Warn(e, "GwPerfMonitor could not tidy old files."); }

@@ -45,6 +45,22 @@ namespace GwPerfMonitor
             Context.Respond(sb.ToString());
         }
 
+        [Command("complaints", "The last 10 chat complaints the monitor saw, with sim speed at the time.")]
+        [Permission(MyPromoteLevel.Moderator)]
+        public void Complaints()
+        {
+            var c = PerfPlugin.Instance.Chat.RecentComplaints;
+            Context.Respond(c.Count == 0 ? "No complaints seen since the last restart." : "Recent complaints:\n" + string.Join("\n", c.Skip(Math.Max(0, c.Count - 10))));
+        }
+
+        [Command("freezes", "The last 10 freezes over the freeze limit since the last restart.")]
+        [Permission(MyPromoteLevel.Moderator)]
+        public void Freezes()
+        {
+            var f = PerfPlugin.Instance.Chat.RecentFreezes;
+            Context.Respond(f.Count == 0 ? "No freezes since the last restart." : "Recent freezes:\n" + string.Join("\n", f.Skip(Math.Max(0, f.Count - 10))));
+        }
+
         [Command("check", "Start a grid check now (reads every grid over a few seconds, changes nothing).")]
         [Permission(MyPromoteLevel.Admin)]
         public void Check()

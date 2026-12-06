@@ -9,10 +9,17 @@ All files go to `Instance/GwPerfMonitor/data/` and are kept 14 days (`KeepDays`)
 - `perf-YYYY-MM-DD.csv`, one row a minute: average and lowest sim speed, server CPU load, game tick time (average, worst, ticks over 50 ms), players online, grids, active (not concealed) grids, floating objects, characters, RAM.
 - `grids-YYYY-MM-DD.csv`, every 60 minutes: one row per grid with owner, faction, blocks, PCU, subgrids, counts of lag-relevant blocks (programmable blocks, timers, sensors, event controllers, projectors, welders, grinders, drills, production, turrets, rotors/pistons/hinges, thrusters, sorters, wheels, lights, LCDs, gyros), speed, distance to the nearest player and a rough load score. Grids are read 20 per tick, so the check doesn't cause a hitch.
 
+- `complaints-YYYY-MM-DD.csv` (0.2.0): every public chat line that sounds like a complaint (lag, rubber-banding, stuck, crash, disconnect...) with sim speed that minute and the lowest in the last 5 minutes, real players online, seconds since the last freeze, the player's position and the 5 biggest grids within 300 m of them. Private messages are never read; faction chat only if `ReadFactionChat` is true. Commands (lines starting with `!`) are skipped. Kept for good.
+- `freezes-YYYY-MM-DD.csv` (0.2.0): every game tick over 1 second, with whether a full garbage collection ran in that tick, the memory change, entities added/removed that minute, grid and floating-object counts, and public chat from the minute before.
+
+Active grids (0.2.0) are grids within 3,000 m of a real player, the distance Concealment uses. Player counts leave hired NPC soldiers out.
+
 ## Commands
 
 - `!perf now` (moderator): sim speed for the last minute, 10 minutes and hour.
 - `!perf grids` (moderator): the 10 busiest active grids from the last check.
+- `!perf complaints` (moderator): the last 10 chat complaints with sim speed at the time.
+- `!perf freezes` (moderator): the last 10 freezes since the restart.
 - `!perf check` (admin): run a grid check now.
 
 ## Config (`Instance/GwPerfMonitor/GwPerfMonitor.json`, made on first start)
@@ -26,6 +33,11 @@ All files go to `Instance/GwPerfMonitor/data/` and are kept 14 days (`KeepDays`)
 | WebhookUrl | empty | Discord webhook for lag alerts (empty = none) |
 | AlertSimSpeed / AlertMinutes / AlertCooldownMinutes | 0.7 / 3 / 30 | Alert when sim speed averages under 0.7 for 3 minutes, at most every 30 minutes |
 | PushUrl / PushKey | empty | Optional: also send rows to the private `gw-perf-receiver` Worker |
+| ReadChat / ReadFactionChat | true / false | Read public chat for complaints; faction chat too if true |
+| ComplaintWords | lag, rubberband, stuck, crash... | Comma-separated words that mark a complaint |
+| ComplaintRadiusM | 300 | Radius for "grids near the player" |
+| FreezeMs | 1000 | Ticks longer than this go to freezes-*.csv |
+| ConcealDistanceM | 3000 | Grids farther than this from every player count as concealed |
 
 ## Install
 
