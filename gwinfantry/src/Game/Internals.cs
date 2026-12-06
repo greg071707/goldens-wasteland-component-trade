@@ -85,6 +85,7 @@ namespace GwInfantry.Game
                 if (src == null) throw new InvalidOperationException("CombatBehavior definition not found");
                 // Our own copy: the game's serializer-based Clone throws on behavior tree parameters
                 // ("Unexpected sub-type ...MemType"), which is why 1.0/1.1 never installed this tree.
+                s_toleranceChanged = 0;
                 var first = CopyControlNodes(src.FirstNode);
                 int removed = Prune(first);
                 var kept = new List<string>();
@@ -102,6 +103,7 @@ namespace GwInfantry.Game
                 if (!trees.TryGetBehaviorTreeByName(TreeName, out existing)) throw new InvalidOperationException("tree not registered");
                 TreeInstalled = true;
                 Log.Info("GwInfantry: behavior tree installed (" + removed + " branches/chat actions removed; kept: " + string.Join(", ", kept) + ").");
+                if (s_toleranceChanged > 0) Log.Info("GwInfantry: aim tolerance " + AimToleranceDeg + " deg on " + s_toleranceChanged + " shoot actions.");
             });
         }
 
@@ -133,6 +135,8 @@ namespace GwInfantry.Game
         /// </summary>
         static MyObjectBuilder_BehaviorTreeNode CopyControlNodes(MyObjectBuilder_BehaviorTreeNode node)
         {
+            var act = node as MyObjectBuilder_BehaviorTreeActionNode;
+            if (act != null) return WithAimTolerance(act);
             var ctl = node as MyObjectBuilder_BehaviorControlBaseNode;
             if (ctl == null) return node;
             var copy = (MyObjectBuilder_BehaviorControlBaseNode)s_memberwiseClone.Invoke(ctl, null);
@@ -142,6 +146,33 @@ namespace GwInfantry.Game
                 for (int i = 0; i < ctl.BTNodes.Length; i++) copy.BTNodes[i] = CopyControlNodes(ctl.BTNodes[i]);
             }
             return copy;
+        }
+
+        /// <summary>Aim tolerance (degrees) written into our tree's ShootTarget/HoverAndShootTarget; 0 = keep the game's.</summary>
+        public static float AimToleranceDeg;
+        static int s_toleranceChanged;
+
+        /// <summary>
+        /// Copies a ShootTarget / HoverAndShootTarget node with its first float parameter (aimToleranceDeg) set to
+        /// AimToleranceDeg. The game's node and parameter objects are cloned, never changed. Other nodes pass through.
+        /// </summary>
+        static MyObjectBuilder_BehaviorTreeNode WithAimTolerance(MyObjectBuilder_BehaviorTreeActionNode act)
+        {
+            if (AimToleranceDeg <= 0 || act.Parameters == null) return act;
+            if (act.ActionName != "ShootTarget" && act.ActionName != "HoverAndShootTarget") return act;
+            for (int i = 0; i < act.Parameters.Length; i++)
+            {
+                var f = act.Parameters[i] as MyObjectBuilder_BehaviorTreeActionNode.FloatType;
+                if (f == null) continue;
+                var copy = (MyObjectBuilder_BehaviorTreeActionNode)s_memberwiseClone.Invoke(act, null);
+                copy.Parameters = (MyObjectBuilder_BehaviorTreeActionNode.TypeValue[])act.Parameters.Clone();
+                var nf = (MyObjectBuilder_BehaviorTreeActionNode.FloatType)s_memberwiseClone.Invoke(f, null);
+                nf.FloatValue = Math.Min(f.FloatValue, AimToleranceDeg);
+                copy.Parameters[i] = nf;
+                s_toleranceChanged++;
+                return copy;
+            }
+            return act;
         }
 
         /// <summary>Names of the branches two levels down (the combat mode selector's choices), for the start-up log.</summary>

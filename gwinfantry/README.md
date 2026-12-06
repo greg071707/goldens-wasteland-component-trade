@@ -42,6 +42,12 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
 
+## Changes in 1.11.3
+
+- Accuracy: soldiers fire short bursts (`BurstMs` 400 ms, then a `BurstPauseMs` 300 ms pause, never shorter than the gun's recoil reset) instead of holding the trigger. Holding it let each round's recoil turn the soldier's head up to 10 degrees off target. Works for shots at players and at grids. `BurstMs` 0 = old full auto.
+- Soldiers only open fire when their aim is within `AimToleranceDeg` (1.5) of the target. The game's combat AI uses 3 degrees, about 2.6 m off at 50 m. Needs a restart to change.
+- 1.11.2 was never released; its changes are below and are part of this build.
+
 ## Changes in 1.11.2
 
 - No friendly fire: soldiers don't damage their own side (owner, faction mates, allied factions, other soldiers of that side, or their grids), and their own side doesn't damage them. Damage with no shooter (falls, collisions) still counts.

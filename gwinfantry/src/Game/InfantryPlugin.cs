@@ -55,6 +55,10 @@ namespace GwInfantry.Game
             Combat.Install(torch.Managers.GetManager<Torch.Managers.PatchManager.PatchManager>());
             SeatLock.KeepSeated = pilot => { var r = Registry.FindByCharacter(pilot.EntityId); return r != null && r.State == NpcState.Active && r.Order.Kind == OrderKind.Board; };
             SeatLock.Install(torch.Managers.GetManager<Torch.Managers.PatchManager.PatchManager>());
+            BurstFire.IsSoldier = ch => { var r = Registry.FindByCharacter(ch.EntityId); return r != null && r.State == NpcState.Active; };
+            BurstFire.BurstMs = Config.BurstMs;
+            BurstFire.PauseMs = Config.BurstPauseMs;
+            BurstFire.Install(torch.Managers.GetManager<Torch.Managers.PatchManager.PatchManager>());
 
             var sessions = torch.Managers.GetManager<TorchSessionManager>();
             if (sessions != null) sessions.SessionStateChanged += OnSessionState;
@@ -76,7 +80,7 @@ namespace GwInfantry.Game
             }
         }
 
-        public void ReloadConfig() { Config = InfantryConfig.LoadOrCreate(m_cfgPath); }
+        public void ReloadConfig() { Config = InfantryConfig.LoadOrCreate(m_cfgPath); BurstFire.BurstMs = Config.BurstMs; BurstFire.PauseMs = Config.BurstPauseMs; }
 
         public void SaveConfig()
         {
@@ -106,6 +110,7 @@ namespace GwInfantry.Game
             {
                 try
                 {
+                    Internals.AimToleranceDeg = Config.AimToleranceDeg;
                     Internals.InstallTree();
                     if (Config.WorldBotLimit > 0 && Internals.SetWorldBotLimit(Config.WorldBotLimit))
                         Log.Info("GwInfantry: world bot limit set to " + Config.WorldBotLimit);
@@ -125,6 +130,8 @@ namespace GwInfantry.Game
                 m_ready = true;
                 m_lastTick = DateTime.UtcNow;
             }
+            try { BurstFire.Update(); }
+            catch (Exception e) { Log.Error(e, "GwInfantry: burst update failed"); }
             if (++m_ticks < 60) return;
             m_ticks = 0;
             var now = DateTime.UtcNow;

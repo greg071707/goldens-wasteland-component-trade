@@ -112,6 +112,15 @@ namespace GwInfantry.Core
         public string StarterRifle = "PhysicalGunObject/AutomaticRifleItem";
         /// <summary>Magazines for the starter rifle.</summary>
         public int StarterMagazines = 5;
+        /// <summary>
+        /// Soldiers only pull the trigger when their aim is within this many degrees of the target (the game uses 3,
+        /// which is about 2.6 m off at 50 m). Smaller = fewer wasted rounds, but a bit slower to open fire. Restart to apply.
+        /// </summary>
+        public float AimToleranceDeg = 1.5f;
+        /// <summary>Soldiers fire in bursts this long (ms) instead of holding the trigger, so rifle recoil can't walk their aim off. 0 = off.</summary>
+        public int BurstMs = 400;
+        /// <summary>Pause between bursts (ms). Never shorter than the gun's own recoil reset time, so each burst starts on target.</summary>
+        public int BurstPauseMs = 300;
         /// <summary>Extra rifle item ids (mods). Vanilla rifles are always allowed.</summary>
         public List<string> RifleItemIds = new List<string>();
 
