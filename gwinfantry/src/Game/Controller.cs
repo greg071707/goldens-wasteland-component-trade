@@ -231,7 +231,7 @@ namespace GwInfantry.Game
             Internals.SetHealth(ch, C.Health, fill: false);
             LimitJetpack(rec, ch, ownerCh, now);
             DuckUnderThings(rec, ch, now);
-            if (rec.CopySkins) Skins.AskOwner(ownerCh, 180); // keeps soldiers dressed for players who joined since
+            if (rec.CopySkins) KeepDressed(rec, ch, ownerCh, now); // keeps soldiers dressed for players who joined since
             Internals.UseInfantryTree(ch);
             RememberSerial(ch);
             SyncFaction(rec, ch);
@@ -1138,7 +1138,41 @@ namespace GwInfantry.Game
             if (ch == null) return;
             if (!string.IsNullOrEmpty(rec.SuitModel))
                 Internals.ApplySuit(ch, rec.SuitModel, new Vector3((float)rec.SuitH, (float)rec.SuitS, (float)rec.SuitV));
-            if (rec.CopySkins) AskOwnerForSkins(rec, 10);
+            if (rec.CopySkins)
+            {
+                if (SavedProof(rec) != null) m_nextDress[rec.Id] = DateTime.UtcNow.AddSeconds(3); // body is new: dress it shortly
+                else AskOwnerForSkins(rec, 10);
+            }
+        }
+
+        readonly Dictionary<Guid, DateTime> m_nextDress = new Dictionary<Guid, DateTime>();
+
+        static byte[] SavedProof(NpcRecord rec)
+        {
+            if (rec.SkinsLive || string.IsNullOrEmpty(rec.SkinProof)) return null;
+            try { return Convert.FromBase64String(rec.SkinProof); } catch (FormatException) { return null; }
+        }
+
+        /// <summary>
+        /// Saved skins (!npc copysuit): sends the saved proof again every 3 min. Live skins (!npc copysuit live) or
+        /// nothing saved yet: asks the owner's game for its current proof.
+        /// </summary>
+        void KeepDressed(NpcRecord rec, MyCharacter ch, MyCharacter ownerCh, DateTime now)
+        {
+            var saved = SavedProof(rec);
+            if (saved == null) { Skins.AskOwner(ownerCh, rec.SkinsLive ? 180 : 10); return; }
+            DateTime next;
+            if (m_nextDress.TryGetValue(rec.Id, out next) && now < next) return;
+            m_nextDress[rec.Id] = now.AddSeconds(180);
+            Skins.Dress(ch, saved);
+        }
+
+        /// <summary>The saved skin proof for a soldier's body (null when it follows its owner live or has none).</summary>
+        public byte[] SavedProofOf(MyCharacter soldier)
+        {
+            foreach (var r in Reg.All)
+                if (r.CharacterEntityId == soldier.EntityId) return r.CopySkins ? SavedProof(r) : null;
+            return null;
         }
 
         // ---------------------------------------------------------- armor skins (see Skins)
@@ -1157,6 +1191,9 @@ namespace GwInfantry.Game
             foreach (var r in Reg.All)
             {
                 if (!r.CopySkins || r.OwnerIdentityId != id || r.State != NpcState.Active) continue;
+                // Saved skins stay as they were when !npc copysuit ran, whatever the owner wears later.
+                if (!r.SkinsLive && !string.IsNullOrEmpty(r.SkinProof)) continue;
+                if (!r.SkinsLive) { r.SkinProof = Convert.ToBase64String(proof); m_p.Save(); }
                 var ch = World.Character(r.CharacterEntityId);
                 if (ch != null && !ch.IsDead) Skins.Dress(ch, proof);
             }
@@ -1165,7 +1202,7 @@ namespace GwInfantry.Game
         public MyCharacter OwnerToCopySkinsFrom(MyCharacter soldier)
         {
             foreach (var r in Reg.All)
-                if (r.CharacterEntityId == soldier.EntityId) return r.CopySkins ? World.CharacterOf(r.OwnerIdentityId) : null;
+                if (r.CharacterEntityId == soldier.EntityId) return r.CopySkins && SavedProof(r) == null ? World.CharacterOf(r.OwnerIdentityId) : null;
             return null;
         }
 

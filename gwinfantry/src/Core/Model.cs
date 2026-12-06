@@ -173,6 +173,13 @@ namespace GwInfantry.Core
         public bool Formation;
         /// <summary>Wears the owner's current armor skins (set by !npc copysuit).</summary>
         public bool CopySkins;
+        /// <summary>
+        /// The owner's armor-skin proof saved by !npc copysuit (base64). Soldiers keep wearing these skins even after the
+        /// owner changes theirs; null while waiting for the owner's game to send it. Unused with SkinsLive.
+        /// </summary>
+        public string SkinProof;
+        /// <summary>!npc copysuit live: the armor skins follow whatever the owner wears now (the old behaviour).</summary>
+        public bool SkinsLive;
         /// <summary>Follow in a wide line abreast (!npc fanout).</summary>
         public bool FanOut;
         /// <summary>Faction mate this soldier is lent to (follows and takes orders from them); 0 = with its owner.</summary>

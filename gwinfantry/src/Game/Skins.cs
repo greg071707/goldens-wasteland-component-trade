@@ -12,7 +12,8 @@ namespace GwInfantry.Game
     /// Armor skins (Scavenger and the like) are Steam inventory items. The server never knows which ones a player wears:
     /// the player's game sends a signed proof of its items, the server passes it on, and every other player's game
     /// checks it with Steam and draws the skins. To dress soldiers like their owner, this watches those proofs as they
-    /// pass through and hands the owner's latest one on for each soldier too. The skins follow what the owner wears now.
+    /// pass through, saves the owner's proof at !npc copysuit time and keeps handing that on for each soldier, so the
+    /// soldiers keep those skins when the owner changes theirs (!npc copysuit live: they follow the owner instead).
     /// </summary>
     public static class Skins
     {
@@ -22,6 +23,8 @@ namespace GwInfantry.Game
         public static Action<MyCharacter, byte[]> OwnerSkinSeen;
         /// <summary>For a soldier's character: its owner's character, if the soldier copies the owner's skins.</summary>
         public static Func<MyCharacter, MyCharacter> OwnerToCopy;
+        /// <summary>For a soldier's character: the skin proof saved by !npc copysuit, if any.</summary>
+        public static Func<MyCharacter, byte[]> SavedProof;
 
         static bool s_forwarding;
         static readonly Dictionary<long, DateTime> s_lastAsk = new Dictionary<long, DateTime>();
@@ -63,7 +66,10 @@ namespace GwInfantry.Game
         {
             try
             {
-                var owner = OwnerToCopy == null || __instance == null ? null : OwnerToCopy(__instance);
+                if (__instance == null) return;
+                var saved = SavedProof == null ? null : SavedProof(__instance);
+                if (saved != null) { Dress(__instance, saved); return; }
+                var owner = OwnerToCopy == null ? null : OwnerToCopy(__instance);
                 if (owner != null) AskOwner(owner, 10);
             }
             catch (Exception e) { Log.Warn(e, "GwInfantry: skin refresh failed"); }

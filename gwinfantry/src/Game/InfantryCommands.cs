@@ -57,7 +57,7 @@ namespace GwInfantry.Game
                 "!npc dig [name] - each digs its own foxhole and holds it\n" +
                 "!npc arm [name] - take a rifle + 30 mags from your containers\n" +
                 "!npc hostile [name] - hunt enemy players, soldiers and grids nearby; !npc defensive to stop\n" +
-                "!npc copysuit [name] - copy your suit colour and wear your armor skins (e.g. Scavenger)\n" +
+                "!npc copysuit [live] [name] - copy your suit colour and armor skins (e.g. Scavenger); kept until you run it again\n" +
                 "!npc inv [name] - what they carry; !npc stash [name] - drop extras in your container\n" +
                 "!npc respawn / !npc deploy - they come out of a medical room within " + C.MedRoomRange.ToString("0") + " m, one at a time\n" +
                 "Log off and they pack up with their gear; nothing spawns until you !npc deploy.\n" +
@@ -488,7 +488,7 @@ namespace GwInfantry.Game
                 : "defensive. They only shoot enemies they see, attackers, or what you order."));
         }
 
-        [Command("copysuit", "Soldiers copy the suit and colour you're wearing now (kept until you run it again).")]
+        [Command("copysuit", "Soldiers copy the suit, colour and armor skins you're wearing now, kept until you run it again (!npc copysuit live: skins follow what you wear).")]
         [Permission(MyPromoteLevel.None)]
         public void CopySuit()
         {
@@ -496,7 +496,10 @@ namespace GwInfantry.Game
             if (!Player(out p)) return;
             var me = p.Character as MyCharacter;
             if (me == null || me.IsDead) { Context.Respond("You need to be alive."); return; }
-            var npcs = Pick(p, Rest(0), activeOnly: false);
+            var arg = Rest(0);
+            bool live = false;
+            if (arg != null && arg.Trim().StartsWith("live", StringComparison.OrdinalIgnoreCase)) { live = true; arg = arg.Trim().Substring(4).Trim(); if (arg.Length == 0) arg = null; }
+            var npcs = Pick(p, arg, activeOnly: false);
             if (npcs.Count == 0) { Context.Respond("No soldiers found. !npc list"); return; }
             var model = me.ModelName;
             var color = me.ColorMask;
@@ -505,12 +508,15 @@ namespace GwInfantry.Game
                 n.SuitModel = model;
                 n.SuitH = color.X; n.SuitS = color.Y; n.SuitV = color.Z;
                 n.CopySkins = true;
+                n.SkinsLive = live;
+                n.SkinProof = null; // the next proof from your game is saved as theirs
                 P.Controller.ApplySuit(n, World.Character(n.CharacterEntityId));
             }
             P.Save();
             var ownerCh = me;
             Skins.AskOwner(ownerCh, 0);
-            Context.Respond(npcs.Count + " soldier(s) now wear your suit colour" + (Skins.Installed ? " and your armor skins (other players see them in a few seconds)" : "") + ". The colour stays if you change yours (run !npc copysuit again to update it); the armor skins follow what you wear.");
+            Context.Respond(npcs.Count + " soldier(s) now wear your suit colour" + (Skins.Installed ? " and your armor skins (other players see them in a few seconds)" : "") + ". " +
+                (live ? "The colour stays; the armor skins follow whatever you wear." : "They keep this look when you change yours; run !npc copysuit again to update it."));
         }
 
         [Command("inv", "List what your soldiers carry.")]

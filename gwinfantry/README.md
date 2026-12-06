@@ -45,6 +45,7 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 ## Changes in 1.11.0
 
 - `!npc dig`: every soldier digs its own foxhole. A bunched-up squad first walks to spots `FoxholeSpacing` (3.5 m) apart round its middle, and the pits are cut one per second (ten cuts in the same tick left a single hole).
+- `!npc copysuit` now saves your armor skins at that moment: soldiers keep them when you change yours (they used to switch back to whatever you wore every few minutes). `!npc copysuit live` keeps the old follow-me behaviour.
 - New `!npc spread [line] [metres] [name]`: soldiers spread out in rings round you (or in a line across where you face, 4 m ahead) `SpreadSpacing` (6 m) apart and hold there. Follow with `!npc dig` to dig in on those spots.
 
 ## Changes in 1.10.0
