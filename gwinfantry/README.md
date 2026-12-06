@@ -42,6 +42,13 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
 
+## Changes in 1.11.4
+
+- No default weapon: new soldiers no longer get the vanilla starter rifle (`GiveStarterRifle`, now false; config v5 switches it off once). They arm from your containers right after spawning, or with `!npc arm`. A gun the game puts in a soldier's hands at spawn that isn't in its inventory (the bot's built-in rifle or launcher) is put away.
+- `!npc arm` takes an assortment: up to `ArmGuns` (3) different rifles/pistols, modded ones first, each with up to `ArmMagazinesPerGun` (10) magazines, plus a launcher (modded first) and rockets. Guns already carried count and are topped up. The vanilla starter rifle is never taken.
+- Gun choice: soldiers use the best gun they carry, one with ammo first, modded before vanilla, the starter rifle last. When it runs dry the next one takes over. When the game's AI picks a rifle, the plugin swaps in that best one.
+- No more weapon flicker: the game's AI can't switch a soldier's weapon mid-reload or within `WeaponSwitchCooldownSeconds` (6) of the last switch, and can't take the launcher away while the plugin is firing rockets at a grid. Gun checks compare what is drawn (hand item), so a modded gun that shares the vanilla model no longer looks like "the wrong gun" and gets swapped every tick.
+
 ## Changes in 1.11.3
 
 - Accuracy: soldiers fire short bursts (`BurstMs` 400 ms, then a `BurstPauseMs` 300 ms pause, never shorter than the gun's recoil reset) instead of holding the trigger. Holding it let each round's recoil turn the soldier's head up to 10 degrees off target. Works for shots at players and at grids. `BurstMs` 0 = old full auto.

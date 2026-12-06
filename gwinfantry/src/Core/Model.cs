@@ -110,6 +110,11 @@ namespace GwInfantry.Core
         public string StarterDrill = "PhysicalGunObject/HandDrillItem";
         /// <summary>Rifle every soldier spawns with when it has none (empty = spawn unarmed). Kept out of death backpacks.</summary>
         public string StarterRifle = "PhysicalGunObject/AutomaticRifleItem";
+        /// <summary>
+        /// Give new soldiers the starter rifle (+ StarterMagazines) when they bring no gun. Off by default since 1.11.4:
+        /// soldiers spawn unarmed and take guns from your containers (!npc arm, and automatically after spawning).
+        /// </summary>
+        public bool GiveStarterRifle = false;
         /// <summary>Magazines for the starter rifle.</summary>
         public int StarterMagazines = 5;
         /// <summary>
@@ -121,6 +126,12 @@ namespace GwInfantry.Core
         public int BurstMs = 400;
         /// <summary>Pause between bursts (ms). Never shorter than the gun's own recoil reset time, so each burst starts on target.</summary>
         public int BurstPauseMs = 300;
+        /// <summary>!npc arm: how many different guns (rifles, pistols; launchers not counted) a soldier carries.</summary>
+        public int ArmGuns = 3;
+        /// <summary>!npc arm: magazines taken per gun.</summary>
+        public int ArmMagazinesPerGun = 10;
+        /// <summary>Seconds a soldier keeps the weapon it just drew before the game's AI may switch it again (it never switches mid-reload).</summary>
+        public double WeaponSwitchCooldownSeconds = 6;
         /// <summary>Rockets a soldier keeps with its launcher (!npc arm takes up to this many, !npc stash leaves them).</summary>
         public int LauncherRockets = 6;
         /// <summary>Soldiers fire rockets at enemy grids only from at least this far (metres; they're hurt by their own blast).</summary>
@@ -158,6 +169,12 @@ namespace GwInfantry.Core
                 // 1.10.0: clean slate. Soldiers left in cryo pods crashed the server when deployed; delete them all once.
                 c.PurgeAllOnStart = true;
                 c.ConfigVersion = 4;
+            }
+            if (c.ConfigVersion < 5)
+            {
+                // 1.11.4: Greg asked for no default weapon; soldiers arm from the base instead.
+                c.GiveStarterRifle = false;
+                c.ConfigVersion = 5;
             }
             File.WriteAllText(path, JsonConvert.SerializeObject(c, Formatting.Indented));
             return c;

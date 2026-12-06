@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace GwInfantry.Core
 {
@@ -196,8 +197,61 @@ namespace GwInfantry.Core
         public int Magazines;
     }
 
+    public class GunTake
+    {
+        /// <summary>Null when it only tops up magazines for a gun the soldier already carries.</summary>
+        public string GunId;
+        public string AmmoId;
+        public int Magazines;
+    }
+
     public static class GearRules
     {
+        /// <summary>
+        /// !npc arm: up to <paramref name="maxGuns"/> different guns, counting the ones already carried. Carried guns are
+        /// topped up first, then new guns are taken in <paramref name="rankedGuns"/> order (best first), only guns whose
+        /// ammo is in the cargo, each with up to <paramref name="magsPerGun"/> magazines (shared ammo is split fairly in order).
+        /// </summary>
+        public static List<GunTake> PickAssortment(IReadOnlyList<ItemStack> cargo, IReadOnlyList<string> rankedGuns, Func<string, string> ammoForGun,
+            IReadOnlyList<string> carried, Func<string, int> carriedMags, int maxGuns, int magsPerGun)
+        {
+            var avail = new Dictionary<string, int>();
+            foreach (var s in cargo) { int n; avail.TryGetValue(s.ItemId, out n); avail[s.ItemId] = n + (int)Math.Floor(s.Amount + 1e-6); }
+            Func<string, int> left = id => { int n; return id != null && avail.TryGetValue(id, out n) ? n : 0; };
+            var plannedMags = new Dictionary<string, int>();
+            Func<string, int> planned = id => { int n; return plannedMags.TryGetValue(id, out n) ? n : 0; };
+            var result = new List<GunTake>();
+            int guns = 0;
+            foreach (var g in carried)
+            {
+                guns++;
+                var ammo = ammoForGun(g);
+                if (ammo == null) continue;
+                int want = magsPerGun - carriedMags(ammo) - planned(ammo);
+                int take = Math.Min(want, left(ammo));
+                if (take <= 0) continue;
+                avail[ammo] -= take;
+                plannedMags[ammo] = planned(ammo) + take;
+                result.Add(new GunTake { AmmoId = ammo, Magazines = take });
+            }
+            foreach (var g in rankedGuns)
+            {
+                if (guns >= maxGuns) break;
+                if (carried.Contains(g) || left(g) <= 0) continue;
+                var ammo = ammoForGun(g);
+                if (ammo == null) continue;
+                int want = magsPerGun - carriedMags(ammo) - planned(ammo);
+                int take = Math.Min(Math.Max(0, want), left(ammo));
+                // A gun whose ammo is all spoken for only comes along when it brings at least one magazine of its own.
+                if (take <= 0 && carriedMags(ammo) + planned(ammo) <= 0) continue;
+                avail[g] -= 1;
+                if (take > 0) { avail[ammo] -= take; plannedMags[ammo] = planned(ammo) + take; }
+                result.Add(new GunTake { GunId = g, AmmoId = ammo, Magazines = take });
+                guns++;
+            }
+            return result;
+        }
+
         /// <summary>
         /// What to take from cargo: one rifle (preferring one whose ammo is in the cargo) and up to RifleMagazines magazines.
         /// With <paramref name="heldRifle"/> set, only tops its ammo up. Null when there is nothing useful to take.

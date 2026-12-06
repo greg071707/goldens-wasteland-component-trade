@@ -77,22 +77,46 @@ namespace GwInfantry.Game
             {
                 if (!IsGun(s.ItemId) || !IsLauncher(s.ItemId)) continue;
                 var ammo = AmmoFor(s.ItemId);
-                if (ammo != null && World.Count(inv, ammo) > 0) return s.ItemId;
+                if (ammo != null && (World.Count(inv, ammo) > 0 || (Internals.IsHolding(ch, s.ItemId) && Internals.LoadedRounds(ch) > 0))) return s.ItemId;
             }
             return null;
         }
 
-        /// <summary>The soldier's main gun: any rifle or pistol other than the free starter rifle (modded ones) first. Never a launcher.</summary>
+        readonly Dictionary<string, bool> m_moddedCache = new Dictionary<string, bool>();
+
+        /// <summary>True for an item that comes from a mod (not the base game).</summary>
+        public bool IsModded(string itemId)
+        {
+            bool v;
+            if (m_moddedCache.TryGetValue(itemId, out v)) return v;
+            try
+            {
+                var def = MyDefinitionManager.Static.GetPhysicalItemDefinition(World.DefId(itemId));
+                v = def != null && def.Context != null && !def.Context.IsBaseGame;
+            }
+            catch { v = false; }
+            m_moddedCache[itemId] = v;
+            return v;
+        }
+
+        /// <summary>
+        /// The soldier's main gun (never a launcher): one with ammo first, then modded before vanilla, the free starter
+        /// rifle last. When its ammo runs out the next gun takes over.
+        /// </summary>
         public string HeldRifle(MyCharacter ch)
         {
-            string starter = null;
-            foreach (var s in World.Items(ch.GetInventory()))
+            var inv = ch.GetInventory();
+            string best = null;
+            int bestScore = -1;
+            foreach (var s in World.Items(inv))
             {
                 if (!IsGun(s.ItemId) || IsLauncher(s.ItemId)) continue;
-                if (s.ItemId == C.StarterRifle) starter = s.ItemId;
-                else return s.ItemId;
+                var ammo = AmmoFor(s.ItemId);
+                bool hasAmmo = ammo == null || World.Count(inv, ammo) > 0 || (Internals.IsHolding(ch, s.ItemId) && Internals.LoadedRounds(ch) > 0);
+                int score = (hasAmmo ? 4 : 0) + (IsModded(s.ItemId) ? 2 : 0) + (s.ItemId != C.StarterRifle ? 1 : 0);
+                if (score > bestScore) { best = s.ItemId; bestScore = score; }
             }
-            return starter;
+            return best;
         }
 
         /// <summary>Takes 1 rifle and up to RifleMagazines of its magazines from owner/faction cargo near the soldier.</summary>
@@ -107,30 +131,40 @@ namespace GwInfantry.Game
             var all = new List<ItemStack>();
             foreach (var c in cargos) all.AddRange(World.Items(c));
             var launcherNote = TakeLauncher(ch, inv, cargos, all);
-            var guns = all.Select(s => s.ItemId).Distinct().Where(g => IsGun(g) && !IsLauncher(g)).ToList();
-            var held = HeldRifle(ch);
-            // Only the free starter rifle: still take a better (e.g. modded) gun from the cargo if there is one.
-            if (held == C.StarterRifle && guns.Any(g => g != C.StarterRifle)) { guns = guns.Where(g => g != C.StarterRifle).ToList(); held = null; }
-            int heldMags = held == null ? 0 : World.Count(inv, AmmoFor(held));
-            var pick = GearRules.PickLoadout(all, guns, AmmoFor, C, held, heldMags);
-            if (pick == null)
+            // Rifles and pistols, best first: modded before vanilla, the free starter rifle never.
+            var guns = all.Select(s => s.ItemId).Distinct().Where(g => IsGun(g) && !IsLauncher(g) && g != C.StarterRifle)
+                .OrderBy(g => IsModded(g) ? 0 : 1).ToList();
+            var carried = World.Items(inv).Select(s => s.ItemId).Distinct().Where(g => IsGun(g) && !IsLauncher(g) && g != C.StarterRifle).ToList();
+            var picks = GearRules.PickAssortment(all, guns, AmmoFor, carried, a => World.Count(inv, a), Math.Max(1, C.ArmGuns), Math.Max(1, C.ArmMagazinesPerGun));
+            var tookGuns = new List<string>();
+            int mags = 0;
+            foreach (var pick in picks)
             {
-                if (held != null) return "Already armed." + launcherNote;
+                if (pick.GunId != null)
+                {
+                    bool moved = false;
+                    foreach (var c in cargos) if (World.Move(c, inv, pick.GunId, 1) == 1) { moved = true; break; }
+                    if (!moved) continue;
+                    tookGuns.Add(pick.GunId.Split('/').Last());
+                }
+                int need = pick.Magazines;
+                foreach (var c in cargos)
+                {
+                    if (need <= 0 || pick.AmmoId == null) break;
+                    need -= World.Move(c, inv, pick.AmmoId, need);
+                }
+                mags += pick.Magazines - need;
+            }
+            if (tookGuns.Count == 0 && mags == 0)
+            {
+                if (carried.Count > 0) return "Already armed." + launcherNote;
+                if (launcherNote != "") return "No rifles or pistols with ammo in your containers." + launcherNote;
                 return guns.Count == 0
                     ? "Checked " + cargos.Count + " inventories within " + C.CargoRange.ToString("0") + " m: no hand guns. I'm unarmed."
-                    : "Found " + string.Join(", ", guns.Select(g => g.Split('/').Last())) + " but couldn't take one. I'm unarmed.";
+                    : "Found " + string.Join(", ", guns.Select(g => g.Split('/').Last())) + " but no ammo for them. I'm unarmed.";
             }
-            if (pick.GunId != null)
-                foreach (var c in cargos) if (World.Move(c, inv, pick.GunId, 1) == 1) break;
-            int need = pick.Magazines;
-            foreach (var c in cargos)
-            {
-                if (need <= 0 || pick.AmmoId == null) break;
-                need -= World.Move(c, inv, pick.AmmoId, need);
-            }
-            int got = pick.Magazines - need;
-            var gun = pick.GunId ?? held;
-            return "Took " + (pick.GunId != null ? "a " + gun.Split('/').Last() + " and " : "") + got + " magazines." + launcherNote;
+            m_p.Controller.DrawBestSoon(rec);
+            return "Took " + (tookGuns.Count > 0 ? string.Join(", ", tookGuns) + " and " : "") + mags + " magazines." + launcherNote;
         }
 
         /// <summary>
@@ -144,8 +178,9 @@ namespace GwInfantry.Game
             bool took = false;
             if (launcher == null)
             {
-                launcher = all.Select(s => s.ItemId).Distinct().FirstOrDefault(g => IsGun(g) && IsLauncher(g)
-                    && AmmoFor(g) != null && all.Any(s => s.ItemId == AmmoFor(g) && s.Amount >= 1));
+                launcher = all.Select(s => s.ItemId).Distinct().Where(g => IsGun(g) && IsLauncher(g)
+                    && AmmoFor(g) != null && all.Any(s => s.ItemId == AmmoFor(g) && s.Amount >= 1))
+                    .OrderBy(g => IsModded(g) ? 0 : 1).FirstOrDefault();
                 if (launcher == null) return "";
                 foreach (var c in cargos) if (World.Move(c, inv, launcher, 1) == 1) { took = true; break; }
                 if (!took) return "";

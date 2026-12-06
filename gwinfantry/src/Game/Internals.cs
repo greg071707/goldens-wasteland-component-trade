@@ -440,6 +440,52 @@ namespace GwInfantry.Game
             Guard("stop shooting", () => { if (c.IsShooting(MyShootActionEnum.PrimaryAction)) c.EndShoot(MyShootActionEnum.PrimaryAction); });
         }
 
+        /// <summary>Hand item id of the gun in the soldier's hands (several items, e.g. a mod's and vanilla's, can share one), or null.</summary>
+        public static MyDefinitionId? HeldHandId(MyCharacter c)
+        {
+            var g = c == null ? null : c.CurrentWeapon as Sandbox.Game.Weapons.MyAutomaticRifleGun;
+            if (g == null) return null;
+            return Guard("read held hand item", () => (MyDefinitionId?)g.DefinitionId, (MyDefinitionId?)null);
+        }
+
+        /// <summary>Hand item id a physical gun item is drawn as.</summary>
+        public static MyDefinitionId HandIdOf(string gunItemId)
+        {
+            var phys = World.DefId(gunItemId);
+            var hand = MyDefinitionManager.Static.TryGetHandItemForPhysicalItem(phys);
+            return hand != null ? hand.Id : phys;
+        }
+
+        /// <summary>True when the soldier has this gun item (or one drawn as the same hand item) out.</summary>
+        public static bool IsHolding(MyCharacter c, string gunItemId)
+        {
+            if (gunItemId == null) return false;
+            var h = HeldHandId(c);
+            return h.HasValue && Guard("compare held gun", () => h.Value == HandIdOf(gunItemId), false);
+        }
+
+        /// <summary>True when the gun in its hands fires missiles.</summary>
+        public static bool HoldingLauncher(MyCharacter c)
+        {
+            var g = c == null ? null : c.CurrentWeapon as Sandbox.Game.Weapons.MyAutomaticRifleGun;
+            var ammo = g == null || g.GunBase == null ? null : g.GunBase.CurrentAmmoDefinition;
+            return ammo != null && ammo.AmmoType == MyAmmoType.Missile;
+        }
+
+        /// <summary>Rounds in the held gun's magazine (0 with nothing in hand).</summary>
+        public static int LoadedRounds(MyCharacter c)
+        {
+            var w = c == null ? null : c.CurrentWeapon;
+            return w == null ? 0 : Guard("read magazine", () => w.CurrentMagazineAmmunition, 0);
+        }
+
+        /// <summary>True while the held gun reloads.</summary>
+        public static bool Reloading(MyCharacter c)
+        {
+            var w = c == null ? null : c.CurrentWeapon;
+            return w != null && Guard("read reloading", () => w.IsReloading, false);
+        }
+
         /// <summary>The physical item id ("PhysicalGunObject/...") of the gun in the soldier's hands, or null.</summary>
         public static string HeldItemId(MyCharacter c)
         {
@@ -508,12 +554,13 @@ namespace GwInfantry.Game
         /// <summary>Takes the given hand gun (physical item id like "PhysicalGunObject/AutomaticRifleItem") into its hands.</summary>
         public static void EquipGun(MyCharacter c, string gunItemId)
         {
-            Guard("equip gun", () =>
+            if (IsHolding(c, gunItemId) || Reloading(c)) return; // never cut a reload short
+            Guard("equip gun", () => WeaponLock.Allow(() =>
             {
                 var phys = World.DefId(gunItemId);
                 var hand = MyDefinitionManager.Static.TryGetHandItemForPhysicalItem(phys);
                 c.SwitchToWeapon(hand != null ? hand.Id : phys);
-            });
+            }));
         }
 
         /// <summary>Gives the soldier a suit model and colour (from !npc copysuit).</summary>

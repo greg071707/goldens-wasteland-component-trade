@@ -59,6 +59,11 @@ namespace GwInfantry.Game
             BurstFire.BurstMs = Config.BurstMs;
             BurstFire.PauseMs = Config.BurstPauseMs;
             BurstFire.Install(torch.Managers.GetManager<Torch.Managers.PatchManager.PatchManager>());
+            WeaponLock.IsSoldier = BurstFire.IsSoldier;
+            WeaponLock.BestRifle = ch => Gear.HeldRifle(ch);
+            WeaponLock.IsRifleItem = id => Gear.IsGun(id) && !Gear.IsLauncher(id);
+            WeaponLock.CooldownMs = (int)(Config.WeaponSwitchCooldownSeconds * 1000);
+            WeaponLock.Install(torch.Managers.GetManager<Torch.Managers.PatchManager.PatchManager>());
 
             var sessions = torch.Managers.GetManager<TorchSessionManager>();
             if (sessions != null) sessions.SessionStateChanged += OnSessionState;
@@ -80,7 +85,7 @@ namespace GwInfantry.Game
             }
         }
 
-        public void ReloadConfig() { Config = InfantryConfig.LoadOrCreate(m_cfgPath); BurstFire.BurstMs = Config.BurstMs; BurstFire.PauseMs = Config.BurstPauseMs; }
+        public void ReloadConfig() { Config = InfantryConfig.LoadOrCreate(m_cfgPath); BurstFire.BurstMs = Config.BurstMs; BurstFire.PauseMs = Config.BurstPauseMs; WeaponLock.CooldownMs = (int)(Config.WeaponSwitchCooldownSeconds * 1000); }
 
         public void SaveConfig()
         {
@@ -137,7 +142,7 @@ namespace GwInfantry.Game
             var now = DateTime.UtcNow;
             double secs = Math.Min(5, (now - m_lastTick).TotalSeconds);
             m_lastTick = now;
-            try { Controller.Tick(secs); }
+            try { WeaponLock.Allow(() => Controller.Tick(secs)); }
             catch (Exception e) { Log.Error(e, "GwInfantry: tick failed"); }
         }
 

@@ -400,7 +400,50 @@ namespace GwInfantry.Tests
     public class GearRulesTests
     {
         static readonly string[] Rifles = { "PhysicalGunObject/AutomaticRifleItem", "PhysicalGunObject/ModRifle" };
-        static string Ammo(string gun) { return gun.EndsWith("ModRifle") ? "AmmoMagazine/ModMag" : "AmmoMagazine/NATO_5p56x45mm"; }
+        static string Ammo(string gun) { return gun.EndsWith("ModRifle") ? "AmmoMagazine/ModMag" : gun.EndsWith("ModPistol") ? "AmmoMagazine/PistolMag" : "AmmoMagazine/NATO_5p56x45mm"; }
+        static int None(string ammo) { return 0; }
+
+        [Fact]
+        public void Assortment_TakesRankedGunsWithAmmo_UpToMax()
+        {
+            var cargo = new List<ItemStack> {
+                new ItemStack("PhysicalGunObject/ModRifle", 3), new ItemStack("AmmoMagazine/ModMag", 50),
+                new ItemStack("PhysicalGunObject/ModPistol", 1), new ItemStack("AmmoMagazine/PistolMag", 4),
+                new ItemStack("PhysicalGunObject/UltimateAutomaticRifleItem", 1), new ItemStack("AmmoMagazine/NATO_5p56x45mm", 20),
+                new ItemStack("PhysicalGunObject/NoAmmoGun", 1) };
+            var ranked = new[] { "PhysicalGunObject/NoAmmoGun", "PhysicalGunObject/ModRifle", "PhysicalGunObject/ModPistol", "PhysicalGunObject/UltimateAutomaticRifleItem" };
+            Func<string, string> ammo = g => g.EndsWith("NoAmmoGun") ? "AmmoMagazine/Missing" : Ammo(g);
+            var l = GearRules.PickAssortment(cargo, ranked, ammo, new string[0], None, 2, 10);
+            Assert.Equal(2, l.Count);
+            Assert.Equal("PhysicalGunObject/ModRifle", l[0].GunId);
+            Assert.Equal(10, l[0].Magazines);
+            Assert.Equal("PhysicalGunObject/ModPistol", l[1].GunId);
+            Assert.Equal(4, l[1].Magazines);
+        }
+
+        [Fact]
+        public void Assortment_CarriedGunsCountAndGetToppedUp()
+        {
+            var cargo = new List<ItemStack> { new ItemStack("AmmoMagazine/ModMag", 50), new ItemStack("PhysicalGunObject/ModPistol", 1), new ItemStack("AmmoMagazine/PistolMag", 9) };
+            var l = GearRules.PickAssortment(cargo, new[] { "PhysicalGunObject/ModPistol" }, Ammo, new[] { "PhysicalGunObject/ModRifle" },
+                a => a == "AmmoMagazine/ModMag" ? 4 : 0, 2, 10);
+            Assert.Equal(2, l.Count);
+            Assert.Null(l[0].GunId);
+            Assert.Equal(6, l[0].Magazines);
+            Assert.Equal("PhysicalGunObject/ModPistol", l[1].GunId);
+            Assert.Equal(9, l[1].Magazines);
+            Assert.Empty(GearRules.PickAssortment(cargo, new[] { "PhysicalGunObject/ModPistol" }, Ammo, new[] { "PhysicalGunObject/ModRifle" }, a => 10, 1, 10));
+        }
+
+        [Fact]
+        public void Assortment_SharedAmmoIsSplit()
+        {
+            var cargo = new List<ItemStack> { new ItemStack("PhysicalGunObject/AutomaticRifleItem", 1), new ItemStack("PhysicalGunObject/UltimateAutomaticRifleItem", 1), new ItemStack("AmmoMagazine/NATO_5p56x45mm", 15) };
+            var l = GearRules.PickAssortment(cargo, new[] { "PhysicalGunObject/UltimateAutomaticRifleItem", "PhysicalGunObject/AutomaticRifleItem" }, Ammo, new string[0], None, 3, 10);
+            Assert.Equal(2, l.Count);
+            Assert.Equal(10, l[0].Magazines);
+            Assert.Equal(0, l[1].Magazines); // same ammo: the 10 already planned count for it
+        }
 
         [Fact]
         public void Pick_TakesOneRifleAndUpTo30Mags()

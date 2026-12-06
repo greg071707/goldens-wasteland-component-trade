@@ -169,6 +169,14 @@ namespace GwInfantry.Game
         }
 
         // ---- items ----
+        /// <summary>Physical item id for a physical item or a hand item definition id; null when neither.</summary>
+        public static string ItemIdOfAny(MyDefinitionId id)
+        {
+            if (Sandbox.Definitions.MyDefinitionManager.Static.GetPhysicalItemDefinition(id) != null) return ItemId(id);
+            var phys = Sandbox.Definitions.MyDefinitionManager.Static.GetPhysicalItemForHandItem(id);
+            return phys == null ? null : ItemId(phys.Id);
+        }
+
         public static string ItemId(MyDefinitionId id)
         {
             var t = id.TypeId.ToString();

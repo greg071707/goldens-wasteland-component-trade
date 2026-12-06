@@ -69,7 +69,7 @@ namespace GwInfantry.Game
                 // No welder or drill: the game's combat AI fires whatever is in its hands, so soldiers only get those
                 // for !npc weld / !npc dig (ManageTools). A rifle instead, unless the soldier brings its own.
                 if (extraItems != null) foreach (var s in extraItems) World.Add(inv, s.ItemId, s.Amount);
-                if (m_p.Gear.HeldRifle(ch) == null && !string.IsNullOrEmpty(C.StarterRifle) && World.Add(inv, C.StarterRifle, 1))
+                if (C.GiveStarterRifle && m_p.Gear.HeldRifle(ch) == null && !string.IsNullOrEmpty(C.StarterRifle) && World.Add(inv, C.StarterRifle, 1))
                 {
                     var mag = m_p.Gear.AmmoFor(C.StarterRifle);
                     if (mag != null && C.StarterMagazines > 0) World.Add(inv, mag, C.StarterMagazines);
@@ -819,7 +819,7 @@ namespace GwInfantry.Game
                 double d = Vector3D.Distance(me, c.PositionComp.GetPosition());
                 if (d < bestD) { bestD = d; bestChar = c; }
             }
-            if (bestChar != null) { m_blockTargets.Remove(rec.Id); return Internals.SetTarget(ch, bestChar); }
+            if (bestChar != null) { if (m_blockTargets.Remove(rec.Id)) WeaponLock.Force(ch, null); return Internals.SetTarget(ch, bestChar); }
 
             MyCubeBlock bestBlock = null;
             double bestScore = double.MaxValue;
@@ -858,7 +858,7 @@ namespace GwInfantry.Game
 
         void StopBlock(NpcRecord rec, MyCharacter ch)
         {
-            if (m_blockTargets.Remove(rec.Id) && ch != null) Internals.StopShooting(ch);
+            if (m_blockTargets.Remove(rec.Id) && ch != null) { Internals.StopShooting(ch); WeaponLock.Force(ch, null); }
         }
 
         /// <summary>True while the soldier is shooting its block target (in range, in sight, gun in hand).</summary>
@@ -872,13 +872,14 @@ namespace GwInfantry.Game
             // Rockets first against grids (in launcher range, not so close the blast hits the soldier), rifle otherwise.
             var launcher = m_p.Gear.LauncherWithRockets(ch);
             bool rockets = launcher != null && dist >= C.LauncherMinRange && dist <= C.LauncherMaxRange;
-            var held = Internals.HoldingGun(ch) ? Internals.HeldItemId(ch) : null;
-            bool holdingLauncher = held != null && m_p.Gear.IsLauncher(held);
-            if (held == null || (rockets && held != launcher) || (!rockets && holdingLauncher))
+            bool holdingGun = Internals.HoldingGun(ch);
+            bool holdingLauncher = holdingGun && Internals.HoldingLauncher(ch);
+            var want = rockets ? launcher : m_p.Gear.HeldRifle(ch);
+            WeaponLock.Force(ch, want);
+            if (!holdingGun || (rockets && !Internals.IsHolding(ch, launcher)) || (!rockets && holdingLauncher))
             {
                 Internals.StopShooting(ch);
-                var gun = rockets ? launcher : m_p.Gear.HeldRifle(ch);
-                if (gun != null) Internals.EquipGun(ch, gun);
+                if (want != null) Internals.EquipGun(ch, want);
                 return false;
             }
             double range = rockets ? C.LauncherMaxRange : (Combat.Installed ? (Combat.HeldRifleRange(ch) ?? 100f) : 100f);
@@ -947,14 +948,27 @@ namespace GwInfantry.Game
             // Has a better gun now (e.g. a modded rifle): hand back the free starter rifle, after switching off it,
             // so neither this code nor the game's own weapon pick ever takes the vanilla one again.
             var best = m_p.Gear.HeldRifle(ch);
-            if (best != null && best != C.StarterRifle && World.Count(inv, C.StarterRifle) > 0)
+            if (best != null && !string.IsNullOrEmpty(C.StarterRifle) && best != C.StarterRifle && World.Count(inv, C.StarterRifle) > 0)
             {
                 // Put whatever gun is out away first (we can't always tell which one it is), take the starter rifle out
                 // of the inventory on a later tick, then HoldGun draws the better gun right away.
-                if (Internals.HoldingGun(ch) && Internals.HeldItemId(ch) != best) { ch.SwitchToWeapon((MyDefinitionId?)null); return; }
+                if (Internals.HoldingGun(ch) && !Internals.IsHolding(ch, best)) { ch.SwitchToWeapon((MyDefinitionId?)null); return; }
                 inv.RemoveItemsOfType(World.Count(inv, C.StarterRifle), World.DefId(C.StarterRifle));
                 m_nextEquip[rec.Id] = DateTime.UtcNow;
                 Log.Info("GwInfantry: " + rec.Name + " switched to its " + best.Split('/')[1] + "; starter rifle handed back.");
+            }
+            // A gun in its hands that isn't in its inventory was handed out by the game at spawn (the bot definition's
+            // starting rifle, launcher bundles). Put it away so soldiers only use guns they really carry.
+            if (Internals.HoldingGun(ch) && rec.Order.Kind != OrderKind.Weld && rec.Order.Kind != OrderKind.Dig)
+            {
+                var held = Internals.HeldItemId(ch);
+                bool carries = World.Items(inv).Any(s => s.ItemId.StartsWith("PhysicalGunObject/") && Internals.IsHolding(ch, s.ItemId));
+                if (held != null && !carries)
+                {
+                    ch.SwitchToWeapon((MyDefinitionId?)null);
+                    m_nextEquip[rec.Id] = DateTime.UtcNow;
+                    if (m_freeGunLogged.Add(rec.Id)) Log.Info("GwInfantry: " + rec.Name + " was holding a " + held.Split('/').Last() + " it doesn't carry (game spawn gear); put away.");
+                }
             }
             foreach (var it in World.Items(inv))
             {
@@ -982,7 +996,7 @@ namespace GwInfantry.Game
             m_nextEquip[rec.Id] = now.AddSeconds(5);
             var gun = m_p.Gear.HeldRifle(ch);
             if (gun == null) return;
-            if (Internals.HoldingGun(ch)) { var held = Internals.HeldItemId(ch); if (held == null || held == gun) return; }
+            if (Internals.IsHolding(ch, gun)) return;
             Internals.EquipGun(ch, gun);
         }
 
@@ -1431,5 +1445,8 @@ namespace GwInfantry.Game
         }
 
         public void ArmSoon(NpcRecord rec) { m_nextArm[rec.Id] = DateTime.UtcNow; }
+        /// <summary>Draw the best gun on the next tick (after !npc arm brought new ones).</summary>
+        public void DrawBestSoon(NpcRecord rec) { m_nextEquip[rec.Id] = DateTime.UtcNow; }
+        readonly HashSet<Guid> m_freeGunLogged = new HashSet<Guid>();
     }
 }
