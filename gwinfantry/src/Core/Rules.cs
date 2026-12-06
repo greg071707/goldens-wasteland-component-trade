@@ -300,6 +300,27 @@ namespace GwInfantry.Core
             return owner + back * gap + right * side;
         }
 
+        /// <summary>
+        /// Spread out in rings round <paramref name="center"/>: ring k (1, 2, ...) holds 6k soldiers at k * spacing
+        /// metres, evenly round the circle, so neighbours stay about <paramref name="spacing"/> apart.
+        /// <paramref name="forward"/> and <paramref name="right"/> are horizontal unit vectors.
+        /// </summary>
+        public static Pos RingSlot(Pos center, Pos forward, Pos right, int index, double spacing)
+        {
+            int ring = 1, first = 0;
+            while (index >= first + 6 * ring) { first += 6 * ring; ring++; }
+            int n = 6 * ring, i = index - first;
+            double a = 2 * Math.PI * i / n + (ring % 2 == 0 ? Math.PI / n : 0);
+            double r = ring * spacing;
+            return center + forward * (Math.Cos(a) * r) + right * (Math.Sin(a) * r);
+        }
+
+        /// <summary>A line across <paramref name="right"/> centred on <paramref name="center"/>, soldiers <paramref name="spacing"/> apart.</summary>
+        public static Pos LineSlot(Pos center, Pos right, int index, int count, double spacing)
+        {
+            return center + right * ((index - (count - 1) / 2.0) * spacing);
+        }
+
         public static Pos TrailPoint(IList<Pos> trail, Pos owner, double distance)
         {
             var prev = owner;

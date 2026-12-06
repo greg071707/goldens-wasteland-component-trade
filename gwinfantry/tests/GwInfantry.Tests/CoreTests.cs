@@ -595,5 +595,33 @@ namespace GwInfantry.Tests
             Assert.False(InfantryConfig.LoadOrCreate(path).PurgeAllOnStart); // only once
             System.IO.File.Delete(path);
         }
+    
+        static readonly Pos F = new Pos(1, 0, 0), R = new Pos(0, 0, 1), O = new Pos(0, 0, 0);
+
+        [Fact]
+        public void RingSlots_AreAllAtLeastSpacingApart()
+        {
+            var slots = new List<Pos>();
+            for (int i = 0; i < 30; i++) slots.Add(FormationRules.RingSlot(O, F, R, i, 6));
+            for (int i = 0; i < slots.Count; i++)
+            {
+                Assert.True(slots[i].DistanceTo(O) >= 5.99);
+                for (int j = i + 1; j < slots.Count; j++) Assert.True(slots[i].DistanceTo(slots[j]) > 5.0, i + "-" + j);
+            }
+        }
+
+        [Fact]
+        public void RingSlot_FirstSixOnInnerRing_NextOnSecond()
+        {
+            Assert.Equal(6, FormationRules.RingSlot(O, F, R, 5, 6).DistanceTo(O), 3);
+            Assert.Equal(12, FormationRules.RingSlot(O, F, R, 6, 6).DistanceTo(O), 3);
+        }
+
+        [Fact]
+        public void LineSlots_CentredAndEvenlySpaced()
+        {
+            var a = FormationRules.LineSlot(O, R, 0, 3, 6); var b = FormationRules.LineSlot(O, R, 1, 3, 6); var c = FormationRules.LineSlot(O, R, 2, 3, 6);
+            Assert.Equal(-6, a.Z, 6); Assert.Equal(0, b.Z, 6); Assert.Equal(6, c.Z, 6);
+        }
     }
 }

@@ -26,6 +26,8 @@ namespace GwInfantry.Game
         readonly HashSet<long> m_hooked = new HashSet<long>();
         readonly Dictionary<Guid, DateTime> m_nextArm = new Dictionary<Guid, DateTime>();
         readonly Dictionary<Guid, DateTime> m_digUntil = new Dictionary<Guid, DateTime>();
+        readonly Dictionary<Guid, DateTime> m_digWalk = new Dictionary<Guid, DateTime>();
+        DateTime m_lastCut;
         public readonly ProvocationLog Provoked = new ProvocationLog();
         // Bot player numbers by character, so a body that vanishes without a death event can still have its bot removed.
         readonly Dictionary<long, MyPlayer.PlayerId> m_serials = new Dictionary<long, MyPlayer.PlayerId>();
@@ -667,6 +669,15 @@ namespace GwInfantry.Game
                     DateTime until;
                     if (!m_digUntil.TryGetValue(rec.Id, out until))
                     {
+                        // Walk to its own spot first (set by !npc dig so the pits don't overlap); give up after 20 s.
+                        var spot = World.ToV(rec.Order.Point);
+                        if (!spot.Equals(Vector3D.Zero) && Vector3D.Distance(me, spot) > 1.2)
+                        {
+                            DateTime walking;
+                            if (!m_digWalk.TryGetValue(rec.Id, out walking)) m_digWalk[rec.Id] = walking = now;
+                            if ((now - walking).TotalSeconds < 20) { MoveTo(rec, ch, spot, 0.5f); return; }
+                        }
+                        m_digWalk.Remove(rec.Id);
                         Internals.Stop(ch);
                         var why = m_p.Foxhole.Begin(rec, ch);
                         if (why != null)
@@ -679,6 +690,9 @@ namespace GwInfantry.Game
                     }
                     else if (now >= until)
                     {
+                        // One pit per second at most: several voxel cuts in the same tick left only one hole.
+                        if ((now - m_lastCut).TotalSeconds < 0.9) return;
+                        m_lastCut = now;
                         m_digUntil.Remove(rec.Id);
                         m_p.Foxhole.Finish(rec, ch);
                         // Hold at the bottom of the pit, or the soldier would climb back out to where it stood.
@@ -994,6 +1008,9 @@ namespace GwInfantry.Game
                 World.Tell(rec.OwnerIdentityId, rec.Name, "Couldn't come out of that medical room (blocked or not working). " + HireRules.Credits(refund) + " SC refunded.");
             });
         }
+
+        /// <summary>A new !npc dig starts the walk-to-spot timer afresh.</summary>
+        internal void ResetDig(Guid id) { m_digWalk.Remove(id); m_digUntil.Remove(id); }
 
         // ------------------------------------------------------------------ purge (one-time clean slate)
 

@@ -90,6 +90,10 @@ namespace GwInfantry.Core
         public double HostileRange = 150;
         /// <summary>Gap between soldiers in !npc fanout (metres).</summary>
         public double FanOutSpacing = 8;
+        /// <summary>!npc spread: metres between soldiers (rings round you, or a line with "line").</summary>
+        public double SpreadSpacing = 6;
+        /// <summary>!npc dig: metres between foxholes, so each soldier gets its own pit.</summary>
+        public double FoxholeSpacing = 3.5;
         /// <summary>Soldiers' health (a player has 100).</summary>
         public float Health = 300;
         /// <summary>

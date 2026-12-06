@@ -48,12 +48,13 @@ namespace GwInfantry.Game
                 "!npc list - your soldiers\n" +
                 "!npc follow [name] - follow in single file on your path; !npc ffollow - follow in formation\n" +
                 "!npc fanout - spread wide and follow; !npc hold|recall [name]\n" +
+                "!npc spread [line] [metres] - spread out round you (or in a line) and hold\n" +
                 "!npc lend <player> <count|name|all> - a faction mate leads them; !npc reclaim [count|all]\n" +
                 "!npc goto <paste GPS> [name]\n" +
                 "!npc attack [name] - attack the player you're aiming at\n" +
                 "!npc board / !npc exit - get in/out of your vehicle's seats\n" +
                 "!npc weld [name] - weld your unfinished blocks here\n" +
-                "!npc dig [name] - dig a foxhole and hold it\n" +
+                "!npc dig [name] - each digs its own foxhole and holds it\n" +
                 "!npc arm [name] - take a rifle + 30 mags from your containers\n" +
                 "!npc hostile [name] - hunt enemy players, soldiers and grids nearby; !npc defensive to stop\n" +
                 "!npc copysuit [name] - copy your suit colour and wear your armor skins (e.g. Scavenger)\n" +
@@ -345,15 +346,94 @@ namespace GwInfantry.Game
                     break;
                 }
             }
-            foreach (var n in npcs)
+            var digSpots = r.Order.Kind == OrderKind.Dig ? DigSpots(p, npcs) : null;
+            for (int i = 0; i < npcs.Count; i++)
             {
-                n.Order = new Order { Kind = r.Order.Kind, Point = r.Order.Point, TargetEntityId = r.Order.TargetEntityId };
+                var n = npcs[i];
+                n.Order = new Order { Kind = r.Order.Kind, Point = digSpots != null ? digSpots[i] : r.Order.Point, TargetEntityId = r.Order.TargetEntityId };
+                if (digSpots != null) P.Controller.ResetDig(n.Id);
                 if (formation.HasValue) { n.Formation = formation.Value; n.FanOut = fanOut; }
                 var ch = World.Character(n.CharacterEntityId);
                 if (ch != null && ch.Parent is MyCockpit && r.Order.Kind != OrderKind.Board) Internals.Unseat(ch);
             }
             var what = r.Order.Kind == OrderKind.Follow && formation.HasValue ? (fanOut ? "fan out and follow" : formation.Value ? "follow in formation" : "follow in single file") : r.Order.Kind.ToString().ToLowerInvariant();
             Context.Respond(npcs.Count + " soldier(s): " + what + (r.Order.Kind == OrderKind.Goto ? " " + r.Order.Point : "") + ".");
+        }
+
+        /// <summary>
+        /// Where each soldier digs: where it stands when the squad is already spread out, else spots FoxholeSpacing
+        /// apart round the squad's middle (one in the middle, the rest in rings), so every soldier gets its own pit.
+        /// </summary>
+        List<Pos> DigSpots(IMyPlayer p, List<NpcRecord> npcs)
+        {
+            var at = npcs.Select(n => World.Character(n.CharacterEntityId)).Select(c => c == null ? (Vector3D?)null : c.PositionComp.GetPosition()).ToList();
+            bool crowded = false;
+            for (int i = 0; i < at.Count && !crowded; i++)
+                for (int j = i + 1; j < at.Count && !crowded; j++)
+                    if (at[i].HasValue && at[j].HasValue && Vector3D.Distance(at[i].Value, at[j].Value) < C.FoxholeSpacing) crowded = true;
+            var spots = at.Select(v => v.HasValue ? World.ToPos(v.Value) : default(Pos)).ToList();
+            var known = at.Where(v => v.HasValue).Select(v => v.Value).ToList();
+            if (!crowded || known.Count < 2 || p.Character == null) return spots;
+            var mid = known.Aggregate(Vector3D.Zero, (acc, v) => acc + v) / known.Count;
+            var wm = p.Character.WorldMatrix;
+            var slots = new List<Pos> { World.ToPos(mid) };
+            for (int k = 0; slots.Count < npcs.Count; k++)
+                slots.Add(FormationRules.RingSlot(World.ToPos(mid), World.ToPos(wm.Forward), World.ToPos(wm.Right), k, C.FoxholeSpacing));
+            return AssignNearest(at, slots);
+        }
+
+        /// <summary>Gives each soldier a slot, nearest first, so they don't cross paths. Soldiers without a body get their slot anyway.</summary>
+        static List<Pos> AssignNearest(List<Vector3D?> at, List<Pos> slots)
+        {
+            var result = new Pos[at.Count];
+            var free = Enumerable.Range(0, at.Count).ToList();
+            foreach (var slot in slots)
+            {
+                if (free.Count == 0) break;
+                var sv = World.ToV(slot);
+                int best = free.OrderBy(i => at[i].HasValue ? Vector3D.DistanceSquared(at[i].Value, sv) : double.MaxValue).First();
+                result[best] = slot;
+                free.Remove(best);
+            }
+            return result.ToList();
+        }
+
+        [Command("spread", "Soldiers spread out round you and hold, ready for an attack: !npc spread [line] [metres] [name].")]
+        [Permission(MyPromoteLevel.None)]
+        public void Spread()
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            var ch = p.Character as MyCharacter;
+            if (ch == null || ch.IsDead) { Context.Respond("You need to be alive."); return; }
+            if (World.FactionOf(p.IdentityId) == null) { Context.Respond("Join a faction to command your soldiers."); return; }
+            bool line = false;
+            double spacing = C.SpreadSpacing;
+            string name = null;
+            foreach (var a in Context.Args)
+            {
+                double m;
+                if (string.Equals(a, "line", StringComparison.OrdinalIgnoreCase)) line = true;
+                else if (double.TryParse(a, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out m)) spacing = Math.Max(2, Math.Min(30, m));
+                else name = a;
+            }
+            var npcs = Pick(p, name);
+            if (npcs.Count == 0) { Context.Respond(name == null ? "No soldiers on duty. !npc list" : "No soldier on duty called " + name + "."); return; }
+            var wm = ch.WorldMatrix;
+            var me = World.ToPos(wm.Translation);
+            var slots = new List<Pos>();
+            for (int i = 0; i < npcs.Count; i++)
+                slots.Add(line ? FormationRules.LineSlot(me + World.ToPos(wm.Forward) * 4, World.ToPos(wm.Right), i, npcs.Count, spacing)
+                               : FormationRules.RingSlot(me, World.ToPos(wm.Forward), World.ToPos(wm.Right), i, spacing));
+            var at = npcs.Select(n => World.Character(n.CharacterEntityId)).Select(c => c == null ? (Vector3D?)null : c.PositionComp.GetPosition()).ToList();
+            var spots = AssignNearest(at, slots);
+            for (int i = 0; i < npcs.Count; i++)
+            {
+                var c = World.Character(npcs[i].CharacterEntityId);
+                if (c != null && c.Parent is MyCockpit) continue; // seated soldiers stay put
+                npcs[i].Order = new Order { Kind = OrderKind.Hold, Point = spots[i] };
+            }
+            Context.Respond(npcs.Count + " soldier(s) spreading out " + (line ? "in a line across where you face" : "round you") + ", " + spacing.ToString("0") + " m apart, and holding. !npc dig to dig in there, !npc follow to move on.");
         }
 
         IMyCharacter AimedCharacter(IMyPlayer p)

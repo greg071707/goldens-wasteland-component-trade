@@ -42,6 +42,11 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
 
+## Changes in 1.11.0
+
+- `!npc dig`: every soldier digs its own foxhole. A bunched-up squad first walks to spots `FoxholeSpacing` (3.5 m) apart round its middle, and the pits are cut one per second (ten cuts in the same tick left a single hole).
+- New `!npc spread [line] [metres] [name]`: soldiers spread out in rings round you (or in a line across where you face, 4 m ahead) `SpreadSpacing` (6 m) apart and hold there. Follow with `!npc dig` to dig in on those spots.
+
 ## Changes in 1.10.0
 
 - One-time clean slate: at the first start-up with this version every hired soldier is deleted (bodies, records, orphan soldier bots; no refunds). Config `PurgeAllOnStart` turns itself off afterwards.
