@@ -12,6 +12,7 @@ using Torch.API;
 using Torch.API.Managers;
 using Torch.API.Session;
 using Torch.Session;
+using VRage;
 using VRage.Game;
 using VRage.Game.ModAPI;
 using VRage.ModAPI;
@@ -479,6 +480,8 @@ namespace GwWheelStow
         {
             try
             {
+                // Same as ConvertToStatic: run it here on the server, then send it to every client.
+                g.OnConvertToDynamic();
                 MyMultiplayer.RaiseEvent(g, x => x.OnConvertToDynamic);
                 if (!g.IsStatic) { g.Physics?.SetSpeeds(Vector3.Zero, Vector3.Zero); return true; }
                 Log.Warn("GwWheelStow: " + g.DisplayName + " is still a station after asking to turn it back into a ship.");
