@@ -164,6 +164,7 @@ namespace GwInfantry.Game
             var now = DateTime.UtcNow;
             FinishRemovals();
             SweepCorpses(now);
+            RunSpawnQueue(online, now);
             BuildFormations();
             RecordTrails(online);
 
@@ -240,7 +241,7 @@ namespace GwInfantry.Game
         {
             var podCh = World.Character(rec.CharacterEntityId);
             if (podCh != null && !podCh.IsDead) SyncFaction(rec, podCh); // a restart can put a seated bot back in its definition's faction
-            if (rec.Stowed) return; // stays in until !uncryo
+            if (rec.Stowed || !C.AutoWakeFromCryo) return; // stays in until !uncryo / !npc deploy
             var ownerCh = owner == null ? null : owner.Character as MyCharacter;
             if (ownerCh == null || ownerCh.IsDead) return;
             if (WakeFromCryo(rec)) World.Tell(rec.OwnerIdentityId, rec.Name, "Out of cryo, coming to you.");
@@ -343,17 +344,22 @@ namespace GwInfantry.Game
             var at = ch.WorldMatrix;
             var keepOrder = rec.Order;
             Despawn(rec, keepGear: true);
-            if (Spawn(rec, at, rec.StoredItems) != 0)
+            // Packed up now; the new body comes in through the spawn queue, so a crowd that lost its AI at once
+            // (a restart, a login) doesn't all spawn in the same tick.
+            rec.State = NpcState.Stored;
+            rec.Parked = true;
+            QueueSpawn(rec, () =>
             {
-                rec.StoredItems = new List<ItemStack>();
-                rec.Order = keepOrder;
-                World.Tell(rec.OwnerIdentityId, rec.Name, "Back online.");
-            }
-            else
-            {
-                rec.State = NpcState.Stored;
-                World.Tell(rec.OwnerIdentityId, rec.Name, "I lost contact and couldn't get back up here. Type !npc deploy near a medical room.");
-            }
+                if (rec.State != NpcState.Stored || !rec.Parked) return;
+                if (Spawn(rec, at, rec.StoredItems) != 0)
+                {
+                    rec.StoredItems = new List<ItemStack>();
+                    rec.Parked = false;
+                    rec.Order = keepOrder;
+                    World.Tell(rec.OwnerIdentityId, rec.Name, "Back online.");
+                }
+                else World.Tell(rec.OwnerIdentityId, rec.Name, "I lost contact and couldn't get back up here. Type !npc deploy and I'll report next to you.");
+            });
             m_p.Save();
             return true;
         }
@@ -368,8 +374,10 @@ namespace GwInfantry.Game
                 room = World.NearestMedRoom(rec.OwnerIdentityId, owner.Character.WorldMatrix.Translation, C.MedRoomRange, out d);
                 if (room != null) dist = d;
             }
-            var act = RespawnRules.OnTick(rec, ownerOnline, dist, seconds, C);
-            if (act == RespawnAction.RespawnNow) RespawnAt(rec, room);
+            var act = RespawnRules.OnTick(rec, ownerOnline, C.AutoRespawn ? dist : null, seconds, C);
+            if (act == RespawnAction.RespawnNow) QueueSpawn(rec, () => { if (rec.State == NpcState.Dead) RespawnAt(rec, room); });
+            else if (act == RespawnAction.NeedCommand && !C.AutoRespawn)
+                World.Tell(rec.OwnerIdentityId, rec.Name, "I'm ready to come back. Get within " + C.MedRoomRange + " m of a medical room and type !npc respawn");
             else if (act == RespawnAction.NeedCommand)
                 World.Tell(rec.OwnerIdentityId, rec.Name, "I'm ready, but there's no medical room within " + C.MedRoomRange + " m of you. Get near one and type !npc respawn");
         }
@@ -883,7 +891,7 @@ namespace GwInfantry.Game
             rec.BackpackEntityId = 0;
             rec.CharacterEntityId = 0;
             m_digUntil.Remove(rec.Id);
-            World.Tell(rec.OwnerIdentityId, rec.Name, "I'm down! Back in " + C.RespawnSeconds + " s at a medical room near you.");
+            World.Tell(rec.OwnerIdentityId, rec.Name, C.AutoRespawn ? "I'm down! Back in " + C.RespawnSeconds + " s at a medical room near you." : "I'm down! In " + C.RespawnSeconds + " s you can bring me back: !npc respawn near a medical room.");
             m_p.Save();
         }
 
@@ -946,7 +954,7 @@ namespace GwInfantry.Game
             foreach (var rec in recs)
             {
                 if (rec.State != NpcState.InCryo) continue;
-                lines.Add(WakeFromCryo(rec) ? rec.Name + ": out of cryo, coming to you." : rec.Name + ": couldn't get out; type !npc deploy near a medical room.");
+                lines.Add(QueueWake(rec) ? rec.Name + ": waking up." : rec.Name + ": already on the way.");
             }
             m_p.Save();
             return lines;
@@ -960,44 +968,38 @@ namespace GwInfantry.Game
             var mine = Reg.ForOwner(owner.SteamUserId);
             int parked = mine.Count(r => r.State == NpcState.Stored && r.Parked);
             int down = mine.Count(r => (r.State == NpcState.Stored && !r.Parked) || r.State == NpcState.AwaitingRespawnCommand);
-            int stowed = mine.Count(r => r.State == NpcState.InCryo && r.Stowed);
+            int stowed = mine.Count(r => r.State == NpcState.InCryo && (r.Stowed || !C.AutoWakeFromCryo));
             if (parked > 0) World.Tell(owner.IdentityId, "Soldiers", parked + " soldier(s) packed up while you were away. Type !npc deploy and they report next to you, gear and all.");
             if (down > 0) World.Tell(owner.IdentityId, "Soldiers", down + " soldier(s) need a medical room: type !npc deploy within " + C.MedRoomRange.ToString("0") + " m of one.");
-            if (stowed > 0) World.Tell(owner.IdentityId, "Soldiers", stowed + " soldier(s) are in cryo. Type !uncryo to wake them.");
+            if (stowed > 0) World.Tell(owner.IdentityId, "Soldiers", stowed + " soldier(s) are in cryo. Type !uncryo (or !npc deploy) to wake them.");
             foreach (var r in Reg.ForOwner(owner.SteamUserId)) r.OwnerIdentityId = owner.IdentityId;
         }
 
-        /// <summary>!npc deploy and !npc respawn: cryo NPCs step out, stored/awaiting ones respawn at a medical room in range.</summary>
+        /// <summary>
+        /// !npc deploy and !npc respawn: cryo soldiers step out, parked ones report next to the owner, downed ones
+        /// respawn at a medical room in range. They come in one at a time (SpawnIntervalSeconds apart), never all at once.
+        /// </summary>
         public string Deploy(IMyPlayer owner, string onlyName)
         {
             var lines = new List<string>();
-            int parkedIndex = 0;
+            int queued = 0;
             var ownerPos = owner.Character != null ? owner.Character.WorldMatrix.Translation : Vector3D.Zero;
+            var steamId = owner.SteamUserId;
             foreach (var rec in Reg.ForOwner(owner.SteamUserId))
             {
                 if (onlyName != null && !string.Equals(rec.Name, onlyName, StringComparison.OrdinalIgnoreCase)) continue;
+                if (m_queuedIds.Contains(rec.Id)) { lines.Add(rec.Name + ": already on the way."); continue; }
                 if (rec.State == NpcState.InCryo)
                 {
-                    if (WakeFromCryo(rec)) { lines.Add(rec.Name + ": out of cryo, coming to you."); continue; }
+                    if (QueueWake(rec)) queued++;
+                    continue;
                 }
                 if (rec.State == NpcState.Stored && rec.Parked && owner.Character is MyCharacter && !owner.Character.IsDead)
                 {
                     if (World.FactionOf(owner.IdentityId) == null) { lines.Add("Join a faction first."); break; }
-                    if (rec.UpkeepUnpaid)
-                    {
-                        long owed = C.UpkeepPerDay;
-                        if (!World.TryCharge(owner.IdentityId, owed)) { lines.Add(rec.Name + ": needs " + HireRules.Credits(owed) + " SC upkeep first."); continue; }
-                        rec.UpkeepUnpaid = false;
-                        rec.LastUpkeepUtc = DateTime.UtcNow;
-                    }
-                    if (Spawn(rec, InfantryCommands.HireSpot((MyCharacter)owner.Character, parkedIndex++), rec.StoredItems) != 0)
-                    {
-                        rec.StoredItems = new List<ItemStack>();
-                        rec.Parked = false;
-                        rec.Order = new Order { Kind = OrderKind.Follow };
-                        lines.Add(rec.Name + ": reporting for duty.");
-                    }
-                    else lines.Add(rec.Name + ": no room next to you; try open ground.");
+                    if (!PayUpkeep(rec, owner, lines)) continue;
+                    QueueSpawn(rec, () => SpawnParked(rec, steamId));
+                    queued++;
                     continue;
                 }
                 if (rec.State == NpcState.Stored || rec.State == NpcState.AwaitingRespawnCommand || rec.State == NpcState.Dead)
@@ -1007,18 +1009,125 @@ namespace GwInfantry.Game
                     var room = owner.Character == null ? null : World.NearestMedRoom(rec.OwnerIdentityId, ownerPos, C.MedRoomRange, out d);
                     var why = RespawnRules.CheckCommand(rec, room == null ? (double?)null : Vector3D.Distance(room.PositionComp.GetPosition(), ownerPos), C);
                     if (why != null) { lines.Add(why); continue; }
-                    if (rec.State == NpcState.Stored && rec.UpkeepUnpaid)
-                    {
-                        long owed = C.UpkeepPerDay;
-                        if (!World.TryCharge(owner.IdentityId, owed)) { lines.Add(rec.Name + ": needs " + HireRules.Credits(owed) + " SC upkeep first."); continue; }
-                        rec.UpkeepUnpaid = false;
-                        rec.LastUpkeepUtc = DateTime.UtcNow;
-                    }
-                    lines.Add(RespawnAt(rec, room) ? rec.Name + ": respawned at the medical room." : rec.Name + ": respawn failed.");
+                    if (rec.State == NpcState.Stored && !PayUpkeep(rec, owner, lines)) continue;
+                    QueueSpawn(rec, () => SpawnAtMedRoom(rec, steamId, room));
+                    queued++;
                 }
             }
             m_p.Save();
+            if (queued > 0)
+                lines.Insert(0, queued == 1 ? "1 soldier on the way." : queued + " soldiers on the way, one every " + C.SpawnIntervalSeconds.ToString("0.#") + " s.");
             return lines.Count == 0 ? "Nobody to deploy." : string.Join("\n", lines);
+        }
+
+        bool PayUpkeep(NpcRecord rec, IMyPlayer owner, List<string> lines)
+        {
+            if (!rec.UpkeepUnpaid) return true;
+            long owed = C.UpkeepPerDay;
+            if (!World.TryCharge(owner.IdentityId, owed)) { lines.Add(rec.Name + ": needs " + HireRules.Credits(owed) + " SC upkeep first."); return false; }
+            rec.UpkeepUnpaid = false;
+            rec.LastUpkeepUtc = DateTime.UtcNow;
+            return true;
+        }
+
+        // ------------------------------------------------------------------ spawn queue (staggered spawns)
+
+        readonly List<KeyValuePair<Guid, Action>> m_spawnQueue = new List<KeyValuePair<Guid, Action>>();
+        readonly HashSet<Guid> m_queuedIds = new HashSet<Guid>();
+        DateTime m_nextSpawn;
+        int m_spotIndex;
+
+        /// <summary>Queues one soldier's spawn. False when that soldier is already queued.</summary>
+        internal bool QueueSpawn(NpcRecord rec, Action run)
+        {
+            if (!m_queuedIds.Add(rec.Id)) return false;
+            m_spawnQueue.Add(new KeyValuePair<Guid, Action>(rec.Id, run));
+            return true;
+        }
+
+        internal bool IsQueued(Guid id) { return m_queuedIds.Contains(id); }
+
+        bool QueueWake(NpcRecord rec)
+        {
+            return QueueSpawn(rec, () =>
+            {
+                if (rec.State != NpcState.InCryo) return;
+                if (WakeFromCryo(rec)) World.Tell(rec.OwnerIdentityId, rec.Name, "Out of cryo, coming to you.");
+                else World.Tell(rec.OwnerIdentityId, rec.Name, "I couldn't get out of cryo. Type !npc deploy near a medical room.");
+            });
+        }
+
+        /// <summary>Runs at most one queued spawn every SpawnIntervalSeconds.</summary>
+        void RunSpawnQueue(Dictionary<ulong, IMyPlayer> online, DateTime now)
+        {
+            if (m_spawnQueue.Count == 0) { m_spotIndex = 0; return; }
+            if (now < m_nextSpawn) return;
+            var job = m_spawnQueue[0];
+            m_spawnQueue.RemoveAt(0);
+            m_queuedIds.Remove(job.Key);
+            m_nextSpawn = now.AddSeconds(Math.Max(1, C.SpawnIntervalSeconds));
+            if (Reg.All.Any(r => r.Id == job.Key))
+            {
+                try { job.Value(); }
+                catch (Exception e) { Log.Error(e, "GwInfantry: queued spawn failed"); }
+            }
+            m_p.Save();
+        }
+
+        MyCharacter LiveOwner(ulong steamId)
+        {
+            IMyPlayer p;
+            if (!World.OnlinePlayers().TryGetValue(steamId, out p)) return null;
+            var ch = p.Character as MyCharacter;
+            return ch == null || ch.IsDead ? null : ch;
+        }
+
+        void SpawnParked(NpcRecord rec, ulong ownerSteamId)
+        {
+            if (rec.State != NpcState.Stored || !rec.Parked) return;
+            var ownerCh = LiveOwner(ownerSteamId);
+            if (ownerCh == null) return; // owner left or died meanwhile: stays packed up
+            if (Spawn(rec, InfantryCommands.HireSpot(ownerCh, m_spotIndex++ % 8), rec.StoredItems) != 0)
+            {
+                rec.StoredItems = new List<ItemStack>();
+                rec.Parked = false;
+                rec.Order = new Order { Kind = OrderKind.Follow };
+                World.Tell(rec.OwnerIdentityId, rec.Name, "Reporting for duty.");
+            }
+            else World.Tell(rec.OwnerIdentityId, rec.Name, "No room next to you; try !npc deploy on open ground.");
+        }
+
+        void SpawnAtMedRoom(NpcRecord rec, ulong ownerSteamId, MyMedicalRoom room)
+        {
+            if (rec.State != NpcState.Stored && rec.State != NpcState.AwaitingRespawnCommand) return;
+            if (room == null || room.Closed || !room.IsWorking)
+            {
+                rec.State = rec.State == NpcState.Stored ? NpcState.Stored : NpcState.AwaitingRespawnCommand;
+                World.Tell(rec.OwnerIdentityId, rec.Name, "That medical room isn't working any more. Type !npc respawn near another one.");
+                return;
+            }
+            RespawnAt(rec, room);
+        }
+
+        /// <summary>!npc hire: the new soldier is already on the books (Stored, Parked); this brings its body in.</summary>
+        internal void QueueHire(NpcRecord rec, ulong ownerSteamId, long refund)
+        {
+            QueueSpawn(rec, () =>
+            {
+                if (rec.State != NpcState.Stored || !rec.Parked) return;
+                var ownerCh = LiveOwner(ownerSteamId);
+                if (ownerCh != null && Spawn(rec, InfantryCommands.HireSpot(ownerCh, m_spotIndex++ % 8), null) != 0)
+                {
+                    rec.Parked = false;
+                    rec.Order = new Order { Kind = OrderKind.Follow };
+                    World.Tell(rec.OwnerIdentityId, rec.Name, "Reporting for duty.");
+                    return;
+                }
+                if (ownerCh == null) return; // owner offline or dead: stays packed up, !npc deploy brings them
+                Reg.Remove(rec.Id);
+                World.Refund(rec.OwnerIdentityId, refund);
+                World.Tell(rec.OwnerIdentityId, rec.Name, "Couldn't place me next to you (try open ground). " + HireRules.Credits(refund) + " SC refunded.");
+            });
         }
 
         // ------------------------------------------------------------------ upkeep

@@ -87,6 +87,7 @@ namespace GwInfantry.Game
                 P.Save();
                 var msg = "Hired " + hired + " soldier(s) for " + HireRules.Credits(C.HirePrice * hired) + " SC.";
                 if (stop != null) msg += " Stopped: " + stop;
+                if (hired > 1) msg += " They arrive one every " + C.SpawnIntervalSeconds.ToString("0.#") + " s.";
                 if (hired > 0) msg += " Put rifles and magazines in a container nearby, or type !npc arm.";
                 Context.Respond(msg);
                 return;
@@ -122,13 +123,11 @@ namespace GwInfantry.Game
             {
                 Id = Guid.NewGuid(), OwnerSteamId = p.SteamUserId, OwnerIdentityId = p.IdentityId, Name = name,
                 LastUpkeepUtc = DateTime.UtcNow, Order = new Order { Kind = OrderKind.Follow },
+                // On the books now, body comes through the spawn queue (one soldier every SpawnIntervalSeconds).
+                State = NpcState.Stored, Parked = true,
             };
-            if (P.Controller.Spawn(rec, HireSpot(ch, index), null) == 0)
-            {
-                World.Refund(p.IdentityId, C.HirePrice);
-                return "Couldn't place a soldier here (try open ground). Credits refunded.";
-            }
             P.Registry.Add(rec);
+            P.Controller.QueueHire(rec, p.SteamUserId, C.HirePrice);
             return null;
         }
 

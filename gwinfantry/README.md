@@ -42,6 +42,12 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
 
+## Changes in 1.9.0
+
+- Nothing spawns by itself when you log in. Soldiers stay packed up, downed or in cryo until you call them with `!npc deploy` (or `!npc respawn` / `!uncryo`). A whole squad spawning in the same moment at login could crash the server.
+- Soldiers now spawn one at a time, `SpawnIntervalSeconds` apart (default 3 s), for deploy, medical-room respawn, `!uncryo`, `!npc hire <count>` and bodies that lost their AI.
+- Downed soldiers no longer respawn by themselves after 30 s: once the timer is up, type `!npc respawn` near a medical room. Config `AutoRespawn: true` brings back the old behaviour; `AutoWakeFromCryo: true` does the same for cryo.
+
 ## Changes in 1.8.1
 
 - Fixed: in a fight the game's AI sometimes took out the welder or drill and "welded" the enemy. A fighting soldier

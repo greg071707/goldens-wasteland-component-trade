@@ -564,3 +564,21 @@ namespace GwInfantry.Tests
         }
     }
 }
+
+namespace GwInfantry.Tests
+{
+    using GwInfantry.Core;
+    using Xunit;
+
+    public class SpawnDefaultsTests
+    {
+        [Fact] public void NothingSpawnsByItself() { var c = new InfantryConfig(); Assert.False(c.AutoRespawn); Assert.False(c.AutoWakeFromCryo); }
+        [Fact] public void SpawnsAreStaggered() { Assert.True(new InfantryConfig().SpawnIntervalSeconds >= 1); }
+        [Fact] public void ManualRespawnStillAllowedAfterTimer()
+        {
+            var r = new NpcRecord { Name = "A", State = NpcState.Dead, RespawnSecondsLeft = 30 };
+            Assert.Equal(RespawnAction.NeedCommand, RespawnRules.OnTick(r, true, null, 30, new InfantryConfig()));
+            Assert.Null(RespawnRules.CheckCommand(r, 10, new InfantryConfig()));
+        }
+    }
+}

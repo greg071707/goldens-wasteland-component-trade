@@ -53,6 +53,15 @@ namespace GwInfantry.Core
         /// <summary>Credits per NPC per full day; 0 = no upkeep.</summary>
         public long UpkeepPerDay = 0;
         public int RespawnSeconds = 30;
+        /// <summary>
+        /// Seconds between soldier spawns. Deploy, respawn, hire and uncryo bring soldiers in one at a time, this far
+        /// apart, instead of all at once (a crowd spawning in the same tick could crash the server).
+        /// </summary>
+        public double SpawnIntervalSeconds = 3;
+        /// <summary>False: downed soldiers wait for !npc respawn / !npc deploy instead of coming back by themselves.</summary>
+        public bool AutoRespawn = false;
+        /// <summary>False: soldiers in cryo stay there until !uncryo / !npc deploy, even when the owner logs in.</summary>
+        public bool AutoWakeFromCryo = false;
         public double MedRoomRange = 300;
         public int RifleMagazines = 30;
         /// <summary>How far from the soldier or the owner soldiers take rifles, ammo and weld parts from your containers.</summary>
