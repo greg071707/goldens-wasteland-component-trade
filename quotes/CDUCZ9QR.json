@@ -1,0 +1,121 @@
+{
+ "meta": {
+  "id": "CDUCZ9QR",
+  "t": 1796594286351,
+  "player": "NoObPuNiShEr698",
+  "faction": "Golden Syndicate",
+  "image": "quotes/CDUCZ9QR.png"
+ },
+ "quote": {
+  "name": "Pandaemonium Bunker",
+  "total": 13713,
+  "grids": 15,
+  "unk": 4400,
+  "est": 103,
+  "rows": [
+   {
+    "id": "SteelPlate",
+    "base": 200145,
+    "need": 240174
+   },
+   {
+    "id": "InteriorPlate",
+    "base": 104139,
+    "need": 124967
+   },
+   {
+    "id": "Construction",
+    "base": 69100,
+    "need": 82920
+   },
+   {
+    "id": "MetalGrid",
+    "base": 37959,
+    "need": 45551
+   },
+   {
+    "id": "SmallTube",
+    "base": 17260,
+    "need": 20712
+   },
+   {
+    "id": "Motor",
+    "base": 6736,
+    "need": 8084
+   },
+   {
+    "id": "Computer",
+    "base": 2889,
+    "need": 3467
+   },
+   {
+    "id": "BulletproofGlass",
+    "base": 2093,
+    "need": 2512
+   },
+   {
+    "id": "Reactor",
+    "base": 2050,
+    "need": 2460
+   },
+   {
+    "id": "PowerCell",
+    "base": 1200,
+    "need": 1440
+   },
+   {
+    "id": "LargeTube",
+    "base": 981,
+    "need": 1178
+   },
+   {
+    "id": "Girder",
+    "base": 790,
+    "need": 948
+   },
+   {
+    "id": "Display",
+    "base": 621,
+    "need": 746
+   },
+   {
+    "id": "Detector",
+    "base": 186,
+    "need": 224
+   },
+   {
+    "id": "Superconductor",
+    "base": 150,
+    "need": 180
+   },
+   {
+    "id": "RadioCommunication",
+    "base": 71,
+    "need": 86
+   },
+   {
+    "id": "Medical",
+    "base": 67,
+    "need": 81
+   },
+   {
+    "id": "Thrust",
+    "base": 50,
+    "need": 60
+   },
+   {
+    "id": "GravityGenerator",
+    "base": 16,
+    "need": 20
+   }
+  ],
+  "fee": [
+   "Uranium Ingot",
+   100
+  ],
+  "parts": 535810,
+  "banned": []
+ },
+ "compNames": {},
+ "post": "**Price for NoObPuNiShEr698's request: Pandaemonium Bunker**  (#CDUCZ9QR)\nFaction: Golden Syndicate | Player: NoObPuNiShEr698 | Xbox\nBlocks: 13,713 across 15 grid(s) | Spawn: Planet surface\n⚠️ 4,400 block(s) have no recipe yet (modded?). The admin adds those from the projector.\nℹ️ 103 block(s) use estimated recipes. The projector count is final.\n\n**Payment (120% + fee)**\n- Steel Plate × 240,174\n- Interior Plate × 124,967\n- Construction Comp. × 82,920\n- Metal Grid × 45,551\n- Small Steel Tube × 20,712\n- Motor × 8,084\n- Computer × 3,467\n- Bulletproof Glass × 2,512\n- Reactor Comp. × 2,460\n- Power Cell × 1,440\n- Large Steel Tube × 1,178\n- Girder × 948\n- Display × 746\n- Detector Comp. × 224\n- Superconductor × 180\n- Radio-comm Comp. × 86\n- Medical Comp. × 81\n- Thruster Comp. × 60\n- Gravity Comp. × 20\n- Uranium Ingot × 100 (fee)\n\nBring all of this and ping the admin when you're ready.\n`GWCT:eyJ2IjoxLCJpZCI6IkNEVUNaOVFSIiwidCI6MTc5NjU5NDI4NjM1MSwiYnAiOiJQYW5kYWVtb25pdW0gQnVua2VyIiwiZiI6IkdvbGRlbiBTeW5kaWNhdGUiLCJwIjoiTm9PYlB1TmlTaEVyNjk4IiwidyI6IiIsInBsIjoiWGJveCIsInNwIjoiUGxhbmV0IHN1cmZhY2UiLCJuIjoiIiwiYiI6MTM3MTMsImciOjE1LCJ1Ijo0NDAwLCJtIjoxMjAsImZlZSI6WyJVcmFuaXVtIEluZ290IiwxMDBdLCJjIjp7IlN0ZWVsUGxhdGUiOjI0MDE3NCwiSW50ZXJpb3JQbGF0ZSI6MTI0OTY3LCJDb25zdHJ1Y3Rpb24iOjgyOTIwLCJNZXRhbEdyaWQiOjQ1NTUxLCJTbWFsbFR1YmUiOjIwNzEyLCJNb3RvciI6ODA4NCwiQ29tcHV0ZXIiOjM0NjcsIkJ1bGxldHByb29mR2xhc3MiOjI1MTIsIlJlYWN0b3IiOjI0NjAsIlBvd2VyQ2VsbCI6MTQ0MCwiTGFyZ2VUdWJlIjoxMTc4LCJHaXJkZXIiOjk0OCwiRGlzcGxheSI6NzQ2LCJEZXRlY3RvciI6MjI0LCJTdXBlcmNvbmR1Y3RvciI6MTgwLCJSYWRpb0NvbW11bmljYXRpb24iOjg2LCJNZWRpY2FsIjo4MSwiVGhydXN0Ijo2MCwiR3Jhdml0eUdlbmVyYXRvciI6MjB9LCJyZXBseSI6MSwiYm90IjoxfQ==`"
+}
