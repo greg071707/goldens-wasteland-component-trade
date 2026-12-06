@@ -94,7 +94,7 @@ namespace GwInfantry.Tests
             File.WriteAllText(path, "{\"HirePrice\": 5000, \"CargoRange\": 50}");
             var c = InfantryConfig.LoadOrCreate(path);
             Assert.Equal(150, c.CargoRange);
-            Assert.Equal(3, c.ConfigVersion);
+            Assert.Equal(4, c.ConfigVersion);
             Assert.Equal(5000, c.HirePrice);
             // Once updated, an admin's own choice (even below 150) stays.
             c.CargoRange = 80;
@@ -572,13 +572,28 @@ namespace GwInfantry.Tests
 
     public class SpawnDefaultsTests
     {
-        [Fact] public void NothingSpawnsByItself() { var c = new InfantryConfig(); Assert.False(c.AutoRespawn); Assert.False(c.AutoWakeFromCryo); }
+        [Fact] public void NothingSpawnsByItself() { var c = new InfantryConfig(); Assert.False(c.AutoRespawn); Assert.False(c.PurgeAllOnStart); }
         [Fact] public void SpawnsAreStaggered() { Assert.True(new InfantryConfig().SpawnIntervalSeconds >= 1); }
         [Fact] public void ManualRespawnStillAllowedAfterTimer()
         {
             var r = new NpcRecord { Name = "A", State = NpcState.Dead, RespawnSecondsLeft = 30 };
             Assert.Equal(RespawnAction.NeedCommand, RespawnRules.OnTick(r, true, null, 30, new InfantryConfig()));
             Assert.Null(RespawnRules.CheckCommand(r, 10, new InfantryConfig()));
+        }
+    
+        [Fact]
+        public void Version3Config_GetsOneTimePurge()
+        {
+            var path = System.IO.Path.GetTempFileName();
+            System.IO.File.WriteAllText(path, "{\"ConfigVersion\":3,\"HirePrice\":1000000}");
+            var c = InfantryConfig.LoadOrCreate(path);
+            Assert.True(c.PurgeAllOnStart);
+            Assert.Equal(4, c.ConfigVersion);
+            Assert.Equal(1000000, c.HirePrice);
+            c.PurgeAllOnStart = false;
+            System.IO.File.WriteAllText(path, Newtonsoft.Json.JsonConvert.SerializeObject(c));
+            Assert.False(InfantryConfig.LoadOrCreate(path).PurgeAllOnStart); // only once
+            System.IO.File.Delete(path);
         }
     }
 }

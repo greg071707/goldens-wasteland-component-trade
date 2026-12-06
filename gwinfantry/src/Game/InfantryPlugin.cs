@@ -106,6 +106,13 @@ namespace GwInfantry.Game
                     Internals.InstallTree();
                     if (Config.WorldBotLimit > 0 && Internals.SetWorldBotLimit(Config.WorldBotLimit))
                         Log.Info("GwInfantry: world bot limit set to " + Config.WorldBotLimit);
+                    if (Config.PurgeAllOnStart)
+                    {
+                        int gone = Controller.PurgeAll();
+                        Config.PurgeAllOnStart = false;
+                        SaveConfig();
+                        Log.Warn("GwInfantry: purge done, deleted " + gone + " soldier records and their bodies (one-time clean slate).");
+                    }
                     Controller.ReattachAll();
                     MyAPIGateway.Session.DamageSystem.RegisterBeforeDamageHandler(0, OnDamage);
                     MySession.Static.OnSavingCheckpoint += OnWorldSaving;

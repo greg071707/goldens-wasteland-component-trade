@@ -60,8 +60,11 @@ namespace GwInfantry.Core
         public double SpawnIntervalSeconds = 3;
         /// <summary>False: downed soldiers wait for !npc respawn / !npc deploy instead of coming back by themselves.</summary>
         public bool AutoRespawn = false;
-        /// <summary>False: soldiers in cryo stay there until !uncryo / !npc deploy, even when the owner logs in.</summary>
-        public bool AutoWakeFromCryo = false;
+        /// <summary>
+        /// True: at the next start-up every hired soldier (bodies and records) is deleted, no refunds, then this turns
+        /// itself off. Set once by the 1.10.0 update (config version 4), on Greg's request after the cryo crash.
+        /// </summary>
+        public bool PurgeAllOnStart = false;
         public double MedRoomRange = 300;
         public int RifleMagazines = 30;
         /// <summary>How far from the soldier or the owner soldiers take rifles, ammo and weld parts from your containers.</summary>
@@ -122,6 +125,12 @@ namespace GwInfantry.Core
                 if (c.FoxholeDepth >= 2.0) c.FoxholeDepth = 1.2;
                 if (c.FoxholeRadius >= 1.5) c.FoxholeRadius = 1.0;
                 c.ConfigVersion = 3;
+            }
+            if (c.ConfigVersion < 4)
+            {
+                // 1.10.0: clean slate. Soldiers left in cryo pods crashed the server when deployed; delete them all once.
+                c.PurgeAllOnStart = true;
+                c.ConfigVersion = 4;
             }
             File.WriteAllText(path, JsonConvert.SerializeObject(c, Formatting.Indented));
             return c;

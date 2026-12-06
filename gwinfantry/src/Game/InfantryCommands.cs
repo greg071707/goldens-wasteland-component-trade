@@ -44,11 +44,10 @@ namespace GwInfantry.Game
         {
             Context.Respond(
                 "Soldiers (cost " + HireRules.Credits(C.HirePrice) + " SC" + (C.UpkeepPerDay > 0 ? ", upkeep " + HireRules.Credits(C.UpkeepPerDay) + " SC/day" : "") + ", max " + C.MaxPerPlayer + "):\n" +
-                "!npc hire [name] - hire one (needs a faction); !npc hire <count> - hire several\n" +
+                "!npc hire [name] - hire one at your medical room (needs a faction, within " + C.MedRoomRange.ToString("0") + " m); !npc hire <count> - hire several\n" +
                 "!npc list - your soldiers\n" +
                 "!npc follow [name] - follow in single file on your path; !npc ffollow - follow in formation\n" +
                 "!npc fanout - spread wide and follow; !npc hold|recall [name]\n" +
-                "!npc cryo [name|count|all] - stow them in your cryo pods, switched off; !uncryo wakes them\n" +
                 "!npc lend <player> <count|name|all> - a faction mate leads them; !npc reclaim [count|all]\n" +
                 "!npc goto <paste GPS> [name]\n" +
                 "!npc attack [name] - attack the player you're aiming at\n" +
@@ -59,7 +58,8 @@ namespace GwInfantry.Game
                 "!npc hostile [name] - hunt enemy players, soldiers and grids nearby; !npc defensive to stop\n" +
                 "!npc copysuit [name] - copy your suit colour and wear your armor skins (e.g. Scavenger)\n" +
                 "!npc inv [name] - what they carry; !npc stash [name] - drop extras in your container\n" +
-                "!npc respawn / !npc deploy - bring them back near a medical room (300 m)\n" +
+                "!npc respawn / !npc deploy - they come out of a medical room within " + C.MedRoomRange.ToString("0") + " m, one at a time\n" +
+                "Log off and they pack up with their gear; nothing spawns until you !npc deploy.\n" +
                 "!npc rename <old> <new>; !npc fire <name>|<count>|all (or !npc unhire) - let them go, no refund\n" +
                 "Leave out [name] to order all of them.");
         }
@@ -118,6 +118,9 @@ namespace GwInfantry.Game
             var room = Internals.BotRoom();
             if (room.HasValue && room.Value.Value >= room.Value.Key)
                 return "The world's bot limit is full (" + room.Value.Value + "/" + room.Value.Key + " bots, counting station NPCs and wildlife). An admin can raise it with !npc admin set botlimit <number>.";
+            double medDist;
+            var med = World.NearestMedRoom(p.IdentityId, ch.WorldMatrix.Translation, C.MedRoomRange, out medDist);
+            if (med == null) return "Soldiers come out of a medical room: get within " + C.MedRoomRange.ToString("0") + " m of your or your faction's working medical room.";
             if (!World.TryCharge(p.IdentityId, C.HirePrice)) return "Payment failed. Nothing was charged.";
             var rec = new NpcRecord
             {
@@ -127,47 +130,19 @@ namespace GwInfantry.Game
                 State = NpcState.Stored, Parked = true,
             };
             P.Registry.Add(rec);
-            P.Controller.QueueHire(rec, p.SteamUserId, C.HirePrice);
+            P.Controller.QueueHire(rec, med, C.HirePrice);
             return null;
         }
 
-        [Command("cryo", "Put soldiers in your free cryo pods (within 300 m), switched off until !uncryo: !npc cryo [name|count|all].")]
-        [Permission(MyPromoteLevel.None)]
-        public void Cryo()
-        {
-            IMyPlayer p;
-            if (!Player(out p)) return;
-            if (p.Character == null) { Context.Respond("You need to be alive."); return; }
-            var what = Rest(0);
-            var mine = P.Registry.ForOwner(p.SteamUserId).Where(r => r.State == NpcState.Active).ToList();
-            int count;
-            List<NpcRecord> go;
-            if (what == null || string.Equals(what.Trim(), "all", StringComparison.OrdinalIgnoreCase)) go = mine;
-            else if (int.TryParse(what.Trim(), out count)) go = mine.Take(Math.Max(0, count)).ToList();
-            else go = mine.Where(r => string.Equals(r.Name, what.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
-            if (go.Count == 0) { Context.Respond("No soldiers of yours on duty to put in cryo."); return; }
-            var lines = P.Controller.Stow(go, p.IdentityId, p.Character.WorldMatrix.Translation);
-            Context.Respond(string.Join("\n", lines) + "\nType !uncryo to wake them.");
-        }
+        const string NoCryo = "Cryo pods aren't used any more. Soldiers pack up with their gear when you log off; type !npc deploy within 300 m of a medical room to bring them out.";
 
-        [Command("uncryo", "Wake soldiers you put in cryo: !npc uncryo [name|all].")]
+        [Command("cryo", "Removed: soldiers pack up when you log off and come back with !npc deploy at a medical room.")]
         [Permission(MyPromoteLevel.None)]
-        public void Uncryo()
-        {
-            IMyPlayer p;
-            if (!Player(out p)) return;
-            Context.Respond(UncryoFor(P, p, Rest(0)));
-        }
+        public void Cryo() { Context.Respond(NoCryo); }
 
-        /// <summary>Shared by !npc uncryo and !uncryo.</summary>
-        public static string UncryoFor(InfantryPlugin plugin, IMyPlayer p, string what)
-        {
-            var mine = plugin.Registry.ForOwner(p.SteamUserId).Where(r => r.State == NpcState.InCryo).ToList();
-            if (what != null && !string.Equals(what.Trim(), "all", StringComparison.OrdinalIgnoreCase))
-                mine = mine.Where(r => string.Equals(r.Name, what.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
-            if (mine.Count == 0) return "None of your soldiers are in cryo.";
-            return string.Join("\n", plugin.Controller.Unstow(mine));
-        }
+        [Command("uncryo", "Removed: use !npc deploy at a medical room.")]
+        [Permission(MyPromoteLevel.None)]
+        public void Uncryo() { Context.Respond(NoCryo); }
 
         [Command("lend", "Lend soldiers to a faction mate: !npc lend <player> <count|name|all>. They follow and obey that player.")]
         [Permission(MyPromoteLevel.None)]
@@ -666,18 +641,14 @@ namespace GwInfantry.Game
         }
     }
 
-    /// <summary>!uncryo without the npc prefix.</summary>
+    /// <summary>!uncryo without the npc prefix (cryo was removed in 1.10.0; points players at !npc deploy).</summary>
     public class UncryoCommand : CommandModule
     {
-        [Command("uncryo", "Wake the soldiers you put in cryo (!npc cryo): !uncryo [name|all].")]
+        [Command("uncryo", "Removed: use !npc deploy at a medical room.")]
         [Permission(MyPromoteLevel.None)]
         public void Uncryo()
         {
-            var p = Context.Player;
-            var plugin = InfantryPlugin.Instance;
-            if (p == null || plugin == null) { Context.Respond("Use this in game."); return; }
-            var what = Context.Args.Count > 0 ? string.Join(" ", Context.Args) : null;
-            Context.Respond(InfantryCommands.UncryoFor(plugin, p, what));
+            Context.Respond("Cryo pods aren't used any more. Type !npc deploy within 300 m of a medical room to bring your soldiers out.");
         }
     }
 }
