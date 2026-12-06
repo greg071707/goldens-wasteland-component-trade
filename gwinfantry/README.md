@@ -45,6 +45,7 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 ## Changes in 1.11.1
 
 - Soldiers shoot enemy grids. The game's combat AI only shoots characters, so the plugin aims and fires at the block itself: in `!npc hostile` mode (nearest working block of an enemy grid in rifle range, weapons first) and with `!npc attack` aimed at an enemy grid.
+- `!npc ffollow`: soldiers standing in formation look the same way you're looking (only with ffollow; `!npc follow` and `!npc fanout` unchanged).
 - Soldiers use the best gun they carry: any rifle other than the free starter rifle (e.g. a modded one) comes first, and the starter rifle is handed back once they have a better one. `!npc arm` also swaps the starter rifle for a better gun from your containers.
 
 ## Changes in 1.11.0

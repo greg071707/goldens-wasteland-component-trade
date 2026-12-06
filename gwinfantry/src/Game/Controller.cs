@@ -629,6 +629,13 @@ namespace GwInfantry.Game
                         // Idle: stand on the spot looking the way the formation faces.
                         Vector3D f, r, u;
                         Heading(owner, out f, out r, out u);
+                        if (rec.Formation && !rec.FanOut && rec.Order.Kind == OrderKind.Follow)
+                        {
+                            // !npc ffollow: look where the player is looking (left/right, kept level).
+                            var look = owner.GetHeadMatrix(true).Forward;
+                            var flat = look - u * Vector3D.Dot(look, u);
+                            if (flat.LengthSquared() > 0.01) f = Vector3D.Normalize(flat);
+                        }
                         Internals.FaceToward(ch, me + f * 30 + u * 1.5);
                         m_progress.Remove(rec.Id);
                         if (rec.Order.Kind != OrderKind.Follow) rec.Order = new Order { Kind = OrderKind.Follow };
