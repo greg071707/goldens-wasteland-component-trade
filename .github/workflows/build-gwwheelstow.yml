@@ -73,7 +73,8 @@ jobs:
       - name: Inspect how a suspension loses and regains its wheel (log only)
         continue-on-error: true
         run: |
-          dotnet tool install -g ilspycmd --version 8.2.0.7535 | Out-Null
+          $env:DOTNET_ROLL_FORWARD = "Major"
+          dotnet tool install -g ilspycmd | Out-Null
           $bin = "$PWD/deps/DedicatedServer64"
           ilspycmd -t Sandbox.Game.Entities.Blocks.MyMechanicalConnectionBlockBase -r $bin "$bin/Sandbox.Game.dll" -o ilspy 2>&1 | Select-Object -Last 3
           $f = Get-ChildItem ilspy -Recurse -Filter *.cs | Select-Object -First 1
