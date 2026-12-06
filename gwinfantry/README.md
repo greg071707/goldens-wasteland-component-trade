@@ -42,6 +42,16 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
 
+## Changes in 1.8.0
+
+- Fixed: soldiers sitting in cryo pods came back from a server restart as enemies (the game put the reloaded bots
+  back in their definition's faction, and soldiers in pods weren't checked). Every soldier's faction is now checked
+  every second, in a pod or not, and each fix is logged.
+- Owner offline: soldiers stay on duty where they are for OfflineGraceSeconds (300 = 5 min, for game crashes). If
+  the owner is back in time nothing changes; otherwise they pack up (despawn) with all their gear. No more cryo pods
+  for this. !npc deploy brings packed-up soldiers back next to the owner, anywhere, weapons and all.
+- !npc cryo / !uncryo (manual stowage) still work as before.
+
 ## Changes in 1.7.0
 
 - !npc cryo [name|count|all]: soldiers get into free working cryo pods of yours within 300 m (CryoSearchRange) and

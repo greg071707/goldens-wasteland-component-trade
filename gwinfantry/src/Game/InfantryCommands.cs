@@ -266,7 +266,7 @@ namespace GwInfantry.Game
         /// Where a new hire appears: 3 m in front of the owner, else behind, left or right, picking the first spot the
         /// owner can see from chest height (so a soldier is never placed on the other side of a wall). Faces the owner.
         /// </summary>
-        static MatrixD HireSpot(MyCharacter owner, int index = 0)
+        internal static MatrixD HireSpot(MyCharacter owner, int index = 0)
         {
             var wm = owner.WorldMatrix;
             var chest = wm.Translation + wm.Up * 1.2;

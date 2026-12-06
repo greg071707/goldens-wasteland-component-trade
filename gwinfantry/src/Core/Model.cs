@@ -65,6 +65,8 @@ namespace GwInfantry.Core
         public double FoxholeForeignGridClearance = 30;
         public int NeutralProvokedSeconds = 300;
         public double CryoSearchRange = 300;
+        /// <summary>Seconds soldiers stay on duty after their owner goes offline (game crashes), before they pack up.</summary>
+        public int OfflineGraceSeconds = 300;
         /// <summary>Follow: NPCs stay this far from the owner.</summary>
         public double FollowDistance = 4;
         /// <summary>Follow: an NPC fighting farther than this from its owner drops the fight and comes back.</summary>
@@ -155,6 +157,8 @@ namespace GwInfantry.Core
         public long LeaderIdentityId;
         /// <summary>Put in cryo on purpose (!npc cryo): stays switched off until !uncryo, even when the owner logs in.</summary>
         public bool Stowed;
+        /// <summary>Packed up while the owner was offline: !npc deploy brings it back next to the owner with its gear.</summary>
+        public bool Parked;
         /// <summary>Saved suit from !npc copysuit (character model and HSV colour); null = the bot's own.</summary>
         public string SuitModel;
         public double SuitH, SuitS, SuitV;

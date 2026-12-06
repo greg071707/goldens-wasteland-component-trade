@@ -207,7 +207,16 @@ namespace GwInfantry.Game
             if (ch.IsDead) return; // death event handles it
             // Lent to a faction mate: follows them, even while the owner is offline.
             var leaderCh = LeaderCharacter(rec);
-            if (owner == null && leaderCh == null) { StoreForOffline(rec); return; }
+            if (owner == null && leaderCh == null)
+            {
+                // Owner offline (maybe a crash): stay on duty where they are for OfflineGraceSeconds, then pack up.
+                SyncFaction(rec, ch);
+                DateTime since;
+                if (!m_offlineSince.TryGetValue(rec.OwnerSteamId, out since)) m_offlineSince[rec.OwnerSteamId] = since = now;
+                if ((now - since).TotalSeconds < C.OfflineGraceSeconds) { Halt(rec, ch); return; }
+                StoreForOffline(rec);
+                return;
+            }
             var ownerCh = leaderCh ?? owner.Character as MyCharacter;
             if (ownerCh == null || ownerCh.IsDead) { Internals.Stop(ch); return; }
 
@@ -229,6 +238,8 @@ namespace GwInfantry.Game
         /// <summary>Soldiers in cryo wake up by themselves once their owner is back in the game with a living body.</summary>
         void TickInCryo(NpcRecord rec, IMyPlayer owner)
         {
+            var podCh = World.Character(rec.CharacterEntityId);
+            if (podCh != null && !podCh.IsDead) SyncFaction(rec, podCh); // a restart can put a seated bot back in its definition's faction
             if (rec.Stowed) return; // stays in until !uncryo
             var ownerCh = owner == null ? null : owner.Character as MyCharacter;
             if (ownerCh == null || ownerCh.IsDead) return;
@@ -797,6 +808,7 @@ namespace GwInfantry.Game
                 return;
             }
             if (npcFac != null && npcFac.FactionId == ownerFac.FactionId) return;
+            Log.Info("GwInfantry: " + rec.Name + " was in " + (npcFac == null ? "no faction" : npcFac.Tag) + "; moved back to " + ownerFac.Tag + ".");
             if (npcFac != null) Sandbox.Game.Multiplayer.MyFactionCollection.KickMember(npcFac.FactionId, npcId);
             MySession.Static.Factions.AddPlayerToFactionServer(npcId, ownerFac.FactionId);
         }
@@ -862,30 +874,20 @@ namespace GwInfantry.Game
 
         void OnOwnerLeft(ulong steamId)
         {
-            foreach (var rec in Reg.ForOwner(steamId))
-                if (rec.State == NpcState.Active && LeaderCharacter(rec) == null) StoreForOffline(rec);
-            m_p.Save();
+            // Nothing packs up yet: TickActive gives the owner OfflineGraceSeconds to come back (game crash).
+            if (!m_offlineSince.ContainsKey(steamId)) m_offlineSince[steamId] = DateTime.UtcNow;
         }
 
         void StoreForOffline(NpcRecord rec)
         {
             var ch = World.Character(rec.CharacterEntityId);
             if (ch == null) { rec.State = NpcState.Stored; rec.CharacterEntityId = 0; return; }
-            Internals.Unseat(ch);
-            var pods = World.OwnerBlocksNear<Sandbox.Game.Entities.Blocks.MyCryoChamber>(rec.OwnerIdentityId, ch.PositionComp.GetPosition(), C.CryoSearchRange, p => p.Pilot == null && p.IsFunctional);
-            foreach (var pod in pods)
-            {
-                if (Internals.Seat(pod, ch))
-                {
-                    Halt(rec, ch);
-                    Internals.Suspend(ch);
-                    rec.State = NpcState.InCryo;
-                    rec.CryoBlockEntityId = pod.EntityId;
-                    return;
-                }
-            }
+            // Packed up, gear and all; !npc deploy brings them back next to the owner. (No cryo pods: soldiers left
+            // seated in pods came back from a restart in the wrong faction.)
             Despawn(rec, keepGear: true);
             rec.State = NpcState.Stored;
+            rec.Parked = true;
+            m_p.Save();
         }
 
         /// <summary>
@@ -933,11 +935,18 @@ namespace GwInfantry.Game
             return lines;
         }
 
+        readonly Dictionary<ulong, DateTime> m_offlineSince = new Dictionary<ulong, DateTime>();
+
         void OnOwnerJoined(IMyPlayer owner)
         {
-            int waiting = Reg.ForOwner(owner.SteamUserId).Count(r => r.State == NpcState.InCryo || r.State == NpcState.Stored || r.State == NpcState.AwaitingRespawnCommand);
-            if (waiting > 0)
-                World.Tell(owner.IdentityId, "Soldiers", "You have " + waiting + " soldier(s) waiting. Soldiers in cryo wake up by themselves; for the rest type !npc deploy near a medical room.");
+            m_offlineSince.Remove(owner.SteamUserId);
+            var mine = Reg.ForOwner(owner.SteamUserId);
+            int parked = mine.Count(r => r.State == NpcState.Stored && r.Parked);
+            int down = mine.Count(r => (r.State == NpcState.Stored && !r.Parked) || r.State == NpcState.AwaitingRespawnCommand);
+            int stowed = mine.Count(r => r.State == NpcState.InCryo && r.Stowed);
+            if (parked > 0) World.Tell(owner.IdentityId, "Soldiers", parked + " soldier(s) packed up while you were away. Type !npc deploy and they report next to you, gear and all.");
+            if (down > 0) World.Tell(owner.IdentityId, "Soldiers", down + " soldier(s) need a medical room: type !npc deploy within " + C.MedRoomRange.ToString("0") + " m of one.");
+            if (stowed > 0) World.Tell(owner.IdentityId, "Soldiers", stowed + " soldier(s) are in cryo. Type !uncryo to wake them.");
             foreach (var r in Reg.ForOwner(owner.SteamUserId)) r.OwnerIdentityId = owner.IdentityId;
         }
 
@@ -945,6 +954,7 @@ namespace GwInfantry.Game
         public string Deploy(IMyPlayer owner, string onlyName)
         {
             var lines = new List<string>();
+            int parkedIndex = 0;
             var ownerPos = owner.Character != null ? owner.Character.WorldMatrix.Translation : Vector3D.Zero;
             foreach (var rec in Reg.ForOwner(owner.SteamUserId))
             {
@@ -952,6 +962,26 @@ namespace GwInfantry.Game
                 if (rec.State == NpcState.InCryo)
                 {
                     if (WakeFromCryo(rec)) { lines.Add(rec.Name + ": out of cryo, coming to you."); continue; }
+                }
+                if (rec.State == NpcState.Stored && rec.Parked && owner.Character is MyCharacter && !owner.Character.IsDead)
+                {
+                    if (World.FactionOf(owner.IdentityId) == null) { lines.Add("Join a faction first."); break; }
+                    if (rec.UpkeepUnpaid)
+                    {
+                        long owed = C.UpkeepPerDay;
+                        if (!World.TryCharge(owner.IdentityId, owed)) { lines.Add(rec.Name + ": needs " + HireRules.Credits(owed) + " SC upkeep first."); continue; }
+                        rec.UpkeepUnpaid = false;
+                        rec.LastUpkeepUtc = DateTime.UtcNow;
+                    }
+                    if (Spawn(rec, InfantryCommands.HireSpot((MyCharacter)owner.Character, parkedIndex++), rec.StoredItems) != 0)
+                    {
+                        rec.StoredItems = new List<ItemStack>();
+                        rec.Parked = false;
+                        rec.Order = new Order { Kind = OrderKind.Follow };
+                        lines.Add(rec.Name + ": reporting for duty.");
+                    }
+                    else lines.Add(rec.Name + ": no room next to you; try open ground.");
+                    continue;
                 }
                 if (rec.State == NpcState.Stored || rec.State == NpcState.AwaitingRespawnCommand || rec.State == NpcState.Dead)
                 {
