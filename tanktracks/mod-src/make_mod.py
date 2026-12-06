@@ -280,7 +280,7 @@ th.convert("RGB").save(os.path.join(MOD, "thumb.jpg"), quality=90)
 
 with open(os.path.join(MOD, "metadata.mod"), "w", encoding="utf-8") as f:
     f.write('<?xml version="1.0" encoding="utf-8"?>\n<ModMetadata xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
-            'xmlns:xsd="http://www.w3.org/2001/XMLSchema">\n  <ModVersion>1.0</ModVersion>\n</ModMetadata>\n')
+            'xmlns:xsd="http://www.w3.org/2001/XMLSchema">\n  <ModVersion>1.1</ModVersion>\n</ModMetadata>\n')
 
 with open(os.path.join(MOD, "blocks.txt"), "w") as f:
     f.write("\n".join(report) + "\n" + "\n".join("%s/%s" % (t, s) for t, s, l in all_ids if t == "CubeBlock") + "\n")
