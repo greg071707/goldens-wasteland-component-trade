@@ -579,7 +579,7 @@ namespace GwInfantry.Game
             if (seated)
             {
                 if (rec.Order.Kind != OrderKind.Board && rec.Order.Kind != OrderKind.Exit) rec.Order = new Order { Kind = OrderKind.Board };
-                return; // stays put; the combat AI stands up by itself when it has a target
+                return; // stays put (SeatLock stops the combat AI standing up); any other order gets them out
             }
             if (rec.Order.Kind == OrderKind.Board) rec.Order = new Order { Kind = OrderKind.Follow }; // seat gone or left it
 

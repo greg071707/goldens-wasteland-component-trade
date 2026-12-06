@@ -53,6 +53,8 @@ namespace GwInfantry.Game
             Skins.SavedProof = soldier => Controller.SavedProofOf(soldier);
             Skins.Install(torch.Managers.GetManager<Torch.Managers.PatchManager.PatchManager>());
             Combat.Install(torch.Managers.GetManager<Torch.Managers.PatchManager.PatchManager>());
+            SeatLock.KeepSeated = pilot => { var r = Registry.FindByCharacter(pilot.EntityId); return r != null && r.State == NpcState.Active && r.Order.Kind == OrderKind.Board; };
+            SeatLock.Install(torch.Managers.GetManager<Torch.Managers.PatchManager.PatchManager>());
 
             var sessions = torch.Managers.GetManager<TorchSessionManager>();
             if (sessions != null) sessions.SessionStateChanged += OnSessionState;

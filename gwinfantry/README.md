@@ -46,6 +46,7 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 
 - `!npc dig`: every soldier digs its own foxhole. A bunched-up squad first walks to spots `FoxholeSpacing` (3.5 m) apart round its middle, and the pits are cut one per second (ten cuts in the same tick left a single hole).
 - Soldiers no longer carry a welder or drill except during `!npc weld` / `!npc dig`. The game's combat AI fires whatever is in a soldier's hands, so with a tool in the inventory they kept pulling it out and "welding" enemies, flicking between tool and rifle. Every soldier now spawns with a rifle (`StarterRifle`, default the vanilla Automatic Rifle) and `StarterMagazines` (5) when it doesn't bring its own; the starter rifle isn't dropped in death backpacks.
+- `!npc board`: soldiers stay seated when an enemy comes near (the game's combat AI used to stand them up). Only `!npc exit`, another order, a broken or removed seat, or death gets them out.
 - `!npc copysuit` now saves your armor skins at that moment: soldiers keep them when you change yours (they used to switch back to whatever you wore every few minutes). `!npc copysuit live` keeps the old follow-me behaviour.
 - New `!npc spread [line] [metres] [name]`: soldiers spread out in rings round you (or in a line across where you face, 4 m ahead) `SpreadSpacing` (6 m) apart and hold there. Follow with `!npc dig` to dig in on those spots.
 
