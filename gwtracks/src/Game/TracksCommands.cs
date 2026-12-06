@@ -15,8 +15,6 @@ namespace GwTracks.Game
     // !tracks turn <1-10>        how sharp it turns
     // !tracks on | off           track drive on or off
     // !tracks info               what this tank is set to
-    // !tracks wrap [full]        place track link frames round the track wheels (full = underneath too)
-    // !tracks unwrap             remove link frames that are not welded yet
     // !tracks remove             back to a normal wheeled vehicle
     // !tracks admin ...          reload | list | flip | swap
     public class TracksCommands : CommandModule
@@ -46,8 +44,6 @@ namespace GwTracks.Game
                    "!tracks turn <1-10> - how sharp it turns\n" +
                    "!tracks on / off - tank turning on or off for this vehicle\n" +
                    "!tracks info - is it a tank, half-track or normal vehicle\n" +
-                   "!tracks wrap - put track link frames over the top and round the ends of the wheels (weld them up). !tracks wrap full also does underneath\n" +
-                   "!tracks unwrap - remove link frames that aren't welded yet\n" +
                    "!tracks remove - forget this vehicle's mode and turn settings\n" +
                    "Controller: name any block '" + C.SwitchTag + "' and put its On/Off on your toolbar to switch tracks on and off. " +
                    "Name another block '" + C.ModeTag + "' and put its On/Off on the toolbar to change mode.";
@@ -75,26 +71,6 @@ namespace GwTracks.Game
 
             var entry = P.Book.Get(grid.EntityId);
             int wheels = P.Driver.Wheels(grid).Count;
-
-            if (first == "wrap")
-            {
-                var under = (Arg(1) ?? "").ToLowerInvariant() == "full";
-                if (wheels == 0) { Context.Respond("'" + grid.DisplayName + "' has no track wheels to wrap. Build GW Tank Tracks road wheels, sprockets or idlers first."); return; }
-                Wrapper.Result r = null;
-                OnGame(() => r = Wrapper.Wrap(Driver.Seat(player), grid, P.Driver.Wheels(grid), player.IdentityId, under));
-                if (r.Problem != null) { Context.Respond(r.Problem); return; }
-                Context.Respond("Placed " + r.Placed + " track link frames round the wheels" + (under ? " (top, ends and underneath)" : " (top and ends)") +
-                                ". Weld them up to finish them." + (r.Occupied > 0 ? " " + r.Occupied + " spots were already taken by blocks and were skipped." : "") +
-                                (r.Failed > 0 ? " " + r.Failed + " couldn't be placed." : "") + " Wrong spot? !tracks unwrap removes link frames that aren't welded yet.");
-                return;
-            }
-            if (first == "unwrap")
-            {
-                int n = 0;
-                OnGame(() => n = Wrapper.Unwrap(grid));
-                Context.Respond(n == 0 ? "No unwelded track link frames to remove. Welded links stay; grind them off if you want them gone." : "Removed " + n + " unwelded track link frames.");
-                return;
-            }
 
             if (first == "setup" || C.Find(first) != null)
             {
