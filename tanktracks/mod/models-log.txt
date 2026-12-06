@@ -17,18 +17,28 @@ Exporter: Void ExportModelData(System.String, System.Collections.Generic.Diction
 OK GWTrackRoadwheel_Large1x1            4656 verts   1552 tris 2 parts  havok  17546 B  size {X:2.522572 Y:3.290251 Z:2.522572}  256 KB
 OK GWTrackSprocket_Large1x1             4824 verts   1608 tris 2 parts  havok  17546 B  size {X:2.4837 Y:3.290251 Z:2.501942}  256 KB
 OK GWTrackIdler_Large1x1                3840 verts   1280 tris 2 parts  havok  17546 B  size {X:2.396443 Y:3.290251 Z:2.396443}  256 KB
+FIT Large1x1: r 1.261 wheelY 4.536 zc 1.5 halfW 1.22 len 2.5
+OK GWTrackBeltMid_Large1x1              4464 verts   1488 tris 2 parts  havok   4750 B  size {X:3.012797 Y:8.29253 Z:4.713001}  256 KB
+OK GWTrackBeltEndA_Large1x1             6192 verts   2064 tris 2 parts  havok   4750 B  size {X:3.012797 Y:8.29253 Z:4.713001}  256 KB
+OK GWTrackBeltEndB_Large1x1             6192 verts   2064 tris 2 parts  havok   4750 B  size {X:3.012797 Y:8.29253 Z:4.713001}  256 KB
 OK GWTrackRoadwheel_Large3x3            4656 verts   1552 tris 2 parts  havok  17546 B  size {X:7.51716 Y:4.82113 Z:7.51716}  256 KB
 OK GWTrackSprocket_Large3x3             4824 verts   1608 tris 2 parts  havok  17546 B  size {X:7.401325 Y:4.82113 Z:7.455685}  256 KB
 OK GWTrackIdler_Large3x3                3840 verts   1280 tris 2 parts  havok  17546 B  size {X:7.141302 Y:4.82113 Z:7.141302}  256 KB
-OK GWTrackLinkStraight_Large            1152 verts    384 tris 2 parts  havok      0 B  size {X:2.25 Y:0.6499999 Z:2.52}  64 KB
-OK GWTrackLinkCurve_Large               1608 verts    536 tris 2 parts  havok      0 B  size {X:2.25 Y:2.5 Z:2.5}  64 KB
-OK GWTrackLinkSlope_Large                936 verts    312 tris 2 parts  havok      0 B  size {X:2.25 Y:2.743964 Z:2.743964}  32 KB
+FIT Large3x3: r 3.759 wheelY 4.346 zc 1.5 halfW 2.55 len 7.5
+OK GWTrackBeltMid_Large3x3              4464 verts   1488 tris 2 parts  havok   4746 B  size {X:7.601481 Y:9.47274 Z:8.043362}  256 KB
+OK GWTrackBeltEndA_Large3x3             6192 verts   2064 tris 2 parts  havok   4746 B  size {X:7.7788 Y:9.47274 Z:8.043362}  256 KB
+OK GWTrackBeltEndB_Large3x3             6192 verts   2064 tris 2 parts  havok   4746 B  size {X:7.7788 Y:9.47274 Z:8.043362}  256 KB
 OK GWTrackRoadwheel_Small1x1            4656 verts   1552 tris 2 parts  havok  74890 B  size {X:0.4969576 Y:0.7100751 Z:0.4969576}  256 KB
 OK GWTrackSprocket_Small1x1             4824 verts   1608 tris 2 parts  havok  74890 B  size {X:0.4892997 Y:0.7100751 Z:0.4928935}  256 KB
 OK GWTrackIdler_Small1x1                3840 verts   1280 tris 2 parts  havok  74890 B  size {X:0.4721097 Y:0.7100751 Z:0.4721097}  256 KB
+FIT Small1x1: r 0.248 wheelY 0.835 zc 0.32 halfW 0.243 len 0.5
+OK GWTrackBeltMid_Small1x1              4464 verts   1488 tris 2 parts  havok   4756 B  size {X:0.519701 Y:1.585575 Z:0.9582801}  256 KB
+OK GWTrackBeltEndA_Small1x1             7056 verts   2352 tris 2 parts  havok   4756 B  size {X:0.522839 Y:1.585575 Z:0.9582801}  256 KB
+OK GWTrackBeltEndB_Small1x1             7056 verts   2352 tris 2 parts  havok   4756 B  size {X:0.5228391 Y:1.585575 Z:0.9582801}  256 KB
 OK GWTrackRoadwheel_Small3x3            4656 verts   1552 tris 2 parts  havok  74697 B  size {X:1.484078 Y:0.9646896 Z:1.484078}  256 KB
 OK GWTrackSprocket_Small3x3             4824 verts   1608 tris 2 parts  havok  74697 B  size {X:1.461209 Y:0.9646896 Z:1.471941}  256 KB
 OK GWTrackIdler_Small3x3                3840 verts   1280 tris 2 parts  havok  74697 B  size {X:1.409874 Y:0.9646896 Z:1.409874}  256 KB
-OK GWTrackLinkStraight_Small            1152 verts    384 tris 2 parts  havok      0 B  size {X:0.45 Y:0.13 Z:0.504}  64 KB
-OK GWTrackLinkCurve_Small               1608 verts    536 tris 2 parts  havok      0 B  size {X:0.45 Y:0.5 Z:0.5}  64 KB
-OK GWTrackLinkSlope_Small                936 verts    312 tris 2 parts  havok      0 B  size {X:0.45 Y:0.5487927 Z:0.5487927}  32 KB
+FIT Small3x3: r 0.742 wheelY 0.875 zc 0.32 halfW 0.51 len 1.5
+OK GWTrackBeltMid_Small3x3              4464 verts   1488 tris 2 parts  havok   4756 B  size {X:1.520035 Y:1.900609 Z:1.587963}  256 KB
+OK GWTrackBeltEndA_Small3x3             7056 verts   2352 tris 2 parts  havok   4756 B  size {X:1.545387 Y:1.900609 Z:1.587963}  256 KB
+OK GWTrackBeltEndB_Small3x3             7056 verts   2352 tris 2 parts  havok   4756 B  size {X:1.545387 Y:1.900609 Z:1.587963}  256 KB
