@@ -101,7 +101,32 @@ namespace ModelMaker
                     Console.WriteLine(string.Format("FIT {0}: r {1:0.###} wheelY {2:0.###} zc {3} halfW {4:0.###} len {5}", tag, r, fit.Wy, zc, fit.HalfW, fit.Len));
                     Write("GWTrackBeltMid_" + tag, Belts.Middle(fit), susp);
                     Write("GWTrackBeltEndA_" + tag, Belts.End(fit, 1), susp);
+                    if (tag == "Small3x3")
+                    {
+                        Obj("preview-mid", Belts.Middle(fit), Designs.RoadWheel(r, hw, stub), new Vector3(0, fit.Wy, zc));
+                        Obj("preview-endA", Belts.End(fit, 1), Designs.Sprocket(r, hw, stub), new Vector3(0, fit.Wy, zc));
+                    }
                     Write("GWTrackBeltEndB_" + tag, Belts.End(fit, -1), susp);
+                }
+            }
+        }
+
+        /// <summary>Plain OBJ of a belt piece plus its wheel where the game will put it, for checking the fit.</summary>
+        static void Obj(string name, Mesh belt, Mesh wheel, Vector3 wheelAt)
+        {
+            var dir = Path.Combine(Out, "..", "preview");
+            Directory.CreateDirectory(dir);
+            using (var w = new StreamWriter(Path.Combine(dir, name + ".obj")))
+            {
+                int baseIdx = 1;
+                foreach (var pair in new[] { Tuple.Create(belt, Vector3.Zero, "belt"), Tuple.Create(wheel, wheelAt, "wheel") })
+                {
+                    w.WriteLine("o " + pair.Item3);
+                    foreach (var p in pair.Item1.Pos) w.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "v {0} {1} {2}", p.X + pair.Item2.X, p.Y + pair.Item2.Y, p.Z + pair.Item2.Z));
+                    foreach (var part in pair.Item1.Parts)
+                        for (int i = 0; i < part.Value.Count; i += 3)
+                            w.WriteLine("f " + (part.Value[i] + baseIdx) + " " + (part.Value[i + 1] + baseIdx) + " " + (part.Value[i + 2] + baseIdx));
+                    baseIdx += pair.Item1.Pos.Count;
                 }
             }
         }

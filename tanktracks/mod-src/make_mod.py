@@ -19,13 +19,13 @@ VANILLA = open(os.path.join(HERE, "vanilla_CubeBlocks_Wheels.sbc"), encoding="ut
 KINDS = {
     #  key        name            propulsion x  friction x  description
     "Roadwheel": ("Track Road Wheel", 1.5, 3.0,
-                  "Road wheel for GW tank tracks. Carries the weight and gives some drive. Cannot steer: on the Golden's Wasteland server the "
+                  "Track piece: road wheel with the track belt over and under it. Line them up wheel to wheel along each side. Carries the weight and gives some drive. Cannot steer: on the Golden's Wasteland server the "
                   "GwTracks plugin turns the tank by driving each side (left stick or A/D)."),
     "Sprocket": ("Track Drive Sprocket", 4.0, 3.0,
-                 "Drive sprocket for GW tank tracks. Gives most of the pull. Put one at the front or back of each track. Cannot steer: on the "
+                 "Track end with drive sprocket: the belt wraps round it. Put one at one end of each track (usually the back). Gives most of the pull. Cannot steer: on the "
                  "Golden's Wasteland server the GwTracks plugin turns the tank by driving each side."),
     "Idler": ("Track Idler", 0.0, 3.0,
-              "Idler wheel for GW tank tracks. Holds up the free end of the track and gives no drive. Cannot steer."),
+              "Track end with idler: the belt wraps round it. Put one at the other end of each track (usually the front). No drive. Cannot steer."),
 }
 GRIDS = {"Large": "", "Small": "Small"}
 SIZES = {"1x1": ("Suspension1x1", "RealWheel1x1"), "3x3": ("Suspension3x3", "RealWheel")}
@@ -61,16 +61,17 @@ susp_defs, wheel_defs, link_defs, all_ids, report = [], [], [], [], []
 for kind, (label, prop_x, fric_x, desc) in KINDS.items():
     for grid, gpre in GRIDS.items():
         for size, (vsusp, vwheel) in SIZES.items():
-            for left in (False, True):
+            for end, left in [(e, l) for e in ((None,) if kind == "Roadwheel" else ("A", "B")) for l in (False, True)]:
                 mir = "mirrored" if left else ""
                 side = "Left" if left else ""
                 other = "" if left else "Left"
-                susp_id = "GWTrack%s%s%s%s" % (kind, grid, size, side)
+                ends = end or ""
+                susp_id = "GWTrack%s%s%s%s%s" % (kind, grid, size, ends, side)
                 wheel_id = "GWTrack%sWheel%s%s%s" % (kind, grid, size, side)
                 pair_susp = "GWTrack%s%s%s" % (kind, size, side)
                 pair_wheel = "GWTrack%sWheel%s%s" % (kind, size, side)
                 icon = r"Textures\GUI\Icons\GWTrack%s.dds" % kind
-                name = "%s %s %s%s" % (label, size, "" if grid == "Large" else "(small grid)", " Left" if left else "")
+                name = "%s%s %s %s%s" % (label, " End " + end if end else "", size, "" if grid == "Large" else "(small grid)", " Left" if left else "")
                 name = re.sub(r"\s+", " ", name).strip()
 
                 # suspension
@@ -78,10 +79,13 @@ for kind, (label, prop_x, fric_x, desc) in KINDS.items():
                 v_prop, v_fric = get(s, "PropulsionForce"), get(s, "AxleFriction")
                 s = tag(s, "SubtypeId", susp_id)
                 s = tag(s, "DisplayName", name)
-                s = tag(s, "Description", desc)
+                s = tag(s, "Description", desc + (" End A and End B wrap the belt round opposite ends: if the curve faces into the track, use the other one." if end else ""))
                 s = tag(s, "Icon", icon)
                 s = tag(s, "BlockPairName", pair_susp)
-                s = tag(s, "MirroringBlock", "GWTrack%s%s%s%s" % (kind, grid, size, other))
+                s = tag(s, "MirroringBlock", "GWTrack%s%s%s%s%s" % (kind, grid, size, ends, other))
+                s = tag(s, "Model", r"Models\GWTrackBelt%s_%s%s.mwm" % ("End" + end if end else "Mid", grid, size))
+                h0 = get(s, "MinHeight")
+                s = tag(s, "MaxHeight", "%g" % (h0 + 0.01))
                 s = tag(s, "RotorPart", pair_wheel)
                 if "<MaxSteer>" in s:
                     s = tag(s, "MaxSteer", "0")
@@ -94,7 +98,9 @@ for kind, (label, prop_x, fric_x, desc) in KINDS.items():
                 all_ids.append(("MotorSuspension", susp_id, left))
                 report.append("%-34s propulsion %8g (vanilla %g)  axle friction %8g  steer 0" % (susp_id, v_prop * prop_x, v_prop, v_fric * fric_x))
 
-                # wheel
+                # wheel (one per kind; both ends share it)
+                if end == "B":
+                    continue
                 w = block("%s%s%s" % (gpre, vwheel, mir))
                 w = tag(w, "SubtypeId", wheel_id)
                 w = tag(w, "DisplayName", name + " wheel")
@@ -106,14 +112,7 @@ for kind, (label, prop_x, fric_x, desc) in KINDS.items():
                 w = re.sub(r"\s*<!--.*?-->", "", w, flags=re.S)
                 wheel_defs.append(w)
 
-LINKS = {
-    "Straight": ("Track Links (straight)", "Flat run of track links on the bottom face. Decorative armour-like block: the wheels do the driving.",
-                 ["Top", "Front", "Back", "Left", "Right"]),
-    "Curve": ("Track Links (curve)", "Track wrapping round a corner, from the bottom face up to the front face. Use at the ends of a track.",
-              ["Top", "Back", "Left", "Right"]),
-    "Slope": ("Track Links (45 degree)", "Track running at 45 degrees, for sloped track ends.",
-              ["Top", "Left", "Right"]),
-}
+LINKS = {}  # 1.1: the belt is part of the wheel blocks, no separate link blocks
 LINK_COST = {"Large": [("SteelPlate", 12), ("Construction", 6), ("MetalGrid", 4)],
              "Small": [("SteelPlate", 2), ("Construction", 1)]}
 
@@ -165,6 +164,8 @@ for gid, gname, gicon, pick in [
     ("GWTrackWheels", "GW Track Wheels", "GWTrackRoadwheel", lambda t, s: t == "MotorSuspension"),
     ("GWTrackLinks", "GW Track Links", "GWTrackLinkStraight", lambda t, s: t == "CubeBlock"),
 ]:
+    if not any(pick(t, s) and not left for t, s, left in all_ids):
+        continue
     blocks = "\n".join('                <Block Type="MyObjectBuilder_%s" Subtype="%s" />' % (t, s)
                        for t, s, left in all_ids if pick(t, s) and not left)
     groups += f"""        <BlockVariantGroup>

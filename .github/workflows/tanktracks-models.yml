@@ -89,13 +89,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           $tmp = Join-Path $env:RUNNER_TEMP 'gwmodels'
           New-Item -ItemType Directory -Force $tmp | Out-Null
-          Copy-Item -Recurse -Force tanktracks/mod/Models, tanktracks/mod/models-log.txt $tmp -ErrorAction SilentlyContinue
+          Copy-Item -Recurse -Force tanktracks/mod/Models, tanktracks/mod/preview, tanktracks/mod/models-log.txt $tmp -ErrorAction SilentlyContinue
           $b = "${{ github.ref_name }}"
           git fetch -q origin $b
           git reset -q --hard origin/$b
           New-Item -ItemType Directory -Force tanktracks/mod | Out-Null
           Copy-Item -Recurse -Force (Join-Path $tmp '*') tanktracks/mod/
-          git add tanktracks/mod/Models tanktracks/mod/models-log.txt
+          git add tanktracks/mod/Models tanktracks/mod/preview tanktracks/mod/models-log.txt
           git commit -m "Tank tracks models [skip ci]"
           git push origin HEAD:$b
           exit 0

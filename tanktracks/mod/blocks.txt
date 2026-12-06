@@ -6,25 +6,36 @@ GWTrackRoadwheelSmall1x1           propulsion      180 (vanilla 120)  axle frict
 GWTrackRoadwheelSmall1x1Left       propulsion      180 (vanilla 120)  axle friction    60000  steer 0
 GWTrackRoadwheelSmall3x3           propulsion     2880 (vanilla 1920)  axle friction    60000  steer 0
 GWTrackRoadwheelSmall3x3Left       propulsion     2880 (vanilla 1920)  axle friction    60000  steer 0
-GWTrackSprocketLarge1x1            propulsion    80000 (vanilla 20000)  axle friction    60000  steer 0
-GWTrackSprocketLarge1x1Left        propulsion    80000 (vanilla 20000)  axle friction    60000  steer 0
-GWTrackSprocketLarge3x3            propulsion   240000 (vanilla 60000)  axle friction    60000  steer 0
-GWTrackSprocketLarge3x3Left        propulsion   240000 (vanilla 60000)  axle friction    60000  steer 0
-GWTrackSprocketSmall1x1            propulsion      480 (vanilla 120)  axle friction    60000  steer 0
-GWTrackSprocketSmall1x1Left        propulsion      480 (vanilla 120)  axle friction    60000  steer 0
-GWTrackSprocketSmall3x3            propulsion     7680 (vanilla 1920)  axle friction    60000  steer 0
-GWTrackSprocketSmall3x3Left        propulsion     7680 (vanilla 1920)  axle friction    60000  steer 0
-GWTrackIdlerLarge1x1               propulsion        0 (vanilla 20000)  axle friction    60000  steer 0
-GWTrackIdlerLarge1x1Left           propulsion        0 (vanilla 20000)  axle friction    60000  steer 0
-GWTrackIdlerLarge3x3               propulsion        0 (vanilla 60000)  axle friction    60000  steer 0
-GWTrackIdlerLarge3x3Left           propulsion        0 (vanilla 60000)  axle friction    60000  steer 0
-GWTrackIdlerSmall1x1               propulsion        0 (vanilla 120)  axle friction    60000  steer 0
-GWTrackIdlerSmall1x1Left           propulsion        0 (vanilla 120)  axle friction    60000  steer 0
-GWTrackIdlerSmall3x3               propulsion        0 (vanilla 1920)  axle friction    60000  steer 0
-GWTrackIdlerSmall3x3Left           propulsion        0 (vanilla 1920)  axle friction    60000  steer 0
-CubeBlock/GWTrackLinkStraightLarge
-CubeBlock/GWTrackLinkStraightSmall
-CubeBlock/GWTrackLinkCurveLarge
-CubeBlock/GWTrackLinkCurveSmall
-CubeBlock/GWTrackLinkSlopeLarge
-CubeBlock/GWTrackLinkSlopeSmall
+GWTrackSprocketLarge1x1A           propulsion    80000 (vanilla 20000)  axle friction    60000  steer 0
+GWTrackSprocketLarge1x1ALeft       propulsion    80000 (vanilla 20000)  axle friction    60000  steer 0
+GWTrackSprocketLarge1x1B           propulsion    80000 (vanilla 20000)  axle friction    60000  steer 0
+GWTrackSprocketLarge1x1BLeft       propulsion    80000 (vanilla 20000)  axle friction    60000  steer 0
+GWTrackSprocketLarge3x3A           propulsion   240000 (vanilla 60000)  axle friction    60000  steer 0
+GWTrackSprocketLarge3x3ALeft       propulsion   240000 (vanilla 60000)  axle friction    60000  steer 0
+GWTrackSprocketLarge3x3B           propulsion   240000 (vanilla 60000)  axle friction    60000  steer 0
+GWTrackSprocketLarge3x3BLeft       propulsion   240000 (vanilla 60000)  axle friction    60000  steer 0
+GWTrackSprocketSmall1x1A           propulsion      480 (vanilla 120)  axle friction    60000  steer 0
+GWTrackSprocketSmall1x1ALeft       propulsion      480 (vanilla 120)  axle friction    60000  steer 0
+GWTrackSprocketSmall1x1B           propulsion      480 (vanilla 120)  axle friction    60000  steer 0
+GWTrackSprocketSmall1x1BLeft       propulsion      480 (vanilla 120)  axle friction    60000  steer 0
+GWTrackSprocketSmall3x3A           propulsion     7680 (vanilla 1920)  axle friction    60000  steer 0
+GWTrackSprocketSmall3x3ALeft       propulsion     7680 (vanilla 1920)  axle friction    60000  steer 0
+GWTrackSprocketSmall3x3B           propulsion     7680 (vanilla 1920)  axle friction    60000  steer 0
+GWTrackSprocketSmall3x3BLeft       propulsion     7680 (vanilla 1920)  axle friction    60000  steer 0
+GWTrackIdlerLarge1x1A              propulsion        0 (vanilla 20000)  axle friction    60000  steer 0
+GWTrackIdlerLarge1x1ALeft          propulsion        0 (vanilla 20000)  axle friction    60000  steer 0
+GWTrackIdlerLarge1x1B              propulsion        0 (vanilla 20000)  axle friction    60000  steer 0
+GWTrackIdlerLarge1x1BLeft          propulsion        0 (vanilla 20000)  axle friction    60000  steer 0
+GWTrackIdlerLarge3x3A              propulsion        0 (vanilla 60000)  axle friction    60000  steer 0
+GWTrackIdlerLarge3x3ALeft          propulsion        0 (vanilla 60000)  axle friction    60000  steer 0
+GWTrackIdlerLarge3x3B              propulsion        0 (vanilla 60000)  axle friction    60000  steer 0
+GWTrackIdlerLarge3x3BLeft          propulsion        0 (vanilla 60000)  axle friction    60000  steer 0
+GWTrackIdlerSmall1x1A              propulsion        0 (vanilla 120)  axle friction    60000  steer 0
+GWTrackIdlerSmall1x1ALeft          propulsion        0 (vanilla 120)  axle friction    60000  steer 0
+GWTrackIdlerSmall1x1B              propulsion        0 (vanilla 120)  axle friction    60000  steer 0
+GWTrackIdlerSmall1x1BLeft          propulsion        0 (vanilla 120)  axle friction    60000  steer 0
+GWTrackIdlerSmall3x3A              propulsion        0 (vanilla 1920)  axle friction    60000  steer 0
+GWTrackIdlerSmall3x3ALeft          propulsion        0 (vanilla 1920)  axle friction    60000  steer 0
+GWTrackIdlerSmall3x3B              propulsion        0 (vanilla 1920)  axle friction    60000  steer 0
+GWTrackIdlerSmall3x3BLeft          propulsion        0 (vanilla 1920)  axle friction    60000  steer 0
+
