@@ -1,0 +1,60 @@
+name: GwWheelStow review - game DLLs (temporary)
+
+# Temporary helper for reviewing GwWheelStow against the game's code: copies the dedicated
+# server's managed DLLs into a short-lived artifact. The artifact is deleted right after use.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/wheelstow-deps.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  deps:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Cache key (refreshes monthly to follow game updates)
+        id: month
+        run: echo "key=$(Get-Date -Format yyyy-MM)" >> $env:GITHUB_OUTPUT
+
+      - name: Restore cached game DLLs
+        id: secache
+        uses: actions/cache@v4
+        with:
+          path: deps/DedicatedServer64
+          key: se-ds-refs-${{ steps.month.outputs.key }}
+
+      - name: Download Space Engineers Dedicated Server (only for its DLLs)
+        if: steps.secache.outputs.cache-hit != 'true'
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds, deps/DedicatedServer64 | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds'
+          $dll = Join-Path $dir 'DedicatedServer64/Sandbox.Game.dll'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path $dll) { break }
+          }
+          if (-not (Test-Path $dll)) { throw "download failed" }
+          Copy-Item (Join-Path $dir 'DedicatedServer64/*.dll') deps/DedicatedServer64/
+          exit 0
+
+      - name: Collect managed DLLs
+        run: |
+          New-Item -ItemType Directory -Force pick | Out-Null
+          $names = 'Sandbox.Game.dll','Sandbox.Common.dll','Sandbox.Graphics.dll','SpaceEngineers.Game.dll','SpaceEngineers.ObjectBuilders.dll','VRage.dll','VRage.Game.dll','VRage.Library.dll','VRage.Math.dll','VRage.Scripting.dll','VRage.Network.dll','VRage.Input.dll','VRage.Render.dll','VRage.Ansel.dll','HavokWrapper.dll','ProtoBuf.Net.Core.dll','ProtoBuf.Net.dll','VRage.Platform.Windows.dll','VRage.Steam.dll'
+          foreach ($n in $names) { $p = "deps/DedicatedServer64/$n"; if (Test-Path $p) { Copy-Item $p pick/ } }
+          Get-ChildItem pick | Select-Object Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: se-dlls
+          path: pick/
+          retention-days: 1
