@@ -250,9 +250,9 @@ namespace GwHacking
             return GwOfflineProtectionSays(g.EntityId);
         }
 
-        private static FieldInfo _opProtected;
+        private static MethodInfo _opCheck;
         private static bool _opLooked;
-        private static object _opProtector;
+        // GwOfflineProtection.OfflineProtectionPlugin.IsGridProtected(long) when that plugin is installed.
         private static bool GwOfflineProtectionSays(long gridId)
         {
             try
@@ -261,17 +261,10 @@ namespace GwHacking
                 {
                     _opLooked = true;
                     var t = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("GwOfflineProtection.OfflineProtectionPlugin", false)).FirstOrDefault(x => x != null);
-                    if (t != null)
-                    {
-                        var inst = t.GetProperty("Instance", BindingFlags.Static | BindingFlags.Public).GetValue(null);
-                        _opProtector = inst != null ? t.GetProperty("Protector").GetValue(inst) : null;
-                        if (_opProtector != null) _opProtected = _opProtector.GetType().GetField("_protected", BindingFlags.Instance | BindingFlags.NonPublic);
-                        Log.Info("GwHacking: GwOfflineProtection found, its protected grids can't be hacked.");
-                    }
+                    if (t != null) _opCheck = t.GetMethod("IsGridProtected", BindingFlags.Static | BindingFlags.Public, null, new[] { typeof(long) }, null);
+                    if (_opCheck != null) Log.Info("GwHacking: GwOfflineProtection found, its protected grids can't be hacked.");
                 }
-                if (_opProtected == null || _opProtector == null) return false;
-                var set = _opProtected.GetValue(_opProtector) as HashSet<long>;
-                return set != null && set.Contains(gridId);
+                return _opCheck != null && (bool)_opCheck.Invoke(null, new object[] { gridId });
             }
             catch { return false; }
         }

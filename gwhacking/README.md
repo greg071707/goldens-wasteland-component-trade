@@ -15,7 +15,7 @@ own script from loading and does the hacking itself, with Golden's Wasteland rul
 
 ## Balance and exploit fixes
 - **Offline protection:** grids that offline protection has made invulnerable (old plugin or GwOfflineProtection)
-  can't be hacked. GwOfflineProtection's own protected list is also checked.
+  can't be hacked. Also asks GwOfflineProtection.IsGridProtected (and that plugin hands back any block taken from a protected grid).
 - **No log-off escape:** each hack counts as a hit on the target grid (once a minute, 0.001 damage), so the
   defender can't log off mid-hack to get offline protection.
 - **No AFK hacking:** the hacking computer's owner must be online.
