@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<PluginManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Name>AltitudeGunLock</Name>
+  <Guid>a700a330-9fbe-49d8-bd3f-90c545a669f3</Guid>
+  <Repository>None</Repository>
+  <Version>v1.0.1</Version>
+</PluginManifest>
