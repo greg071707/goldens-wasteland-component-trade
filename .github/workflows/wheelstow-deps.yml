@@ -1,7 +1,7 @@
-name: GwWheelStow review - game DLLs (temporary)
+name: GwWheelStow review - game code (temporary)
 
-# Temporary helper for reviewing GwWheelStow against the game's code: copies the dedicated
-# server's managed DLLs into a short-lived artifact. The artifact is deleted right after use.
+# Temporary helper for reviewing GwWheelStow against the game's own code. Prints the few game
+# methods the plugin relies on into this run's log. The run's log is deleted after the review.
 on:
   workflow_dispatch:
   push:
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 jobs:
-  deps:
+  review:
     runs-on: windows-latest
     timeout-minutes: 60
     defaults:
@@ -30,31 +30,102 @@ jobs:
           path: deps/DedicatedServer64
           key: se-ds-refs-${{ steps.month.outputs.key }}
 
-      - name: Download Space Engineers Dedicated Server (only for its DLLs)
+      - name: Stop if no cached DLLs
         if: steps.secache.outputs.cache-hit != 'true'
+        run: throw "no cached DLLs"
+
+      - name: Decompile the types the plugin uses
         run: |
-          New-Item -ItemType Directory -Force steamcmd, se_ds, deps/DedicatedServer64 | Out-Null
-          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
-          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
-          $dir = Join-Path $PWD 'se_ds'
-          $dll = Join-Path $dir 'DedicatedServer64/Sandbox.Game.dll'
-          for ($i = 1; $i -le 3; $i++) {
-            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
-            if (Test-Path $dll) { break }
+          $env:DOTNET_ROLL_FORWARD = "Major"
+          dotnet tool install -g ilspycmd | Out-Null
+          $bin = "$PWD/deps/DedicatedServer64"
+          $jobs = @(
+            @('Sandbox.Game.dll','Sandbox.Game.Entities.Blocks.MyMechanicalConnectionBlockBase'),
+            @('Sandbox.Game.dll','Sandbox.Game.Entities.Cube.MyMotorBase'),
+            @('Sandbox.Game.dll','Sandbox.Game.Entities.Blocks.MyAttachableTopBlockBase'),
+            @('Sandbox.Game.dll','Sandbox.Game.Entities.MyCubeGrid'),
+            @('Sandbox.Game.dll','Sandbox.Game.World.MySession'),
+            @('Sandbox.Game.dll','Sandbox.Game.Entities.MyEntities'),
+            @('Sandbox.Game.dll','Sandbox.Game.Entities.MyCubeGridGroups'),
+            @('Sandbox.Game.dll','Sandbox.Game.World.MyPlayer'),
+            @('Sandbox.Game.dll','Sandbox.Game.SessionComponents.MySessionComponentTrash'),
+            @('Sandbox.Game.dll','Sandbox.Game.Entities.MyTrashRemoval'),
+            @('Sandbox.Game.dll','Sandbox.Game.World.MySessionSnapshot'),
+            @('SpaceEngineers.Game.dll','SpaceEngineers.Game.Entities.Blocks.MyMotorSuspension'),
+            @('SpaceEngineers.Game.dll','SpaceEngineers.Game.Entities.Blocks.MyWheel'),
+            @('VRage.Game.dll','VRage.Game.MyTrashRemovalFlags')
+          )
+          New-Item -ItemType Directory -Force src | Out-Null
+          foreach ($j in $jobs) {
+            $out = "src/" + $j[1] + ".cs"
+            ilspycmd -t $j[1] -r $bin "$bin/$($j[0])" 2>$null | Set-Content $out
+            "{0} lines  {1}" -f (Get-Content $out).Count, $j[1]
           }
-          if (-not (Test-Path $dll)) { throw "download failed" }
-          Copy-Item (Join-Path $dir 'DedicatedServer64/*.dll') deps/DedicatedServer64/
-          exit 0
+          Get-ChildItem $bin -Filter *.dll | ForEach-Object { $_.Name } | Select-String 'VRage|Sandbox|SpaceEngineers' | ForEach-Object { $_.Line } | Out-String
 
-      - name: Collect managed DLLs
+      - name: Print what the review needs
         run: |
-          New-Item -ItemType Directory -Force pick | Out-Null
-          $names = 'Sandbox.Game.dll','Sandbox.Common.dll','Sandbox.Graphics.dll','SpaceEngineers.Game.dll','SpaceEngineers.ObjectBuilders.dll','VRage.dll','VRage.Game.dll','VRage.Library.dll','VRage.Math.dll','VRage.Scripting.dll','VRage.Network.dll','VRage.Input.dll','VRage.Render.dll','VRage.Ansel.dll','HavokWrapper.dll','ProtoBuf.Net.Core.dll','ProtoBuf.Net.dll','VRage.Platform.Windows.dll','VRage.Steam.dll'
-          foreach ($n in $names) { $p = "deps/DedicatedServer64/$n"; if (Test-Path $p) { Copy-Item $p pick/ } }
-          Get-ChildItem pick | Select-Object Name, Length
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: se-dlls
-          path: pick/
-          retention-days: 1
+          function Show-Member($file, $pattern) {
+            $lines = Get-Content $file
+            for ($i = 0; $i -lt $lines.Count; $i++) {
+              if ($lines[$i] -match $pattern) {
+                "===== $([IO.Path]::GetFileName($file)) :: line $($i+1)"
+                $depth = 0; $started = $false
+                for ($k = [Math]::Max(0, $i - 3); $k -lt $lines.Count; $k++) {
+                  $l = $lines[$k]; $l
+                  if ($k -ge $i) {
+                    $depth += ([regex]::Matches($l, '\{')).Count - ([regex]::Matches($l, '\}')).Count
+                    if ($l -match '\{') { $started = $true }
+                    if ($started -and $depth -le 0) { break }
+                    if (-not $started -and $l -match ';\s*$' -and $k -gt $i) { break }
+                  }
+                  if ($k - $i -gt 260) { "   ...(cut)"; break }
+                }
+              }
+            }
+          }
+          $m = 'src/Sandbox.Game.Entities.Blocks.MyMechanicalConnectionBlockBase.cs'
+          "##### FULL MyMechanicalConnectionBlockBase"
+          Get-Content $m
+          "##### FULL MyAttachableTopBlockBase"
+          Get-Content 'src/Sandbox.Game.Entities.Blocks.MyAttachableTopBlockBase.cs'
+          "##### FULL MyMotorBase"
+          Get-Content 'src/Sandbox.Game.Entities.Cube.MyMotorBase.cs'
+          "##### FULL MyMotorSuspension"
+          Get-Content 'src/SpaceEngineers.Game.Entities.Blocks.MyMotorSuspension.cs'
+          "##### FULL MyWheel"
+          Get-Content 'src/SpaceEngineers.Game.Entities.Blocks.MyWheel.cs'
+          "##### FULL MyTrashRemovalFlags"
+          Get-Content 'src/VRage.Game.MyTrashRemovalFlags.cs'
+          "##### FULL MyTrashRemoval"
+          Get-Content 'src/Sandbox.Game.Entities.MyTrashRemoval.cs'
+          "##### MySessionComponentTrash members"
+          $t = 'src/Sandbox.Game.SessionComponents.MySessionComponentTrash.cs'
+          Show-Member $t 'void (UpdateBeforeSimulation|UpdateAfterSimulation|RemoveGrid|CheckGrid|ProcessGrid|Update)\b'
+          Show-Member $t 'GetTrashState|TrashFlags|BlockCountThreshold|IsStatic'
+          "##### MyCubeGrid members"
+          $g = 'src/Sandbox.Game.Entities.MyCubeGrid.cs'
+          Show-Member $g 'void ConvertToStatic\('
+          Show-Member $g 'void OnConvertToDynamic\('
+          Show-Member $g 'void OnConvertedToShipRequest\('
+          Show-Member $g 'void OnConvertedToStationRequest\('
+          Show-Member $g 'TestDynamic'
+          Show-Member $g 'bool ShouldBeStatic\('
+          Show-Member $g 'StationVoxelSupport'
+          Show-Member $g 'override void Close\(|void OnClosed\(|override void BeforeDelete\('
+          Show-Member $g 'MyObjectBuilder_EntityBase GetObjectBuilder\(bool'
+          "##### MySession members"
+          $s = 'src/Sandbox.Game.World.MySession.cs'
+          Show-Member $s 'OnSavingCheckpoint'
+          Show-Member $s 'MyObjectBuilder_Checkpoint GetCheckpoint\('
+          Show-Member $s 'bool Save\(|void Save\('
+          "##### MySessionSnapshot members"
+          $ss = 'src/Sandbox.Game.World.MySessionSnapshot.cs'
+          Show-Member $ss 'bool Save\(|void Save\(|Backup|Directory\.(Delete|Move)'
+          "##### MyEntities members"
+          $e = 'src/Sandbox.Game.Entities.MyEntities.cs'
+          Show-Member $e 'MyEntity CreateFromObjectBuilderAndAdd\('
+          Show-Member $e 'void RemapObjectBuilder\('
+          Show-Member $e 'static void Close\(|void CloseAll|DeleteRememberedEntities|void Remove\(MyEntity'
+          "##### MyPlayer GetPosition"
+          Show-Member 'src/Sandbox.Game.World.MyPlayer.cs' 'Vector3D GetPosition\('
