@@ -71,7 +71,6 @@ namespace GwWheelStow
         private readonly Dictionary<long, long> _heldRetry = new Dictionary<long, long>();          // grid id -> tick before which no new job starts
         private readonly List<FollowEntry> _follow = new List<FollowEntry>();
         private readonly List<Monitor> _monitors = new List<Monitor>();
-        private double _wheelTokens;
         private long _lastReleaseTick = -100000;
 
         // ---------------------------------------------------------------- finding work
@@ -197,13 +196,14 @@ namespace GwWheelStow
         private void RunJobs()
         {
             if (_jobs.Count == 0) return;
-            double perSecond = Math.Max(1, Config.MaxWheelsPerSecond);
-            _wheelTokens = Math.Min(perSecond, _wheelTokens + perSecond / 60.0);
+            // Rate limits: a sliding one-second window (the last 60 ticks), so no second ever has more than
+            // MaxWheelsPerSecond wheels placed, plus MaxWheelsPerTick in any one tick.
+            int perSecond = Math.Max(1, Config.MaxWheelsPerSecond);
             int perTick = Math.Max(1, Config.MaxWheelsPerTick);
             foreach (var job in _jobs.Values.OrderByDescending(j => j.Urgent).ThenBy(j => j.Distance).ToList())
             {
                 // Cheap checks first, so a long queue of vehicles costs nothing while it waits its turn.
-                if (job.Stage == 0 && (Stats.WheelsThisTick >= perTick || _wheelTokens < 1)) continue;
+                if (job.Stage == 0 && (Stats.WheelsThisTick >= perTick || Stats.RecentPlacements.Count >= perSecond)) continue;
                 if (job.Stage == 1 && _tick - job.StageTick < VerifyTicks) continue;
                 if (job.Stage == 2 && _tick < job.NextGroundCheck) continue;
                 if (job.Stage == 3 && _tick - _lastReleaseTick < Math.Max(1, Config.TicksBetweenVehicles)) continue;
@@ -238,7 +238,8 @@ namespace GwWheelStow
             if (job.Stage == 0)
             {
                 int perTick = Math.Max(1, Config.MaxWheelsPerTick);
-                while (job.ToPlace.Count > 0 && Stats.WheelsThisTick < perTick && _wheelTokens >= 1)
+                int perSecond = Math.Max(1, Config.MaxWheelsPerSecond);
+                while (job.ToPlace.Count > 0 && Stats.WheelsThisTick < perTick && Stats.RecentPlacements.Count < perSecond)
                 {
                     var r = job.ToPlace[0];
                     job.ToPlace.RemoveAt(0);
@@ -249,7 +250,6 @@ namespace GwWheelStow
                         job.Placed.Add(new Placed { Rec = r, WheelGridId = wheelId });
                         _placing.Add(r.SuspensionId);
                         foreach (var e in job.Expects) if (e.SuspensionId == r.SuspensionId) e.WheelGridId = wheelId;
-                        _wheelTokens -= 1;
                         Stats.WheelsThisTick++;
                         Stats.RecentPlacements.Enqueue(_tick);
                         Stats.MaxWheelsInOneTick = Math.Max(Stats.MaxWheelsInOneTick, Stats.WheelsThisTick);

@@ -71,7 +71,7 @@ namespace GwWheelStow
         public class StowStats
         {
             public int WheelsStowed, WheelsRestored, VehiclesStowed, VehiclesReleased, AttachFailures, Obstructed, GroundWaits;
-            public int MaxWheelsInOneTick, MaxWheelsInOneSecond, MaxStowWheelsInOneTick;
+            public int MaxWheelsInOneTick, MaxWheelsInOneSecond, MaxStowWheelsInOneTick, MaxStowWheelsInOneSecond;
             public int WheelsThisTick, StowWheelsThisTick;
             public readonly Queue<long> RecentPlacements = new Queue<long>();   // tick of every wheel placed in the last second
             public long LastLaunchWarningTick = -1;
@@ -327,6 +327,7 @@ namespace GwWheelStow
             Stats.WheelsThisTick = 0;
             Stats.StowWheelsThisTick = 0;
             while (Stats.RecentPlacements.Count > 0 && Stats.RecentPlacements.Peek() <= _tick - 60) Stats.RecentPlacements.Dequeue();
+            PruneStowWindow();
 
             Action a;
             int n = 0;

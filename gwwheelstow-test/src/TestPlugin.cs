@@ -213,6 +213,57 @@ namespace GwWheelStowTest
             return n;
         }
 
+        // Counted by the test itself, not by the plugin: wheels that appeared (+) or disappeared (-) on the
+        // test vehicles, per tick. MaxPerWindow gives the most in any window of that many ticks.
+        private class WheelCounter
+        {
+            public readonly List<KeyValuePair<long, int>> Added = new List<KeyValuePair<long, int>>();
+            public readonly List<KeyValuePair<long, int>> Removed = new List<KeyValuePair<long, int>>();
+            private readonly Dictionary<Vehicle, int> _last = new Dictionary<Vehicle, int>();
+
+            public void Sample(IEnumerable<Vehicle> vehicles, long tick)
+            {
+                foreach (var v in vehicles)
+                {
+                    int on = WheelsOn(v), before;
+                    if (_last.TryGetValue(v, out before))
+                    {
+                        if (on > before) Added.Add(new KeyValuePair<long, int>(tick, on - before));
+                        if (on < before) Removed.Add(new KeyValuePair<long, int>(tick, before - on));
+                    }
+                    _last[v] = on;
+                }
+            }
+
+            public static int MaxPerWindow(List<KeyValuePair<long, int>> events, int ticks)
+            {
+                int best = 0, sum = 0, i = 0;
+                for (int j = 0; j < events.Count; j++)
+                {
+                    sum += events[j].Value;
+                    while (events[i].Key <= events[j].Key - ticks) { sum -= events[i].Value; i++; }
+                    best = Math.Max(best, sum);
+                }
+                return best;
+            }
+        }
+
+        private void CheckRestoreRate(string test, WheelCounter wc)
+        {
+            int perTick = WheelCounter.MaxPerWindow(wc.Added, 1), perSecond = WheelCounter.MaxPerWindow(wc.Added, 60);
+            int total = wc.Added.Sum(x => x.Value);
+            Check(perTick <= P.Config.MaxWheelsPerTick, test + " counted by the test: never more than " + P.Config.MaxWheelsPerTick + " wheels back in one tick (most " + perTick + ", " + total + " wheels)");
+            Check(perSecond <= P.Config.MaxWheelsPerSecond, test + " counted by the test: never more than " + P.Config.MaxWheelsPerSecond + " wheels back in any one second (most " + perSecond + ")");
+        }
+
+        private void CheckStowRate(string test, WheelCounter wc, IEnumerable<Vehicle> vehicles)
+        {
+            int perSecond = WheelCounter.MaxPerWindow(wc.Removed, 60);
+            int biggest = vehicles.Select(v => v.Susp).DefaultIfEmpty(0).Max();
+            int limit = Math.Max(P.Config.MaxStowWheelsPerSecond, biggest);
+            Check(perSecond <= limit, test + " counted by the test: never more than " + limit + " wheels off in any one second (most " + perSecond + ", " + wc.Removed.Sum(x => x.Value) + " wheels)");
+        }
+
         private static string Problems()
         {
             var list = P.Records.Where(r => !string.IsNullOrEmpty(r.Problem)).Select(r => r.GridName + ": " + r.Problem).Distinct().Take(10).ToList();
@@ -232,6 +283,7 @@ namespace GwWheelStowTest
             c.StowScanSeconds = 2;
             c.RestoreScanSeconds = 1;
             c.StowOnStartup = false;
+            c.MaxStowWheelsPerSecond = 12;  // low, so the 44 test wheels need several seconds and the limit is exercised
             P.SaveConfig();
             WheelStowPlugin.ExtraWatchers = () => new List<Vector3D>(_watch);
         }
@@ -291,8 +343,13 @@ namespace GwWheelStowTest
             // T2: automatic stowing of every parked vehicle (nobody near).
             _watch.Clear();
             P.Config.AutoStow = true;
-            for (int i = 0; i < 150; i++) { yield return 60; if (ok.All(Held)) break; }
+            var wc2 = new WheelCounter();
+            wc2.Sample(ok, _tick);
+            for (int t = 0; t < 60 * 150; t++) { yield return 1; wc2.Sample(ok, _tick); if (t % 30 == 0 && ok.All(Held)) break; }
             Check(ok.All(Held), "T2 auto stow held every parked vehicle (" + ok.Count(Held) + " of " + ok.Count + ") - " + Status());
+            CheckStowRate("T2", wc2, ok);
+            Check(P.Stats.MaxStowWheelsInOneSecond <= Math.Max(P.Config.MaxStowWheelsPerSecond, ok.Max(v => v.Susp)),
+                  "T2 the plugin's own count: at most " + P.Config.MaxStowWheelsPerSecond + " wheels off per second (most " + P.Stats.MaxStowWheelsInOneSecond + ")");
             Check(ok.All(v => WheelGrids(v) == 0), "T2 their wheels are off");
             Check(ok.Sum(RecordsOf) == totalWheels, "T2 " + ok.Sum(RecordsOf) + " wheels stowed of " + totalWheels);
             yield return 120;
@@ -304,9 +361,12 @@ namespace GwWheelStowTest
             var firstWheel = new Dictionary<Vehicle, long>();
             var released = new Dictionary<Vehicle, long>();
             double worstSpeed = 0;
+            var wc3 = new WheelCounter();
+            wc3.Sample(ok, _tick);
             for (int t = 0; t < 60 * 180; t++)
             {
                 yield return 1;
+                wc3.Sample(ok, _tick);
                 foreach (var v in ok)
                 {
                     if (!firstWheel.ContainsKey(v) && WheelsOn(v) > 0) firstWheel[v] = _tick;
@@ -318,6 +378,7 @@ namespace GwWheelStowTest
             Check(released.Count == ok.Count, "T3 every vehicle got its wheels back (" + released.Count + " of " + ok.Count + ") - " + Status() + " - " + Problems());
             Check(P.Stats.MaxWheelsInOneTick <= P.Config.MaxWheelsPerTick, "T3 never more than " + P.Config.MaxWheelsPerTick + " wheels in one tick (most: " + P.Stats.MaxWheelsInOneTick + ")");
             Check(P.Stats.MaxWheelsInOneSecond <= P.Config.MaxWheelsPerSecond, "T3 never more than " + P.Config.MaxWheelsPerSecond + " wheels in one second (most: " + P.Stats.MaxWheelsInOneSecond + ")");
+            CheckRestoreRate("T3", wc3);
             if (firstWheel.Count == ok.Count)
             {
                 var order = ok.OrderBy(v => firstWheel[v]).ToList();
@@ -458,14 +519,18 @@ namespace GwWheelStowTest
             // A player comes near: everything comes back.
             _watch.Add(_vehicles[0].Pos);
             double worst = 0;
+            var wc8 = new WheelCounter();
+            wc8.Sample(_vehicles, _tick);
             for (int i = 0; i < 60 * 180; i++)
             {
                 yield return 1;
+                wc8.Sample(_vehicles, _tick);
                 foreach (var v in _vehicles) if (!Held(v)) worst = Math.Max(worst, Speed(v));
                 if (_vehicles.All(v => !Held(v)) && i > 600) break;
             }
             Check(_vehicles.All(v => !Held(v)), "T8 every vehicle got its wheels back after the restart (" + _vehicles.Count(v => !Held(v)) + " of " + _vehicles.Count + ") - " + Status() + " - " + Problems());
             Check(worst < 3, "T8 no vehicle moved fast after release (worst " + worst.ToString("0.00") + " m/s)");
+            CheckRestoreRate("T8", wc8);
             Check(P.Stats.AttachFailures == 0, "T8 no wheel failed to attach (" + P.Stats.AttachFailures + ")");
             Check(P.Stats.LaunchWarnings == 0, "T8 no vehicle jumped or slid after release (" + P.Stats.LaunchWarnings + " warnings)");
             Check(P.Stats.MaxWheelsInOneTick <= P.Config.MaxWheelsPerTick && P.Stats.MaxWheelsInOneSecond <= P.Config.MaxWheelsPerSecond,
@@ -480,10 +545,16 @@ namespace GwWheelStowTest
 
             // Turning auto stow off puts every wheel back everywhere (the way to remove the plugin).
             _watch.Clear();
-            for (int i = 0; i < 150; i++) { yield return 60; if (_vehicles.All(Held)) break; }
+            var wc9 = new WheelCounter();
+            wc9.Sample(_vehicles, _tick);
+            for (int t = 0; t < 60 * 150; t++) { yield return 1; wc9.Sample(_vehicles, _tick); if (t % 30 == 0 && _vehicles.All(Held)) break; }
             Check(_vehicles.All(Held), "T9 stowed again with nobody near (" + _vehicles.Count(Held) + " of " + _vehicles.Count + ")");
+            CheckStowRate("T9", wc9, _vehicles);
             P.Config.AutoStow = false;
-            for (int i = 0; i < 150; i++) { yield return 60; if (_vehicles.All(v => !Held(v)) && P.StowedCount == 0 && P.HeldCount == 0) break; }
+            var wc9b = new WheelCounter();
+            wc9b.Sample(_vehicles, _tick);
+            for (int t = 0; t < 60 * 150; t++) { yield return 1; wc9b.Sample(_vehicles, _tick); if (t % 30 == 0 && _vehicles.All(v => !Held(v)) && P.StowedCount == 0 && P.HeldCount == 0) break; }
+            CheckRestoreRate("T9", wc9b);
             Check(_vehicles.All(v => !Held(v)), "T9 auto stow off put every wheel back with nobody near (" + _vehicles.Count(v => !Held(v)) + " of " + _vehicles.Count + ") - " + Problems());
             Check(P.StowedCount == 0 && P.HeldCount == 0, "T9 nothing left stowed or held anywhere (" + P.StowedCount + " wheels, " + P.HeldCount + " grids) - " + Problems());
             yield return 180;

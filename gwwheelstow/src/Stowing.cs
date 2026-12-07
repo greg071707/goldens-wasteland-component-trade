@@ -21,7 +21,8 @@ namespace GwWheelStow
         private readonly Dictionary<long, StowCandidate> _stowCandidates = new Dictionary<long, StowCandidate>();
         private readonly Queue<long> _stowQueue = new Queue<long>();
         private readonly HashSet<long> _stowQueued = new HashSet<long>();
-        private double _stowTokens;
+        private readonly Queue<KeyValuePair<long, int>> _recentStows = new Queue<KeyValuePair<long, int>>();   // (tick, wheels) in the last second
+        private int _recentStowCount;
 
         // Finds parked vehicles nobody is near. A vehicle is queued once it has been still and alone for
         // StowDelaySeconds and for two scans in a row (or straight away in the start-up pass).
@@ -66,20 +67,30 @@ namespace GwWheelStow
             return true;
         }
 
-        // One vehicle per tick at most; wheels per second limited by MaxStowWheelsPerSecond.
+        // One vehicle per tick at most. Wheels taken off in any one second (the last 60 ticks) stay within
+        // MaxStowWheelsPerSecond; a vehicle with more wheels than that still goes, but only on its own.
         private void RunStowQueue()
         {
-            _stowTokens = Math.Min(Math.Max(1, Config.MaxStowWheelsPerSecond), _stowTokens + Math.Max(1, Config.MaxStowWheelsPerSecond) / 60.0);
-            while (_stowQueue.Count > 0 && _stowTokens >= 1)
+            int limit = Math.Max(1, Config.MaxStowWheelsPerSecond);
+            while (_stowQueue.Count > 0)
             {
-                var key = _stowQueue.Dequeue();
-                _stowQueued.Remove(key);
+                var key = _stowQueue.Peek();
                 var g = MyEntities.GetEntityById(key) as MyCubeGrid;
-                if (g == null || g.Closed) continue;
+                if (g == null || g.Closed) { _stowQueue.Dequeue(); _stowQueued.Remove(key); continue; }
+                int expect = GroupOf(g).Count(Geometry.IsWheelGrid);
+                if (_recentStowCount > 0 && _recentStowCount + expect > limit) break;     // wait for the last second to clear
+                _stowQueue.Dequeue();
+                _stowQueued.Remove(key);
                 string why;
                 int n = StowGroup(g, false, false, out why);
-                if (n > 0) { _stowTokens -= n; _stowCandidates.Remove(key); break; }
+                if (n > 0) { _stowCandidates.Remove(key); break; }
             }
+        }
+
+        // Drops stows older than one second from the window. Called at the start of every tick.
+        private void PruneStowWindow()
+        {
+            while (_recentStows.Count > 0 && _recentStows.Peek().Key <= _tick - 60) _recentStowCount -= _recentStows.Dequeue().Value;
         }
 
         private static bool PlayerOwned(List<MyCubeGrid> grids)
@@ -224,6 +235,12 @@ namespace GwWheelStow
             Stats.VehiclesStowed++;
             Stats.StowWheelsThisTick += count;
             Stats.MaxStowWheelsInOneTick = Math.Max(Stats.MaxStowWheelsInOneTick, Stats.StowWheelsThisTick);
+            if (count > 0)
+            {
+                _recentStows.Enqueue(new KeyValuePair<long, int>(_tick, count));
+                _recentStowCount += count;
+                Stats.MaxStowWheelsInOneSecond = Math.Max(Stats.MaxStowWheelsInOneSecond, _recentStowCount);
+            }
             MarkDirty();
             Log.Info("GwWheelStow: stowed " + count + " wheels of '" + name + "' (" + converted.Count + " grids held as stations" + (manual ? ", by admin command" : "") + ").");
             return count;

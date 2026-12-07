@@ -37,7 +37,8 @@ namespace GwWheelStow
                             ". Auto stow " + (c.AutoStow ? "ON" : "OFF (everything stowed is being put back)") +
                             ": off beyond " + P.EffectiveStowDistance + " m after " + c.StowDelaySeconds + " s, back on within " + P.EffectiveRestoreDistance + " m." +
                             " Limits: " + c.MaxWheelsPerTick + " wheels a tick, " + c.MaxWheelsPerSecond + " a second, nearest first (most seen: " +
-                            s.MaxWheelsInOneTick + " in a tick, " + s.MaxWheelsInOneSecond + " in a second)." +
+                            s.MaxWheelsInOneTick + " in a tick, " + s.MaxWheelsInOneSecond + " in a second); off at most " + c.MaxStowWheelsPerSecond +
+                            " a second (most seen: " + s.MaxStowWheelsInOneSecond + ")." +
                             " Since start: " + s.WheelsStowed + " stowed, " + s.WheelsRestored + " put back, " + s.AttachFailures + " attach failures, " +
                             s.Obstructed + " blocked, " + s.GroundWaits + " ground waits, " + s.LaunchWarnings + " launch warnings." +
                             (P.Concealment.Found ? " Concealment found (" + P.Concealment.ConcealDistance + " m)." : ""));
