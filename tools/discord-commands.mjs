@@ -294,9 +294,34 @@ async function sync(messages, hash) {
   return fresh;
 }
 
+// ---------- which plugins are on the server ----------
+
+// tools/discord-commands-installed.txt (in the checked-out branch, i.e. main) lists the plugins that are on the game
+// server: one plugin folder or plugin name per line, # for comments. When it lists any, only those are posted, so
+// players never see commands of a plugin that isn't installed. Without it, every plugin in the repo is posted.
+const INSTALLED_FILE = process.env.INSTALLED_FILE || 'tools/discord-commands-installed.txt';
+
+function installedOnly(all) {
+  if (!existsSync(INSTALLED_FILE)) return { list: all, skipped: [] };
+  const names = new Set(
+    readFileSync(INSTALLED_FILE, 'utf8')
+      .split('\n')
+      .map((l) => l.replace(/#.*/, '').trim().toLowerCase())
+      .filter(Boolean)
+  );
+  if (names.size === 0) return { list: all, skipped: [] };
+  const on = (p) => names.has(p.dir.toLowerCase()) || names.has(p.name.toLowerCase());
+  return { list: all.filter(on), skipped: all.filter((p) => !on(p)) };
+}
+
 // ---------- main ----------
 
-const plugins = collectPlugins();
+const { list: plugins, skipped } = installedOnly(collectPlugins());
+if (skipped.length) {
+  const note = `Not on the server (not posted): ${skipped.map((p) => p.name).sort().join(', ')}\n\n`;
+  console.log(note);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, note);
+}
 // Hash only the content (not the "updated" timestamp) so unchanged lists aren't re-sent.
 const hash = createHash('sha256')
   .update(JSON.stringify(plugins.map((p) => [p.name, p.version, p.branch, p.commands])))

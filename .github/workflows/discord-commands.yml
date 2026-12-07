@@ -38,6 +38,7 @@ on:
       - '**/*.cs'
       - '**/manifest.xml'
       - 'tools/discord-commands.mjs'
+      - 'tools/discord-commands-installed.txt'
       - '.github/workflows/discord-commands.yml'
   # Safety net for new plugins/branches not in the list above. Does nothing
   # (no Discord call) when the commands haven't changed.

@@ -1,0 +1,13 @@
+# Plugins that are on the game server. Only these get posted to Discord.
+# One plugin folder (or plugin name) per line. Add a line when a plugin goes on the server, remove it when it comes off.
+# As of 2026-12-07 (from the Dec 6 Torch log and the Dec 7 uploads):
+altitude-gun-lock
+gregsfixbutton
+multigrid-projector
+gwcleanup
+gwinfantry
+gwnospacepod
+gwperfmonitor
+gwtracks
+gwtrade
+# Built but not installed yet: gwarmor, gwhacking, gwofflineprotection, gwwheelstow
