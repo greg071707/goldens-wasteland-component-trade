@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PluginManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Name>GwSpiders</Name>
+  <Guid>33319eec-ef52-420b-9d2f-64435048becd</Guid>
+  <Repository></Repository>
+  <Version>v1.0.0</Version>
+</PluginManifest>

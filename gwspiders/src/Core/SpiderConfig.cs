@@ -1,0 +1,139 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Newtonsoft.Json;
+
+// Game-free code: no Sandbox/VRage references here, so it can be unit-tested anywhere.
+namespace GwSpiders.Core
+{
+    public class SpiderConfig
+    {
+        public const int CurrentVersion = 1;
+        public int ConfigVersion;
+
+        // ------------------------------------------------------------- join fix (works even with spawning off)
+        /// <summary>
+        /// Players joining get a world without the server's bot "brains" (clients never use them), and a bot that can't
+        /// be written no longer breaks the world download or a world save. This is the fix for "version mismatch" on join.
+        /// </summary>
+        public bool JoinFix = true;
+        /// <summary>Wildlife (spiders, wolves) left without a behavior tree get their tree back, or are removed if that fails.</summary>
+        public bool RepairBrokenWildlife = true;
+        public int RepairCheckSeconds = 30;
+
+        // ------------------------------------------------------------- spiders
+        /// <summary>Master switch for spawning (the join fix stays on).</summary>
+        public bool Enabled = true;
+        public List<string> SpiderTypes = new List<string> { "SpaceSpider", "SpaceSpiderBlack", "SpaceSpiderBrown", "SpaceSpiderGreen" };
+        /// <summary>All spiders on the server, ambient and nest ones together.</summary>
+        public int MaxSpiders = 16;
+        /// <summary>World bot slots always left free for other bots (hired soldiers, station crews).</summary>
+        public int ReserveBotSlots = 4;
+        /// <summary>Only players on foot or in a vehicle within this height of the ground get ambient spiders.</summary>
+        public double MaxPlayerHeightAboveGround = 60;
+        /// <summary>No spider spawns this close to any grid (bases, parked rovers).</summary>
+        public double NoSpawnNearGridMeters = 50;
+        /// <summary>
+        /// No spiders or nests closer than this to the planet's centre, in metres (e.g. the sea-level radius, to keep
+        /// them off the ocean floor). 0 = off. "!spiders here" shows your own distance from the centre.
+        /// </summary>
+        public double NoSpawnBelowPlanetRadius = 0;
+
+        public bool AmbientEnabled = true;
+        public int AmbientCheckSeconds = 90;
+        /// <summary>Chance (0..1) per eligible player per check that a group spawns near them.</summary>
+        public double AmbientChance = 0.2;
+        public double AmbientChanceAtNight = 0.35;
+        public int AmbientGroupMin = 1;
+        public int AmbientGroupMax = 3;
+        public double AmbientMinDistance = 60;
+        public double AmbientMaxDistance = 120;
+        /// <summary>No ambient spawn for a player who already has this many spiders within 300 m.</summary>
+        public int AmbientMaxNearPlayer = 4;
+
+        /// <summary>Spiders with no player within this distance for DespawnAfterSeconds are removed.</summary>
+        public double DespawnDistance = 800;
+        public int DespawnAfterSeconds = 60;
+        /// <summary>Spiders older than this are removed once no player is within 150 m. 0 = never.</summary>
+        public int MaxLifetimeMinutes = 30;
+        /// <summary>Seconds a dead spider's body stays before it is removed.</summary>
+        public int CorpseSeconds = 45;
+
+        // ------------------------------------------------------------- nests
+        public bool NestsEnabled = true;
+        public int MaxNests = 6;
+        /// <summary>Minutes between automatic new nests (one at a time, up to MaxNests). 0 = admins place them only.</summary>
+        public int NestAutoMinutes = 45;
+        public double NestMinDistanceFromPlayer = 700;
+        public double NestMaxDistanceFromPlayer = 1500;
+        public double NestMinDistanceFromGrids = 400;
+        public double NestMinDistanceBetween = 1000;
+        /// <summary>Radius of the main rock in metres; two smaller rocks are added beside it.</summary>
+        public double NestRadius = 4.0;
+        /// <summary>Voxel material of the nest rock. Empty = the ground's own material at that spot.</summary>
+        public string NestMaterial = "";
+        /// <summary>A nest spawns spiders only while a player is within this distance.</summary>
+        public double NestActiveRange = 350;
+        public int NestSpawnSeconds = 40;
+        public int NestGroupMin = 1;
+        public int NestGroupMax = 2;
+        /// <summary>Most living spiders from one nest at a time.</summary>
+        public int NestMaxAlive = 5;
+        /// <summary>The nest counts as destroyed when this share (0..1) of its rock or less is left.</summary>
+        public double NestDestroyedAt = 0.35;
+        public int NestCheckSeconds = 10;
+        public bool NestGps = true;
+        public double NestGpsRange = 600;
+        public string NestGpsName = "Spider Nest";
+        public bool AnnounceNestDestroyed = true;
+
+        public static SpiderConfig LoadOrCreate(string path)
+        {
+            SpiderConfig c = null;
+            try
+            {
+                if (File.Exists(path)) c = JsonConvert.DeserializeObject<SpiderConfig>(File.ReadAllText(path));
+            }
+            catch (Exception) { c = null; }
+            if (c == null) c = new SpiderConfig();
+            c.Clamp();
+            c.ConfigVersion = CurrentVersion;
+            try { File.WriteAllText(path, JsonConvert.SerializeObject(c, Formatting.Indented)); } catch (Exception) { }
+            return c;
+        }
+
+        /// <summary>Keeps every value in a range that can't break the server.</summary>
+        public void Clamp()
+        {
+            if (SpiderTypes == null || SpiderTypes.Count == 0) SpiderTypes = new List<string> { "SpaceSpider" };
+            MaxSpiders = Range(MaxSpiders, 0, 100);
+            ReserveBotSlots = Range(ReserveBotSlots, 0, 100);
+            RepairCheckSeconds = Range(RepairCheckSeconds, 5, 3600);
+            AmbientCheckSeconds = Range(AmbientCheckSeconds, 10, 3600);
+            AmbientChance = Range(AmbientChance, 0, 1);
+            AmbientChanceAtNight = Range(AmbientChanceAtNight, 0, 1);
+            AmbientGroupMin = Range(AmbientGroupMin, 1, 10);
+            AmbientGroupMax = Range(AmbientGroupMax, AmbientGroupMin, 10);
+            AmbientMinDistance = Range(AmbientMinDistance, 15, 1000);
+            AmbientMaxDistance = Range(AmbientMaxDistance, AmbientMinDistance, 1000);
+            DespawnDistance = Range(DespawnDistance, 200, 10000);
+            DespawnAfterSeconds = Range(DespawnAfterSeconds, 5, 3600);
+            CorpseSeconds = Range(CorpseSeconds, 5, 600);
+            MaxNests = Range(MaxNests, 0, 50);
+            NestRadius = Range(NestRadius, 1.5, 12);
+            NestMinDistanceFromPlayer = Range(NestMinDistanceFromPlayer, 50, 20000);
+            NestMaxDistanceFromPlayer = Range(NestMaxDistanceFromPlayer, NestMinDistanceFromPlayer, 20000);
+            NestActiveRange = Range(NestActiveRange, 50, 5000);
+            NestSpawnSeconds = Range(NestSpawnSeconds, 5, 3600);
+            NestGroupMin = Range(NestGroupMin, 1, 10);
+            NestGroupMax = Range(NestGroupMax, NestGroupMin, 10);
+            NestMaxAlive = Range(NestMaxAlive, 1, 30);
+            NestDestroyedAt = Range(NestDestroyedAt, 0.01, 0.95);
+            NestCheckSeconds = Range(NestCheckSeconds, 2, 600);
+            if (string.IsNullOrWhiteSpace(NestGpsName)) NestGpsName = "Spider Nest";
+        }
+
+        static int Range(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
+        static double Range(double v, double lo, double hi) { return double.IsNaN(v) ? lo : v < lo ? lo : v > hi ? hi : v; }
+    }
+}
