@@ -220,6 +220,7 @@ namespace GwInfantry.Game
         }
 
         static readonly HashSet<long> s_assigned = new HashSet<long>();
+        static readonly Dictionary<long, DateTime> s_reassigned = new Dictionary<long, DateTime>();
 
         /// <summary>
         /// Puts the soldier on GwInfantryBehavior. Cheap after the first success; call it every tick, because a freshly
@@ -238,12 +239,19 @@ namespace GwInfantry.Game
                 // after we switched it, and the soldier then idles, wanders and chats like a station NPC.
                 // The name alone is not enough: a soldier that was in cryo (Suspend) still carries our tree's name but has
                 // no tree memory, and the game skips it, so it would stand there for good. Re-assign in that case.
-                if (trees.GetBehaviorName(bot) == TreeName && bot.BotMemory.CurrentTreeBotMemory != null) { s_assigned.Add(c.EntityId); return true; }
+                // 1.11.9: a bot loaded from the world save also carries our tree's name and its saved tree memory, but no
+                // tree (the game loads it before the plugin installs the tree), so check for the tree itself.
+                if (trees.GetBehaviorName(bot) == TreeName && BotSaveGuard.HasTree(bot.BotMemory)) { s_assigned.Add(c.EntityId); return true; }
+                // Never more than one re-assign per soldier per 10 s: a check that keeps failing must not wipe its memory every tick.
+                DateTime last;
+                var now = DateTime.UtcNow;
+                if (s_reassigned.TryGetValue(c.EntityId, out last) && (now - last).TotalSeconds < 10) return false;
                 bool again = s_assigned.Remove(c.EntityId);
                 trees.RemoveBot(bot);
                 bot.BotMemory.UnassignCurrentBehaviorTree();
                 if (!trees.AssignBotToBehaviorTree(TreeName, bot)) return false;
                 s_assigned.Add(c.EntityId);
+                s_reassigned[c.EntityId] = now;
                 if (again) Log.Info("GwInfantry: " + c.DisplayName + " had been put back on the game's own AI; switched it to " + TreeName + " again.");
                 return true;
             }, false);
@@ -269,7 +277,7 @@ namespace GwInfantry.Game
             });
         }
 
-        public static void Forget(long characterEntityId) { s_assigned.Remove(characterEntityId); }
+        public static void Forget(long characterEntityId) { s_assigned.Remove(characterEntityId); s_reassigned.Remove(characterEntityId); }
 
         /// <summary>The bot's player id (used to remove it from the game's AI), or null when it can't be read.</summary>
         public static MyPlayer.PlayerId? BotId(MyCharacter c)

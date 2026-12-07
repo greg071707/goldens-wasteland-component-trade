@@ -218,6 +218,9 @@ namespace GwInfantry.Game
                 return;
             }
             if (ch.IsDead) return; // death event handles it
+            // Before the offline check: a soldier loaded from the save while its owner is offline has no behavior tree yet,
+            // and it must get one (a bot with no tree breaks world saves and downloads; BotSaveGuard covers that too).
+            Internals.UseInfantryTree(ch);
             // Lent to a faction mate: follows them, even while the owner is offline.
             var leaderCh = LeaderCharacter(rec);
             if (owner == null && leaderCh == null)

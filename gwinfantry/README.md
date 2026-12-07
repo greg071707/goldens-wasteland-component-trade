@@ -42,6 +42,12 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
 
+## Changes in 1.11.9
+
+- Fixes players being unable to join for about 90 s after a restart while soldiers were out (Dec 6, 14:49 and 15:17 server time: every world download failed with a NullReferenceException in MyBotMemory.GetObjectBuilder). A soldier loaded from the save names our behavior tree before the plugin installs it, so the game left it with no tree, and the plugin's check (tree name + saved tree memory) was fooled by the saved data.
+- `BotSaveGuard`: Torch prefix on MyBotMemory.GetObjectBuilder; a bot with no tree saves an empty memory instead of throwing (world saves and downloads can't fail on it). Logs a warning the first 5 times.
+- The tree check now looks at the bot's real tree, and soldiers of offline owners get their tree too (TickActive used to return before it during the offline grace). At most one re-assign per soldier per 10 s.
+
 ## Changes in 1.11.8
 
 - No range cut: `RifleEngageRange` is 0 (full gun reach) again; config v8 resets it once. Rifles fire as far as they reach, rockets as far as rockets fly.

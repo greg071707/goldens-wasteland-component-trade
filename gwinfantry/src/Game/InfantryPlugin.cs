@@ -51,6 +51,7 @@ namespace GwInfantry.Game
             Skins.OwnerSkinSeen = (owner, proof) => Controller.OnOwnerSkin(owner, proof);
             Skins.OwnerToCopy = soldier => Controller.OwnerToCopySkinsFrom(soldier);
             Skins.SavedProof = soldier => Controller.SavedProofOf(soldier);
+            BotSaveGuard.Install(torch.Managers.GetManager<Torch.Managers.PatchManager.PatchManager>());
             Skins.Install(torch.Managers.GetManager<Torch.Managers.PatchManager.PatchManager>());
             Combat.Install(torch.Managers.GetManager<Torch.Managers.PatchManager.PatchManager>());
             SeatLock.KeepSeated = pilot => { var r = Registry.FindByCharacter(pilot.EntityId); return r != null && r.State == NpcState.Active && r.Order.Kind == OrderKind.Board; };
