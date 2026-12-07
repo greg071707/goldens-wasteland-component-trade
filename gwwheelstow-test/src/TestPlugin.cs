@@ -655,14 +655,24 @@ namespace GwWheelStowTest
             Log.Info("GWTEST Concealment has no public ConcealGrids; waiting for its timer");
         }
 
-        // Stands in for a player coming near: Concealment's own RevealGroup on the vehicles' groups.
+        // Stands in for a player coming near: Concealment's own RevealGroup on the vehicles' groups. A player
+        // arriving has the planet's collision built around them; here it is built under each vehicle first, so
+        // a vehicle on its wheels does not sink in the first ticks after being shown (that is Concealment's own
+        // behaviour, not what this test is about).
         private static int RevealVehicles(IEnumerable<Vehicle> vehicles)
         {
             int n = 0;
             foreach (var v in vehicles)
             {
                 if (!Hidden(v)) continue;
-                foreach (var grp in P.Concealment.GroupsHolding(Group(v)))
+                var grids = Group(v);
+                foreach (var g in grids)
+                {
+                    var c = g.PositionComp.WorldAABB.Center;
+                    var grav = Sandbox.Game.GameSystems.MyGravityProviderSystem.CalculateNaturalGravityInPoint(c);
+                    if (grav.LengthSquared() > 0.01f) Geometry.PrefetchPlanet(c, c + Vector3D.Normalize(grav) * (g.PositionComp.WorldAABB.HalfExtents.Length() + 3));
+                }
+                foreach (var grp in P.Concealment.GroupsHolding(grids))
                     if (P.Concealment.Reveal(grp)) n++;
             }
             return n;

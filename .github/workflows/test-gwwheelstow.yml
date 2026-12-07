@@ -63,6 +63,75 @@ jobs:
           Copy-Item (Join-Path $exe.DirectoryName '*') srv/ -Recurse -Force
           Get-ChildItem srv -Filter 'Torch*' | Format-Table Name, Length -AutoSize | Out-String | Write-Host
 
+      - name: Get the Concealment plugin (from torchapi.com, where Torch plugins are published)
+        run: |
+          $guid = '17f44521-b77a-4e85-810f-ee73311cf75d'
+          New-Item -ItemType Directory -Force concealment | Out-Null
+          $out = Join-Path $PWD 'concealment/Concealment.zip'
+
+          # The torchapi.com addresses Torch itself knows (text inside Torch's own files).
+          foreach ($f in Get-ChildItem srv -File | Where-Object { $_.Name -like 'Torch*' -and ($_.Extension -eq '.dll' -or $_.Extension -eq '.exe') }) {
+            $b = [IO.File]::ReadAllBytes($f.FullName)
+            $found = @()
+            foreach ($off in 0, 1) {
+              $u = [Text.Encoding]::Unicode.GetString($b, $off, $b.Length - $off - 1)
+              $found += [regex]::Matches($u, 'https?://[A-Za-z0-9\./\-_{}%?=&:]*torchapi[A-Za-z0-9\./\-_{}%?=&:]*') | ForEach-Object { $_.Value }
+            }
+            $found | Sort-Object -Unique | ForEach-Object { Write-Host "$($f.Name): $_" }
+          }
+
+          $all = Invoke-RestMethod 'https://torchapi.com/api/plugins/' -TimeoutSec 90
+          $items = if ($all.plugins) { $all.plugins } else { $all }
+          $c = $items | Where-Object { $_.id -eq $guid -or $_.guid -eq $guid } | Select-Object -First 1
+          if (-not $c) { throw "Concealment ($guid) is not listed on torchapi.com" }
+          Write-Host "listed: $($c.name) by $($c.author), latest $($c.latestVersion), plugin_id $($c.plugin_id)"
+          $num = $c.plugin_id
+
+          function Try-Zip([string]$u) {
+            try {
+              $r = Invoke-WebRequest $u -TimeoutSec 90 -MaximumRedirection 5 -SkipHttpErrorCheck
+              $ct = "$($r.Headers['Content-Type'])"
+              $bytes = if ($r.Content -is [byte[]]) { $r.Content } else { [Text.Encoding]::UTF8.GetBytes([string]$r.Content) }
+              Write-Host "$u -> $($r.StatusCode) $ct $($bytes.Length) bytes"
+              if ($r.StatusCode -eq 200 -and $bytes.Length -gt 100 -and $bytes[0] -eq 0x50 -and $bytes[1] -eq 0x4B) { [IO.File]::WriteAllBytes($script:out, $bytes); return $true }
+              if ($r.StatusCode -eq 200 -and $ct -match 'json') { $t = [string]$r.Content; Write-Host $t.Substring(0, [Math]::Min(2000, $t.Length)) }
+              if ($r.StatusCode -eq 200 -and $ct -match 'html') {
+                $t = [string]$r.Content
+                $script:links += [regex]::Matches($t, 'href="([^"]*(download|\.zip)[^"]*)"', 'IgnoreCase') | ForEach-Object { $_.Groups[1].Value }
+              }
+            } catch { Write-Host "$u -> error $($_.Exception.Message)" }
+            return $false
+          }
+
+          $script:links = @()
+          $cands = @(
+            "https://torchapi.com/api/plugins/download/$guid", "https://torchapi.com/api/plugins/$guid/download",
+            "https://torchapi.com/api/plugins/item/$guid/download", "https://torchapi.com/plugins/download/$guid",
+            "https://torchapi.com/plugin/download/$guid", "https://torchapi.com/api/plugins/download/$num",
+            "https://torchapi.com/api/plugins/item/$num", "https://torchapi.com/api/plugins/$guid",
+            "https://torchapi.com/api/plugins/$num", "https://torchapi.com/plugins/view/$guid",
+            "https://torchapi.com/plugins/view/$num", "https://torchapi.com/plugins/$guid")
+          $ok = $false
+          foreach ($u in $cands) { if (Try-Zip $u) { $ok = $true; Write-Host "got the plugin from $u"; break } }
+          if (-not $ok) {
+            foreach ($l in ($script:links | Sort-Object -Unique)) {
+              $u = if ($l -match '^https?://') { $l } else { "https://torchapi.com/" + $l.TrimStart('/') }
+              if (Try-Zip $u) { $ok = $true; Write-Host "got the plugin from $u"; break }
+            }
+          }
+          if (-not $ok) {
+            try { $j = Invoke-RestMethod 'https://build.torchapi.com/job/Concealment/api/json' -TimeoutSec 60; Write-Host ($j | ConvertTo-Json -Depth 3) } catch { Write-Host "build server: $($_.Exception.Message)" }
+            throw "could not download Concealment"
+          }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $z = [IO.Compression.ZipFile]::OpenRead($out)
+          $z.Entries | ForEach-Object { Write-Host "  $($_.FullName) $($_.Length)" }
+          $m = $z.Entries | Where-Object { $_.Name -eq 'manifest.xml' } | Select-Object -First 1
+          $mt = ''
+          if ($m) { $r = New-Object IO.StreamReader($m.Open()); $mt = $r.ReadToEnd(); $r.Close(); Write-Host $mt }
+          $z.Dispose()
+          if ($mt -notmatch $guid) { throw "the downloaded file is not the Concealment plugin" }
+
       - name: Build GwWheelStow and the test harness
         run: |
           $torch = (Get-ChildItem srv -Filter Torch.dll | Select-Object -First 1).DirectoryName
@@ -177,62 +246,10 @@ jobs:
           if (-not $p.WaitForExit(35 * 60 * 1000)) { Write-Host "::warning::phase 2 did not finish in 35 minutes; stopping the server"; $p.Kill(); $p.WaitForExit() }
           Write-Host "Server exited (code $($p.ExitCode))"
 
-      - name: Get the Concealment plugin (Torch downloads it itself, as on the real server)
+      - name: Add Concealment to the test server
         run: |
-          $guid = '17f44521-b77a-4e85-810f-ee73311cf75d'
-          $srv = Join-Path $PWD 'srv'
-          $pl = Join-Path $srv 'Plugins'
-          try {
-            $all = Invoke-RestMethod 'https://torchapi.com/api/plugins/' -TimeoutSec 90
-            $items = if ($all.plugins) { $all.plugins } else { $all }
-            $c = $items | Where-Object { $_.id -eq $guid } | Select-Object -First 1
-            Write-Host "torchapi.com lists:"; Write-Host ($c | ConvertTo-Json -Depth 6)
-          } catch { Write-Host "plugin list failed: $_" }
-
-          # A short start of Torch with only plugin downloading in mind: Concealment's id listed in Torch.cfg,
-          # plugin updates on, a separate empty instance folder (the test world is not touched). Stopped as soon
-          # as the plugin file is there; the test's own Torch.cfg is put back afterwards.
-          $cfgPath = Join-Path $srv 'Torch.cfg'
-          $orig = [IO.File]::ReadAllText($cfgPath)
-          $dlInst = [IO.Path]::GetFullPath((Join-Path $srv 'DownloadInstance'))
-          New-Item -ItemType Directory -Force $dlInst | Out-Null
-          $dl = $orig -replace '<GetPluginUpdates>false</GetPluginUpdates>', '<GetPluginUpdates>true</GetPluginUpdates>'
-          $dl = $dl -replace '<LocalPlugins>true</LocalPlugins>', '<LocalPlugins>false</LocalPlugins>'
-          $dl = $dl -replace '<Autostart>true</Autostart>', '<Autostart>false</Autostart>'
-          $dl = $dl -replace '<InstancePath>[^<]*</InstancePath>', "<InstancePath>$dlInst</InstancePath>"
-          $dl = $dl -replace '</Plugins>', "  <guid>$guid</guid>`r`n  </Plugins>"
-          [IO.File]::WriteAllText($cfgPath, $dl)
-          $before = @(Get-ChildItem $pl -Filter *.zip -ErrorAction SilentlyContinue | ForEach-Object Name)
-          $psi = New-Object System.Diagnostics.ProcessStartInfo
-          $psi.FileName = Join-Path $srv 'Torch.Server.exe'
-          $psi.Arguments = "-nogui -instancepath `"$dlInst`""
-          $psi.WorkingDirectory = $srv
-          $psi.UseShellExecute = $false
-          $psi.RedirectStandardInput = $true
-          $p = [System.Diagnostics.Process]::Start($psi)
-          $zip = $null
-          for ($i = 0; $i -lt 150 -and -not $zip; $i++) {
-            Start-Sleep 2
-            $zip = Get-ChildItem $pl -Filter *.zip -ErrorAction SilentlyContinue | Where-Object { $before -notcontains $_.Name } | Select-Object -First 1
-            if ($p.HasExited) { break }
-          }
-          if ($zip) { Start-Sleep 5 }
-          if (-not $p.HasExited) { $p.Kill(); $p.WaitForExit() }
-          [IO.File]::WriteAllText($cfgPath, $orig)
-          if (-not $zip) {
-            Get-ChildItem (Join-Path $srv 'Logs') -Filter 'Torch-*.log' | ForEach-Object {
-              Select-String -Path $_.FullName -Pattern 'plugin|Plugin|update|Update|torchapi|Concealment' | Select-Object -Last 60 | ForEach-Object { Write-Host $_.Line } }
-            throw "Torch did not download Concealment"
-          }
-          Write-Host "Torch downloaded $($zip.Name) ($($zip.Length) bytes)"
-          Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $z = [IO.Compression.ZipFile]::OpenRead($zip.FullName)
-          $z.Entries | ForEach-Object { Write-Host "  $($_.FullName) $($_.Length)" }
-          $m = $z.Entries | Where-Object { $_.Name -eq 'manifest.xml' } | Select-Object -First 1
-          $mt = ''
-          if ($m) { $r = New-Object IO.StreamReader($m.Open()); $mt = $r.ReadToEnd(); $r.Close(); Write-Host $mt }
-          $z.Dispose()
-          if ($mt -notmatch $guid) { throw "the downloaded plugin is not Concealment" }
+          Copy-Item concealment/Concealment.zip srv/Plugins/Concealment.zip
+          Get-ChildItem srv/Plugins | Format-Table Name, Length -AutoSize | Out-String | Write-Host
 
       - name: Phase 3 - with Concealment hiding parked vehicles
         run: |
