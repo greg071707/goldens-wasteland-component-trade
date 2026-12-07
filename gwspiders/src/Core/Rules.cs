@@ -74,6 +74,53 @@ namespace GwSpiders.Core
         }
     }
 
+    public static class RaidRules
+    {
+        /// <summary>When a nest's first raid comes (its age reaches RaidAfterHours).</summary>
+        public static DateTime FirstRaid(SpiderConfig c, DateTime created) { return created.AddHours(c.RaidAfterHours); }
+
+        public static DateTime NextAfter(SpiderConfig c, DateTime raidStart) { return raidStart.AddHours(c.RaidEveryHours); }
+
+        /// <summary>
+        /// The warning (minutes before the raid) to send now, or 0 for none: the smallest listed warning whose time has
+        /// come and that hasn't been sent. Sending the smallest skips older ones that are now pointless.
+        /// </summary>
+        public static int WarningDue(SpiderConfig c, DateTime now, DateTime raidAt, ICollection<int> sent)
+        {
+            double left = (raidAt - now).TotalMinutes;
+            if (left <= 0) return 0;
+            int best = 0;
+            foreach (int m in c.RaidWarningMinutes)
+            {
+                if (m <= 0 || left > m || sent.Contains(m)) continue;
+                if (best == 0 || m < best) best = m;
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// Spiders to send at one player this wave: a full wave, but never past the per-player cap, the all-raids cap,
+        /// or the bot slots left (minus those kept free for other bots).
+        /// </summary>
+        public static int WaveFor(SpiderConfig c, int aliveNearPlayer, int raidAliveTotal, int botRoom)
+        {
+            int n = c.RaidWaveSize;
+            n = Math.Min(n, c.RaidMaxAlivePerPlayer - aliveNearPlayer);
+            n = Math.Min(n, c.RaidMaxAlive - raidAliveTotal);
+            n = Math.Min(n, botRoom - c.ReserveBotSlots);
+            return Math.Max(0, n);
+        }
+
+        public static bool LagPause(SpiderConfig c, double simSpeed) { return simSpeed < c.RaidMinSimSpeed; }
+
+        public static string Countdown(TimeSpan left)
+        {
+            if (left.TotalMinutes < 1) return "less than a minute";
+            if (left.TotalHours < 1) return ((int)Math.Ceiling(left.TotalMinutes)) + " min";
+            return ((int)left.TotalHours) + " h " + left.Minutes + " min";
+        }
+    }
+
     public class NestRecord
     {
         public int Id;
@@ -84,6 +131,9 @@ namespace GwSpiders.Core
         public bool Measured;           // ContentFull taken after the rock was placed
         public DateTime CreatedUtc;
         public string CreatedBy;
+        /// <summary>When this nest's next raid comes (set when the nest is made, moved on after each raid).</summary>
+        public DateTime NextRaidUtc;
+        public int Raids;
 
         public string Gps(string name)
         {
@@ -95,6 +145,8 @@ namespace GwSpiders.Core
     {
         public int NextId = 1;
         public List<NestRecord> Nests = new List<NestRecord>();
+        /// <summary>Destroyed or removed nests whose leftover rock still has to be put back to normal ground.</summary>
+        public List<NestRecord> CleanUp = new List<NestRecord>();
 
         public static bool LastLoadFailed;
 
@@ -107,7 +159,9 @@ namespace GwSpiders.Core
                 var s = JsonConvert.DeserializeObject<NestStore>(File.ReadAllText(path));
                 if (s == null) return new NestStore();
                 if (s.Nests == null) s.Nests = new List<NestRecord>();
+                if (s.CleanUp == null) s.CleanUp = new List<NestRecord>();
                 foreach (var n in s.Nests) if (n.Id >= s.NextId) s.NextId = n.Id + 1;
+                foreach (var n in s.CleanUp) if (n.Id >= s.NextId) s.NextId = n.Id + 1;
                 return s;
             }
             catch (Exception)

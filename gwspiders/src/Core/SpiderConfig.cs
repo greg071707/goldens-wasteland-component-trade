@@ -8,7 +8,7 @@ namespace GwSpiders.Core
 {
     public class SpiderConfig
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
         public int ConfigVersion;
 
         // ------------------------------------------------------------- join fix (works even with spawning off)
@@ -86,6 +86,36 @@ namespace GwSpiders.Core
         public double NestGpsRange = 600;
         public string NestGpsName = "Spider Nest";
         public bool AnnounceNestDestroyed = true;
+        /// <summary>
+        /// A destroyed or removed nest's leftover rock is put back to the planet's original ground (once nobody and no
+        /// grid is within 30 m), so no lumps or half-dug piles are left behind.
+        /// </summary>
+        public bool CleanUpDestroyedNests = true;
+
+        // ------------------------------------------------------------- raids
+        /// <summary>A nest left alive this long sends a raid at nearby players, and again every RaidEveryHours after.</summary>
+        public bool RaidsEnabled = true;
+        public double RaidAfterHours = 24;
+        public double RaidEveryHours = 24;
+        /// <summary>Online players within this distance of the nest are raided; with nobody in range the raid waits.</summary>
+        public double RaidTargetRange = 4000;
+        /// <summary>Chat warnings to players in range this many minutes before a raid.</summary>
+        public List<int> RaidWarningMinutes = new List<int> { 60, 10, 1 };
+        /// <summary>How long waves keep coming.</summary>
+        public double RaidMinutes = 8;
+        public int RaidWaveSeconds = 8;
+        /// <summary>Spiders per wave per raided player.</summary>
+        public int RaidWaveSize = 12;
+        /// <summary>Most raid spiders alive at once, all raids together. This is the "bugs everywhere" number.</summary>
+        public int RaidMaxAlive = 150;
+        /// <summary>Most raid spiders alive at once round one player (more players share RaidMaxAlive).</summary>
+        public int RaidMaxAlivePerPlayer = 60;
+        public double RaidSpawnMinDistance = 70;
+        public double RaidSpawnMaxDistance = 160;
+        /// <summary>Waves pause while the server's sim speed is below this (0..1), so a raid can't sink the server.</summary>
+        public double RaidMinSimSpeed = 0.7;
+        /// <summary>After a raid ends, its spiders more than 150 m from every player go after this many minutes.</summary>
+        public double RaidCleanupMinutes = 3;
 
         public static SpiderConfig LoadOrCreate(string path)
         {
@@ -130,6 +160,19 @@ namespace GwSpiders.Core
             NestMaxAlive = Range(NestMaxAlive, 1, 30);
             NestDestroyedAt = Range(NestDestroyedAt, 0.01, 0.95);
             NestCheckSeconds = Range(NestCheckSeconds, 2, 600);
+            if (RaidWarningMinutes == null) RaidWarningMinutes = new List<int>();
+            RaidAfterHours = Range(RaidAfterHours, 0.05, 24 * 30);
+            RaidEveryHours = Range(RaidEveryHours, 0.05, 24 * 30);
+            RaidTargetRange = Range(RaidTargetRange, 200, 50000);
+            RaidMinutes = Range(RaidMinutes, 0.5, 60);
+            RaidWaveSeconds = Range(RaidWaveSeconds, 2, 300);
+            RaidWaveSize = Range(RaidWaveSize, 1, 100);
+            RaidMaxAlive = Range(RaidMaxAlive, 1, 900);
+            RaidMaxAlivePerPlayer = Range(RaidMaxAlivePerPlayer, 1, RaidMaxAlive);
+            RaidSpawnMinDistance = Range(RaidSpawnMinDistance, 20, 1000);
+            RaidSpawnMaxDistance = Range(RaidSpawnMaxDistance, RaidSpawnMinDistance, 1000);
+            RaidMinSimSpeed = Range(RaidMinSimSpeed, 0, 1);
+            RaidCleanupMinutes = Range(RaidCleanupMinutes, 0, 120);
             if (string.IsNullOrWhiteSpace(NestGpsName)) NestGpsName = "Spider Nest";
         }
 

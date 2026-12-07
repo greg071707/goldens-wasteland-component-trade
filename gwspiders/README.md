@@ -25,7 +25,7 @@ Leave the world's own **Enable spiders** setting **off**. GwSpiders spawns spide
 - **Ambient:** every 90 s, each player on the ground (within 60 m of the surface, not in a safe zone) has a 20% chance
   (35% at night) of 1 to 3 spiders appearing 60 to 120 m away, never within 50 m of a grid.
 - **Limits:** 16 spiders on the server; 4 world bot slots are always left free for soldiers and station crews.
-  The world's **bot limit** (Season 3 had 8) must be high enough: 32 is a good start.
+  The world's **bot limit** must leave room; at 1000 it does.
 - **Despawn:** spiders more than 800 m from every player for a minute, or older than 30 minutes with nobody within
   150 m, are removed. Dead spiders' bodies (with their loot) are removed after 45 s.
 
@@ -38,15 +38,37 @@ terrain, it is synced like any terrain edit and needs no mod.
 - Players within 600 m get a **"Spider Nest #n" GPS** and a chat line.
 - **Destroy it** by drilling or blowing up the rock: when 35% or less of it is left, it stops spawning, the GPS is
   removed and nearby players are told.
+- **Clean-up:** a destroyed nest's leftover rock (and any half-dug ground round it) is put back to the planet's
+  original ground once no player or grid is within 30 m, so no lumps are left. Removing a nest by command does the same.
 - A new nest appears out in the wild every 45 minutes (up to 6), 700 to 1500 m from a random player on a planet, at
   least 400 m from any grid and 1 km from other nests. Admins can place them by hand.
+
+## Spider raids
+
+A nest that is still alive **24 hours** after it appeared sends a raid, and another every 24 hours while it lives.
+
+- Players within 4 km of the nest are warned in chat 60, 10 and 1 minutes before, with the nest's GPS.
+- The raid lasts 8 minutes. Every 8 seconds a wave of 12 spiders comes out of the ground 70 to 160 m round each raided
+  player, up to 60 round one player and **150 alive at once** across all raids. Spiders hunt anyone within 200 to 400 m,
+  so they come straight at players (and hired soldiers).
+- Spawns are spread out (20 a second) and waves pause while sim speed is below 0.7, so a raid can't sink the server.
+  Players in safe zones aren't raided.
+- If nobody is within 4 km when a raid is due, it waits until someone is.
+- Destroying the nest ends its raid at once and stops future ones. When a raid ends, its spiders more than 150 m from
+  every player are removed after 3 minutes.
+- Raid settings: `RaidsEnabled`, `RaidAfterHours`, `RaidEveryHours`, `RaidTargetRange`, `RaidWarningMinutes`,
+  `RaidMinutes`, `RaidWaveSeconds`, `RaidWaveSize`, `RaidMaxAlive`, `RaidMaxAlivePerPlayer`, `RaidMinSimSpeed`.
+  The world bot limit (1000) is only a ceiling; `RaidMaxAlive` is what decides how many spiders a raid brings.
+  Start at 150, watch sim speed on the first raid, then raise or lower it.
 
 ## Commands
 
 - `!spiders nests`: closest nest and its GPS (everyone).
 - `!spiders status` (moderator): counts, bot slots, join-fix state.
 - Admin: `!spiders nest here` (12 m in front of you), `!spiders nest auto`, `!spiders nest list`,
-  `!spiders nest remove <#>`, `!spiders spawn [n]`, `!spiders clear`, `!spiders fix`, `!spiders on|off`,
+  `!spiders nest remove <#>`, `!spiders raid start [nest #]` (closest nest if no number), `!spiders raid here`
+  (raid round you, no nest needed), `!spiders raid stop` (ends raids, removes raid spiders), `!spiders raid status`,
+  `!spiders spawn [n]`, `!spiders clear`, `!spiders fix`, `!spiders on|off`,
   `!spiders here` (your distance from the planet centre), `!spiders reload`.
 
 ## Settings
@@ -65,6 +87,6 @@ world saves. Useful settings for Season 4:
 
 1. GitHub > Actions > "Build GwSpiders plugin" > latest run > Artifacts > GwSpiders; unzip.
 2. Qonzer File Manager: create `Plugins/GwSpiders/`, upload `manifest.xml` and `GwSpiders.dll`, restart.
-3. In the world settings: Enable spiders **off**, bot limit about 32.
+3. In the world settings: Enable spiders **off**. Keep the bot limit high (1000 is fine) so raids have room.
 
 The log should show `GwSpiders: join fix on (checkpoint True, bots True, clean-up True).` and `GwSpiders ready`.

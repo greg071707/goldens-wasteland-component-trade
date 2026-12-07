@@ -137,3 +137,72 @@ public class StoreAndConfigTests
         Assert.Equal("GPS:Spider Nest #3:1.3:-2.0:3.0:", n.Gps("Spider Nest"));
     }
 }
+
+public class RaidRulesTests
+{
+    readonly SpiderConfig c = new SpiderConfig();
+    static readonly DateTime T0 = new DateTime(2026, 12, 7, 12, 0, 0, DateTimeKind.Utc);
+
+    [Fact] public void FirstRaidAfterADay() { Assert.Equal(T0.AddHours(24), RaidRules.FirstRaid(c, T0)); }
+    [Fact] public void ThenEveryDay() { Assert.Equal(T0.AddHours(24), RaidRules.NextAfter(c, T0)); }
+
+    [Fact]
+    public void WarningsInOrder()
+    {
+        var at = T0.AddHours(2);
+        var sent = new System.Collections.Generic.HashSet<int>();
+        Assert.Equal(0, RaidRules.WarningDue(c, T0, at, sent));                 // 2 h out: nothing yet
+        Assert.Equal(60, RaidRules.WarningDue(c, at.AddMinutes(-59), at, sent));
+        sent.Add(60);
+        Assert.Equal(0, RaidRules.WarningDue(c, at.AddMinutes(-30), at, sent));
+        Assert.Equal(10, RaidRules.WarningDue(c, at.AddMinutes(-9), at, sent));
+        sent.Add(10);
+        Assert.Equal(1, RaidRules.WarningDue(c, at.AddSeconds(-30), at, sent));
+        sent.Add(1);
+        Assert.Equal(0, RaidRules.WarningDue(c, at.AddSeconds(-10), at, sent));
+        Assert.Equal(0, RaidRules.WarningDue(c, at.AddSeconds(5), at, sent));    // due: no warning, the raid starts
+    }
+
+    [Fact]
+    public void LateStartSendsOnlyTheClosestWarning()
+    {
+        var at = T0.AddMinutes(5);
+        Assert.Equal(10, RaidRules.WarningDue(c, T0, at, new System.Collections.Generic.HashSet<int>()));
+    }
+
+    [Fact] public void FullWave() { Assert.Equal(12, RaidRules.WaveFor(c, 0, 0, 900)); }
+    [Fact] public void WaveStopsAtPlayerCap() { Assert.Equal(5, RaidRules.WaveFor(c, 55, 55, 900)); }
+    [Fact] public void WaveStopsAtRaidCap() { Assert.Equal(2, RaidRules.WaveFor(c, 0, 148, 900)); }
+    [Fact] public void WaveKeepsBotSlotsFree() { Assert.Equal(3, RaidRules.WaveFor(c, 0, 0, 7)); }
+    [Fact] public void WaveNeverNegative() { Assert.Equal(0, RaidRules.WaveFor(c, 70, 200, 0)); }
+    [Fact] public void LagPauses() { Assert.True(RaidRules.LagPause(c, 0.6)); Assert.False(RaidRules.LagPause(c, 0.9)); }
+
+    [Fact]
+    public void CountdownText()
+    {
+        Assert.Equal("less than a minute", RaidRules.Countdown(TimeSpan.FromSeconds(20)));
+        Assert.Equal("10 min", RaidRules.Countdown(TimeSpan.FromMinutes(9.5)));
+        Assert.Equal("23 h 5 min", RaidRules.Countdown(new TimeSpan(23, 5, 0)));
+    }
+
+    [Fact]
+    public void CleanUpListSurvivesSave()
+    {
+        var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "gwspiders-cu-" + Guid.NewGuid() + ".json");
+        try
+        {
+            var s = new NestStore();
+            var n = s.Add(1, 2, 3, 4, 9, "auto", T0);
+            n.NextRaidUtc = T0.AddHours(24);
+            s.Nests.Remove(n);
+            s.CleanUp.Add(n);
+            s.Save(path);
+            var t = NestStore.Load(path);
+            Assert.Empty(t.Nests);
+            Assert.Single(t.CleanUp);
+            Assert.Equal(2, t.NextId);
+            Assert.Equal(T0.AddHours(24), t.CleanUp[0].NextRaidUtc);
+        }
+        finally { System.IO.File.Delete(path); }
+    }
+}

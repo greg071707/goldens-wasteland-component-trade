@@ -55,7 +55,8 @@ namespace GwSpiders.Game
         {
             if (!Ready()) return;
             var sb = new StringBuilder();
-            sb.AppendLine("Spawning " + (C.Enabled ? "on" : "OFF") + ". Spiders " + S.Count + "/" + C.MaxSpiders + ", nests " + P.Nests.Nests.Count + "/" + C.MaxNests + ".");
+            sb.AppendLine("Spawning " + (C.Enabled ? "on" : "OFF") + ". Spiders " + S.OrdinaryCount + "/" + C.MaxSpiders + " + " + S.RaidCount + " raid spiders, nests " + P.Nests.Nests.Count + "/" + C.MaxNests + " (" + P.Nests.CleanUp.Count + " waiting for ground clean-up).");
+            sb.AppendLine(S.RaidSummary());
             try { sb.AppendLine("World bot limit " + MySession.Static.Settings.TotalBotLimit + ", free bot slots " + MyAIComponent.Static.GetAvailableUncontrolledBotsCount() + " (keeps " + C.ReserveBotSlots + " for others)."); } catch (Exception) { }
             sb.AppendLine("Join fix: " + (C.JoinFix ? "checkpoint " + JoinFix.CheckpointHooked + ", bots " + JoinFix.BotsHooked + ", clean-up " + JoinFix.CleanUpHooked : "off in config") +
                           "; joins served " + JoinFix.ClientCopies + ", bots left out of saves " + JoinFix.SkippedBots + ".");
@@ -95,18 +96,69 @@ namespace GwSpiders.Game
             if (P.Nests.Nests.Count == 0) { Context.Respond("No nests."); return; }
             var sb = new StringBuilder();
             foreach (var n in P.Nests.Nests)
-                sb.AppendLine("#" + n.Id + " " + (n.Measured ? "" : "(being raised) ") + n.CreatedUtc.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + " UTC by " + n.CreatedBy + ", spiders " + S.CountForNest(n.Id) + "  " + n.Gps(C.NestGpsName));
+                sb.AppendLine("#" + n.Id + " " + (n.Measured ? "" : "(being raised) ") + n.CreatedUtc.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + " UTC by " + n.CreatedBy + ", spiders " + S.CountForNest(n.Id) + ", next raid in " + RaidRules.Countdown(S.NextRaid(n) - DateTime.UtcNow) + "  " + n.Gps(C.NestGpsName));
             Context.Respond(sb.ToString().TrimEnd());
         }
 
-        [Command("nest remove", "Admin: forget a nest by number (the rock stays): !spiders nest remove <#>.")]
+        [Command("nest remove", "Admin: remove a nest by number (its rock is cleaned up): !spiders nest remove <#>.")]
         [Permission(MyPromoteLevel.Admin)]
         public void NestRemove()
         {
             if (!Ready()) return;
             int id;
             if (!int.TryParse((Arg(0) ?? "").TrimStart('#'), out id)) { Context.Respond("Which nest? !spiders nest list shows the numbers."); return; }
-            Context.Respond(S.RemoveNest(id) ? "Nest #" + id + " removed; it won't spawn spiders any more." : "No nest #" + id + ".");
+            Context.Respond(S.RemoveNest(id) ? "Nest #" + id + " removed; no more spiders or raids from it, and its rock goes back to normal ground once nobody is near." : "No nest #" + id + ".");
+        }
+
+        [Command("raid start", "Admin: launch a raid now from a nest: !spiders raid start [nest #] (default: the nest closest to you).")]
+        [Permission(MyPromoteLevel.Admin)]
+        public void RaidStart()
+        {
+            if (!Ready()) return;
+            NestRecord n = null;
+            int id;
+            if (Arg(0) != null && int.TryParse(Arg(0).TrimStart('#'), out id)) n = P.Nests.Find(id);
+            else
+            {
+                var pos = Here();
+                if (!pos.HasValue) return;
+                n = P.Nests.Nests.Where(x => x.Measured).OrderBy(x => Vector3D.Distance(new Vector3D(x.X, x.Y, x.Z), pos.Value)).FirstOrDefault();
+            }
+            if (n == null) { Context.Respond("No such nest. !spiders raid here launches one round you without a nest."); return; }
+            int raid = S.StartRaid(n.Id, new Vector3D(n.X, n.Y, n.Z), Context.Player?.DisplayName ?? "console");
+            Context.Respond("Raid " + raid + " launched from nest #" + n.Id + " at players within " + C.RaidTargetRange.ToString("0") + " m of it, for " + C.RaidMinutes + " min. Its next raid is in " + C.RaidEveryHours + " h.");
+        }
+
+        [Command("raid here", "Admin: launch a raid round you (no nest needed); everyone within RaidTargetRange of you is raided.")]
+        [Permission(MyPromoteLevel.Admin)]
+        public void RaidHere()
+        {
+            if (!Ready()) return;
+            var pos = Here();
+            if (!pos.HasValue) return;
+            int raid = S.StartRaid(0, pos.Value, Context.Player.DisplayName);
+            Context.Respond("Raid " + raid + " launched round you for " + C.RaidMinutes + " min (players within " + C.RaidTargetRange.ToString("0") + " m).");
+        }
+
+        [Command("raid stop", "Admin: end every raid now and remove all raid spiders.")]
+        [Permission(MyPromoteLevel.Admin)]
+        public void RaidStop()
+        {
+            if (!Ready()) return;
+            Context.Respond("Raids stopped, " + S.StopRaids() + " raid spiders removed.");
+        }
+
+        [Command("raid status", "Admin: running raids and when each nest raids next.")]
+        [Permission(MyPromoteLevel.Admin)]
+        public void RaidStatus()
+        {
+            if (!Ready()) return;
+            var sb = new StringBuilder(S.RaidSummary());
+            var now = DateTime.UtcNow;
+            foreach (var n in P.Nests.Nests.Where(x => x.Measured))
+                sb.Append("\nNest #" + n.Id + ": next raid in " + RaidRules.Countdown(S.NextRaid(n) - now) + " (raids so far " + n.Raids + ")");
+            if (!C.RaidsEnabled) sb.Append("\nAutomatic raids are OFF (RaidsEnabled).");
+            Context.Respond(sb.ToString());
         }
 
         [Command("spawn", "Admin: spawn spiders near you: !spiders spawn [count].")]
@@ -120,7 +172,7 @@ namespace GwSpiders.Game
             if (!int.TryParse(Arg(0) ?? "1", out n)) n = 1;
             n = Math.Max(1, Math.Min(n, 10));
             var ch = Context.Player.Character;
-            int got = S.SpawnGroup(pos.Value + ch.WorldMatrix.Forward * 25, n, 0, 6);
+            int got = S.SpawnGroup(pos.Value + ch.WorldMatrix.Forward * 25, n, 0, 0.5, 6);
             Context.Respond(got + " of " + n + " spawned" + (got < n ? " (spider limit " + C.MaxSpiders + ", free bot slots, or no ground there)." : "."));
         }
 
@@ -172,7 +224,7 @@ namespace GwSpiders.Game
         public void Help()
         {
             Context.Respond("!spiders nests - closest spider nest (GPS)\n" +
-                            "Admin: !spiders status | nest here | nest auto | nest list | nest remove <#> | spawn [n] | clear | fix | on | off | here | reload");
+                            "Admin: !spiders status | nest here | nest auto | nest list | nest remove <#> | raid start [#] | raid here | raid stop | raid status | spawn [n] | clear | fix | on | off | here | reload");
         }
     }
 }

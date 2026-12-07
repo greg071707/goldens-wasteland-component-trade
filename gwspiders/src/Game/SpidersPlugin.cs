@@ -94,6 +94,11 @@ namespace GwSpiders.Game
                 }
                 catch (Exception e) { Log.Error(e, "GwSpiders: start-up failed"); }
             }
+            if (m_ticks % 3 == 0)
+            {
+                try { Spiders.SpawnFromQueue(); } // raid waves: one spider every 3 frames (20 a second)
+                catch (Exception e) { Log.Error(e, "GwSpiders: raid spawn failed"); }
+            }
             if (++m_ticks < 60) return; // about once a second
             m_ticks = 0;
             var now = DateTime.UtcNow;
