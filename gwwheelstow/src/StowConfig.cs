@@ -8,42 +8,60 @@ namespace GwWheelStow
     // or use "!wheels auto on|off" in game.
     public class StowConfig
     {
-        // Master switch. When false the plugin does nothing at all (it does not even restore wheels),
-        // so only turn it off after "!wheels restoreall" and a save.
+        // Master switch. When false the plugin does nothing at all, not even putting wheels back,
+        // so only set it false after "!wheels auto off" has put every wheel back.
         public bool Enabled = true;
 
-        // Take wheels off parked vehicles automatically. Off by default so the admin can test
-        // with "!wheels stowhere" first. Putting wheels back always works, even when this is off.
+        // Take wheels off parked vehicles automatically. Off by default so the admin can test with
+        // "!wheels stowhere" first. While this is off, every stowed wheel is put back (a few at a time).
         public bool AutoStow = false;
 
-        // A vehicle's wheels come off once no player has been within this many metres of it
-        // for StowDelaySeconds. Keep it below the Concealment plugin's conceal distance (3000 m).
+        // A vehicle's wheels come off once no player has been within StowDistance metres of it for
+        // StowDelaySeconds; they go back on when a player comes within RestoreDistance. When the
+        // Concealment plugin is installed both are kept inside its conceal distance automatically,
+        // so a vehicle is never touched while Concealment hides it or the ground it stands on.
         public double StowDistance = 2500;
-        public double StowDelaySeconds = 20;
-
-        // Wheels go back on as soon as a player comes within this many metres.
         public double RestoreDistance = 2200;
+        public double StowDelaySeconds = 30;
 
-        // Also take wheels off vehicles that Concealment has already hidden (it shows the vehicle
-        // for a moment, then hides it again on its next pass). Needed to catch vehicles after a restart.
-        public bool StowConcealed = true;
-
-        // Stow every parked vehicle as soon as the world has loaded (nobody is online yet).
+        // Stow parked vehicles right after the world loads (before anybody is online). Only with AutoStow.
         public bool StowOnStartup = true;
 
-        // A vehicle that moves faster than this (m/s) is never stowed.
-        public double MaxSpeed = 0.3;
+        // Vehicles whose grid name contains one of these (any case) are never stowed.
+        public string[] ExcludeNameTags = { "[NoStow]" };
 
-        // Vehicles whose grid name contains one of these are never stowed.
-        public string[] ExcludeNameTags = { "[NoStow]", "[nostow]" };
+        // Only vehicles owned by a real player are stowed (not NPC, pirate or unowned grids).
+        public bool PlayerOwnedOnly = true;
 
-        // Groups bigger than this (grids joined by rotors, pistons, connectors, landing gear) are left alone.
-        public int MaxGridsInGroup = 60;
+        // Groups bigger than this (grids joined by rotors, pistons, hinges, connectors) are left alone,
+        // and so are groups that would need more than MaxBlocksToHold blocks turned into stations.
+        public int MaxGridsInGroup = 40;
+        public int MaxBlocksToHold = 15000;
 
-        // How often the plugin looks (seconds), and how much work it does per game tick.
+        // How often the plugin looks for work (seconds).
         public double StowScanSeconds = 10;
-        public double RestoreScanSeconds = 2;
-        public int MaxGroupsPerTick = 4;
+        public double RestoreScanSeconds = 1;
+
+        // Rate limits, so wheels never come back all at once: at most MaxWheelsPerTick wheels in one
+        // game tick and MaxWheelsPerSecond in one second, nearest vehicles first. At most one vehicle
+        // is turned back into a ship every TicksBetweenVehicles ticks. Stowing is limited the same way.
+        public int MaxWheelsPerTick = 2;
+        public int MaxWheelsPerSecond = 15;
+        public int TicksBetweenVehicles = 6;
+        public int MaxStowWheelsPerSecond = 60;
+
+        // Before a vehicle turns back into a ship, the ground under every wheel that stood on ground
+        // must be there again (the planet builds its collision only around moving things). The plugin
+        // waits up to this long, then keeps the vehicle held and tries again later.
+        public double GroundWaitSeconds = 20;
+
+        // A stowed wheel whose vehicle disappeared (cut and pasted, hangar) is kept this many days in
+        // case the vehicle comes back with the same name, then forgotten.
+        public double OrphanDays = 7;
+
+        // For this many minutes after a wheel goes back on, its "can be damaged/edited" flags follow
+        // the vehicle's (so offline protection unlocking the vehicle unlocks its wheels too).
+        public double FollowFlagsMinutes = 60;
 
         public static StowConfig Load(string path)
         {

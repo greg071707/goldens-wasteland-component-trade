@@ -7,73 +7,130 @@ using VRageMath;
 
 namespace GwWheelStow
 {
+    // Every command runs on the game thread (queued for the next tick), like the rest of the plugin.
     [Category("wheels")]
     public class WheelStowCommands : CommandModule
     {
-        private WheelStowPlugin P { get { return WheelStowPlugin.Instance; } }
+        private static WheelStowPlugin P { get { return WheelStowPlugin.Instance; } }
 
-        [Command("status", "Shows how many wheels are stowed and the settings.")]
+        private bool NotReady()
+        {
+            if (P != null && P.Ready) return false;
+            Context.Respond("GW Wheel Stow is not running yet (the world is still loading, or it is turned off in its config).");
+            return true;
+        }
+
+        [Command("status", "Shows how many wheels are stowed, the rate limits and the settings.")]
         [Permission(MyPromoteLevel.Admin)]
         public void Status()
         {
-            var c = P.Config;
-            Context.Respond("GW Wheel Stow: " + P.StowedCount + " wheels stowed, " + P.StaticCount + " grids held in place" +
-                            (P.FailedCount > 0 ? ", " + P.FailedCount + " wheels failed to go back on (will retry)" : "") +
-                            ". Auto stow " + (c.AutoStow ? "ON" : "OFF") + ": off beyond " + c.StowDistance + " m after " + c.StowDelaySeconds +
-                            " s, back on within " + Math.Min(c.RestoreDistance, c.StowDistance) + " m. Concealment " +
-                            (P.Concealment.Found ? "found" : "not found") + ".");
+            if (NotReady()) return;
+            var ctx = Context;
+            P.OnGameThread(() =>
+            {
+                var c = P.Config;
+                var s = P.Stats;
+                int failing = P.Records.Count(r => r.Fails > 0);
+                ctx.Respond("GW Wheel Stow: " + P.StowedCount + " wheels stowed, " + P.HeldCount + " grids held as stations, " + P.JobCount + " vehicles being put back" +
+                            (failing > 0 ? ", " + failing + " wheels could not go back yet (see !wheels problems)" : "") +
+                            (P.OrphanCount > 0 ? ", " + P.OrphanCount + " waiting for their vehicle to come back" : "") +
+                            ". Auto stow " + (c.AutoStow ? "ON" : "OFF (everything stowed is being put back)") +
+                            ": off beyond " + P.EffectiveStowDistance + " m after " + c.StowDelaySeconds + " s, back on within " + P.EffectiveRestoreDistance + " m." +
+                            " Limits: " + c.MaxWheelsPerTick + " wheels a tick, " + c.MaxWheelsPerSecond + " a second, nearest first (most seen: " +
+                            s.MaxWheelsInOneTick + " in a tick, " + s.MaxWheelsInOneSecond + " in a second)." +
+                            " Since start: " + s.WheelsStowed + " stowed, " + s.WheelsRestored + " put back, " + s.AttachFailures + " attach failures, " +
+                            s.Obstructed + " blocked, " + s.GroundWaits + " ground waits, " + s.LaunchWarnings + " launch warnings." +
+                            (P.Concealment.Found ? " Concealment found (" + P.Concealment.ConcealDistance + " m)." : ""));
+            });
         }
 
         [Command("list", "Lists up to 15 vehicles that have wheels stowed.")]
         [Permission(MyPromoteLevel.Admin)]
         public void List()
         {
-            var groups = P.Records.GroupBy(r => r.GridName).OrderByDescending(g => g.Count()).ToList();
-            if (groups.Count == 0) { Context.Respond("No wheels are stowed."); return; }
-            Context.Respond(groups.Count + " vehicles: " + string.Join(", ", groups.Take(15).Select(g => g.Key + " (" + g.Count() + ")")) +
-                            (groups.Count > 15 ? ", ..." : ""));
+            if (NotReady()) return;
+            var ctx = Context;
+            P.OnGameThread(() =>
+            {
+                var groups = P.Records.GroupBy(r => r.GridName).OrderByDescending(g => g.Count()).ToList();
+                if (groups.Count == 0) { ctx.Respond("No wheels are stowed."); return; }
+                ctx.Respond(groups.Count + " vehicles: " + string.Join(", ", groups.Take(15).Select(g => g.Key + " (" + g.Count() + ")")) + (groups.Count > 15 ? ", ..." : ""));
+            });
+        }
+
+        [Command("problems", "Lists stowed wheels that could not go back on yet, and why.")]
+        [Permission(MyPromoteLevel.Admin)]
+        public void Problems()
+        {
+            if (NotReady()) return;
+            var ctx = Context;
+            P.OnGameThread(() =>
+            {
+                var bad = P.Records.Where(r => r.Fails > 0).OrderByDescending(r => r.Fails).Take(10).ToList();
+                if (bad.Count == 0) { ctx.Respond("No problems: every wheel that was due went back on."); return; }
+                ctx.Respond(string.Join(" | ", bad.Select(r => r.GridName + ": " + r.Problem + " (" + r.Fails + " tries)")));
+            });
         }
 
         [Command("stowhere", "Test: takes the wheels off vehicles within N metres of you (default 30), even though you are near. They stay off until !wheels restorehere.")]
         [Permission(MyPromoteLevel.Admin)]
         public void StowHere(double radius = 30)
         {
+            if (NotReady()) return;
             if (Context.Player == null) { Context.Respond("Use this in game."); return; }
-            string report;
-            P.StowNear(Context.Player.GetPosition(), Math.Max(1, Math.Min(radius, 1000)), out report);
-            Context.Respond(report);
+            var ctx = Context;
+            var pos = Context.Player.GetPosition();
+            var r = Math.Max(1, Math.Min(radius, 1000));
+            P.OnGameThread(() => ctx.Respond(P.StowNear(pos, r)));
         }
 
-        [Command("restorehere", "Puts the wheels back on stowed vehicles within N metres of you (default 200).")]
+        [Command("restorehere", "Puts the wheels back on stowed vehicles within N metres of you (default 200), a few at a time.")]
         [Permission(MyPromoteLevel.Admin)]
         public void RestoreHere(double radius = 200)
         {
+            if (NotReady()) return;
             if (Context.Player == null) { Context.Respond("Use this in game."); return; }
-            int n = P.RestoreNear(Context.Player.GetPosition(), Math.Max(1, radius));
-            Context.Respond(n + " wheels are being put back on within " + radius + " m. Vehicles turn back into ships once every wheel is attached.");
+            var ctx = Context;
+            var pos = Context.Player.GetPosition();
+            var r = Math.Max(1, radius);
+            P.OnGameThread(() =>
+            {
+                int n = P.RestoreNear(pos, r);
+                ctx.Respond(n + " wheels are going back on within " + r + " m. Each vehicle turns back into a ship once all its wheels are on and the ground under them is checked.");
+            });
         }
 
-        [Command("restoreall", "Puts every stowed wheel back on, everywhere. Run this, then save, before removing the plugin.")]
+        [Command("restoreall", "Turns auto stow off and puts every stowed wheel back on, a few at a time. Do this before removing the plugin.")]
         [Permission(MyPromoteLevel.Admin)]
         public void RestoreAll()
         {
-            bool wasAuto = P.Config.AutoStow;
-            P.Config.AutoStow = false;
-            P.SaveConfig();
-            int n = P.RestoreNear(null, 0);
-            Context.Respond(n + " wheels are being put back on. Auto stow is now OFF" + (wasAuto ? " (turn it on again with !wheels auto on)" : "") +
-                            ". Check '!wheels status' shows 0, then save the world before removing the plugin.");
+            if (NotReady()) return;
+            var ctx = Context;
+            P.OnGameThread(() =>
+            {
+                bool wasAuto = P.Config.AutoStow;
+                P.Config.AutoStow = false;
+                P.SaveConfig();
+                int n = P.RestoreNear(null, 0);
+                ctx.Respond(n + " wheels are going back on (a few at a time). Auto stow is now OFF" + (wasAuto ? " (turn it on again with !wheels auto on)" : "") +
+                            ". Vehicles hidden by Concealment get theirs when a player comes near. Before removing the plugin, wait until !wheels status shows 0 stowed and 0 held, then save.");
+            });
         }
 
-        [Command("auto", "Turns automatic stowing on or off: !wheels auto on|off")]
+        [Command("auto", "Turns automatic stowing on or off: !wheels auto on|off. Off puts every stowed wheel back.")]
         [Permission(MyPromoteLevel.Admin)]
         public void Auto(string onOff = "")
         {
-            var v = onOff.ToLowerInvariant();
-            if (v != "on" && v != "off") { Context.Respond("Auto stow is " + (P.Config.AutoStow ? "ON" : "OFF") + ". Use !wheels auto on or !wheels auto off."); return; }
-            P.Config.AutoStow = v == "on";
-            P.SaveConfig();
-            Context.Respond("Auto stow is now " + (P.Config.AutoStow ? "ON" : "OFF") + ". Wheels already stowed still go back on when players come near.");
+            if (NotReady()) return;
+            var ctx = Context;
+            var v = (onOff ?? "").ToLowerInvariant();
+            P.OnGameThread(() =>
+            {
+                if (v != "on" && v != "off") { ctx.Respond("Auto stow is " + (P.Config.AutoStow ? "ON" : "OFF") + ". Use !wheels auto on or !wheels auto off."); return; }
+                P.Config.AutoStow = v == "on";
+                P.SaveConfig();
+                ctx.Respond("Auto stow is now " + (P.Config.AutoStow ? "ON" : "OFF. Every stowed wheel is being put back, a few at a time") + ".");
+            });
         }
     }
 }
