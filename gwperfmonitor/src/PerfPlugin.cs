@@ -7,6 +7,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Reflection;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using NLog;
@@ -135,6 +136,7 @@ namespace GwPerfMonitor
                 if (_cpuProp == null) _cpuField = sync.GetField("ServerCPULoad", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
             }
             _nextCensus = DateTime.UtcNow.AddMinutes(5);
+            Task.Run(() => ReadMemory());
             Chat = new ChatAndFreezes(this);
             if (Config.ReadChat) Chat.Attach(torch);
             Log.Info("GwPerfMonitor loaded (read-only). Data folder: " + _dataDir);
@@ -190,8 +192,16 @@ namespace GwPerfMonitor
             catch { return -1; }
         }
 
+        // 0.2.1: every freeze on 2026-12-06 (44 of them, 1-9 s, 23:01-01:46 UTC) started within a second of this
+        // method. It used to read RAM with Process.GetCurrentProcess().WorkingSet64, which on .NET Framework
+        // lists every process on the (shared) host machine. RAM is now read on a background thread, and the
+        // method times itself so a slow step is named in the log if it ever happens again.
+        private readonly Stopwatch _sampleWatch = new Stopwatch();
+        private long _memMb;
+
         private void FinishSample(DateTime now)
         {
+            _sampleWatch.Restart();
             var s = new Sample
             {
                 Utc = now,
@@ -202,8 +212,9 @@ namespace GwPerfMonitor
                 TickMsMax = _tickMax,
                 Hitches = _hitches,
                 Players = RealPlayers(),
-                MemMb = Process.GetCurrentProcess().WorkingSet64 / (1024 * 1024)
+                MemMb = Interlocked.Read(ref _memMb)   // last background reading, at most a minute old
             };
+            double msHeader = _sampleWatch.Elapsed.TotalMilliseconds;
             foreach (var e in MyEntities.GetEntities())
             {
                 var g = e as MyCubeGrid;
@@ -216,6 +227,7 @@ namespace GwPerfMonitor
                 else if (e is MyFloatingObject) s.Floating++;
                 else if (e is MyCharacter) s.Characters++;
             }
+            double msEntities = _sampleWatch.Elapsed.TotalMilliseconds;
             _simSum = 0; _simCount = 0; _simMin = double.MaxValue; _tickSum = 0; _tickCount = 0; _tickMax = 0; _hitches = 0;
             _sampleStart = now;
             Chat.MinuteReset();
@@ -224,6 +236,17 @@ namespace GwPerfMonitor
             Recent.RemoveAll(r => (now - r.Utc).TotalHours > 24);
             WriteSample(s);
             CheckAlert(s, now);
+            double msAll = _sampleWatch.Elapsed.TotalMilliseconds;
+            if (msAll > 100)
+                Log.Warn(string.Format(Inv, "GwPerfMonitor: the minute sample itself took {0:0} ms (cpu/players {1:0} ms, entity count {2:0} ms, rest {3:0} ms).",
+                    msAll, msHeader, msEntities - msHeader, msAll - msEntities));
+        }
+
+        // Background thread only: Environment.WorkingSet asks Windows for this process alone (no process list).
+        private void ReadMemory()
+        {
+            try { Interlocked.Exchange(ref _memMb, Environment.WorkingSet / (1024 * 1024)); }
+            catch { }
         }
 
         private void CheckAlert(Sample s, DateTime now)
@@ -386,7 +409,7 @@ namespace GwPerfMonitor
             var line = string.Format(Inv, "{0:yyyy-MM-ddTHH:mm:ssZ},{1:0.000},{2:0.000},{3:0.0},{4:0.00},{5:0.0},{6},{7},{8},{9},{10},{11},{12}",
                 s.Utc, s.SimAvg, s.SimMin, s.CpuLoad, s.TickMsAvg, s.TickMsMax, s.Hitches, s.Players, s.Grids, s.ActiveGrids, s.Floating, s.Characters, s.MemMb);
             var path = Path.Combine(_dataDir, "perf-" + s.Utc.ToString("yyyy-MM-dd", Inv) + ".csv");
-            Task.Run(() => Append(path, SampleHeader, new[] { line }));
+            Task.Run(() => { Append(path, SampleHeader, new[] { line }); ReadMemory(); });
             if (!string.IsNullOrWhiteSpace(Config.PushUrl))
                 Post(Config.PushUrl, JsonConvert.SerializeObject(new { kind = "perf", rows = new[] { s } }), Config.PushKey);
         }

@@ -14,6 +14,10 @@ All files go to `Instance/GwPerfMonitor/data/` and are kept 14 days (`KeepDays`)
 
 Active grids (0.2.0) are grids within 3,000 m of a real player, the distance Concealment uses. Player counts leave hired NPC soldiers out.
 
+## Changes
+
+- 0.2.1 (2026-12-07): the once-a-minute sample no longer reads RAM with `Process.GetCurrentProcess()` on the game thread. On 2026-12-06 between 23:01 and 01:46 UTC the server froze 44 times for 1 to 9 seconds, and every freeze started within a second of that sample. RAM is now read on a background thread (`Environment.WorkingSet`, this process only), and if the sample ever takes over 100 ms the log says which step was slow (`GwPerfMonitor: the minute sample itself took ...`).
+
 ## Commands
 
 - `!perf now` (moderator): sim speed for the last minute, 10 minutes and hour.
