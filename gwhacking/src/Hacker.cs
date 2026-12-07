@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -49,6 +50,12 @@ namespace GwHacking
         private readonly Random _rng = new Random();
         private DateTime _nextFind = DateTime.MinValue;
         private int _tick;
+        // New grids and newly placed blocks arrive through game events (queued, handled in Tick); the full scan of every
+        // block on the server only runs every FullScanSeconds as a safety net.
+        private readonly ConcurrentQueue<MyCubeGrid> _newGrids = new ConcurrentQueue<MyCubeGrid>();
+        private readonly ConcurrentQueue<MyFunctionalBlock> _newBlocks = new ConcurrentQueue<MyFunctionalBlock>();
+        private readonly HashSet<long> _hookedGrids = new HashSet<long>();
+        private bool _entityHook;
         public bool Blocked;          // the mod's own script is running: stay off
         public string BlockedWhy = "";
         public int TakenTotal;
@@ -76,9 +83,48 @@ namespace GwHacking
             }
             if (Blocked) Log.Error("GwHacking is OFF: " + BlockedWhy + ". The mod's script does the hacking as before.");
             else Log.Info("GwHacking running. Mod script skipped " + SkipModScriptPatch.Skipped + " time(s).");
+            if (!Blocked && !_entityHook) { MyEntities.OnEntityAdd += OnEntityAdd; _entityHook = true; }
         }
 
-        public void OnUnloading() { _hackers.Clear(); }
+        public void OnUnloading()
+        {
+            if (_entityHook) { MyEntities.OnEntityAdd -= OnEntityAdd; _entityHook = false; }
+            _hackers.Clear();
+            _hookedGrids.Clear();
+            MyCubeGrid g; while (_newGrids.TryDequeue(out g)) { }
+            MyFunctionalBlock b; while (_newBlocks.TryDequeue(out b)) { }
+        }
+
+        private void OnEntityAdd(MyEntity e) { var g = e as MyCubeGrid; if (g != null) _newGrids.Enqueue(g); }
+        private void OnFatBlockAdded(MyCubeBlock b) { var fb = b as MyFunctionalBlock; if (fb != null) _newBlocks.Enqueue(fb); }
+
+        private void Hook(MyCubeGrid g)
+        {
+            if (!_hookedGrids.Add(g.EntityId)) return;
+            g.OnFatBlockAdded += OnFatBlockAdded;
+            g.OnClose += x => _hookedGrids.Remove(x.EntityId);
+        }
+
+        private void Consider(MyFunctionalBlock fb, HackConfig cfg)
+        {
+            if (fb == null || fb.Closed || fb.MarkedForClose || !cfg.HackerSubtypes.Contains(fb.BlockDefinition.Id.SubtypeName)) return;
+            if (!_hackers.ContainsKey(fb.EntityId)) _hackers[fb.EntityId] = new HackerInfo { Block = fb };
+        }
+
+        // Grids that appeared (pasted, spawned, split off) and blocks placed since the last tick.
+        private void DrainNew(HackConfig cfg)
+        {
+            MyCubeGrid g;
+            int grids = 0;
+            while (grids++ < 200 && _newGrids.TryDequeue(out g))
+            {
+                if (g == null || g.Closed || g.MarkedForClose || g.IsPreview) continue;
+                Hook(g);
+                foreach (var b in g.GetFatBlocks()) Consider(b as MyFunctionalBlock, cfg);
+            }
+            MyFunctionalBlock fb;
+            while (_newBlocks.TryDequeue(out fb)) Consider(fb, cfg);
+        }
 
         public void Tick()
         {
@@ -87,7 +133,8 @@ namespace GwHacking
             var now = DateTime.UtcNow;
             var cfg = _plugin.Config;
 
-            if (now >= _nextFind) { FindHackers(cfg); _nextFind = now.AddSeconds(15); }
+            DrainNew(cfg);
+            if (now >= _nextFind) { FindHackers(cfg); _nextFind = now.AddSeconds(Math.Max(15, cfg.FullScanSeconds)); }
             if (_hackers.Count == 0) return;
 
             var online = new HashSet<long>(MySession.Static.Players.GetOnlinePlayers().Where(p => p != null && p.Identity != null).Select(p => p.Identity.IdentityId));
@@ -122,12 +169,13 @@ namespace GwHacking
             {
                 var g = e as MyCubeGrid;
                 if (g == null || g.Closed || g.IsPreview) continue;
+                Hook(g);
                 foreach (var b in g.GetFatBlocks())
                 {
                     var fb = b as MyFunctionalBlock;
                     if (fb == null || !cfg.HackerSubtypes.Contains(fb.BlockDefinition.Id.SubtypeName)) continue;
                     seen.Add(fb.EntityId);
-                    if (!_hackers.ContainsKey(fb.EntityId)) _hackers[fb.EntityId] = new HackerInfo { Block = fb };
+                    Consider(fb, cfg);
                 }
             }
             foreach (var id in _hackers.Keys.Where(k => !seen.Contains(k)).ToList()) _hackers.Remove(id);

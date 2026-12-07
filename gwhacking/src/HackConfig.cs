@@ -18,6 +18,10 @@ namespace GwHacking
         // One hack attempt every AttemptSeconds per working hacking computer (the mod did one about every 1.7 s).
         public double AttemptSeconds = 2.0;
 
+        // New hacking computers are found when they are placed or their grid appears. This full scan of every block on
+        // the server is only a safety net (it was every 15 s in 0.1.0).
+        public int FullScanSeconds = 300;
+
         // Chance of one attempt = 1 in (Computer components in the target block x ChanceMultiplier),
         // never easier than 1 in MinChance. Blocks on a subgrid (rotor/piston/landing-gear-attached grid) are
         // SubgridMultiplier times harder. Same rule as the mod, with the divide-by-zero and doubling bugs fixed.

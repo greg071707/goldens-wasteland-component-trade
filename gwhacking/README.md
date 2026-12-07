@@ -39,3 +39,7 @@ OFF and logs an error, so the two never both run. The mod then works exactly as 
 1. Upload the build (manifest.xml + GwHacking.dll) to `Plugins/GwHacking/`.
 2. Restart. Torch log should show `GwHacking running. Mod script skipped 1 time(s).`
 3. Undo: rename `Plugins/GwHacking/manifest.xml` to `manifest-disabled` and restart.
+
+## Changes in 0.1.1 (overnight review, Dec 7)
+
+- Hacking computers are found when they are placed, or when their grid appears (pasted, spawned, split off), through game events. The full scan of every block on the server now runs every `FullScanSeconds` (300) as a safety net instead of every 15 s, which saves game-thread time on a world with 1,400 grids.
