@@ -13,6 +13,14 @@ Offline raid protection for Golden's Wasteland, with a base rule: **only grids a
 - Grids that the old plugin locked but that are no longer near a friendly base become destructible again on the first check.
 - At login a player is told which of their grids were outside base range.
 
+## Greg's answers (Dec 7) and anti-abuse
+- Weapons stay on (bases may shoot). Turret controllers are switched off and come back on at login. Thrusters, tanks, antennas, laser antennas and beacons stay on. Gyros go off.
+- Ore detectors are switched off and stay off at login (players turn them on by hand).
+- 10 minute wait after the last owner/faction member logs off.
+- Groups are rotor/piston/hinge/suspension connections only: docking or locking landing gear onto a protected grid can't break its protection.
+- A new station only counts as a base after 12 hours (`StationMinAgeHours`); bases that exist at install count at once.
+- Ownership guard: if a block on a protected grid changes owner to someone outside the owners' faction (hacking computer), it's given back on the next check. Other plugins can call `GwOfflineProtection.OfflineProtectionPlugin.IsGridProtected(gridId)`.
+
 ## Drop-in replacement for the old OfflineProtection v1.2.0
 Same commands (`!protection`, `!unprotected`, `!protect list`). At first start it takes over the old plugin's `Instance/OfflineProtection.state.txt` (last-seen times, 6,510 switched-off blocks and 927 locked grids as of Dec 6), so those blocks still come back on at login. The old file is not changed.
 
