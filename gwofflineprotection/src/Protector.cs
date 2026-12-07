@@ -403,6 +403,9 @@ namespace GwOfflineProtection
             var type = b.BlockDefinition.Id.TypeId.ToString();
             if (type.StartsWith(Prefix, StringComparison.Ordinal)) type = type.Substring(Prefix.Length);
             if (type.Equals("SurvivalKit", StringComparison.OrdinalIgnoreCase)) return false;
+            if (cfg.KeepWeaponsOn && (b is Sandbox.ModAPI.Ingame.IMyUserControllableGun ||
+                type.Equals("TurretControlBlock", StringComparison.OrdinalIgnoreCase) ||
+                type.Equals("Searchlight", StringComparison.OrdinalIgnoreCase))) return false;
             if (cfg.OffAllExceptKeepOn)
             {
                 if (cfg.KeepOnTypes != null)

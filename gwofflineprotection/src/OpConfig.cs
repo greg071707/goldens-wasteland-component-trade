@@ -41,8 +41,13 @@ namespace GwOfflineProtection
             "Thrust", "Battery", "Reactor", "HydrogenEngine", "SolarPanel", "WindTurbine", "GasTank", "OxygenTank",
             "GasGenerator", "OxygenGenerator", "ShipConnector", "MergeBlock", "LandingGear", "MotorStator",
             "MotorAdvancedStator", "MotorSuspension", "PistonBase", "ExtendedPistonBase", "Parachute",
-            "MedicalRoom", "SurvivalKit", "Cockpit", "CryoChamber"
+            "MedicalRoom", "SurvivalKit", "Cockpit", "CryoChamber",
+            // added for Greg 2026-12-06: mechanical parts and store blocks are left alone too
+            "MotorRotor", "MotorAdvancedRotor", "StoreBlock", "ContractBlock", "VendingMachine"
         };
+
+        // Greg 2026-12-06: weapons (turrets, fixed guns, custom turret controllers, searchlights) are left as they are.
+        public bool KeepWeaponsOn = true;
 
         // Take over the old plugin's Instance/OfflineProtection.state.txt at the first start with TestMode false,
         // so the blocks it switched off come back on at login and its locked grids are freed or kept by the new rule.
