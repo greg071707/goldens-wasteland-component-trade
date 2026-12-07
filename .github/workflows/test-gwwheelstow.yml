@@ -177,32 +177,62 @@ jobs:
           if (-not $p.WaitForExit(35 * 60 * 1000)) { Write-Host "::warning::phase 2 did not finish in 35 minutes; stopping the server"; $p.Kill(); $p.WaitForExit() }
           Write-Host "Server exited (code $($p.ExitCode))"
 
-      - name: Get the Concealment plugin (the way Torch installs it)
+      - name: Get the Concealment plugin (Torch downloads it itself, as on the real server)
         run: |
           $guid = '17f44521-b77a-4e85-810f-ee73311cf75d'
+          $srv = Join-Path $PWD 'srv'
+          $pl = Join-Path $srv 'Plugins'
           try {
             $all = Invoke-RestMethod 'https://torchapi.com/api/plugins/' -TimeoutSec 90
             $items = if ($all.plugins) { $all.plugins } else { $all }
-            $items | Where-Object { $_.name -match 'conceal' } | ForEach-Object { Write-Host "listed: $($_.name) | $($_.id) | $($_.author) | $($_.latestVersion)" }
-            $exact = $items | Where-Object { $_.name -eq 'Concealment' } | Select-Object -First 1
-            if ($exact -and $exact.id -and $exact.id -ne $guid) { Write-Host "Concealment is listed as $($exact.id); using that"; $guid = $exact.id }
+            $c = $items | Where-Object { $_.id -eq $guid } | Select-Object -First 1
+            Write-Host "torchapi.com lists:"; Write-Host ($c | ConvertTo-Json -Depth 6)
           } catch { Write-Host "plugin list failed: $_" }
-          $item = Invoke-RestMethod "https://torchapi.com/api/plugins/item/$guid" -TimeoutSec 90
-          if ($item.plugin) { $item = $item.plugin }
-          Write-Host "item: $($item.name) by $($item.author), latest $($item.latestVersion)"
-          if ($item.name -notmatch 'Conceal') { Write-Host ($item | ConvertTo-Json -Depth 4); throw "plugin $guid is not Concealment" }
-          $v = $item.versions | Where-Object { $_.version -eq $item.latestVersion } | Select-Object -First 1
-          if (-not $v) { $v = $item.versions | Select-Object -First 1 }
-          if (-not $v.url) { Write-Host ($item | ConvertTo-Json -Depth 4); throw "no download link for Concealment" }
-          Write-Host "downloading $($v.version) from $($v.url)"
-          $zip = Join-Path $PWD 'srv/Plugins/Concealment.zip'
-          Invoke-WebRequest $v.url -OutFile $zip
+
+          # A short start of Torch with only plugin downloading in mind: Concealment's id listed in Torch.cfg,
+          # plugin updates on, a separate empty instance folder (the test world is not touched). Stopped as soon
+          # as the plugin file is there; the test's own Torch.cfg is put back afterwards.
+          $cfgPath = Join-Path $srv 'Torch.cfg'
+          $orig = [IO.File]::ReadAllText($cfgPath)
+          $dlInst = [IO.Path]::GetFullPath((Join-Path $srv 'DownloadInstance'))
+          New-Item -ItemType Directory -Force $dlInst | Out-Null
+          $dl = $orig -replace '<GetPluginUpdates>false</GetPluginUpdates>', '<GetPluginUpdates>true</GetPluginUpdates>'
+          $dl = $dl -replace '<LocalPlugins>true</LocalPlugins>', '<LocalPlugins>false</LocalPlugins>'
+          $dl = $dl -replace '<Autostart>true</Autostart>', '<Autostart>false</Autostart>'
+          $dl = $dl -replace '<InstancePath>[^<]*</InstancePath>', "<InstancePath>$dlInst</InstancePath>"
+          $dl = $dl -replace '</Plugins>', "  <guid>$guid</guid>`r`n  </Plugins>"
+          [IO.File]::WriteAllText($cfgPath, $dl)
+          $before = @(Get-ChildItem $pl -Filter *.zip -ErrorAction SilentlyContinue | ForEach-Object Name)
+          $psi = New-Object System.Diagnostics.ProcessStartInfo
+          $psi.FileName = Join-Path $srv 'Torch.Server.exe'
+          $psi.Arguments = "-nogui -instancepath `"$dlInst`""
+          $psi.WorkingDirectory = $srv
+          $psi.UseShellExecute = $false
+          $psi.RedirectStandardInput = $true
+          $p = [System.Diagnostics.Process]::Start($psi)
+          $zip = $null
+          for ($i = 0; $i -lt 150 -and -not $zip; $i++) {
+            Start-Sleep 2
+            $zip = Get-ChildItem $pl -Filter *.zip -ErrorAction SilentlyContinue | Where-Object { $before -notcontains $_.Name } | Select-Object -First 1
+            if ($p.HasExited) { break }
+          }
+          if ($zip) { Start-Sleep 5 }
+          if (-not $p.HasExited) { $p.Kill(); $p.WaitForExit() }
+          [IO.File]::WriteAllText($cfgPath, $orig)
+          if (-not $zip) {
+            Get-ChildItem (Join-Path $srv 'Logs') -Filter 'Torch-*.log' | ForEach-Object {
+              Select-String -Path $_.FullName -Pattern 'plugin|Plugin|update|Update|torchapi|Concealment' | Select-Object -Last 60 | ForEach-Object { Write-Host $_.Line } }
+            throw "Torch did not download Concealment"
+          }
+          Write-Host "Torch downloaded $($zip.Name) ($($zip.Length) bytes)"
           Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $z = [IO.Compression.ZipFile]::OpenRead($zip)
+          $z = [IO.Compression.ZipFile]::OpenRead($zip.FullName)
           $z.Entries | ForEach-Object { Write-Host "  $($_.FullName) $($_.Length)" }
           $m = $z.Entries | Where-Object { $_.Name -eq 'manifest.xml' } | Select-Object -First 1
-          if ($m) { $r = New-Object IO.StreamReader($m.Open()); Write-Host $r.ReadToEnd(); $r.Close() }
+          $mt = ''
+          if ($m) { $r = New-Object IO.StreamReader($m.Open()); $mt = $r.ReadToEnd(); $r.Close(); Write-Host $mt }
           $z.Dispose()
+          if ($mt -notmatch $guid) { throw "the downloaded plugin is not Concealment" }
 
       - name: Phase 3 - with Concealment hiding parked vehicles
         run: |

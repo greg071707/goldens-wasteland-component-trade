@@ -583,6 +583,15 @@ namespace GwWheelStowTest
 
         private static bool Hidden(Vehicle v) { return ConcealmentBridge.LooksConcealed(G(v.Anchor)); }
 
+        // What the game says about a vehicle's main grid (for the log).
+        private static string Describe(Vehicle v)
+        {
+            var g = G(v.Anchor);
+            if (g == null) return v.Name + ": gone";
+            return v.Name + ": flags " + (int)g.Flags + ", physics " + (g.Physics == null ? "none" : g.Physics.Enabled ? "on" : "off") +
+                   ", station " + g.IsStatic + ", in scene " + g.InScene + ", grids " + Group(v).Count + ", wheels " + WheelGrids(v);
+        }
+
         // Found through Torch's plugin list; only public members are used.
         private bool FindConcealment()
         {
@@ -724,6 +733,7 @@ namespace GwWheelStowTest
             ForceConceal();
             for (int i = 0; i < 400 && !_vehicles.All(Hidden); i++) yield return 60;
             Log.Info("GWTEST C1 hidden: " + string.Join(", ", _vehicles.Select(v => v.Name + "=" + Hidden(v))));
+            foreach (var v in _vehicles.Take(2)) Log.Info("GWTEST C1 " + Describe(v));
             var hv = _vehicles.Where(Hidden).ToList();
             if (!Check(hv.Count >= 4, "C1 Concealment hid the parked vehicles (" + hv.Count + " of " + _vehicles.Count + ")")) yield break;
             foreach (var v in hv) v.Pos = Pos(v);
@@ -743,6 +753,7 @@ namespace GwWheelStowTest
                 rc2.Sample(P.Concealment.GroupsShown, _tick);
                 if (t % 30 == 0 && hv.All(Held)) break;
             }
+            foreach (var v in hv.Take(2)) Log.Info("GWTEST C2 " + Describe(v));
             Check(hv.All(Held), "C2 every hidden vehicle had its wheels taken off (" + hv.Count(Held) + " of " + hv.Count + ") - " + Status() + " - " + HiddenStatus());
             Check(hv.All(v => WheelGrids(v) == 0), "C2 their wheels are off");
             Check(hv.Sum(RecordsOf) == total, "C2 " + hv.Sum(RecordsOf) + " wheels on the list of " + total);
@@ -764,7 +775,9 @@ namespace GwWheelStowTest
             bool paused = SetConceal("Enabled", false);
             Log.Info("GWTEST Concealment timer paused: " + paused);
             int shownByTest = RevealVehicles(hv);
+            foreach (var v in hv.Take(2)) Log.Info("GWTEST C4 right after RevealGroup: " + Describe(v));
             yield return 2;
+            foreach (var v in hv.Take(2)) Log.Info("GWTEST C4 two ticks later: " + Describe(v));
             Check(hv.All(v => !Hidden(v)), "C4 the vehicles are shown (" + hv.Count(v => !Hidden(v)) + " of " + hv.Count + ", " + shownByTest + " groups)");
             var watchPos = hv[0].Pos;
             _watch.Add(watchPos);
