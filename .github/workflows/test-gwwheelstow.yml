@@ -1,0 +1,202 @@
+name: Test GwWheelStow on a test server
+
+# Runs GwWheelStow on a throwaway Space Engineers dedicated server (Torch) with a planet world:
+# phase 1 parks vehicles, stows and restores their wheels (rate limits, nearest first, watchdog,
+# blocked wheel), saves and then kills the server like a crash; phase 2 starts it again and checks
+# every held vehicle came back exactly, then puts all wheels back. Nothing here touches the real server.
+# No game files are uploaded anywhere: the server only lives on the runner for the length of the run.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gwwheelstow/**'
+      - 'gwwheelstow-test/**'
+      - '.github/workflows/test-gwwheelstow.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Space Engineers Dedicated Server
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, srv | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'srv'
+          $dll = Join-Path $dir 'DedicatedServer64/Sandbox.Game.dll'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit | Select-Object -Last 5
+            if (Test-Path $dll) { break }
+            Write-Host "SteamCMD try $i did not finish (exit $LASTEXITCODE), trying again..."
+          }
+          if (-not (Test-Path $dll)) { throw "Space Engineers Dedicated Server download failed" }
+          Get-ChildItem $dir | Format-Table Name, Length -AutoSize | Out-String | Write-Host
+          exit 0
+
+      - name: Install runtimes the server needs (if missing)
+        continue-on-error: true
+        run: |
+          Get-ChildItem srv -Recurse -Include 'vcredist*.exe','VC_redist*.exe' -ErrorAction SilentlyContinue | ForEach-Object {
+            Write-Host "Running $($_.FullName)"
+            Start-Process $_.FullName -ArgumentList '/install','/quiet','/norestart' -Wait
+          }
+          choco install vcredist2013 vcredist140 -y --no-progress | Select-Object -Last 3
+
+      - name: Get Torch
+        run: |
+          Invoke-WebRequest https://build.torchapi.com/job/Torch/job/master/lastSuccessfulBuild/artifact/bin/torch-server.zip -OutFile torch.zip
+          Expand-Archive torch.zip -DestinationPath torchzip -Force
+          $exe = Get-ChildItem torchzip -Recurse -Filter Torch.Server.exe | Select-Object -First 1
+          if (-not $exe) { throw "Torch.Server.exe not found in torch-server.zip" }
+          Copy-Item (Join-Path $exe.DirectoryName '*') srv/ -Recurse -Force
+          Get-ChildItem srv -Filter 'Torch*' | Format-Table Name, Length -AutoSize | Out-String | Write-Host
+
+      - name: Build GwWheelStow and the test harness
+        run: |
+          $torch = (Get-ChildItem srv -Filter Torch.dll | Select-Object -First 1).DirectoryName
+          $se = Join-Path $PWD 'srv/DedicatedServer64'
+          dotnet build gwwheelstow/GwWheelStow.csproj -c Release -o out "-p:TorchDir=$torch" "-p:SEBin=$se"
+          if ($LASTEXITCODE -ne 0) { throw "GwWheelStow build failed" }
+          dotnet build gwwheelstow-test/GwWheelStowTest.csproj -c Release -o outtest "-p:TorchDir=$torch" "-p:SEBin=$se" "-p:WheelStowDll=$PWD/out/GwWheelStow.dll"
+          if ($LASTEXITCODE -ne 0) { throw "test harness build failed" }
+
+      - name: Set up the test server (planet world, settings, plugins)
+        run: |
+          $srv = Join-Path $PWD 'srv'
+          $cw = Join-Path $srv 'Content/CustomWorlds'
+          $all = Get-ChildItem $cw -Directory
+          $all | ForEach-Object { Write-Host "world template: $($_.Name)" }
+          $pick = $all | Where-Object { $_.Name -match 'Earth' -and $_.Name -match 'Easy' } | Select-Object -First 1
+          if (-not $pick) { $pick = $all | Where-Object { $_.Name -match 'Easy Start' } | Select-Object -First 1 }
+          if (-not $pick) { $pick = $all | Where-Object { $_.Name -match 'Star System' } | Select-Object -First 1 }
+          if (-not $pick) { throw "no world template with a planet found" }
+          Write-Host "Using world template: $($pick.Name)"
+          $inst = [IO.Path]::GetFullPath((Join-Path $srv 'Instance'))
+          $world = [IO.Path]::GetFullPath((Join-Path $inst 'Saves\Test'))
+          New-Item -ItemType Directory -Force $world | Out-Null
+          Copy-Item (Join-Path $pick.FullName '*') $world -Recurse -Force
+
+          # Keep the test about this plugin: no block limits, no trash removal, no NPC traffic, no weather.
+          $set = @{ 'BlockLimitsEnabled' = 'NONE'; 'TrashRemovalEnabled' = 'false'; 'CargoShipsEnabled' = 'false'; 'EnableDrones' = 'false';
+                    'EnableEncounters' = 'false'; 'EnablePlanetaryEncounters' = 'false'; 'EnableWolfs' = 'false'; 'EnableSpiders' = 'false';
+                    'WeatherSystem' = 'false'; 'EnableSaving' = 'true' }
+          foreach ($f in @('Sandbox.sbc', 'Sandbox_config.sbc')) {
+            $p = Join-Path $world $f
+            if (-not (Test-Path $p)) { continue }
+            $x = [IO.File]::ReadAllText($p)
+            foreach ($k in $set.Keys) { $x = $x -replace "<$k>[^<]*</$k>", "<$k>$($set[$k])</$k>" }
+            [IO.File]::WriteAllText($p, $x)
+            Write-Host "$f settings:"
+            foreach ($k in $set.Keys) { if ($x -match "<$k>([^<]*)</$k>") { Write-Host "  $k = $($Matches[1])" } }
+          }
+
+          $cfg = @"
+          <?xml version="1.0"?>
+          <MyConfigDedicated xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+            <LoadWorld>$world</LoadWorld>
+            <IP>0.0.0.0</IP>
+            <SteamPort>8766</SteamPort>
+            <ServerPort>27016</ServerPort>
+            <ServerName>gw-wheelstow-test</ServerName>
+            <WorldName>Test</WorldName>
+            <PauseGameWhenEmpty>false</PauseGameWhenEmpty>
+            <IgnoreLastSession>false</IgnoreLastSession>
+            <AutoRestartEnabled>false</AutoRestartEnabled>
+            <AutoUpdateEnabled>false</AutoUpdateEnabled>
+            <RemoteApiEnabled>false</RemoteApiEnabled>
+          </MyConfigDedicated>
+          "@
+          [IO.File]::WriteAllText((Join-Path $inst 'SpaceEngineers-Dedicated.cfg'), ($cfg -replace '(?m)^          ', ''))
+
+          $torchCfg = @"
+          <?xml version="1.0" encoding="utf-8"?>
+          <TorchConfig xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+            <InstancePath>$inst</InstancePath>
+            <InstanceName>Test</InstanceName>
+            <Autostart>true</Autostart>
+            <RestartOnCrash>false</RestartOnCrash>
+            <NoGui>true</NoGui>
+            <GetTorchUpdates>false</GetTorchUpdates>
+            <GetPluginUpdates>false</GetPluginUpdates>
+            <TickTimeout>300</TickTimeout>
+            <LocalPlugins>true</LocalPlugins>
+            <Plugins>
+              <guid>d351d0a9-3668-4442-8b02-ca3203d455c0</guid>
+              <guid>5b0c7c55-1e0f-4a4e-9a51-3f3a3a8f0b17</guid>
+            </Plugins>
+          </TorchConfig>
+          "@
+          [IO.File]::WriteAllText((Join-Path $srv 'Torch.cfg'), ($torchCfg -replace '(?m)^          ', ''))
+
+          $pl = Join-Path $srv 'Plugins'
+          New-Item -ItemType Directory -Force (Join-Path $pl 'GwWheelStow'), (Join-Path $pl 'GwWheelStowTest') | Out-Null
+          Copy-Item gwwheelstow/manifest.xml, out/GwWheelStow.dll (Join-Path $pl 'GwWheelStow')
+          Copy-Item gwwheelstow-test/manifest.xml, outtest/GwWheelStowTest.dll (Join-Path $pl 'GwWheelStowTest')
+          Get-ChildItem $pl -Recurse | Format-Table FullName, Length -AutoSize | Out-String | Write-Host
+
+      - name: Phase 1 - park, stow, restore, then save and crash
+        run: |
+          $srv = Join-Path $PWD 'srv'
+          $inst = [IO.Path]::GetFullPath((Join-Path $srv 'Instance'))
+          $psi = New-Object System.Diagnostics.ProcessStartInfo
+          $psi.FileName = Join-Path $srv 'Torch.Server.exe'
+          $psi.Arguments = "-autostart -nogui -noupdate -localplugins -instancepath `"$inst`""
+          $psi.WorkingDirectory = $srv
+          $psi.UseShellExecute = $false
+          $psi.RedirectStandardInput = $true
+          $p = [System.Diagnostics.Process]::Start($psi)
+          if (-not $p.WaitForExit(40 * 60 * 1000)) { Write-Host "::warning::phase 1 did not finish in 40 minutes; stopping the server"; $p.Kill(); $p.WaitForExit() }
+          Write-Host "Server exited (code $($p.ExitCode))"
+          $phase = Join-Path $inst 'GwWheelStowTest/phase.txt'
+          if (-not (Test-Path $phase) -or (Get-Content $phase -Raw).Trim() -ne '2') { throw "phase 1 did not complete" }
+
+      - name: Phase 2 - start again after the crash, check, put every wheel back
+        run: |
+          $srv = Join-Path $PWD 'srv'
+          $inst = [IO.Path]::GetFullPath((Join-Path $srv 'Instance'))
+          $psi = New-Object System.Diagnostics.ProcessStartInfo
+          $psi.FileName = Join-Path $srv 'Torch.Server.exe'
+          $psi.Arguments = "-autostart -nogui -noupdate -localplugins -instancepath `"$inst`""
+          $psi.WorkingDirectory = $srv
+          $psi.UseShellExecute = $false
+          $psi.RedirectStandardInput = $true
+          $p = [System.Diagnostics.Process]::Start($psi)
+          if (-not $p.WaitForExit(35 * 60 * 1000)) { Write-Host "::warning::phase 2 did not finish in 35 minutes; stopping the server"; $p.Kill(); $p.WaitForExit() }
+          Write-Host "Server exited (code $($p.ExitCode))"
+
+      - name: Results and logs
+        if: always()
+        run: |
+          $srv = Join-Path $PWD 'srv'
+          $res = Join-Path $srv 'Instance/GwWheelStowTest/results.txt'
+          Write-Host "===== results"
+          if (Test-Path $res) { Get-Content $res | Write-Host } else { Write-Host "(no results file)" }
+          $logs = @(Get-ChildItem (Join-Path $srv 'Logs') -Filter *.log -ErrorAction SilentlyContinue) + @(Get-ChildItem (Join-Path $srv 'Instance') -Filter *.log -ErrorAction SilentlyContinue)
+          foreach ($l in $logs) {
+            Write-Host "===== $($l.Name) ($($l.Length) bytes): plugin lines"
+            Select-String -Path $l.FullName -Pattern 'GWTEST|GwWheelStow' | Select-Object -First 400 | ForEach-Object { Write-Host $_.Line }
+            Write-Host "===== $($l.Name): errors"
+            Select-String -Path $l.FullName -Pattern 'Exception|ERROR|Error:|crash' -Context 0,3 | Select-Object -First 60 | ForEach-Object { Write-Host $_.Line; $_.Context.PostContext | ForEach-Object { Write-Host "    $_" } }
+            Write-Host "===== $($l.Name): last lines"
+            Get-Content $l.FullName -Tail 40 | Write-Host
+          }
+
+      - name: Pass or fail
+        run: |
+          $dir = Join-Path $PWD 'srv/Instance/GwWheelStowTest'
+          $res = Join-Path $dir 'results.txt'
+          if (Test-Path (Join-Path $dir 'failed.txt')) { throw "some checks failed (see Results and logs)" }
+          if (-not (Test-Path $res)) { throw "no results" }
+          $text = Get-Content $res -Raw
+          if ($text -notmatch 'RESULT phase 1: PASS' -or $text -notmatch 'RESULT phase 2: PASS') { throw "the test did not finish both phases" }
+          Write-Host "All checks passed."
