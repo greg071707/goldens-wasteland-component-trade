@@ -27,6 +27,10 @@ on:
       - Build GW Multigrid Projector plugin
       - Build GregsFixButton plugin
       - Build GwPerfMonitor plugin
+      - Build GwNoSpacePod plugin
+      - Build GwOfflineProtection plugin
+      - Build GwHacking plugin
+      - Build GwWheelStow plugin
     types: [completed]
   push:
     branches: [main]
@@ -53,8 +57,11 @@ jobs:
     timeout-minutes: 10
     env:
       STATE_BRANCH: discord-commands-state
-      STATE_FILE: ${{ runner.temp }}/discord-commands-state.json
     steps:
+      # The runner context isn't allowed in job-level env (GitHub rejected the whole file), so set it here.
+      - name: State file path
+        run: echo "STATE_FILE=$RUNNER_TEMP/discord-commands-state.json" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
         with:
           ref: main
