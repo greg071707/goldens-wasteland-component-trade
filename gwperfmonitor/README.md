@@ -57,3 +57,13 @@ The D1 database `gw-perf` (tables `perf` and `grids`) already exists in the Clou
 2. Worker Settings, Bindings, Add, D1 database: variable `DB`, database `gw-perf`.
 3. Worker Settings, Variables and Secrets, add secret `GW_KEY` with a long random text.
 4. In `GwPerfMonitor.json` set `PushUrl` to the Worker URL and `PushKey` to the same text, then restart.
+
+### Downtime alert (same Worker)
+
+Once rows arrive every minute, the Worker can tell a staff channel when they stop (server down, crashed or stuck restarting) and when they come back.
+
+5. Worker Settings, Triggers, Cron Triggers: add `* * * * *` (every minute).
+6. Worker Settings, Variables and Secrets: add secret `ALERT_WEBHOOK` = a Discord webhook URL for a staff channel.
+7. Optional: plain variable `DOWN_MINUTES` (default 8, longer than a normal 4-hour restart).
+
+It posts once when no data has come in for `DOWN_MINUTES`, then once more when data is back, with how long the gap was (times in US Central). Nothing is posted until the plugin has sent its first row.
