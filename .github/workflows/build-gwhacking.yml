@@ -73,6 +73,10 @@ jobs:
           if (-not $ok) { throw "LoadScripts(..., MyModContext) with a known parameter name not found: GwHacking would stay off" }
           $f = $t.GetField('Scripts', [Reflection.BindingFlags]'Instance,Public,NonPublic')
           if (-not $f) { throw "MyScriptManager.Scripts not found" }
+          $mc = $a.GetReferencedAssemblies() | Out-Null
+          $ctx = ($m | Select-Object -First 1).GetParameters()[1].ParameterType
+          Write-Host ("MyModContext members: " + (($ctx.GetProperties([Reflection.BindingFlags]'Instance,Public,NonPublic') | ForEach-Object { $_.PropertyType.Name + ' ' + $_.Name }) -join ', '))
+          if (-not ($ctx.GetProperty('ModId') -or $ctx.GetProperty('ModPath') -or $ctx.GetProperty('ModItem'))) { throw "MyModContext has no ModId/ModPath/ModItem: GwHacking could not spot the mod" }
           Write-Host "OK: patch target and Scripts field found."
 
       - name: Package plugin
