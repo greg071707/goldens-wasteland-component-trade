@@ -48,6 +48,25 @@ namespace AltitudeGunLock
         private bool _stateDirty;
         private int _ticks;
 
+        // 1.0.1: the check runs every second on the game thread. Most grids are parked, so their altitude is reused until
+        // they move, and a grid above the limit with no guns is only searched for guns again when its block count changes.
+        private sealed class GridCache
+        {
+            public VRageMath.Vector3D Pos;
+            public bool InGravity;
+            public double Altitude;
+            public int AltScan;      // scan the altitude was worked out in
+            public int Blocks = -1;  // block count when guns were last counted
+            public int Guns;
+            public int GunScan;
+            public int SeenScan;
+        }
+        private readonly Dictionary<long, GridCache> _cache = new Dictionary<long, GridCache>();
+        private int _scan;
+        private const double MovedSq = 1.0;       // re-work the altitude once the grid has moved 1 m
+        private const int AltitudeMaxAge = 30;    // ...or after 30 checks anyway
+        private const int GunCountMaxAge = 30;    // grids with no guns are searched again after 30 checks anyway
+
         public GunLockService(string statePath)
         {
             _statePath = statePath;
@@ -93,6 +112,8 @@ namespace AltitudeGunLock
                 _watched.Clear();
                 _lockedGrids.Clear();
             }
+            _cache.Clear();
+            _scan = 0;
             SaveState(force: true);
         }
 
@@ -118,6 +139,7 @@ namespace AltitudeGunLock
         {
             var nowLocked = new Dictionary<long, LockedGridInfo>();
             var newlyLocked = new List<KeyValuePair<MyCubeGrid, LockedGridInfo>>();
+            _scan++;
 
             if (cfg.Enabled)
             {
@@ -131,8 +153,20 @@ namespace AltitudeGunLock
                     if (!cfg.ApplyToNpcGrids && IsNpcGrid(grid))
                         continue;
 
-                    double altitude;
-                    bool inGravity = AltitudeHelper.TryGetSurfaceAltitude(grid.PositionComp.WorldAABB.Center, out altitude);
+                    GridCache gc;
+                    if (!_cache.TryGetValue(grid.EntityId, out gc)) { gc = new GridCache { AltScan = int.MinValue / 2 }; _cache[grid.EntityId] = gc; }
+                    gc.SeenScan = _scan;
+                    var center = grid.PositionComp.WorldAABB.Center;
+                    if (_scan - gc.AltScan >= AltitudeMaxAge || VRageMath.Vector3D.DistanceSquared(center, gc.Pos) > MovedSq)
+                    {
+                        double alt;
+                        gc.InGravity = AltitudeHelper.TryGetSurfaceAltitude(center, out alt);
+                        gc.Altitude = alt;
+                        gc.Pos = center;
+                        gc.AltScan = _scan;
+                    }
+                    double altitude = gc.Altitude;
+                    bool inGravity = gc.InGravity;
                     bool wasLocked = IsGridLocked(grid.EntityId);
 
                     bool shouldLock;
@@ -146,7 +180,13 @@ namespace AltitudeGunLock
                     if (!shouldLock)
                         continue;
 
+                    // A grid that had no guns and hasn't changed since needs no new search.
+                    if (!wasLocked && gc.Guns == 0 && gc.Blocks == grid.BlocksCount && _scan - gc.GunScan < GunCountMaxAge)
+                        continue;
                     int guns = LockGuns(grid, cfg);
+                    gc.Guns = guns;
+                    gc.Blocks = grid.BlocksCount;
+                    gc.GunScan = _scan;
                     if (guns == 0 && !wasLocked)
                         continue; // no guns: nothing to do, don't track or message
 
@@ -172,6 +212,11 @@ namespace AltitudeGunLock
             }
 
             Reconcile(cfg);
+
+            // Forget grids that are gone (or no longer checked) once a minute.
+            if (_scan % 60 == 0)
+                foreach (var id in _cache.Where(kv => _scan - kv.Value.SeenScan > 60).Select(kv => kv.Key).ToList())
+                    _cache.Remove(id);
 
             if (cfg.NotifyPilots)
             {

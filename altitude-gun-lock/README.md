@@ -70,3 +70,8 @@ The settings live in `Instance/AltitudeGunLock.cfg` on the server. Every setting
 If the Torch download step fails, copy `Torch.dll`, `Torch.API.dll` and `NLog.dll` from the server's Torch folder into `altitude-gun-lock/deps-torch/` and push again.
 
 **Before removing the plugin,** run `!gunlock off` once while the server is up. That turns any guns it locked back on.
+
+## Changes in 1.0.1 (overnight review, Dec 7)
+
+- Same rules, less work on the game thread. The check runs every second over every moving-capable grid (about 1,100 on the server, most of them parked vehicles and their wheels). It now reuses a grid's altitude until the grid has moved 1 m (or after 30 checks), instead of working out the planet surface under every grid every second.
+- A grid above the limit with no guns is only searched for guns again when its block count changes (or after 30 checks), instead of every second.
