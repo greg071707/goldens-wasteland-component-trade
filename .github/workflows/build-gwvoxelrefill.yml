@@ -1,0 +1,76 @@
+name: Build GwVoxelRefill plugin
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gwvoxelrefill/**'
+      - '.github/workflows/build-gwvoxelrefill.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache key (refreshes monthly to follow game updates)
+        id: month
+        run: echo "key=$(Get-Date -Format yyyy-MM)" >> $env:GITHUB_OUTPUT
+
+      - name: Restore cached game DLLs
+        id: secache
+        uses: actions/cache@v4
+        with:
+          path: deps/DedicatedServer64
+          key: se-ds-refs-${{ steps.month.outputs.key }}
+
+      - name: Download Space Engineers Dedicated Server (only for its DLLs)
+        if: steps.secache.outputs.cache-hit != 'true'
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds, deps/DedicatedServer64 | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds'
+          $dll = Join-Path $dir 'DedicatedServer64/Sandbox.Game.dll'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path $dll) { break }
+            Write-Host "SteamCMD try $i did not finish (exit $LASTEXITCODE), trying again..."
+          }
+          if (-not (Test-Path $dll)) { throw "Space Engineers Dedicated Server download failed" }
+          Copy-Item (Join-Path $dir 'DedicatedServer64/*.dll') deps/DedicatedServer64/
+          Remove-Item -Recurse -Force se_ds
+          exit 0
+
+      - name: Get Torch DLLs
+        run: |
+          New-Item -ItemType Directory -Force deps/torch | Out-Null
+          Invoke-WebRequest https://build.torchapi.com/job/Torch/job/master/lastSuccessfulBuild/artifact/bin/torch-server.zip -OutFile torch.zip
+          Expand-Archive torch.zip -DestinationPath torch -Force
+          $t = Get-ChildItem torch -Recurse -Filter Torch.dll | Select-Object -First 1
+          if (-not $t) { throw "Torch.dll not found in torch-server.zip" }
+          Copy-Item (Join-Path $t.DirectoryName '*.dll') deps/torch/
+
+      - name: Build
+        run: dotnet build gwvoxelrefill/GwVoxelRefill.csproj -c Release -o out "-p:TorchDir=$PWD/deps/torch" "-p:SEBin=$PWD/deps/DedicatedServer64"
+
+      - name: Package plugin
+        run: |
+          New-Item -ItemType Directory -Force pkg | Out-Null
+          Copy-Item gwvoxelrefill/manifest.xml pkg/
+          Copy-Item out/GwVoxelRefill.dll pkg/
+          Get-ChildItem pkg
+
+      # The downloaded artifact "GwVoxelRefill.zip" IS the plugin: manifest.xml + GwVoxelRefill.dll at its root.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GwVoxelRefill
+          path: pkg/
+          if-no-files-found: error
