@@ -50,7 +50,7 @@ namespace GwOfflineProtection
             // added for Greg 2026-12-06: mechanical parts and store blocks are left alone too
             "MotorRotor", "MotorAdvancedRotor", "StoreBlock", "ContractBlock", "VendingMachine",
             // shared log-off block list v2: decoys count as defence; safe zones, doors and defensive AI stay as they are
-            "Decoy", "SafeZone", "Door", "DefensiveCombatBlock"
+            "Decoy", "SafeZone", "Door"
         };
 
         // Greg 2026-12-06: weapons (turrets, fixed guns, custom turret controllers, searchlights) are left as they are.

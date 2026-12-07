@@ -9,12 +9,12 @@ Offline raid protection for Golden's Wasteland, with a base rule: **only grids a
 - Ships, combat grids and debris left anywhere else get **no protection**: they can be shot and ground like normal.
 - Unowned debris and NPC grids are never protected.
 - A grid that was hit in the last 10 minutes waits until 10 minutes pass with no hits before it gets protection (no logging off mid-fight).
-- While protected, a grid is made indestructible and uneditable (like the old plugin) and every functional block is switched off except thrusters, power, tanks, gas generators, connectors, merge blocks, landing gear, rotors, suspensions, pistons, parachutes, medical rooms, survival kits, cockpits and cryo chambers (the old plugin's keep-on list), plus (Greg, Dec 6) weapons, turret controllers, defensive AI, searchlights, decoys, rotor/hinge heads, store/contract blocks, safe zones and doors. Blocks that were already off before protection are never switched on at login: only the ones the plugin switched off come back. Exactly the blocks it switched off come back on when an owner or faction mate logs in.
+- While protected, a grid is made indestructible and uneditable (like the old plugin) and every functional block is switched off except thrusters, power, tanks, gas generators, connectors, merge blocks, landing gear, rotors, suspensions, pistons, parachutes, medical rooms, survival kits, cockpits and cryo chambers (the old plugin's keep-on list), plus (Greg, Dec 6) weapons, searchlights, decoys, rotor/hinge heads, store/contract blocks, safe zones and doors. Blocks that were already off before protection are never switched on at login: only the ones the plugin switched off come back. Exactly the blocks it switched off come back on when an owner or faction mate logs in.
 - Grids that the old plugin locked but that are no longer near a friendly base become destructible again on the first check.
 - At login a player is told which of their grids were outside base range.
 
 ## Greg's answers (Dec 7) and anti-abuse
-- Weapons stay on (bases may shoot). Turret controllers are switched off and come back on at login. Thrusters, tanks, antennas, laser antennas and beacons stay on. Gyros go off.
+- Weapons stay on (bases may shoot). Turret controllers and defensive AI blocks are switched off and come back on at login (only if they were on). Thrusters, tanks, antennas, laser antennas and beacons stay on. Gyros go off.
 - Ore detectors are switched off and stay off at login (players turn them on by hand).
 - 10 minute wait after the last owner/faction member logs off.
 - Groups are rotor/piston/hinge/suspension connections only: docking or locking landing gear onto a protected grid can't break its protection.
