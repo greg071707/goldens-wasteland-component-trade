@@ -14,7 +14,7 @@ using Sandbox.ModAPI;
 using VRage.Game;
 using VRage.Game.Entity;
 using VRage.Game.ModAPI;
-using VRage.Game.ObjectBuilders.Components;
+using Sandbox.Common.ObjectBuilders;
 using VRage.ModAPI;
 using VRage.Utils;
 using VRageMath;

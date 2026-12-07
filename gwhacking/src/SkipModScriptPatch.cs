@@ -21,7 +21,7 @@ namespace GwHacking
         public static void Patch(PatchContext ctx)
         {
             var m = typeof(MyScriptManager).GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
-                .FirstOrDefault(x => x.Name == "LoadScripts" && x.GetParameters().Any(p => p.ParameterType.Name == "MyModContext"));
+                .FirstOrDefault(x => x.Name == "LoadScripts" && x.GetParameters().Any(q => q.ParameterType.Name == "MyModContext"));
             if (m == null) { Log.Error("GwHacking: MyScriptManager.LoadScripts(…, MyModContext) not found. Hacking stays OFF so the mod and the plugin never both run."); return; }
             var p = m.GetParameters().First(x => x.ParameterType.Name == "MyModContext");
             var prefix = typeof(SkipModScriptPatch).GetMethod("Prefix_" + p.Name, BindingFlags.Static | BindingFlags.NonPublic);
