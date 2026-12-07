@@ -1,4 +1,4 @@
 # name run_id  (push this file to copy those build artifacts into dist/<name>/)
 GwMultigridProjector 47611399562
-GwInfantry 47704972922
+GwInfantry 47733665114
 GwNoSpacePod 47713186318
