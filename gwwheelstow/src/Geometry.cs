@@ -95,7 +95,7 @@ namespace GwWheelStow
             try
             {
                 var planet = MyGamePruningStructure.GetClosestPlanet(from);
-                if (planet == null || !planet.PositionComp.WorldAABB.Contains(from).Equals(ContainmentType.Contains)) return;
+                if (planet == null || planet.PositionComp.WorldAABB.Contains(from) != ContainmentType.Contains) return;
                 var ray = new LineD(from, to);
                 planet.PrefetchShapeOnRay(ref ray);
             }
@@ -112,7 +112,9 @@ namespace GwWheelStow
             var b = new BoundingBoxD(c - h, c + h);
             var ents = new List<MyEntity>();
             MyGamePruningStructure.GetTopMostEntitiesInBox(ref b, ents);
-            var corners = b.GetCorners();
+            var corners = new Vector3D[8];
+            for (int i = 0; i < 8; i++)
+                corners[i] = new Vector3D((i & 1) == 0 ? b.Min.X : b.Max.X, (i & 2) == 0 ? b.Min.Y : b.Max.Y, (i & 4) == 0 ? b.Min.Z : b.Max.Z);
             foreach (var e in ents)
             {
                 var g = e as MyCubeGrid;

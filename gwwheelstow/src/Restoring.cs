@@ -82,12 +82,17 @@ namespace GwWheelStow
             return false;
         }
 
+        private const int MaxActiveJobs = 40;
+
         private void ScanForRestore()
         {
             if (_records.Count == 0 && _held.Count == 0) return;
+            if (_jobs.Count >= MaxActiveJobs) return;
             var watchers = Watchers();
             bool everywhere = !Config.AutoStow;
+            var byGrid = RecordsByGrid();
             var seen = new HashSet<long>();
+            var due = new List<KeyValuePair<double, List<MyCubeGrid>>>();
             foreach (var g in RootGrids())
             {
                 if (seen.Contains(g.EntityId)) continue;
@@ -95,15 +100,47 @@ namespace GwWheelStow
                 foreach (var x in grids) seen.Add(x.EntityId);
                 if (grids.Any(x => InJob(x.EntityId))) continue;
                 if (grids.Any(ConcealmentBridge.LooksConcealed)) continue;                 // Concealment shows it first
-                var recs = RecordsIn(grids);
+                var recs = RecordsIn(grids, byGrid);
                 if (recs.Any(r => _manual.Contains(r.SuspensionId))) continue;              // admin test hold
                 double d = watchers.Count > 0 ? Nearest(Box(grids), watchers) : double.MaxValue;
                 if (!everywhere && d > _restoreDistance) continue;
                 if (recs.Any(r => r.NextTryTick > _tick)) continue;                        // waiting after a failure
                 long until;
                 if (recs.Count == 0 && grids.Any(x => _heldRetry.TryGetValue(x.EntityId, out until) && until > _tick)) continue;
-                StartJob(grids, recs, false, d);
+                due.Add(new KeyValuePair<double, List<MyCubeGrid>>(d, grids));
             }
+            // Nearest vehicles first; only a limited number of vehicles in progress at once.
+            foreach (var kv in due.OrderBy(k => k.Key))
+            {
+                if (_jobs.Count >= MaxActiveJobs) break;
+                StartJob(kv.Value, RecordsIn(kv.Value, byGrid), false, kv.Key);
+            }
+        }
+
+        // Grid id -> stowed wheels whose suspension is on that grid.
+        private Dictionary<long, List<StowRecord>> RecordsByGrid()
+        {
+            var map = new Dictionary<long, List<StowRecord>>();
+            foreach (var r in _records.Values)
+            {
+                var s = MyEntities.GetEntityById(r.SuspensionId) as IMyMotorSuspension;
+                if (s == null || s.CubeGrid == null) continue;
+                List<StowRecord> list;
+                if (!map.TryGetValue(s.CubeGrid.EntityId, out list)) map[s.CubeGrid.EntityId] = list = new List<StowRecord>();
+                list.Add(r);
+            }
+            return map;
+        }
+
+        private static List<StowRecord> RecordsIn(List<MyCubeGrid> grids, Dictionary<long, List<StowRecord>> byGrid)
+        {
+            var list = new List<StowRecord>();
+            foreach (var g in grids)
+            {
+                List<StowRecord> l;
+                if (byGrid.TryGetValue(g.EntityId, out l)) list.AddRange(l);
+            }
+            return list;
         }
 
         private IEnumerable<MyCubeGrid> RootGrids()
@@ -125,12 +162,11 @@ namespace GwWheelStow
         {
             var ids = new HashSet<long>(grids.Select(g => g.EntityId));
             var list = new List<StowRecord>();
-            foreach (var g in grids)
-                foreach (var fat in g.GetFatBlocks())
-                {
-                    StowRecord r;
-                    if (fat is IMyMotorSuspension && _records.TryGetValue(fat.EntityId, out r)) list.Add(r);
-                }
+            foreach (var r in _records.Values)
+            {
+                var s = MyEntities.GetEntityById(r.SuspensionId) as IMyMotorSuspension;
+                if (s != null && s.CubeGrid != null && ids.Contains(s.CubeGrid.EntityId)) list.Add(r);
+            }
             return list;
         }
 
@@ -163,8 +199,14 @@ namespace GwWheelStow
             if (_jobs.Count == 0) return;
             double perSecond = Math.Max(1, Config.MaxWheelsPerSecond);
             _wheelTokens = Math.Min(perSecond, _wheelTokens + perSecond / 60.0);
+            int perTick = Math.Max(1, Config.MaxWheelsPerTick);
             foreach (var job in _jobs.Values.OrderByDescending(j => j.Urgent).ThenBy(j => j.Distance).ToList())
             {
+                // Cheap checks first, so a long queue of vehicles costs nothing while it waits its turn.
+                if (job.Stage == 0 && (Stats.WheelsThisTick >= perTick || _wheelTokens < 1)) continue;
+                if (job.Stage == 1 && _tick - job.StageTick < VerifyTicks) continue;
+                if (job.Stage == 2 && _tick < job.NextGroundCheck) continue;
+                if (job.Stage == 3 && _tick - _lastReleaseTick < Math.Max(1, Config.TicksBetweenVehicles)) continue;
                 try { Step(job); }
                 catch (Exception e)
                 {

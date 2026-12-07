@@ -103,6 +103,7 @@ namespace GwWheelStow
         public double EffectiveRestoreDistance { get { return _restoreDistance; } }
         public ConcealmentBridge Concealment { get { return _conceal; } }
         public bool Ready { get { return _ready; } }
+        public string LoadedFrom { get; private set; }
         public IEnumerable<StowRecord> Records { get { return _records.Values; } }
         public IEnumerable<StowRecord> Orphans { get { return _orphans; } }
         public IEnumerable<HeldGrid> Held { get { return _held.Values; } }
@@ -166,22 +167,35 @@ namespace GwWheelStow
             // to every player who joins. It is put back into each save while the world saves (OnWorldSaving).
             StowState inSave = null;
             string text;
-            if (MyAPIGateway.Utilities.GetVariable<string>(StowStore.VariableName, out text))
+            bool hadVariable = MyAPIGateway.Utilities.GetVariable<string>(StowStore.VariableName, out text);
+            try
             {
-                inSave = StowStore.FromJson(text, "the world save");
-                MyAPIGateway.Utilities.RemoveVariable(StowStore.VariableName);
+                if (hadVariable)
+                {
+                    inSave = StowStore.FromJson(text, "the world save");
+                    MyAPIGateway.Utilities.RemoveVariable(StowStore.VariableName);
+                }
+                var worldDir = WorldDir();
+                var inWorld = worldDir != null ? StowStore.ReadFile(worldDir) : null;
+                var inInstance = StowStore.ReadFile(_instanceDir);
+                string source;
+                var state = StowStore.Pick(inSave, inWorld, inInstance, _world, out source);
+                LoadedFrom = source;
+                Load(state);
+                Reconcile(true);
+                MySession.Static.OnSavingCheckpoint += OnWorldSaving;
+                MyEntities.OnEntityAdd += OnEntityAdd;
             }
-            var worldDir = WorldDir();
-            var inWorld = worldDir != null ? StowStore.ReadFile(worldDir) : null;
-            var inInstance = StowStore.ReadFile(_instanceDir);
-            string source;
-            var state = StowStore.Pick(inSave, inWorld, inInstance, _world, out source);
-            Load(state);
-            Reconcile(true);
-
-            MySession.Static.OnSavingCheckpoint += OnWorldSaving;
-            MyEntities.OnEntityAdd += OnEntityAdd;
-            Log.Info("GwWheelStow ready (list from " + source + "): " + _records.Count + " wheels stowed, " + _held.Count + " grids held as stations, " +
+            catch (Exception)
+            {
+                // Put the list back exactly as it was, so the next save still carries it.
+                if (hadVariable) MyAPIGateway.Utilities.SetVariable<string>(StowStore.VariableName, text);
+                MySession.Static.OnSavingCheckpoint -= OnWorldSaving;
+                MyEntities.OnEntityAdd -= OnEntityAdd;
+                throw;
+            }
+            var source2 = LoadedFrom;
+            Log.Info("GwWheelStow ready (list from " + source2 + "): " + _records.Count + " wheels stowed, " + _held.Count + " grids held as stations, " +
                      _orphans.Count + " waiting for their vehicle. Stow beyond " + _stowDistance + " m, back on within " + _restoreDistance + " m." +
                      (_conceal.Found ? " Concealment found (" + _conceal.ConcealDistance + " m)." : ""));
             if (!Config.AutoStow && _records.Count > 0)
