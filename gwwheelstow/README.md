@@ -110,8 +110,13 @@ The workflow "Test GwWheelStow on a test server" runs a real dedicated server wi
 world on a GitHub runner: rovers and vanilla wheeled prefabs are parked, stowed and restored (rate
 limits counted by the test itself, nearest first, watchdog, a blocked wheel), the server is saved and
 killed like a crash, and everything is checked again after the restart. A third phase adds the real
-Concealment plugin (downloaded the way Torch installs it) with its distance at 3000 m: hidden vehicles
+Concealment plugin (1.4.2.24, downloaded from torchapi.com) with its distance at 3000 m: hidden vehicles
 are stowed, hidden again, shown and restored, and the removal procedure works while everything is hidden.
+
+Last result (v0.3.0, run 47929718246): all 261 checks passed (61 + 88 + 112). Counted by the test: wheels
+back at most 2 per tick and 15 in any one second, wheels off at most 12 in any one second, hidden groups
+shown at most 4 in any one second; held vehicles moved 0.000 m; no wheel failed to attach, no vehicle
+jumped or slid after release, no loose wheel left next to any vehicle.
 
 ## Removing the plugin
 
