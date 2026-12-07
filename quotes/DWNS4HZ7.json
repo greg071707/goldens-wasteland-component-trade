@@ -1,0 +1,96 @@
+{
+ "meta": {
+  "id": "DWNS4HZ7",
+  "t": 1796686357745,
+  "player": "Demon of war 503",
+  "faction": "Fmc",
+  "image": "quotes/DWNS4HZ7.png"
+ },
+ "quote": {
+  "name": "Tde gun bunker",
+  "total": 1699,
+  "grids": 3,
+  "unk": 0,
+  "est": 0,
+  "rows": [
+   {
+    "id": "SteelPlate",
+    "base": 14759,
+    "need": 17711
+   },
+   {
+    "id": "MetalGrid",
+    "base": 3137,
+    "need": 3765
+   },
+   {
+    "id": "Construction",
+    "base": 1497,
+    "need": 1797
+   },
+   {
+    "id": "InteriorPlate",
+    "base": 733,
+    "need": 880
+   },
+   {
+    "id": "PowerCell",
+    "base": 504,
+    "need": 605
+   },
+   {
+    "id": "Computer",
+    "base": 390,
+    "need": 468
+   },
+   {
+    "id": "Motor",
+    "base": 221,
+    "need": 266
+   },
+   {
+    "id": "SmallTube",
+    "base": 215,
+    "need": 258
+   },
+   {
+    "id": "LargeTube",
+    "base": 99,
+    "need": 119
+   },
+   {
+    "id": "Girder",
+    "base": 79,
+    "need": 95
+   },
+   {
+    "id": "Display",
+    "base": 14,
+    "need": 17
+   },
+   {
+    "id": "RadioCommunication",
+    "base": 10,
+    "need": 12
+   },
+   {
+    "id": "Detector",
+    "base": 2,
+    "need": 3
+   },
+   {
+    "id": "BulletproofGlass",
+    "base": 2,
+    "need": 3
+   }
+  ],
+  "fee": [
+   "Uranium Ingot",
+   100
+  ],
+  "parts": 25999,
+  "banned": []
+ },
+ "compNames": {},
+ "post": "**Price for Demon of war 503's request: Tde gun bunker**  (#DWNS4HZ7)\nFaction: Fmc | Player: Demon of war 503 | Xbox\nBlocks: 1,699 across 3 grid(s) | Spawn: Planet surface\n\n**Payment (120% + fee)**\n- Steel Plate × 17,711\n- Metal Grid × 3,765\n- Construction Comp. × 1,797\n- Interior Plate × 880\n- Power Cell × 605\n- Computer × 468\n- Motor × 266\n- Small Steel Tube × 258\n- Large Steel Tube × 119\n- Girder × 95\n- Display × 17\n- Radio-comm Comp. × 12\n- Detector Comp. × 3\n- Bulletproof Glass × 3\n- Uranium Ingot × 100 (fee)\n\nBring all of this and ping the admin when you're ready.\n`GWCT:eyJ2IjoxLCJpZCI6IkRXTlM0SFo3IiwidCI6MTc5NjY4NjM1Nzc0NSwiYnAiOiJUZGUgZ3VuIGJ1bmtlciIsImYiOiJGbWMiLCJwIjoiRGVtb24gb2Ygd2FyIDUwMyIsInciOiIiLCJwbCI6Ilhib3giLCJzcCI6IlBsYW5ldCBzdXJmYWNlIiwibiI6IiIsImIiOjE2OTksImciOjMsInUiOjAsIm0iOjEyMCwiZmVlIjpbIlVyYW5pdW0gSW5nb3QiLDEwMF0sImMiOnsiU3RlZWxQbGF0ZSI6MTc3MTEsIk1ldGFsR3JpZCI6Mzc2NSwiQ29uc3RydWN0aW9uIjoxNzk3LCJJbnRlcmlvclBsYXRlIjo4ODAsIlBvd2VyQ2VsbCI6NjA1LCJDb21wdXRlciI6NDY4LCJNb3RvciI6MjY2LCJTbWFsbFR1YmUiOjI1OCwiTGFyZ2VUdWJlIjoxMTksIkdpcmRlciI6OTUsIkRpc3BsYXkiOjE3LCJSYWRpb0NvbW11bmljYXRpb24iOjEyLCJEZXRlY3RvciI6MywiQnVsbGV0cHJvb2ZHbGFzcyI6M30sInJlcGx5IjoxLCJib3QiOjF9`"
+}
