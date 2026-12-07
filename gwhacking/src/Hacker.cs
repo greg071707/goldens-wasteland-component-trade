@@ -95,8 +95,20 @@ namespace GwHacking
             MyFunctionalBlock b; while (_newBlocks.TryDequeue(out b)) { }
         }
 
-        private void OnEntityAdd(MyEntity e) { var g = e as MyCubeGrid; if (g != null) _newGrids.Enqueue(g); }
-        private void OnFatBlockAdded(MyCubeBlock b) { var fb = b as MyFunctionalBlock; if (fb != null) _newBlocks.Enqueue(fb); }
+        // Only queue while the plugin runs, and only hacking computers, so nothing piles up while it is switched off.
+        private void OnEntityAdd(MyEntity e)
+        {
+            var g = e as MyCubeGrid;
+            if (g != null && _plugin.Config.Enabled && !Blocked) _newGrids.Enqueue(g);
+        }
+
+        private void OnFatBlockAdded(MyCubeBlock b)
+        {
+            var fb = b as MyFunctionalBlock;
+            var cfg = _plugin.Config;
+            if (fb == null || !cfg.Enabled || Blocked || cfg.HackerSubtypes == null) return;
+            if (cfg.HackerSubtypes.Contains(fb.BlockDefinition.Id.SubtypeName)) _newBlocks.Enqueue(fb);
+        }
 
         private void Hook(MyCubeGrid g)
         {
