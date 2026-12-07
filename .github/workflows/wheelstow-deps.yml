@@ -58,14 +58,23 @@ jobs:
           New-Item -ItemType Directory -Force src | Out-Null
           foreach ($j in $jobs) {
             $out = "src/" + $j[1] + ".cs"
-            ilspycmd -t $j[1] -r $bin "$bin/$($j[0])" 2>$null | Set-Content $out
-            "{0} lines  {1}" -f (Get-Content $out).Count, $j[1]
+            try { ilspycmd -t $j[1] -r $bin "$bin/$($j[0])" 2>$null | Set-Content $out } catch { }
+            if (Test-Path $out) { "{0} lines  {1}" -f (Get-Content $out).Count, $j[1] } else { "MISSING $($j[1])" }
+          }
+          "##### types with Trash in the name"
+          ilspycmd -l cse -r $bin "$bin/Sandbox.Game.dll" 2>$null | Select-String 'Trash' | ForEach-Object { $_.Line }
+          ilspycmd -l cse -r $bin "$bin/VRage.Game.dll" 2>$null | Select-String 'Trash' | ForEach-Object { $_.Line }
+          foreach ($t in (ilspycmd -l c -r $bin "$bin/Sandbox.Game.dll" 2>$null | Select-String 'Trash' | ForEach-Object { ($_.Line -split ' ')[-1] })) {
+            $out = "src/" + $t + ".cs"
+            try { ilspycmd -t $t -r $bin "$bin/Sandbox.Game.dll" 2>$null | Set-Content $out } catch { }
+            if (Test-Path $out) { "{0} lines  {1}" -f (Get-Content $out).Count, $t }
           }
           Get-ChildItem $bin -Filter *.dll | ForEach-Object { $_.Name } | Select-String 'VRage|Sandbox|SpaceEngineers' | ForEach-Object { $_.Line } | Out-String
 
       - name: Print what the review needs
         run: |
           function Show-Member($file, $pattern) {
+            if (-not (Test-Path $file)) { "MISSING FILE $file"; return }
             $lines = Get-Content $file
             for ($i = 0; $i -lt $lines.Count; $i++) {
               if ($lines[$i] -match $pattern) {
@@ -96,9 +105,9 @@ jobs:
           "##### FULL MyWheel"
           Get-Content 'src/SpaceEngineers.Game.Entities.Blocks.MyWheel.cs'
           "##### FULL MyTrashRemovalFlags"
-          Get-Content 'src/VRage.Game.MyTrashRemovalFlags.cs'
-          "##### FULL MyTrashRemoval"
-          Get-Content 'src/Sandbox.Game.Entities.MyTrashRemoval.cs'
+          if (Test-Path 'src/VRage.Game.MyTrashRemovalFlags.cs') { Get-Content 'src/VRage.Game.MyTrashRemovalFlags.cs' }
+          "##### FULL trash types"
+          Get-ChildItem src -Filter '*Trash*.cs' | Where-Object { $_.Name -notmatch 'MySessionComponentTrash' } | ForEach-Object { "##### FILE " + $_.Name; Get-Content $_.FullName }
           "##### MySessionComponentTrash members"
           $t = 'src/Sandbox.Game.SessionComponents.MySessionComponentTrash.cs'
           Show-Member $t 'void (UpdateBeforeSimulation|UpdateAfterSimulation|RemoveGrid|CheckGrid|ProcessGrid|Update)\b'
