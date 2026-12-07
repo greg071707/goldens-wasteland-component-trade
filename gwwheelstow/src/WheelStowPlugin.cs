@@ -26,8 +26,10 @@ namespace GwWheelStow
     // How a vehicle is kept safe:
     //  - Before a wheel comes off, every grid of the vehicle that is not already a station is turned into one,
     //    in place. A station cannot fall, slide or sink. Only vehicles that are completely still, owned by a
-    //    player, standing on the ground or a station (never on another moving grid) and not hidden by
-    //    Concealment are touched.
+    //    player and standing on the ground or a station (never on another moving grid) are touched.
+    //  - A vehicle the Concealment plugin hides is never changed while hidden. It is shown through Concealment
+    //    (with any hidden station next to it), after the planet has built its collision under it, then held and
+    //    stowed in that same tick; Concealment hides it again on its next pass (see ConcealmentBridge).
     //  - Wheels go back on while the vehicle is still a station, a few per tick, nearest vehicles first. Each is
     //    checked: attached, physically linked, in the right place. Then the ground under every wheel that stood
     //    on ground must be there again (planets only build collision around moving things). Only then does the
@@ -76,6 +78,8 @@ namespace GwWheelStow
             public readonly Queue<long> RecentPlacements = new Queue<long>();   // tick of every wheel placed in the last second
             public long LastLaunchWarningTick = -1;
             public int LaunchWarnings;
+            public int HiddenShown, HiddenSkipped;      // hidden vehicles shown through Concealment to work on / left alone
+            public int UncheckedRemoved;                // wheels taken off again because their job ended before they were checked
         }
 
         // ---------------------------------------------------------------- public API
@@ -110,6 +114,13 @@ namespace GwWheelStow
 
         // Runs an action on the game thread at the start of the next tick (commands use this).
         public void OnGameThread(Action a) { _gameThread.Enqueue(a); }
+
+        // Reads Concealment's settings again now (this also happens every 5 minutes). Game thread.
+        public void RefreshConcealment()
+        {
+            _conceal.Find(Torch);
+            UpdateDistances(true);
+        }
 
         // ---------------------------------------------------------------- lifecycle
 
@@ -146,7 +157,9 @@ namespace GwWheelStow
             _records.Clear(); _orphans.Clear(); _held.Clear(); _heldOrphans.Clear(); _manual.Clear();
             _jobs.Clear(); _stowCandidates.Clear(); _follow.Clear(); _monitors.Clear();
             _stowQueue.Clear(); _stowQueued.Clear(); _placing.Clear(); _heldRetry.Clear();
-            _tick = 0; _nextDistanceCheck = 0; Stats = new StowStats();
+            _recentStows.Clear(); _recentStowCount = 0; _stowBackoff.Clear(); _recentReveals.Clear(); _revealWanted.Clear();
+            _tick = 0; _nextDistanceCheck = 0; _lastReleaseTick = -100000; _lastInstanceWrite = 0; _errors = 0; _errorWindowStart = 0;
+            Stats = new StowStats();
             Action ignored; while (_gameThread.TryDequeue(out ignored)) { }
             long ig; while (_newGrids.TryDequeue(out ig)) { }
         }
@@ -197,7 +210,9 @@ namespace GwWheelStow
             var source2 = LoadedFrom;
             Log.Info("GwWheelStow ready (list from " + source2 + "): " + _records.Count + " wheels stowed, " + _held.Count + " grids held as stations, " +
                      _orphans.Count + " waiting for their vehicle. Stow beyond " + _stowDistance + " m, back on within " + _restoreDistance + " m." +
-                     (_conceal.Found ? " Concealment found (" + _conceal.ConcealDistance + " m)." : ""));
+                     (_conceal.Found ? " Concealment found (" + _conceal.ConcealDistance + " m); hidden vehicles " +
+                                       (_conceal.CanReveal ? (Config.StowConcealed ? "are stowed too (shown through Concealment, at most " + Config.MaxRevealsPerSecond + " a second)." : "are left alone (StowConcealed is off).")
+                                                           : "are left alone (its list could not be read).") : ""));
             if (!Config.AutoStow && _records.Count > 0)
                 Log.Info("GwWheelStow: auto stow is off, so all " + _records.Count + " stowed wheels will be put back now, a few at a time.");
             _startupPass = Config.AutoStow && Config.StowOnStartup;
@@ -328,6 +343,7 @@ namespace GwWheelStow
             Stats.StowWheelsThisTick = 0;
             while (Stats.RecentPlacements.Count > 0 && Stats.RecentPlacements.Peek() <= _tick - 60) Stats.RecentPlacements.Dequeue();
             PruneStowWindow();
+            PruneRevealWindow();
 
             Action a;
             int n = 0;

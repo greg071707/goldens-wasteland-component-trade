@@ -85,34 +85,65 @@ namespace GwWheelStow
 
         private void ScanForRestore()
         {
-            if (_records.Count == 0 && _held.Count == 0) return;
+            if (_records.Count == 0 && _held.Count == 0) { _revealWanted.Clear(); return; }
             if (_jobs.Count >= MaxActiveJobs) return;
             var watchers = Watchers();
             bool everywhere = !Config.AutoStow;
             var byGrid = RecordsByGrid();
             var seen = new HashSet<long>();
             var due = new List<KeyValuePair<double, List<MyCubeGrid>>>();
+            var hiddenDue = new List<KeyValuePair<double, List<MyCubeGrid>>>();
             foreach (var g in RootGrids())
             {
                 if (seen.Contains(g.EntityId)) continue;
                 var grids = GroupOf(g);
                 foreach (var x in grids) seen.Add(x.EntityId);
                 if (grids.Any(x => InJob(x.EntityId))) continue;
-                if (grids.Any(ConcealmentBridge.LooksConcealed)) continue;                 // Concealment shows it first
                 var recs = RecordsIn(grids, byGrid);
                 if (recs.Any(r => _manual.Contains(r.SuspensionId))) continue;              // admin test hold
                 double d = watchers.Count > 0 ? Nearest(Box(grids), watchers) : double.MaxValue;
-                if (!everywhere && d > _restoreDistance) continue;
+                bool wanted = grids.Any(x => _revealWanted.Contains(x.EntityId));
+                if (!everywhere && !wanted && d > _restoreDistance) continue;
                 if (recs.Any(r => r.NextTryTick > _tick)) continue;                        // waiting after a failure
                 long until;
-                if (recs.Count == 0 && grids.Any(x => _heldRetry.TryGetValue(x.EntityId, out until) && until > _tick)) continue;
+                bool waiting = grids.Any(x => _heldRetry.TryGetValue(x.EntityId, out until) && until > _tick);
+                if (grids.Any(ConcealmentBridge.LooksConcealed))
+                {
+                    // Hidden: Concealment shows it when a player comes near. With auto stow off (or when an admin
+                    // asked) it is shown through Concealment instead, a few at a time (below).
+                    if ((everywhere || wanted) && _conceal.CanReveal && !waiting) hiddenDue.Add(new KeyValuePair<double, List<MyCubeGrid>>(d, grids));
+                    continue;
+                }
+                if (recs.Count == 0 && waiting) continue;
                 due.Add(new KeyValuePair<double, List<MyCubeGrid>>(d, grids));
             }
+            foreach (var id in _revealWanted.Where(id => !seen.Contains(id)).ToList()) _revealWanted.Remove(id);
+
             // Nearest vehicles first; only a limited number of vehicles in progress at once.
             foreach (var kv in due.OrderBy(k => k.Key))
             {
                 if (_jobs.Count >= MaxActiveJobs) break;
                 StartJob(kv.Value, RecordsIn(kv.Value, byGrid), false, kv.Key);
+                foreach (var x in kv.Value) _revealWanted.Remove(x.EntityId);
+            }
+
+            // Hidden vehicles: shown a few a second, and only while the wheels already waiting can go on within
+            // about a second, so each one is finished long before Concealment's next pass hides it again.
+            foreach (var kv in hiddenDue.OrderBy(k => k.Key))
+            {
+                if (_jobs.Count >= MaxActiveJobs || !RevealBudget() || WheelsQueued() >= Math.Max(1, Config.MaxWheelsPerSecond)) break;
+                string why;
+                if (!RevealForWork(kv.Value, true, out why))
+                {
+                    foreach (var x in kv.Value) _heldRetry[x.EntityId] = _tick + Ticks(120);
+                    Stats.HiddenSkipped++;
+                    if (Stats.HiddenSkipped <= 20 || Stats.HiddenSkipped % 100 == 0)
+                        Log.Info("GwWheelStow: could not show hidden vehicle '" + NameOf(kv.Value) + "' to put its wheels back: " + why + ". Trying again in 2 minutes (or when a player comes near).");
+                    continue;
+                }
+                Stats.HiddenShown++;
+                StartJob(kv.Value, RecordsIn(kv.Value, byGrid), true, kv.Key);
+                foreach (var x in kv.Value) _revealWanted.Remove(x.EntityId);
             }
         }
 
@@ -219,7 +250,20 @@ namespace GwWheelStow
         private void EndJob(RestoreJob job, string why)
         {
             _jobs.Remove(job.Anchor);
-            foreach (var p in job.Placed) _placing.Remove(p.Rec.SuspensionId);
+            foreach (var p in job.Placed)
+            {
+                _placing.Remove(p.Rec.SuspensionId);
+                if (p.Done) continue;
+                // Placed but never checked (the job ended early, for example because Concealment hid the vehicle):
+                // take that wheel away again, so it goes back on cleanly and is checked next time. Its record
+                // is still there and the vehicle is still held as a station.
+                p.Done = true;
+                var wg = MyEntities.GetEntityById(p.WheelGridId) as MyCubeGrid;
+                if (wg != null && !wg.Closed && !wg.MarkedForClose && Geometry.IsWheelGrid(wg))
+                {
+                    try { wg.Close(); Stats.UncheckedRemoved++; } catch (Exception e) { Error(e, "taking an unchecked wheel off '" + job.Name + "' failed"); }
+                }
+            }
             if (!string.IsNullOrEmpty(why))
             {
                 job.Why = why;
@@ -233,7 +277,7 @@ namespace GwWheelStow
             if (anchor == null || anchor.Closed) { EndJob(job, null); return; }
             var grids = GroupOf(anchor);
             foreach (var g in grids) job.Grids.Add(g.EntityId);
-            if (job.Stage < 3 && grids.Any(ConcealmentBridge.LooksConcealed)) { EndJob(job, "Concealment hid it"); return; }
+            if (grids.Any(ConcealmentBridge.LooksConcealed)) { EndJob(job, "Concealment hid it"); return; }
 
             if (job.Stage == 0)
             {
@@ -335,6 +379,8 @@ namespace GwWheelStow
             {
                 if (_tick - _lastReleaseTick < Math.Max(1, Config.TicksBetweenVehicles)) return;
                 if (RecordsIn(grids).Count > 0) { EndJob(job, null); return; }
+                string notYet;
+                if (!GroundReady(job, grids, out notYet)) { job.Stage = 2; job.NextGroundCheck = _tick + 15; return; }   // checked again right before letting go
                 var mine = grids.Where(g => _held.ContainsKey(g.EntityId)).ToList();
                 int stuck = 0;
                 foreach (var g in mine)
@@ -394,7 +440,8 @@ namespace GwWheelStow
             if (r.WheelBox != null && r.WheelBox.Length == 6)
             {
                 // Is anything in the wheel's space now that was not there when it came off?
-                var now = Geometry.Footprint(Geometry.WorldBox(r.WheelBox, world));
+                var wbox = Geometry.WorldBox(r.WheelBox, world);
+                var now = Geometry.Footprint(wbox, _conceal.HiddenNear(wbox, _tick, null));
                 foreach (var kv in now)
                 {
                     if (kv.Value < 0) continue;
@@ -472,9 +519,16 @@ namespace GwWheelStow
         {
             why = null;
             var ids = new HashSet<long>(grids.Select(g => g.EntityId));
-            var box = Box(grids);
-            box.Inflate(25);
-            if (_conceal.AnyHiddenNear(box)) { why = "something next to it is hidden by Concealment"; return false; }
+            if (HiddenFloors(grids).Count > 0)
+            {
+                why = "a station next to it is hidden by Concealment";
+                // Auto stow off (or an admin asked): show it through Concealment; otherwise Concealment shows it
+                // when a player comes near.
+                bool show = (!Config.AutoStow || job.Urgent) && _conceal.CanReveal && RevealBudget();
+                string why2;
+                if (show && !RevealForWork(grids, true, out why2)) why += " (" + why2 + ")";
+                return false;   // checked again in a moment
+            }
             if (grids.Any(g => g.IsStatic && !_held.ContainsKey(g.EntityId))) return true;   // a station holds it anyway
 
             var wheels = grids.Where(Geometry.IsWheelGrid).ToList();
@@ -519,6 +573,7 @@ namespace GwWheelStow
                     MarkDirty();
                     continue;
                 }
+                if (ConcealmentBridge.LooksConcealed(g)) continue;      // looked at again once Concealment shows it
                 if (!g.IsStatic && !InJob(g.EntityId))
                 {
                     _held.Remove(h.GridId);
@@ -552,7 +607,7 @@ namespace GwWheelStow
                     continue;
                 }
                 var g = s.CubeGrid as MyCubeGrid;
-                if (g != null && !g.IsStatic && !InJob(g.EntityId))
+                if (g != null && !g.IsStatic && !InJob(g.EntityId) && !ConcealmentBridge.LooksConcealed(g))
                 {
                     var grids = GroupOf(g);
                     Log.Warn("GwWheelStow: '" + r.GridName + "' is a ship again but has stowed wheels; putting them on now.");
@@ -682,8 +737,16 @@ namespace GwWheelStow
         // ---------------------------------------------------------------- commands
 
         // Admin command: put wheels back within radius of pos (pos null: everywhere). Rate limits still apply.
+        // Vehicles Concealment hides are shown through it a few at a time (see ScanForRestore).
         public int RestoreNear(Vector3D? pos, double radius)
         {
+            int hidden;
+            return RestoreNear(pos, radius, out hidden);
+        }
+
+        public int RestoreNear(Vector3D? pos, double radius, out int hiddenVehicles)
+        {
+            hiddenVehicles = 0;
             var seen = new HashSet<long>();
             int wheels = 0;
             foreach (var g in RootGrids().ToList())
@@ -696,7 +759,13 @@ namespace GwWheelStow
                 foreach (var r in recs) { _manual.Remove(r.SuspensionId); r.NextTryTick = 0; }
                 foreach (var x in grids) _heldRetry.Remove(x.EntityId);
                 if (grids.Any(x => InJob(x.EntityId))) continue;
-                if (grids.Any(ConcealmentBridge.LooksConcealed)) continue;
+                if (grids.Any(ConcealmentBridge.LooksConcealed))
+                {
+                    foreach (var x in grids) _revealWanted.Add(x.EntityId);
+                    hiddenVehicles++;
+                    wheels += recs.Count;
+                    continue;
+                }
                 StartJob(grids, recs, false, pos.HasValue ? Geometry.DistanceTo(Box(grids), pos.Value) : 0);
                 wheels += recs.Count;
             }

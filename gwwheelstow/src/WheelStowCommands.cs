@@ -41,7 +41,13 @@ namespace GwWheelStow
                             " a second (most seen: " + s.MaxStowWheelsInOneSecond + ")." +
                             " Since start: " + s.WheelsStowed + " stowed, " + s.WheelsRestored + " put back, " + s.AttachFailures + " attach failures, " +
                             s.Obstructed + " blocked, " + s.GroundWaits + " ground waits, " + s.LaunchWarnings + " launch warnings." +
-                            (P.Concealment.Found ? " Concealment found (" + P.Concealment.ConcealDistance + " m)." : ""));
+                            (P.Concealment.Found
+                                ? " Concealment found (" + P.Concealment.ConcealDistance + " m): " +
+                                  (P.Concealment.CanReveal ? (c.StowConcealed ? "hidden vehicles are stowed too, at most " + c.MaxRevealsPerSecond + " shown a second" : "hidden vehicles are left alone (StowConcealed off)")
+                                                           : "its list could not be read, hidden vehicles are left alone") +
+                                  "; " + s.HiddenShown + " hidden vehicles shown to work on, " + s.HiddenSkipped + " left alone for now, " +
+                                  P.Concealment.GroupsShown + " groups shown" + (P.Concealment.ShowRefused > 0 ? " (" + P.Concealment.ShowRefused + " refused by Concealment)" : "") + "."
+                                : ""));
             });
         }
 
@@ -96,8 +102,10 @@ namespace GwWheelStow
             var r = Math.Max(1, radius);
             P.OnGameThread(() =>
             {
-                int n = P.RestoreNear(pos, r);
-                ctx.Respond(n + " wheels are going back on within " + r + " m. Each vehicle turns back into a ship once all its wheels are on and the ground under them is checked.");
+                int hidden;
+                int n = P.RestoreNear(pos, r, out hidden);
+                ctx.Respond(n + " wheels are going back on within " + r + " m. Each vehicle turns back into a ship once all its wheels are on and the ground under them is checked." +
+                            (hidden > 0 ? " " + hidden + " of the vehicles are hidden by Concealment; they are shown a few at a time first." : ""));
             });
         }
 
@@ -112,9 +120,11 @@ namespace GwWheelStow
                 bool wasAuto = P.Config.AutoStow;
                 P.Config.AutoStow = false;
                 P.SaveConfig();
-                int n = P.RestoreNear(null, 0);
-                ctx.Respond(n + " wheels are going back on (a few at a time). Auto stow is now OFF" + (wasAuto ? " (turn it on again with !wheels auto on)" : "") +
-                            ". Vehicles hidden by Concealment get theirs when a player comes near. Before removing the plugin, wait until !wheels status shows 0 stowed and 0 held, then save.");
+                int hidden;
+                int n = P.RestoreNear(null, 0, out hidden);
+                ctx.Respond(n + " wheels are going back on (a few at a time). Auto stow is now OFF" + (wasAuto ? " (turn it on again with !wheels auto on)" : "") + "." +
+                            (hidden > 0 ? " " + hidden + " of the vehicles are hidden by Concealment; they are shown through it a few at a time first." : "") +
+                            " Before removing the plugin, wait until !wheels status shows 0 stowed and 0 held, then save.");
             });
         }
 

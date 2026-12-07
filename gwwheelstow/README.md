@@ -1,4 +1,4 @@
-# GW Wheel Stow (Torch plugin) v0.2.1
+# GW Wheel Stow (Torch plugin) v0.3.0
 
 Takes the wheels off parked vehicles that no player is near, so the one-block wheel grids
 (about 815 of the server's ~1,280 grids) are not simulated or saved. The wheels go back on,
@@ -35,9 +35,18 @@ exactly as they were, when a player comes near.
    own list. It is never sent to players who join. Copies also go to the world folder and to
    `Instance/GwWheelStow/` (used only if the save has no list). At start-up anything that no
    longer matches the world is dropped, for example a wheel that is already back on after a rollback.
-8. **Concealment.** Vehicles hidden by the Concealment plugin are never touched, and the plugin
-   keeps its own distances inside Concealment's, so a vehicle is stowed and restored while it is
-   still shown.
+8. **Concealment.** A vehicle the Concealment plugin hides is never changed while it is hidden.
+   To stow it, the plugin first checks everything it can without showing it (owner, size, tags,
+   wheels), then has the planet build its collision under it, asks Concealment to show it (and any
+   hidden station within 25 m, which may be its floor), and holds and stows it in that same tick,
+   before the game simulates anything. Concealment hides it again on its next pass. At most 4 hidden
+   vehicles are shown per second. A vehicle with a hidden ship or vehicle touching it, or a ship
+   docked at the hidden station next to it, is left alone. Wheels only go back on a vehicle that is
+   shown (Concealment shows it when a player comes near, or the plugin shows it a few at a time when
+   auto stow is off), and a vehicle is never let go while a station next to it is still hidden.
+   If Concealment hides a vehicle while its wheels are going back on, any wheel not yet checked is
+   taken off again and the vehicle stays held until it is shown again. The plugin also keeps its
+   own distances inside Concealment's.
 9. **Cut and paste, hangars.** A vehicle that disappears with wheels stowed is remembered for 7
    days. If it comes back with the same name (paste, hangar), its wheels are found again and go back on.
 
@@ -49,12 +58,12 @@ lose the wheels; nothing is converted.
 
 | Command | What it does |
 |---|---|
-| `!wheels status` | Wheels stowed, grids held, vehicles being put back, rate limits, settings |
+| `!wheels status` | Wheels stowed, grids held, vehicles being put back, rate limits, settings, Concealment counts |
 | `!wheels list` | Up to 15 vehicles with stowed wheels |
 | `!wheels problems` | Stowed wheels that could not go back on yet, and why |
 | `!wheels stowhere [m]` | Test: stow vehicles within m metres of you (default 30), even though you are near. They stay off until `!wheels restorehere` |
 | `!wheels restorehere [m]` | Put wheels back within m metres (default 200), a few at a time |
-| `!wheels restoreall` | Turn auto stow off and put every wheel back |
+| `!wheels restoreall` | Turn auto stow off and put every wheel back (hidden vehicles are shown a few at a time) |
 | `!wheels auto on\|off` | Automatic stowing on or off. Off puts every stowed wheel back |
 
 ## Settings (`Instance/GwWheelStow/config.json`, edit while the server is off)
@@ -66,6 +75,8 @@ lose the wheels; nothing is converted.
 | `StowDelaySeconds` | 30 | ...for this long, and the vehicle is still |
 | `RestoreDistance` | 2200 | Wheels go back on when a player is within this |
 | `StowOnStartup` | true | Stow parked vehicles right after the world loads (only with AutoStow) |
+| `StowConcealed` | true | Also stow vehicles Concealment hides (shown briefly through Concealment, see above) |
+| `MaxRevealsPerSecond` | 4 | Most hidden groups shown through Concealment in any one second |
 | `PlayerOwnedOnly` | true | Only vehicles owned by a real player |
 | `ExcludeNameTags` | `[NoStow]` | Grid names with these are skipped |
 | `MaxGridsInGroup` / `MaxBlocksToHold` | 40 / 15000 | Bigger vehicles are skipped |
@@ -93,8 +104,18 @@ works with or without this one.
    `!wheels restorehere`) and they get them back.
 4. Then `!wheels auto on`.
 
+## Tested on a test server
+
+The workflow "Test GwWheelStow on a test server" runs a real dedicated server with Torch and a planet
+world on a GitHub runner: rovers and vanilla wheeled prefabs are parked, stowed and restored (rate
+limits counted by the test itself, nearest first, watchdog, a blocked wheel), the server is saved and
+killed like a crash, and everything is checked again after the restart. A third phase adds the real
+Concealment plugin (downloaded the way Torch installs it) with its distance at 3000 m: hidden vehicles
+are stowed, hidden again, shown and restored, and the removal procedure works while everything is hidden.
+
 ## Removing the plugin
 
-`!wheels auto off` (or `!wheels restoreall`), wait until `!wheels status` shows 0 stowed and 0 held,
+`!wheels auto off` (or `!wheels restoreall`), wait until `!wheels status` shows 0 stowed and 0 held
+(vehicles hidden by Concealment are shown a few at a time to get their wheels back),
 save the world, then remove the plugin. Removing it with wheels stowed leaves those vehicles as
 wheel-less stations (players can still convert them back and add wheels by hand).

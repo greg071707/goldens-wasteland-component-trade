@@ -23,6 +23,7 @@ namespace GwWheelStow
         private readonly HashSet<long> _stowQueued = new HashSet<long>();
         private readonly Queue<KeyValuePair<long, int>> _recentStows = new Queue<KeyValuePair<long, int>>();   // (tick, wheels) in the last second
         private int _recentStowCount;
+        private readonly Dictionary<long, long> _stowBackoff = new Dictionary<long, long>();   // group key -> tick before which it is not tried again
 
         // Finds parked vehicles nobody is near. A vehicle is queued once it has been still and alone for
         // StowDelaySeconds and for two scans in a row (or straight away in the start-up pass).
@@ -36,10 +37,18 @@ namespace GwWheelStow
                 var grids = grp.Nodes.Select(n => n.NodeData).Where(x => x != null && !x.Closed && !x.MarkedForClose).ToList();
                 if (grids.Count < 2 || grids.Count > Config.MaxGridsInGroup) continue;
                 if (!grids.Any(Geometry.IsWheelGrid)) continue;
-                if (grids.Any(g => _held.ContainsKey(g.EntityId) || ConcealmentBridge.LooksConcealed(g))) continue;
+                if (grids.Any(g => _held.ContainsKey(g.EntityId))) continue;
+                bool hidden = grids.Any(ConcealmentBridge.LooksConcealed);
+                if (hidden && !(Config.StowConcealed && _conceal.CanReveal)) continue;
                 if (Nearest(Box(grids), watchers) <= _stowDistance) continue;
-                if (!AllStill(grids)) continue;
+                if (!hidden && !AllStill(grids)) continue;          // a hidden vehicle is not simulated; checked once shown
                 long key = grids.Min(x => x.EntityId);
+                long until;
+                if (_stowBackoff.TryGetValue(key, out until))
+                {
+                    if (until > _tick) continue;
+                    _stowBackoff.Remove(key);
+                }
                 StowCandidate c;
                 if (!_stowCandidates.TryGetValue(key, out c)) { c = new StowCandidate { FarSince = now }; _stowCandidates[key] = c; }
                 c.SeenTick = _tick;
@@ -51,6 +60,7 @@ namespace GwWheelStow
             }
             foreach (var k in _stowCandidates.Keys.ToList())
                 if (_stowCandidates[k].SeenTick != _tick) _stowCandidates.Remove(k);
+            foreach (var k in _stowBackoff.Where(kv => kv.Value <= _tick).Select(kv => kv.Key).ToList()) _stowBackoff.Remove(k);
             if (startup) Log.Info("GwWheelStow: start-up pass queued " + queued + " parked vehicles.");
         }
 
@@ -69,6 +79,8 @@ namespace GwWheelStow
 
         // One vehicle per tick at most. Wheels taken off in any one second (the last 60 ticks) stay within
         // MaxStowWheelsPerSecond; a vehicle with more wheels than that still goes, but only on its own.
+        // A vehicle Concealment hides (or with a hidden station next to it) is checked as far as possible
+        // first, then shown through Concealment (see RevealForWork), held and stowed in that same tick.
         private void RunStowQueue()
         {
             int limit = Math.Max(1, Config.MaxStowWheelsPerSecond);
@@ -77,14 +89,41 @@ namespace GwWheelStow
                 var key = _stowQueue.Peek();
                 var g = MyEntities.GetEntityById(key) as MyCubeGrid;
                 if (g == null || g.Closed) { _stowQueue.Dequeue(); _stowQueued.Remove(key); continue; }
-                int expect = GroupOf(g).Count(Geometry.IsWheelGrid);
+                var grids = GroupOf(g);
+                int expect = grids.Count(Geometry.IsWheelGrid);
                 if (_recentStowCount > 0 && _recentStowCount + expect > limit) break;     // wait for the last second to clear
+                bool reveal = Config.StowConcealed && NeedsReveal(grids);
+                if (reveal && !RevealBudget()) break;                                       // wait for the reveal limit
                 _stowQueue.Dequeue();
                 _stowQueued.Remove(key);
                 string why;
+                if (reveal)
+                {
+                    // Everything that can be checked while it is hidden is checked first, so nothing is shown for
+                    // a vehicle that would be left alone anyway (not a player's, too big, [NoStow]...).
+                    if (!PreCheck(grids, false, out why)) { _stowBackoff[key] = _tick + Ticks(10 * 60); _stowCandidates.Remove(key); continue; }
+                    if (!RevealForWork(grids, false, out why)) { SkipHidden(key, grids, why, false); continue; }
+                    Stats.HiddenShown++;
+                }
                 int n = StowGroup(g, false, false, out why);
                 if (n > 0) { _stowCandidates.Remove(key); break; }
+                if (reveal)
+                {
+                    // Shown for nothing (Concealment hides it again by itself): not shown again for a while.
+                    SkipHidden(key, grids, why, true);
+                    break;
+                }
             }
+        }
+
+        private void SkipHidden(long key, List<MyCubeGrid> grids, string why, bool wasShown)
+        {
+            _stowBackoff[key] = _tick + Ticks(10 * 60);
+            _stowCandidates.Remove(key);
+            Stats.HiddenSkipped++;
+            if (Stats.HiddenSkipped <= 20 || Stats.HiddenSkipped % 100 == 0)
+                Log.Info("GwWheelStow: " + (wasShown ? "showed hidden vehicle '" + NameOf(grids) + "' but left its wheels on: "
+                                                     : "left hidden vehicle '" + NameOf(grids) + "' alone for now: ") + (why ?? "?") + ". Trying again in 10 minutes.");
         }
 
         // Drops stows older than one second from the window. Called at the start of every tick.
@@ -101,32 +140,35 @@ namespace GwWheelStow
             return false;
         }
 
-        // Takes the wheels off one vehicle (all in this tick). Returns how many came off, or -1 with a reason.
-        // force: ignore player distance (admin command). manual: keep them off until an admin puts them back.
-        public int StowGroup(MyCubeGrid start, bool force, bool manual, out string why)
+        // Checks that need no physics, so they can be made while Concealment still hides the vehicle.
+        private bool PreCheck(List<MyCubeGrid> grids, bool force, out string why)
         {
             why = null;
-            if (start == null || start.Closed) { why = "the grid is gone"; return -1; }
-            var grids = GroupOf(start);
-            var ids = new HashSet<long>(grids.Select(g => g.EntityId));
-            var name = grids.OrderByDescending(g => g.BlocksCount).First().DisplayName ?? "";
-
-            if (grids.Count > Config.MaxGridsInGroup) { why = "it has more than " + Config.MaxGridsInGroup + " grids"; return -1; }
-            if (_jobs.Values.Any(j => j.Grids.Overlaps(ids))) { why = "its wheels are being put back"; return -1; }
+            var ids = Ids(grids);
+            if (grids.Count > Config.MaxGridsInGroup) { why = "it has more than " + Config.MaxGridsInGroup + " grids"; return false; }
+            if (_jobs.Values.Any(j => j.Grids.Overlaps(ids))) { why = "its wheels are being put back"; return false; }
             foreach (var g in grids)
             {
-                if (g.IsPreview || g.Projector != null) { why = "it is a projection"; return -1; }
-                if (ConcealmentBridge.LooksConcealed(g)) { why = "Concealment is hiding it"; return -1; }
+                if (g.IsPreview || g.Projector != null) { why = "it is a projection"; return false; }
                 var n = g.DisplayName ?? "";
                 foreach (var tag in Config.ExcludeNameTags ?? new string[0])
-                    if (!string.IsNullOrEmpty(tag) && n.IndexOf(tag, StringComparison.OrdinalIgnoreCase) >= 0) { why = "a grid name has " + tag; return -1; }
+                    if (!string.IsNullOrEmpty(tag) && n.IndexOf(tag, StringComparison.OrdinalIgnoreCase) >= 0) { why = "a grid name has " + tag; return false; }
             }
-            if (Config.PlayerOwnedOnly && !PlayerOwned(grids)) { why = "it is not owned by a player"; return -1; }
-            if (!force && Nearest(Box(grids), Watchers()) <= _stowDistance) { why = "a player is near"; return -1; }
+            if (Config.PlayerOwnedOnly && !PlayerOwned(grids)) { why = "it is not owned by a player"; return false; }
+            if (!force && Nearest(Box(grids), Watchers()) <= _stowDistance) { why = "a player is near"; return false; }
+            HashSet<long> wheelIds;
+            var jobs = FindWheels(grids, ids, out wheelIds);
+            if (jobs.Count == 0) { why = "it has no wheels to stow"; return false; }
+            int toHold = grids.Where(g => !wheelIds.Contains(g.EntityId) && !g.IsStatic).Sum(g => g.BlocksCount);
+            if (toHold > Config.MaxBlocksToHold) { why = "it has more than " + Config.MaxBlocksToHold + " blocks"; return false; }
+            return true;
+        }
 
-            // Wheels to take off: attached to a suspension of this vehicle, alone on their grid.
+        // Wheels to take off: attached to a suspension of this vehicle, alone on their grid.
+        private List<KeyValuePair<IMyMotorSuspension, MyCubeGrid>> FindWheels(List<MyCubeGrid> grids, HashSet<long> ids, out HashSet<long> wheelIds)
+        {
             var jobs = new List<KeyValuePair<IMyMotorSuspension, MyCubeGrid>>();
-            var wheelIds = new HashSet<long>();
+            wheelIds = new HashSet<long>();
             foreach (var g in grids)
             {
                 if (Geometry.IsWheelGrid(g)) continue;
@@ -139,6 +181,26 @@ namespace GwWheelStow
                     jobs.Add(new KeyValuePair<IMyMotorSuspension, MyCubeGrid>(s, wg));
                 }
             }
+            return jobs;
+        }
+
+        // Takes the wheels off one vehicle (all in this tick). Returns how many came off, or -1 with a reason.
+        // force: ignore player distance (admin command). manual: keep them off until an admin puts them back.
+        public int StowGroup(MyCubeGrid start, bool force, bool manual, out string why)
+        {
+            why = null;
+            if (start == null || start.Closed) { why = "the grid is gone"; return -1; }
+            var grids = GroupOf(start);
+            var ids = Ids(grids);
+            var name = NameOf(grids);
+
+            if (!PreCheck(grids, force, out why)) return -1;
+            if (grids.Any(ConcealmentBridge.LooksConcealed)) { why = "Concealment is hiding it"; return -1; }
+            if (HiddenFloors(grids).Count > 0) { why = "a station next to it is hidden by Concealment"; return -1; }
+            if (HiddenMovers(grids).Count > 0) { why = "a hidden ship or vehicle is right next to it"; return -1; }
+
+            HashSet<long> wheelIds;
+            var jobs = FindWheels(grids, ids, out wheelIds);
             if (jobs.Count == 0) { why = "it has no wheels to stow"; return -1; }
 
             var bodies = grids.Where(g => !wheelIds.Contains(g.EntityId)).ToList();

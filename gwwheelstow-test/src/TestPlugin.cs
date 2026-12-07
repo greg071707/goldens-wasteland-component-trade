@@ -15,6 +15,7 @@ using Sandbox.Game.World;
 using Sandbox.ModAPI;
 using Torch;
 using Torch.API;
+using Torch.API.Managers;
 using VRage;
 using VRage.Game;
 using VRage.ModAPI;
@@ -26,7 +27,9 @@ namespace GwWheelStowTest
     // Test harness for GwWheelStow, run only on a throwaway CI test server (never on a real one).
     // Phase 1 spawns wheeled vehicles on a planet and tests stow/restore, rate limits, nearest-first order,
     // the watchdog and the obstruction check, then saves and kills the server (a crash). Phase 2 checks the
-    // held vehicles came back from the save exactly, then puts every wheel back.
+    // held vehicles came back from the save exactly, then puts every wheel back and saves. Phase 3 runs with
+    // the real Concealment plugin (downloaded by the workflow, used only through its public members): hidden
+    // vehicles are stowed, hidden again, shown and restored, and the removal procedure works while hidden.
     public class TestPlugin : TorchPluginBase
     {
         private static readonly Logger Log = LogManager.GetLogger("GWTEST");
@@ -76,7 +79,7 @@ namespace GwWheelStowTest
             _tick++;
             if (_script == null)
             {
-                _script = (_phase == 1 ? Phase1() : Phase2()).GetEnumerator();
+                _script = (_phase == 1 ? Phase1() : _phase == 2 ? Phase2() : Phase3()).GetEnumerator();
                 _deadline = _tick + 60 * 60 * 20;
             }
             if (_tick > _deadline) { Fail("the test ran out of time"); Finish(); return; }
@@ -561,6 +564,279 @@ namespace GwWheelStowTest
             foreach (var v in _vehicles)
                 Check(Attached(v) == v.Susp && Moved(v) < 0.6, "T9 " + v.Name + ": wheels attached " + Attached(v) + " of " + v.Susp + ", moved " + Moved(v).ToString("0.00") + " m");
             Log.Info("GWTEST final " + Status());
+
+            // Hand over to phase 3 (with the real Concealment plugin): save the world with every wheel on.
+            P.Config.AutoStow = false;
+            P.SaveConfig();
+            var exp3 = new Expectations();
+            foreach (var v in _vehicles) { var p = Pos(v); exp3.Vehicles.Add(new Expectation { Name = v.Name, Anchor = v.Anchor, Pos = new[] { p.X, p.Y, p.Z }, Susp = v.Susp }); }
+            File.WriteAllText(Path.Combine(_dir, "expect3.json"), JsonConvert.SerializeObject(exp3));
+            Check(MySession.Static.Save(), "T9 the world saved for phase 3");
+            yield return 120;
+            File.WriteAllText(Path.Combine(_dir, "phase.txt"), "3");
+        }
+
+        // ---------------------------------------------------------------- phase 3: the real Concealment plugin
+
+        private object _cp;      // the Concealment plugin
+        private object _cData;   // its settings (Settings.Data)
+
+        private static bool Hidden(Vehicle v) { return ConcealmentBridge.LooksConcealed(G(v.Anchor)); }
+
+        // Found through Torch's plugin list; only public members are used.
+        private bool FindConcealment()
+        {
+            var pm = Torch.Managers.GetManager<IPluginManager>();
+            _cp = pm == null ? null : pm.Plugins.Values.FirstOrDefault(p => p != null && p.GetType().Name == "ConcealmentPlugin");
+            if (_cp == null) return false;
+            var t = _cp.GetType();
+            try
+            {
+                var settings = t.GetProperty("Settings")?.GetValue(_cp);
+                _cData = settings?.GetType().GetProperty("Data")?.GetValue(settings);
+            }
+            catch (Exception) { _cData = null; }
+            Log.Info("GWTEST Concealment " + t.Assembly.GetName().Version + ", public methods: " +
+                     string.Join(", ", t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Select(m => m.Name + "(" + string.Join(",", m.GetParameters().Select(p => p.ParameterType.Name)) + ")")) +
+                     "; public properties: " + string.Join(", ", t.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Select(p => p.Name)));
+            LogConcealSettings();
+            return true;
+        }
+
+        private void LogConcealSettings()
+        {
+            if (_cData == null) { Log.Info("GWTEST Concealment settings could not be read"); return; }
+            var parts = new List<string>();
+            foreach (var p in _cData.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (p.GetIndexParameters().Length > 0) continue;
+                object v;
+                try { v = p.GetValue(_cData); } catch (Exception) { v = "?"; }
+                var e = v as System.Collections.IEnumerable;
+                if (e != null && !(v is string)) v = "[" + string.Join(",", e.Cast<object>().Take(10)) + "]";
+                parts.Add(p.Name + "=" + v);
+            }
+            Log.Info("GWTEST Concealment settings: " + string.Join(", ", parts));
+        }
+
+        private bool SetConceal(string name, object value)
+        {
+            if (_cData == null) return false;
+            var p = _cData.GetType().GetProperty(name, BindingFlags.Public | BindingFlags.Instance);
+            if (p == null || !p.CanWrite) return false;
+            try { p.SetValue(_cData, Convert.ChangeType(value, p.PropertyType)); return true; }
+            catch (Exception e) { Log.Warn("GWTEST could not set Concealment " + name + ": " + e.Message); return false; }
+        }
+
+        // Concealment's public "hide far grids now", if it has one; otherwise its own timer does it.
+        private void ForceConceal()
+        {
+            foreach (var m in _cp.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                var ps = m.GetParameters();
+                if (m.Name != "ConcealGrids" || ps.Length != 1) continue;
+                try
+                {
+                    var arg = Convert.ChangeType(3000.0, ps[0].ParameterType);
+                    Log.Info("GWTEST Concealment.ConcealGrids(" + arg + ") -> " + m.Invoke(_cp, new[] { arg }));
+                }
+                catch (Exception e) { Log.Warn("GWTEST ConcealGrids failed: " + (e.InnerException ?? e).Message); }
+                return;
+            }
+            Log.Info("GWTEST Concealment has no public ConcealGrids; waiting for its timer");
+        }
+
+        // Stands in for a player coming near: Concealment's own RevealGroup on the vehicles' groups.
+        private static int RevealVehicles(IEnumerable<Vehicle> vehicles)
+        {
+            int n = 0;
+            foreach (var v in vehicles)
+            {
+                if (!Hidden(v)) continue;
+                foreach (var grp in P.Concealment.GroupsHolding(Group(v)))
+                    if (P.Concealment.Reveal(grp)) n++;
+            }
+            return n;
+        }
+
+        // Wheel grids lying near a vehicle that are not on it (a wheel left behind would show up here).
+        private static int LooseWheelsNear(Vehicle v)
+        {
+            var grids = Group(v);
+            if (grids.Count == 0) return 0;
+            var ids = new HashSet<long>(grids.Select(x => x.EntityId));
+            var box = BoundingBoxD.CreateInvalid();
+            foreach (var g in grids) box.Include(g.PositionComp.WorldAABB);
+            box.Inflate(10);
+            int n = 0;
+            foreach (var e in MyEntities.GetEntities())
+            {
+                var g = e as MyCubeGrid;
+                if (g == null || g.Closed || ids.Contains(g.EntityId) || !Geometry.IsWheelGrid(g)) continue;
+                if (g.PositionComp.WorldAABB.Intersects(box)) n++;
+            }
+            return n;
+        }
+
+        // A running total sampled every tick; Max gives the most it grew in any window of that many ticks.
+        private class CounterWindow
+        {
+            private readonly List<KeyValuePair<long, int>> _ev = new List<KeyValuePair<long, int>>();
+            private int _last = -1;
+            public void Sample(int total, long tick)
+            {
+                if (_last >= 0 && total > _last) _ev.Add(new KeyValuePair<long, int>(tick, total - _last));
+                _last = total;
+            }
+            public int Max(int ticks) { return _ev.Count == 0 ? 0 : WheelCounter.MaxPerWindow(_ev, ticks); }
+            public int Total { get { return _ev.Sum(x => x.Value); } }
+        }
+
+        private static string HiddenStatus()
+        {
+            var s = P.Stats;
+            return "hidden vehicles shown " + s.HiddenShown + ", left alone " + s.HiddenSkipped + ", groups shown " + P.Concealment.GroupsShown +
+                   ", refused by Concealment " + P.Concealment.ShowRefused + ", unchecked wheels taken off again " + s.UncheckedRemoved;
+        }
+
+        private IEnumerable<int> Phase3()
+        {
+            yield return 60 * 15;
+            if (!Check(P != null && P.Ready, "GwWheelStow is running with Concealment installed")) yield break;
+            Configure(false);
+            if (!Check(FindConcealment(), "C0 the Concealment plugin is loaded")) yield break;
+            Check(SetConceal("ConcealDistance", 3000.0), "C0 Concealment's distance set to 3000 m (as on the real server)");
+            P.RefreshConcealment();
+            LogConcealSettings();
+            Check(P.Concealment.Found && Math.Abs(P.Concealment.ConcealDistance - 3000) < 1, "C0 GwWheelStow found Concealment (" + P.Concealment.ConcealDistance + " m)");
+            if (!Check(P.Concealment.CanReveal, "C0 GwWheelStow can read Concealment's hidden list and ask it to show a group")) yield break;
+            Log.Info("GWTEST distances: stow beyond " + P.EffectiveStowDistance + " m, back on within " + P.EffectiveRestoreDistance + " m");
+            Check(P.Config.AutoStow == false && P.StowedCount == 0 && P.HeldCount == 0, "C0 nothing stowed or held at the start (" + P.StowedCount + " wheels, " + P.HeldCount + " grids)");
+
+            var exp = JsonConvert.DeserializeObject<Expectations>(File.ReadAllText(Path.Combine(_dir, "expect3.json")));
+            foreach (var e in exp.Vehicles)
+            {
+                var v = new Vehicle { Name = e.Name, Anchor = e.Anchor, Susp = e.Susp, Pos = new Vector3D(e.Pos[0], e.Pos[1], e.Pos[2]) };
+                if (Check(G(v.Anchor) != null, "C0 " + v.Name + " is in the world")) _vehicles.Add(v);
+            }
+
+            // C1: nobody is online, so Concealment hides the parked vehicles.
+            ForceConceal();
+            for (int i = 0; i < 400 && !_vehicles.All(Hidden); i++) yield return 60;
+            Log.Info("GWTEST C1 hidden: " + string.Join(", ", _vehicles.Select(v => v.Name + "=" + Hidden(v))));
+            var hv = _vehicles.Where(Hidden).ToList();
+            if (!Check(hv.Count >= 4, "C1 Concealment hid the parked vehicles (" + hv.Count + " of " + _vehicles.Count + ")")) yield break;
+            foreach (var v in hv) v.Pos = Pos(v);
+            int total = hv.Sum(v => v.Susp);
+
+            // C2: auto stow on: each hidden vehicle is shown through Concealment, held and stowed in the same tick.
+            int shown0 = P.Concealment.GroupsShown;
+            var rc2 = new CounterWindow();
+            var wc2 = new WheelCounter();
+            wc2.Sample(hv, _tick);
+            rc2.Sample(P.Concealment.GroupsShown, _tick);
+            P.Config.AutoStow = true;
+            for (int t = 0; t < 60 * 180; t++)
+            {
+                yield return 1;
+                wc2.Sample(hv, _tick);
+                rc2.Sample(P.Concealment.GroupsShown, _tick);
+                if (t % 30 == 0 && hv.All(Held)) break;
+            }
+            Check(hv.All(Held), "C2 every hidden vehicle had its wheels taken off (" + hv.Count(Held) + " of " + hv.Count + ") - " + Status() + " - " + HiddenStatus());
+            Check(hv.All(v => WheelGrids(v) == 0), "C2 their wheels are off");
+            Check(hv.Sum(RecordsOf) == total, "C2 " + hv.Sum(RecordsOf) + " wheels on the list of " + total);
+            Check(P.Stats.HiddenSkipped == 0, "C2 no hidden vehicle was shown and then left alone (" + P.Stats.HiddenSkipped + ")");
+            Check(rc2.Max(60) <= P.Config.MaxRevealsPerSecond, "C2 never more than " + P.Config.MaxRevealsPerSecond + " hidden groups shown in any one second (most " + rc2.Max(60) + ", " + (P.Concealment.GroupsShown - shown0) + " in all)");
+            CheckStowRate("C2", wc2, hv);
+            yield return 120;
+            Check(hv.All(v => Moved(v) < 0.05), "C2 no vehicle moved while being shown and stowed (max " + hv.Max(v => Moved(v)).ToString("0.000") + " m)");
+
+            // C3: Concealment hides the held vehicles again.
+            ForceConceal();
+            for (int i = 0; i < 400 && !hv.All(Hidden); i++) yield return 60;
+            Check(hv.All(Hidden), "C3 Concealment hid the held vehicles again (" + hv.Count(Hidden) + " of " + hv.Count + ")");
+            Check(hv.All(Held), "C3 they are still held");
+            Check(hv.All(v => Moved(v) < 0.05), "C3 still exactly in place (max " + hv.Max(v => Moved(v)).ToString("0.000") + " m)");
+
+            // C4: a player comes near. Concealment would show the vehicles; here its timer is paused and its own
+            // RevealGroup shows them. The wheels then go back on the normal way.
+            bool paused = SetConceal("Enabled", false);
+            Log.Info("GWTEST Concealment timer paused: " + paused);
+            int shownByTest = RevealVehicles(hv);
+            yield return 2;
+            Check(hv.All(v => !Hidden(v)), "C4 the vehicles are shown (" + hv.Count(v => !Hidden(v)) + " of " + hv.Count + ", " + shownByTest + " groups)");
+            var watchPos = hv[0].Pos;
+            _watch.Add(watchPos);
+            var released = new Dictionary<Vehicle, long>();
+            double worst = 0;
+            var wc4 = new WheelCounter();
+            wc4.Sample(hv, _tick);
+            for (int t = 0; t < 60 * 240; t++)
+            {
+                yield return 1;
+                wc4.Sample(hv, _tick);
+                if (!paused && t % 60 == 0) RevealVehicles(hv);     // a player nearby keeps them shown
+                foreach (var v in hv)
+                {
+                    if (!released.ContainsKey(v) && !Held(v)) released[v] = _tick;
+                    if (released.ContainsKey(v) && _tick - released[v] < 600) worst = Math.Max(worst, Speed(v));
+                }
+                if (released.Count == hv.Count && released.Values.All(r => _tick - r > 600)) break;
+            }
+            Check(released.Count == hv.Count, "C4 every vehicle got its wheels back once shown (" + released.Count + " of " + hv.Count + ") - " + Status() + " - " + Problems() + " - " + HiddenStatus());
+            CheckRestoreRate("C4", wc4);
+            Check(worst < 3, "C4 no vehicle moved fast after release (worst " + worst.ToString("0.00") + " m/s)");
+            Check(P.Stats.AttachFailures == 0, "C4 no wheel failed to attach (" + P.Stats.AttachFailures + ")");
+            Check(P.Stats.LaunchWarnings == 0, "C4 no vehicle jumped or slid after release (" + P.Stats.LaunchWarnings + " warnings)");
+            yield return 120;
+            foreach (var v in hv)
+            {
+                Check(Attached(v) == v.Susp, "C4 " + v.Name + ": every wheel attached (" + Attached(v) + " of " + v.Susp + ")");
+                Check(Moved(v) < 0.6, "C4 " + v.Name + ": sits where it was (" + Moved(v).ToString("0.00") + " m)");
+                Check(LooseWheelsNear(v) == 0, "C4 " + v.Name + ": no loose wheel next to it (" + LooseWheelsNear(v) + ")");
+                v.Pos = Pos(v);
+            }
+
+            // C5: removing the plugin while Concealment hides everything. Stow again, let Concealment hide the held
+            // vehicles, then turn auto stow off: each hidden vehicle is shown a few at a time and gets its wheels.
+            _watch.Clear();
+            SetConceal("Enabled", true);
+            for (int i = 0; i < 300 && !hv.All(Held); i++) yield return 60;
+            Check(hv.All(Held), "C5 stowed again with nobody near (" + hv.Count(Held) + " of " + hv.Count + ") - " + HiddenStatus());
+            ForceConceal();
+            for (int i = 0; i < 400 && !hv.All(Hidden); i++) yield return 60;
+            Check(hv.All(Hidden), "C5 Concealment hid them (" + hv.Count(Hidden) + " of " + hv.Count + ")");
+            int shown5 = P.Concealment.GroupsShown;
+            var rc5 = new CounterWindow();
+            rc5.Sample(P.Concealment.GroupsShown, _tick);
+            P.Config.AutoStow = false;
+            P.SaveConfig();
+            for (int t = 0; t < 60 * 480; t++)
+            {
+                yield return 1;
+                rc5.Sample(P.Concealment.GroupsShown, _tick);
+                if (t % 60 == 0 && P.StowedCount == 0 && P.HeldCount == 0 && P.JobCount == 0) break;
+            }
+            Check(P.StowedCount == 0 && P.HeldCount == 0, "C5 auto stow off put every wheel back, hidden vehicles included (" + P.StowedCount + " wheels, " + P.HeldCount + " grids left) - " + Problems() + " - " + HiddenStatus());
+            Check(rc5.Max(60) <= P.Config.MaxRevealsPerSecond, "C5 never more than " + P.Config.MaxRevealsPerSecond + " hidden groups shown in any one second (most " + rc5.Max(60) + ", " + (P.Concealment.GroupsShown - shown5) + " in all)");
+            Check(P.Stats.AttachFailures == 0, "C5 no wheel failed to attach (" + P.Stats.AttachFailures + ")");
+            Check(P.Stats.LaunchWarnings == 0, "C5 no vehicle jumped or slid after release (" + P.Stats.LaunchWarnings + " warnings)");
+
+            // Look at every vehicle (shown again for the check, Concealment paused).
+            SetConceal("Enabled", false);
+            RevealVehicles(_vehicles);
+            yield return 180;
+            foreach (var v in hv)
+            {
+                Check(!Held(v) && !Hidden(v), "C5 " + v.Name + ": shown and not held");
+                Check(Attached(v) == v.Susp && WheelGrids(v) == v.Susp, "C5 " + v.Name + ": every wheel on and attached (" + Attached(v) + " attached, " + WheelGrids(v) + " wheels, of " + v.Susp + ")");
+                Check(Moved(v) < 0.6, "C5 " + v.Name + ": sits where it was (" + Moved(v).ToString("0.00") + " m)");
+                Check(LooseWheelsNear(v) == 0, "C5 " + v.Name + ": no loose wheel next to it (" + LooseWheelsNear(v) + ")");
+            }
+            yield return 300;
+            Check(hv.All(v => Speed(v) < 0.5 && Moved(v) < 0.6), "C5 every vehicle stays put (worst " + hv.Max(v => Speed(v)).ToString("0.00") + " m/s, " + hv.Max(v => Moved(v)).ToString("0.00") + " m)");
+            Log.Info("GWTEST final " + Status() + " - " + HiddenStatus());
         }
 
         // ---------------------------------------------------------------- spawning

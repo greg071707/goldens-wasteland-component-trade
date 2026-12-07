@@ -18,14 +18,22 @@ namespace GwWheelStow
 
         // A vehicle's wheels come off once no player has been within StowDistance metres of it for
         // StowDelaySeconds; they go back on when a player comes within RestoreDistance. When the
-        // Concealment plugin is installed both are kept inside its conceal distance automatically,
-        // so a vehicle is never touched while Concealment hides it or the ground it stands on.
+        // Concealment plugin is installed both are kept inside its conceal distance automatically
+        // (vehicles it hides are handled as described at StowConcealed).
         public double StowDistance = 2500;
         public double RestoreDistance = 2200;
         public double StowDelaySeconds = 30;
 
         // Stow parked vehicles right after the world loads (before anybody is online). Only with AutoStow.
         public bool StowOnStartup = true;
+
+        // With the Concealment plugin: also take the wheels off vehicles Concealment is hiding. Such a vehicle
+        // is shown (through Concealment) for one tick, held as a station and its wheels taken off in that same
+        // tick; Concealment hides it again on its next pass. A hidden station right next to it (its floor) is
+        // shown too; if a hidden ship or vehicle is next to it, it is left alone. At most MaxRevealsPerSecond
+        // hidden vehicles are shown per second (for stowing, and for putting wheels back when auto stow is off).
+        public bool StowConcealed = true;
+        public int MaxRevealsPerSecond = 4;
 
         // Vehicles whose grid name contains one of these (any case) are never stowed.
         public string[] ExcludeNameTags = { "[NoStow]" };

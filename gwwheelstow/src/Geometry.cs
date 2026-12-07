@@ -103,8 +103,9 @@ namespace GwWheelStow
         }
 
         // Blocks of every grid inside a wheel's space (slightly shrunk), per grid. Wheels and projections do
-        // not count. -1 means the space was too big to check on that grid.
-        public static Dictionary<long, int> Footprint(BoundingBoxD box)
+        // not count. -1 means the space was too big to check on that grid. Grids hidden by Concealment are not
+        // in the game's search tree, so the caller passes those in (extra).
+        public static Dictionary<long, int> Footprint(BoundingBoxD box, IEnumerable<MyCubeGrid> extra = null)
         {
             var result = new Dictionary<long, int>();
             var c = box.Center;
@@ -112,6 +113,9 @@ namespace GwWheelStow
             var b = new BoundingBoxD(c - h, c + h);
             var ents = new List<MyEntity>();
             MyGamePruningStructure.GetTopMostEntitiesInBox(ref b, ents);
+            if (extra != null)
+                foreach (var x in extra)
+                    if (x != null && !ents.Contains(x) && x.PositionComp.WorldAABB.Intersects(b)) ents.Add(x);
             var corners = new Vector3D[8];
             for (int i = 0; i < 8; i++)
                 corners[i] = new Vector3D((i & 1) == 0 ? b.Min.X : b.Max.X, (i & 2) == 0 ? b.Min.Y : b.Max.Y, (i & 4) == 0 ? b.Min.Z : b.Max.Z);
