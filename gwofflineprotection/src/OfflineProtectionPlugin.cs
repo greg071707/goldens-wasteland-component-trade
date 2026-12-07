@@ -63,6 +63,14 @@ namespace GwOfflineProtection
             catch (Exception e) { Log.Error(e, "GwOfflineProtection tick failed."); }
         }
 
+        // Other plugins (e.g. hacking) can call this, directly or by reflection:
+        // GwOfflineProtection.OfflineProtectionPlugin.IsGridProtected(gridEntityId)
+        public static bool IsGridProtected(long gridId)
+        {
+            var i = Instance;
+            return i != null && i.Protector != null && i.Protector.IsProtected(gridId);
+        }
+
         public string OldStatePath { get { return Path.Combine(StoragePath, "OfflineProtection.state.txt"); } }
 
         public bool TryLoad(out string error)

@@ -33,6 +33,9 @@ namespace GwOfflineProtection
         public Dictionary<long, int> Locked = new Dictionary<long, int>();
         // True once the old OfflineProtection.state.txt was taken over.
         public bool ImportedOld;
+        // When each station was first seen (a new station only counts as a base after StationMinAgeHours).
+        public Dictionary<long, DateTime> StationSeen = new Dictionary<long, DateTime>();
+        public bool StationsSeeded;
     }
 
     public class Station
@@ -191,6 +194,15 @@ namespace GwOfflineProtection
             foreach (var g in all)
             {
                 if (!g.IsStatic || g.BlocksCount < cfg.MinStationBlocks) continue;
+                DateTime first;
+                if (!_state.StationSeen.TryGetValue(g.EntityId, out first))
+                {
+                    // Bases that already exist when the plugin is first installed count straight away.
+                    first = _state.StationsSeeded ? now : DateTime.MinValue;
+                    _state.StationSeen[g.EntityId] = first;
+                    _dirty = true;
+                }
+                if (first != DateTime.MinValue && (now - first).TotalHours < cfg.StationMinAgeHours) continue;
                 var owners = RealOwners(g);
                 if (owners.Count == 0) continue;
                 var s = new Station { Grid = g, Owners = owners, Factions = FactionsOf(owners), Box = g.PositionComp.WorldAABB };
@@ -261,6 +273,8 @@ namespace GwOfflineProtection
 
             int gained = newProtected.Count(id => !wasProtected.Contains(id));
             int lost = wasProtected.Count(id => !newProtected.Contains(id));
+            if (!_state.StationsSeeded) { _state.StationsSeeded = true; _dirty = true; }
+            if (!cfg.TestMode) GuardOwnership(groups);
             _protected = newProtected;
             LastGroups = groups;
             LastScanUtc = now;
@@ -388,7 +402,9 @@ namespace GwOfflineProtection
 
         private static IEnumerable<MyCubeGrid> GroupOf(MyCubeGrid g)
         {
-            var grp = MyCubeGridGroups.Static.Physical.GetGroup(g);
+            // Mechanical = rotors, hinges, pistons, suspensions. Connectors and landing gear do NOT join groups,
+            // so nobody can dock or lock onto a protected grid to break its protection.
+            var grp = MyCubeGridGroups.Static.Mechanical.GetGroup(g);
             if (grp == null) return new[] { g };
             var list = new List<MyCubeGrid>();
             foreach (var node in grp.Nodes) list.Add(node.NodeData);
@@ -404,7 +420,6 @@ namespace GwOfflineProtection
             if (type.StartsWith(Prefix, StringComparison.Ordinal)) type = type.Substring(Prefix.Length);
             if (type.Equals("SurvivalKit", StringComparison.OrdinalIgnoreCase)) return false;
             if (cfg.KeepWeaponsOn && (b is Sandbox.ModAPI.Ingame.IMyUserControllableGun ||
-                type.Equals("TurretControlBlock", StringComparison.OrdinalIgnoreCase) ||
                 type.Equals("Searchlight", StringComparison.OrdinalIgnoreCase))) return false;
             if (cfg.OffAllExceptKeepOn)
             {
@@ -440,7 +455,15 @@ namespace GwOfflineProtection
                 foreach (var fat in g.GetFatBlocks())
                 {
                     var b = fat as MyFunctionalBlock;
-                    if (b == null || !b.Enabled || !ShouldSwitchOff(b, cfg)) continue;
+                    if (b == null || !b.Enabled) continue;
+                    if (MatchesType(b, cfg.OffNoRestoreTypes))
+                    {
+                        // e.g. ore detectors: switched off and NOT switched back on at login.
+                        b.Enabled = false;
+                        n++;
+                        continue;
+                    }
+                    if (!ShouldSwitchOff(b, cfg)) continue;
                     b.Enabled = false;
                     if (!_state.Off.ContainsKey(b.EntityId))
                         _state.Off[b.EntityId] = new OffRec { GridId = g.EntityId, SinceUtc = now };
@@ -449,6 +472,63 @@ namespace GwOfflineProtection
                 }
             return n;
         }
+
+        private static bool MatchesType(MyFunctionalBlock b, List<string> list)
+        {
+            if (list == null || list.Count == 0) return false;
+            var type = b.BlockDefinition.Id.TypeId.ToString();
+            if (type.StartsWith(Prefix, StringComparison.Ordinal)) type = type.Substring(Prefix.Length);
+            var both = type + "/" + (b.BlockDefinition.Id.SubtypeName ?? "");
+            foreach (var raw in list)
+            {
+                if (string.IsNullOrWhiteSpace(raw)) continue;
+                var e = raw.Trim();
+                if (e.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase)) e = e.Substring(Prefix.Length);
+                if (e.Equals(type, StringComparison.OrdinalIgnoreCase) || e.Equals(both, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return false;
+        }
+
+        // Anti-hacking: remembers who owned each block of a protected grid. If a block changes to an owner
+        // outside the grid's owners/faction while protected (hacking computer, ownership tricks), it is given back.
+        private Dictionary<long, long> _ownerSnap = new Dictionary<long, long>();
+        public int OwnershipReverts;
+
+        private void GuardOwnership(List<GroupInfo> groups)
+        {
+            var next = new Dictionary<long, long>();
+            foreach (var gi in groups)
+            {
+                if (!gi.Protect) continue;
+                foreach (var g in gi.Grids)
+                    foreach (var fat in g.GetFatBlocks())
+                    {
+                        var b = fat as MyCubeBlock;
+                        if (b == null || b.IDModule == null) continue;
+                        long was;
+                        if (!_ownerSnap.TryGetValue(b.EntityId, out was)) { next[b.EntityId] = b.OwnerId; continue; }
+                        if (b.OwnerId != was && !gi.Owners.Contains(b.OwnerId) && !SameFaction(b.OwnerId, gi))
+                        {
+                            Log.Warn("GwOfflineProtection: block " + b.EntityId + " on protected grid '" + g.DisplayName +
+                                     "' changed owner to " + b.OwnerId + " while protected; giving it back to " + was + ".");
+                            b.ChangeBlockOwnerRequest(was, b.IDModule.ShareMode);
+                            OwnershipReverts++;
+                        }
+                        next[b.EntityId] = was;
+                    }
+            }
+            _ownerSnap = next;
+        }
+
+        private static bool SameFaction(long id, GroupInfo gi)
+        {
+            if (id == 0) return false;
+            var f = MySession.Static.Factions.TryGetPlayerFaction(id);
+            return f != null && gi.Factions.Contains(f.FactionId);
+        }
+
+        // For other plugins (hacking): true while this grid is offline-protected.
+        public bool IsProtected(long gridId) { return !_plugin.Config.TestMode && _protected.Contains(gridId); }
 
         // Switch back on recorded blocks that now sit on a grid whose owner is back.
         // Looks the block up by id, so splits/merges since then don't matter.
@@ -678,6 +758,7 @@ namespace GwOfflineProtection
             if (_state.LastSeen == null) _state.LastSeen = new Dictionary<long, DateTime>();
             if (_state.Off == null) _state.Off = new Dictionary<long, OffRec>();
             if (_state.Locked == null) _state.Locked = new Dictionary<long, int>();
+            if (_state.StationSeen == null) _state.StationSeen = new Dictionary<long, DateTime>();
         }
 
         private void SaveState()

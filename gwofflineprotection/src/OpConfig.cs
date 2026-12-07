@@ -21,6 +21,11 @@ namespace GwOfflineProtection
         // Stops "one armor block made static next to my warship" tricks.
         public int MinStationBlocks = 50;
 
+        // A NEW station only counts as a base after it has existed this long (stops dropping a quick
+        // 50-block "base" next to a fight or an enemy to make ships invulnerable). Bases that exist when
+        // the plugin is first installed count straight away.
+        public double StationMinAgeHours = 12;
+
         // Grids that belong to a faction stay unprotected while any faction member is online,
         // and a faction mate's station counts as a friendly base.
         public bool FactionShares = true;
@@ -41,7 +46,7 @@ namespace GwOfflineProtection
             "Thrust", "Battery", "Reactor", "HydrogenEngine", "SolarPanel", "WindTurbine", "GasTank", "OxygenTank",
             "GasGenerator", "OxygenGenerator", "ShipConnector", "MergeBlock", "LandingGear", "MotorStator",
             "MotorAdvancedStator", "MotorSuspension", "PistonBase", "ExtendedPistonBase", "Parachute",
-            "MedicalRoom", "SurvivalKit", "Cockpit", "CryoChamber",
+            "MedicalRoom", "SurvivalKit", "Cockpit", "CryoChamber", "RadioAntenna", "LaserAntenna", "Beacon",
             // added for Greg 2026-12-06: mechanical parts and store blocks are left alone too
             "MotorRotor", "MotorAdvancedRotor", "StoreBlock", "ContractBlock", "VendingMachine",
             // shared log-off block list v2: decoys count as defence; safe zones, doors and defensive AI stay as they are
@@ -49,7 +54,11 @@ namespace GwOfflineProtection
         };
 
         // Greg 2026-12-06: weapons (turrets, fixed guns, custom turret controllers, searchlights) are left as they are.
+        // Turret controllers are NOT covered by this: they are switched off and come back on at login.
         public bool KeepWeaponsOn = true;
+
+        // Switched off while protected and NOT switched back on at login (players turn them on by hand).
+        public List<string> OffNoRestoreTypes = new List<string> { "OreDetector" };
 
         // Take over the old plugin's Instance/OfflineProtection.state.txt at the first start with TestMode false,
         // so the blocks it switched off come back on at login and its locked grids are freed or kept by the new rule.
