@@ -206,6 +206,7 @@ namespace GwOfflineProtection
             foreach (var g in all)
             {
                 if (!g.IsStatic || g.BlocksCount < cfg.MinStationBlocks) continue;
+                if (WheelStowHeld(g.EntityId)) continue; // a parked vehicle GwWheelStow made static is not a base
                 DateTime first;
                 if (!_state.StationSeen.TryGetValue(g.EntityId, out first))
                 {
@@ -555,6 +556,28 @@ namespace GwOfflineProtection
             if (id == 0) return false;
             var f = MySession.Static.Factions.TryGetPlayerFaction(id);
             return f != null && gi.Factions.Contains(f.FactionId);
+        }
+
+        // GwWheelStow (optional): public static bool GwWheelStow.WheelStowPlugin.IsHeld(long gridId), game thread only.
+        private System.Reflection.MethodInfo _isHeld;
+        private DateTime _nextHeldLookup = DateTime.MinValue;
+
+        private bool WheelStowHeld(long gridId)
+        {
+            if (_isHeld == null)
+            {
+                if (DateTime.UtcNow < _nextHeldLookup) return false;
+                _nextHeldLookup = DateTime.UtcNow.AddMinutes(5);
+                foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+                {
+                    var t = asm.GetType("GwWheelStow.WheelStowPlugin", false);
+                    var m = t == null ? null : t.GetMethod("IsHeld", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static, null, new[] { typeof(long) }, null);
+                    if (m != null && m.ReturnType == typeof(bool)) { _isHeld = m; Log.Info("GwOfflineProtection: GwWheelStow found; parked vehicles it holds never count as bases."); break; }
+                }
+                if (_isHeld == null) return false;
+            }
+            try { return (bool)_isHeld.Invoke(null, new object[] { gridId }); }
+            catch { return false; }
         }
 
         // For other plugins (hacking): true while this grid is offline-protected.
