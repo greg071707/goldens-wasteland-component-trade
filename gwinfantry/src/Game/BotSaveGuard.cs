@@ -28,17 +28,23 @@ namespace GwInfantry.Game
         {
             if (s_treeField == null) s_treeField = TreeField();
             if (pm == null || Installed) return;
+            PatchContext ctx = null;
             try
             {
                 var m = typeof(MyBotMemory).GetMethod("GetObjectBuilder", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance, null, Type.EmptyTypes, null);
                 if (m == null || m.ReturnType != typeof(MyObjectBuilder_BotMemory)) { Log.Warn("GwInfantry: MyBotMemory.GetObjectBuilder not found; a soldier without a behavior tree may still break world downloads."); return; }
-                var ctx = pm.AcquireContext();
+                ctx = pm.AcquireContext();
                 ctx.GetPattern(m).Prefixes.Add(typeof(BotSaveGuard).GetMethod(nameof(GetObjectBuilderPrefix), BindingFlags.NonPublic | BindingFlags.Static));
                 pm.Commit();
                 Installed = true;
                 Log.Info("GwInfantry: bots without a behavior tree can't break world saves or downloads" + (s_treeField == null ? " (tree field not found: checking tree memory only)." : "."));
             }
-            catch (Exception e) { Log.Error(e, "GwInfantry: couldn't hook bot saving; a soldier without a behavior tree may still break world downloads."); }
+            catch (Exception e)
+            {
+                Log.Error(e, "GwInfantry: couldn't hook bot saving; a soldier without a behavior tree may still break world downloads.");
+                // Take the failed patch back out, so later commits (ours and other plugins') don't trip over it.
+                if (ctx != null) try { pm.FreeContext(ctx); pm.Commit(); } catch (Exception e2) { Log.Error(e2, "GwInfantry: couldn't remove the failed bot-saving patch"); }
+            }
         }
 
         /// <summary>MyBotMemory's private field holding the bot's behavior tree (null while the bot has none).</summary>
