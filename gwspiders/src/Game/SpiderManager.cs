@@ -40,7 +40,20 @@ namespace GwSpiders.Game
             public int NestId;
             public int RaidId;
             public DateTime? RaidEnded;
+            public int ExpansionId;     // building a new nest: never despawned while the build runs
         }
+
+        class Expansion
+        {
+            public int Id;
+            public int FromNest;
+            public Vector3D Site;
+            public DateTime Done;
+            public int Sent;
+        }
+        readonly List<Expansion> m_expansions = new List<Expansion>();
+        int m_nextExpansionId = 1;
+        DateTime m_nextExpansion = DateTime.UtcNow.AddMinutes(20);
 
         class Raid
         {
@@ -52,9 +65,10 @@ namespace GwSpiders.Game
             public string By;
             public int Spawned;
             public bool LagNoted;
+            public bool SingleWave;     // an attack party: one group, no more waves
         }
 
-        struct QueuedSpawn { public Vector3D Around; public double MinR, MaxR; public int NestId, RaidId; }
+        struct QueuedSpawn { public Vector3D Around; public double MinR, MaxR; public int NestId, RaidId, ExpansionId; }
 
         readonly List<Raid> m_raids = new List<Raid>();
         readonly Queue<QueuedSpawn> m_spawnQueue = new Queue<QueuedSpawn>();
@@ -69,7 +83,7 @@ namespace GwSpiders.Game
         readonly Random m_rand = new Random();
         readonly List<MyEntity> m_tmpEntities = new List<MyEntity>();
 
-        DateTime m_nextAmbient, m_nextRepair, m_nextNestCheck, m_nextAutoNest;
+        DateTime m_nextAmbient, m_nextRepair, m_nextNestCheck, m_nextAutoNest, m_nextMinute;
         public int SpawnedTotal, RemovedTotal, RepairedTotal, NestsDestroyed;
 
         public SpiderManager(SpidersPlugin p)
@@ -128,6 +142,14 @@ namespace GwSpiders.Game
             Guard("spider tracking", () => UpdateTracked(now));
             Guard("nest clean-up", () => CleanUpNests());
             if (!C.Enabled) return;
+            if (now >= m_nextMinute)
+            {
+                m_nextMinute = now.AddMinutes(1);
+                Guard("base noise", () => NoiseMinute(now));
+                Guard("evolution", () => EvolutionMinute());
+            }
+            if (C.NoiseEnabled) Guard("noise scan", () => NoiseScanStep());
+            if (C.ExpansionEnabled && C.NestsEnabled) Guard("expansion", () => ExpansionTick(now));
             if (C.RaidsEnabled && C.NestsEnabled) Guard("raid timers", () => RaidTimers(now));
             Guard("raids", () => RunRaids(now));
             if (C.AmbientEnabled && now >= m_nextAmbient)
@@ -221,9 +243,9 @@ namespace GwSpiders.Game
             }, 0);
         }
 
-        void Track(MyCharacter ch, int nestId, int raidId)
+        void Track(MyCharacter ch, int nestId, int raidId, int expansionId = 0)
         {
-            var t = new Tracked { Born = DateTime.UtcNow, NestId = nestId, RaidId = raidId };
+            var t = new Tracked { Born = DateTime.UtcNow, NestId = nestId, RaidId = raidId, ExpansionId = expansionId };
             var bot = ch.BotLogic as MyAgentBot;
             if (bot != null && bot.Player != null) t.Pid = bot.Player.Id;
             m_spiders[ch.EntityId] = t;
@@ -269,6 +291,7 @@ namespace GwSpiders.Game
                 if (nearest > C.DespawnDistance) { if (!t.FarSince.HasValue) t.FarSince = now; }
                 else t.FarSince = null;
                 double far = t.FarSince.HasValue ? (now - t.FarSince.Value).TotalSeconds : 0;
+                if (t.ExpansionId != 0) continue; // a building party stays until its build is done or it's killed
                 bool raidOver = t.RaidEnded.HasValue && (now - t.RaidEnded.Value).TotalMinutes >= C.RaidCleanupMinutes && nearest > DespawnRules.NearForLifetime;
                 if (raidOver || DespawnRules.ShouldDespawn(C, nearest, far, (now - t.Born).TotalMinutes))
                 {
@@ -392,10 +415,10 @@ namespace GwSpiders.Game
         }
 
         /// <summary>Spawns up to <paramref name="wanted"/> spiders around a ground spot. Returns how many came.</summary>
-        public int SpawnGroup(Vector3D around, int wanted, int nestId, double minR, double maxR, int raidId = 0)
+        public int SpawnGroup(Vector3D around, int wanted, int nestId, double minR, double maxR, int raidId = 0, int expansionId = 0)
         {
             // Raid spiders have their own cap (RaidMaxAlive, checked when the wave is planned); everything respects the bot slots.
-            int allowed = raidId == 0
+            int allowed = raidId == 0 && expansionId == 0
                 ? SpawnRules.Allowed(wanted, OrdinaryCount, C.MaxSpiders, BotRoom(), C.ReserveBotSlots)
                 : Math.Max(0, Math.Min(wanted, BotRoom() - C.ReserveBotSlots));
             if (allowed <= 0) return 0;
@@ -421,13 +444,16 @@ namespace GwSpiders.Game
                 planet.CorrectSpawnLocation(ref pos, 2.0);
 
                 MyDefinitionId def;
-                var type = C.SpiderTypes[m_rand.Next(C.SpiderTypes.Count)];
+                var type = C.EvolutionEnabled
+                    ? EvolutionRules.PickType(C.SpiderTiers, Nests.Evolution, m_rand.NextDouble(), C.SpiderTypes)
+                    : C.SpiderTypes[m_rand.Next(C.SpiderTypes.Count)];
                 if (!MyDefinitionId.TryParse("MyObjectBuilder_AnimalBot/" + type, out def)) { Log.Warn("GwSpiders: bad spider type '" + type + "'"); continue; }
                 long id = spawner.SpawnBot(def, pos, fwd, up);
                 MyEntity e;
                 var ch = id != 0 && MyEntities.TryGetEntityById(id, out e) ? e as MyCharacter : null;
                 if (ch == null) break; // bot limit or spawner refused: stop for this round
-                Track(ch, nestId, raidId);
+                Track(ch, nestId, raidId, expansionId);
+                if (C.EvolutionEnabled && Nests.Evolution > 0) Guard("spider health", () => Toughen(ch));
                 SpawnedTotal++;
                 n++;
             }
@@ -449,7 +475,7 @@ namespace GwSpiders.Game
                 if (NearCount(p.Pos, 300) >= C.AmbientMaxNearPlayer) continue;
                 var spot = GroundSpot(p.Pos, C.AmbientMinDistance, C.AmbientMaxDistance, C.NoSpawnNearGridMeters);
                 if (!spot.HasValue) continue;
-                int want = SpawnRules.GroupSize(C.AmbientGroupMin, C.AmbientGroupMax, m_rand.NextDouble());
+                int want = EvolutionRules.Scale(SpawnRules.GroupSize(C.AmbientGroupMin, C.AmbientGroupMax, m_rand.NextDouble()), EvoOn ? C.EvoWaveBonus : 0, Nests.Evolution);
                 SpawnGroup(spot.Value, want, 0, 0.5, 6);
             }
         }
@@ -636,8 +662,13 @@ namespace GwSpiders.Game
             }
         }
 
-        void DestroyNest(NestRecord n, List<PlayerSpot> players)
+        void DestroyNest(NestRecord n, List<PlayerSpot> players, bool killed = true)
         {
+            if (killed)
+            {
+                if (EvoOn) Nests.Evolution = EvolutionRules.Add(Nests.Evolution, C.EvoPerNestKill);
+                if (C.NestLoot) Guard("nest loot", () => DropLoot(n, players));
+            }
             Nests.Nests.Remove(n);
             if (C.CleanUpDestroyedNests && n.Measured) Nests.CleanUp.Add(n);
             m_nestLastSpawn.Remove(n.Id);
@@ -658,7 +689,7 @@ namespace GwSpiders.Game
         {
             var n = Nests.Find(id);
             if (n == null) return false;
-            DestroyNest(n, new List<PlayerSpot>());
+            DestroyNest(n, new List<PlayerSpot>(), killed: false);
             return true;
         }
 
@@ -782,7 +813,7 @@ namespace GwSpiders.Game
             var n = nestId != 0 ? Nests.Find(nestId) : null;
             if (n != null)
             {
-                n.NextRaidUtc = RaidRules.NextAfter(C, now);
+                n.NextRaidUtc = now.AddHours(EvoOn ? EvolutionRules.Faster(C, C.RaidEveryHours, Nests.Evolution) : C.RaidEveryHours);
                 n.Raids++;
                 m_warned.Remove(n.Id);
             }
@@ -801,7 +832,7 @@ namespace GwSpiders.Game
             foreach (var raid in new List<Raid>(m_raids))
             {
                 if (now >= raid.Ends) { EndRaid(raid, now, players ?? (players = PlayerPositions())); continue; }
-                if (now < raid.NextWave) continue;
+                if (raid.SingleWave || now < raid.NextWave) continue;
                 raid.NextWave = now.AddSeconds(C.RaidWaveSeconds);
                 double sim = Guard("read sim speed", () => (double)Sandbox.Game.Multiplayer.Sync.ServerSimulationRatio, 1.0);
                 if (RaidRules.LagPause(C, sim))
@@ -815,6 +846,7 @@ namespace GwSpiders.Game
                 foreach (var p in targets)
                 {
                     int n = RaidRules.WaveFor(C, RaidNear(p.Pos, 300) + QueuedNear(p.Pos), RaidCount + m_spawnQueue.Count, room);
+                    if (EvoOn) n = Math.Min(n, EvolutionRules.Scale(n, C.EvoWaveBonus, Nests.Evolution));
                     for (int i = 0; i < n; i++)
                         m_spawnQueue.Enqueue(new QueuedSpawn { Around = p.Pos, MinR = C.RaidSpawnMinDistance, MaxR = C.RaidSpawnMaxDistance, NestId = raid.NestId, RaidId = raid.Id });
                     room -= n;
@@ -881,7 +913,7 @@ namespace GwSpiders.Game
         {
             if (m_spawnQueue.Count == 0) return;
             var q = m_spawnQueue.Dequeue();
-            Guard("raid spawn", () => SpawnGroup(q.Around, 1, q.NestId, q.MinR, q.MaxR, q.RaidId));
+            Guard("raid spawn", () => SpawnGroup(q.Around, 1, q.NestId, q.MinR, q.MaxR, q.RaidId, q.ExpansionId));
         }
 
         public string RaidSummary()
@@ -891,6 +923,289 @@ namespace GwSpiders.Game
             var parts = new List<string>();
             foreach (var r in m_raids) parts.Add("raid " + r.Id + " (" + (r.NestId != 0 ? "nest #" + r.NestId : r.By) + ", " + RaidRules.Countdown(r.Ends - now) + " left, " + r.Spawned + " sent)");
             return string.Join("; ", parts) + ". Raid spiders alive " + RaidCount + ", queued " + m_spawnQueue.Count + ".";
+        }
+            // ------------------------------------------------------------------ evolution
+
+        bool EvoOn { get { return C.EvolutionEnabled; } }
+        double m_noiseThisMinute;
+
+        void EvolutionMinute()
+        {
+            if (!EvoOn) return;
+            Nests.Evolution = EvolutionRules.Add(Nests.Evolution, C.EvoPerHour / 60.0 + C.EvoPerNoise * m_noiseThisMinute);
+        }
+
+        /// <summary>More health the further the spiders have evolved.</summary>
+        void Toughen(MyCharacter ch)
+        {
+            var h = ch.StatComp == null ? null : ch.StatComp.Health;
+            if (h == null) return;
+            float max = (float)(h.MaxValue * EvolutionRules.HealthFactor(C, Nests.Evolution));
+            if (max <= h.MaxValue) return;
+            h.SetMaxValue(max);
+            h.Value = max;
+        }
+
+        public void SetEvolution(double e) { Nests.Evolution = EvolutionRules.Clamp(e); }
+
+        // ------------------------------------------------------------------ base noise (Factorio pollution)
+
+        struct GridNoise { public string Cell; public Vector3D Pos; public double PerMinute; }
+        readonly Dictionary<long, GridNoise> m_gridNoise = new Dictionary<long, GridNoise>();
+        readonly List<MyCubeGrid> m_scanList = new List<MyCubeGrid>();
+        int m_scanIndex;
+        readonly Dictionary<string, Vector3D> m_cellLoudest = new Dictionary<string, Vector3D>();
+
+        /// <summary>Looks at a few grids each second; a full pass covers every grid, then starts again.</summary>
+        void NoiseScanStep()
+        {
+            if (m_scanIndex >= m_scanList.Count)
+            {
+                m_scanList.Clear();
+                m_scanIndex = 0;
+                foreach (var e in MyEntities.GetEntities())
+                {
+                    var g = e as MyCubeGrid;
+                    if (g != null && g.Physics != null && !g.MarkedForClose && !g.IsPreview) m_scanList.Add(g);
+                }
+                // Grids gone since the last pass stop making noise.
+                var alive = new HashSet<long>();
+                foreach (var g in m_scanList) alive.Add(g.EntityId);
+                foreach (var id in new List<long>(m_gridNoise.Keys)) if (!alive.Contains(id)) m_gridNoise.Remove(id);
+            }
+            int end = Math.Min(m_scanList.Count, m_scanIndex + C.NoiseGridsPerSecond);
+            for (; m_scanIndex < end; m_scanIndex++)
+            {
+                var g = m_scanList[m_scanIndex];
+                if (g.MarkedForClose) { m_gridNoise.Remove(g.EntityId); continue; }
+                double noise = GridNoiseRate(g);
+                if (noise <= 0) { m_gridNoise.Remove(g.EntityId); continue; }
+                var pos = g.PositionComp.WorldAABB.Center;
+                m_gridNoise[g.EntityId] = new GridNoise { Cell = NoiseRules.CellKey(pos.X, pos.Y, pos.Z, C.HeatCellSize), Pos = pos, PerMinute = noise };
+            }
+        }
+
+        double Weight(string kind) { double w; return C.NoisePerMinute.TryGetValue(kind, out w) ? w : 0; }
+
+        /// <summary>Noise per minute from a player-owned grid on a planet: its working refineries, assemblers, drills ...</summary>
+        double GridNoiseRate(MyCubeGrid g)
+        {
+            if (g.BigOwners.Count == 0 || MySession.Static.Players.IdentityIsNpc(g.BigOwners[0])) return 0;
+            if (UpAt(g.PositionComp.GetPosition()) == Vector3D.Zero) return 0; // only on planets
+            double n = 0;
+            foreach (var b in g.GetFatBlocks())
+            {
+                if (!b.IsWorking) continue;
+                if (b is Sandbox.ModAPI.IMyRefinery) { if (((Sandbox.ModAPI.IMyProductionBlock)b).IsProducing) n += Weight("Refinery"); }
+                else if (b is Sandbox.ModAPI.IMyAssembler) { if (((Sandbox.ModAPI.IMyProductionBlock)b).IsProducing) n += Weight("Assembler"); }
+                else if (b is Sandbox.ModAPI.IMyShipDrill) n += Weight("Drill");
+                else if (b is Sandbox.ModAPI.IMyReactor) { if (((Sandbox.ModAPI.IMyReactor)b).CurrentOutput > 0.01f) n += Weight("Reactor"); }
+                else if (b is Sandbox.ModAPI.IMyThrust) { if (((Sandbox.ModAPI.IMyThrust)b).CurrentThrust > 1f) n += Weight("Thruster"); }
+                else if (b is Sandbox.ModAPI.IMyGasGenerator) n += Weight("GasGenerator");
+            }
+            return n;
+        }
+
+        /// <summary>Once a minute: grid noise into area heat, heat decays, loud areas draw attacks and speed up nearby raids.</summary>
+        void NoiseMinute(DateTime now)
+        {
+            m_noiseThisMinute = 0;
+            if (!C.NoiseEnabled) return;
+            var perCell = new Dictionary<string, double>();
+            m_cellLoudest.Clear();
+            var loudest = new Dictionary<string, double>();
+            foreach (var gn in m_gridNoise.Values)
+            {
+                double v;
+                perCell[gn.Cell] = (perCell.TryGetValue(gn.Cell, out v) ? v : 0) + gn.PerMinute;
+                m_noiseThisMinute += gn.PerMinute;
+                if (!loudest.TryGetValue(gn.Cell, out v) || gn.PerMinute > v) { loudest[gn.Cell] = gn.PerMinute; m_cellLoudest[gn.Cell] = gn.Pos; }
+            }
+            foreach (var key in new List<string>(Nests.Heat.Keys))
+            {
+                var cell = Nests.Heat[key];
+                double add;
+                perCell.TryGetValue(key, out add);
+                cell.Heat = NoiseRules.Step(cell.Heat, add, C.HeatDecayPerHour);
+                perCell.Remove(key);
+                if (cell.Heat < 1 && add <= 0) Nests.Heat.Remove(key);
+            }
+            foreach (var kv in perCell) Nests.Heat[kv.Key] = new HeatCell { Heat = kv.Value };
+            foreach (var kv in Nests.Heat)
+            {
+                Vector3D p;
+                if (m_cellLoudest.TryGetValue(kv.Key, out p)) { kv.Value.X = p.X; kv.Value.Y = p.Y; kv.Value.Z = p.Z; }
+            }
+            if (Nests.Nests.Count == 0) return;
+            foreach (var kv in Nests.Heat)
+            {
+                var cell = kv.Value;
+                if (cell.Heat < C.AttackHeat * 0.5) continue;
+                var at = new Vector3D(cell.X, cell.Y, cell.Z);
+                var nest = NearestNest(at, C.NoiseReach);
+                if (nest == null) continue;
+                // Factorio's spawners soaking up pollution: a nest near a loud base counts down to its raid faster.
+                if (C.RaidsEnabled && C.NoiseRaidSpeedup > 0) nest.NextRaidUtc = NextRaid(nest).AddMinutes(-C.NoiseRaidSpeedup);
+                if (cell.Heat >= C.AttackHeat && (now - cell.LastAttackUtc).TotalMinutes >= C.AttackCooldownMinutes)
+                {
+                    SendAttackParty(nest, at, cell, now);
+                }
+            }
+        }
+
+        NestRecord NearestNest(Vector3D at, double within)
+        {
+            NestRecord best = null;
+            double bestD = within;
+            foreach (var n in Nests.Nests)
+            {
+                if (!n.Measured) continue;
+                double d = Vector3D.Distance(new Vector3D(n.X, n.Y, n.Z), at);
+                if (d <= bestD) { bestD = d; best = n; }
+            }
+            return best;
+        }
+
+        /// <summary>An attack party comes at a loud base from its nest's side, 150 to 250 m out.</summary>
+        void SendAttackParty(NestRecord nest, Vector3D at, HeatCell cell, DateTime now)
+        {
+            int size = NoiseRules.PartySize(C, cell.Heat, EvoOn ? Nests.Evolution : 0);
+            size = Math.Min(size, Math.Max(0, C.RaidMaxAlive - RaidCount - m_spawnQueue.Count));
+            if (size <= 0) return;
+            cell.LastAttackUtc = now;
+            cell.Heat = Math.Max(0, cell.Heat - C.AttackHeat);
+            var nestPos = new Vector3D(nest.X, nest.Y, nest.Z);
+            var dir = nestPos - at;
+            var up = UpAt(at);
+            if (up != Vector3D.Zero) dir -= up * Vector3D.Dot(dir, up);
+            if (dir.LengthSquared() < 1) dir = Vector3D.CalculatePerpendicularVector(up == Vector3D.Zero ? Vector3D.Up : up);
+            dir.Normalize();
+            var from = at + dir * 200;
+            var raid = new Raid { Id = m_nextRaidId++, NestId = nest.Id, Centre = at, Ends = now.AddMinutes(Math.Max(3, C.RaidMinutes / 2)), NextWave = DateTime.MaxValue, By = "noise", SingleWave = true, Spawned = size };
+            m_raids.Add(raid);
+            for (int i = 0; i < size; i++)
+                m_spawnQueue.Enqueue(new QueuedSpawn { Around = from, MinR = 0, MaxR = 50, NestId = nest.Id, RaidId = raid.Id });
+            var near = new List<PlayerSpot>();
+            foreach (var p in PlayerPositions()) if (Vector3D.Distance(p.Pos, at) <= 1500) near.Add(p);
+            Tell(near, "Your base is too loud. An attack party of " + size + " spiders is coming from nest #" + nest.Id + "! " + nest.Gps(C.NestGpsName), "Red");
+            Log.Info("GwSpiders: attack party of " + size + " from nest #" + nest.Id + " at a base (heat " + cell.Heat.ToString("0") + " left).");
+        }
+
+        /// <summary>Heat where a player stands (for !spiders heat).</summary>
+        public string HeatReport(Vector3D pos)
+        {
+            HeatCell cell;
+            double heat = Nests.Heat.TryGetValue(NoiseRules.CellKey(pos.X, pos.Y, pos.Z, C.HeatCellSize), out cell) ? cell.Heat : 0;
+            double rate = 0;
+            var key = NoiseRules.CellKey(pos.X, pos.Y, pos.Z, C.HeatCellSize);
+            foreach (var gn in m_gridNoise.Values) if (gn.Cell == key) rate += gn.PerMinute;
+            var nest = NearestNest(pos, C.NoiseReach);
+            return "Noise here: " + rate.ToString("0.#") + "/min, heat " + heat.ToString("0") + "/" + C.AttackHeat.ToString("0") + " (" + NoiseRules.Level(C, heat) + "). " +
+                   (nest == null ? "No nest can hear you." : "Nest #" + nest.Id + " can hear you.");
+        }
+
+        // ------------------------------------------------------------------ expansion
+
+        void ExpansionTick(DateTime now)
+        {
+            // Finish or cancel the parties already out.
+            foreach (var x in new List<Expansion>(m_expansions))
+            {
+                int alive = 0;
+                foreach (var t in m_spiders.Values) if (t.ExpansionId == x.Id) alive++;
+                bool queued = false;
+                foreach (var q in m_spawnQueue) if (q.ExpansionId == x.Id) { queued = true; break; }
+                if (alive == 0 && !queued && now > x.Done.AddMinutes(-C.ExpansionBuildMinutes).AddSeconds(30))
+                {
+                    m_expansions.Remove(x);
+                    TellNear(x.Site, C.ExpansionAlertRange, "The spiders building a nest were wiped out. No new nest.", "Green");
+                    Log.Info("GwSpiders: expansion " + x.Id + " stopped by players.");
+                    continue;
+                }
+                if (now < x.Done) continue;
+                m_expansions.Remove(x);
+                string err;
+                var rec = Nests.Nests.Count < C.MaxNests ? PlaceNest(x.Site, "expansion from #" + x.FromNest, out err) : null;
+                foreach (var t in m_spiders.Values)
+                    if (t.ExpansionId == x.Id) { t.ExpansionId = 0; t.NestId = rec != null ? rec.Id : 0; t.Born = now; }
+                if (rec != null) TellNear(x.Site, C.ExpansionAlertRange, "The spiders finished a new nest: " + rec.Gps(C.NestGpsName), "Red");
+            }
+            if (now < m_nextExpansion) return;
+            double hours = EvoOn ? EvolutionRules.Faster(C, C.ExpansionHours, Nests.Evolution) : C.ExpansionHours;
+            m_nextExpansion = now.AddHours(hours);
+            StartExpansion();
+        }
+
+        /// <summary>A party of spiders goes out from a nest to build a new one 1 to 3 km away.</summary>
+        public string StartExpansion()
+        {
+            if (Nests.Nests.Count + m_expansions.Count >= C.MaxNests) return "the nest limit (" + C.MaxNests + ") is reached";
+            var from = new List<NestRecord>();
+            foreach (var n in Nests.Nests) if (n.Measured) from.Add(n);
+            if (from.Count == 0) return "there is no nest to expand from";
+            for (int attempt = 0; attempt < 4; attempt++)
+            {
+                var src = from[m_rand.Next(from.Count)];
+                var spot = GroundSpot(new Vector3D(src.X, src.Y, src.Z), C.ExpansionMinDistance, C.ExpansionMaxDistance, C.NestMinDistanceFromGrids, 8);
+                if (!spot.HasValue) continue;
+                bool tooClose = false;
+                foreach (var n in Nests.Nests) if (Vector3D.Distance(new Vector3D(n.X, n.Y, n.Z), spot.Value) < C.NestMinDistanceBetween) { tooClose = true; break; }
+                foreach (var x2 in m_expansions) if (Vector3D.Distance(x2.Site, spot.Value) < C.NestMinDistanceBetween) { tooClose = true; break; }
+                if (tooClose) continue;
+                var x = new Expansion { Id = m_nextExpansionId++, FromNest = src.Id, Site = spot.Value, Done = DateTime.UtcNow.AddMinutes(C.ExpansionBuildMinutes) };
+                int size = EvoOn ? EvolutionRules.Scale(C.ExpansionPartySize, C.EvoWaveBonus, Nests.Evolution) : C.ExpansionPartySize;
+                for (int i = 0; i < size; i++)
+                    m_spawnQueue.Enqueue(new QueuedSpawn { Around = x.Site, MinR = 1, MaxR = 12, NestId = 0, RaidId = 0, ExpansionId = x.Id });
+                x.Sent = size;
+                m_expansions.Add(x);
+                var gps = string.Format(System.Globalization.CultureInfo.InvariantCulture, "GPS:Spiders building #{0}:{1:0.0}:{2:0.0}:{3:0.0}:", x.Id, x.Site.X, x.Site.Y, x.Site.Z);
+                TellNear(x.Site, C.ExpansionAlertRange, size + " spiders are building a new nest here. Kill them all within " + C.ExpansionBuildMinutes.ToString("0") + " min to stop it: " + gps, "Red");
+                Log.Info("GwSpiders: expansion " + x.Id + " from nest #" + src.Id + " (" + size + " spiders) at " + gps);
+                return null;
+            }
+            return "no free spot 1 to 3 km from a nest (away from grids and other nests)";
+        }
+
+        void TellNear(Vector3D at, double range, string text, string font)
+        {
+            var near = new List<PlayerSpot>();
+            foreach (var p in PlayerPositions()) if (Vector3D.Distance(p.Pos, at) <= range) near.Add(p);
+            Tell(near, text, font);
+        }
+
+        public int Expansions { get { return m_expansions.Count; } }
+
+        // ------------------------------------------------------------------ nest loot
+
+        void DropLoot(NestRecord n, List<PlayerSpot> players)
+        {
+            var c = new Vector3D(n.X, n.Y, n.Z);
+            var up = UpAt(c);
+            if (up == Vector3D.Zero) up = Vector3D.Up;
+            var fwd = Vector3D.Normalize(Vector3D.CalculatePerpendicularVector(up));
+            double bonus = 1 + (EvoOn ? C.LootEvoBonus * Nests.Evolution : 0);
+            var dropAt = c + up * (n.Radius + 1.5);
+            foreach (var li in C.NestLootItems)
+            {
+                if (li == null || string.IsNullOrWhiteSpace(li.Item)) continue;
+                MyDefinitionId id;
+                if (!MyDefinitionId.TryParse("MyObjectBuilder_" + li.Item.Trim(), out id) && !MyDefinitionId.TryParse(li.Item.Trim(), out id)) { Log.Warn("GwSpiders: bad loot item '" + li.Item + "'"); continue; }
+                double amount = (li.Min + m_rand.NextDouble() * Math.Max(0, li.Max - li.Min)) * bonus;
+                var ob = VRage.ObjectBuilders.MyObjectBuilderSerializer.CreateNewObject(id) as MyObjectBuilder_PhysicalObject;
+                if (ob == null || amount <= 0) continue;
+                bool whole = !(ob is MyObjectBuilder_Ore || ob is MyObjectBuilder_Ingot);
+                var fp = (VRage.MyFixedPoint)(whole ? Math.Floor(amount) : amount);
+                if (fp <= 0) continue;
+                MyFloatingObjects.Spawn(new MyPhysicalInventoryItem(fp, ob), dropAt + fwd * (m_rand.NextDouble() - 0.5) * 2, fwd, up);
+            }
+            long credits = (long)(C.NestLootCredits * bonus);
+            if (credits <= 0) return;
+            foreach (var p in players)
+            {
+                if (Vector3D.Distance(p.Pos, c) > C.NestLootCreditRange) continue;
+                Sandbox.Game.GameSystems.BankingAndCurrency.MyBankingSystem.ChangeBalance(p.IdentityId, credits);
+                MyVisualScriptLogicProvider.SendChatMessage("Nest bounty: " + credits.ToString("N0") + " SC.", "Spiders", p.IdentityId, "Green");
+            }
         }
     }
 }

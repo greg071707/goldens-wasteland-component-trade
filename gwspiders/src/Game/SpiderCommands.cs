@@ -49,7 +49,50 @@ namespace GwSpiders.Game
             Context.Respond("Closest nest: " + d.ToString("0") + " m. " + near.Gps(C.NestGpsName));
         }
 
-        [Command("status", "Spiders, nests and the join fix.")]
+        [Command("heat", "How loud your base is to the spiders (busy refineries, assemblers, drills draw attacks).")]
+        [Permission(MyPromoteLevel.None)]
+        public void Heat()
+        {
+            if (!Ready()) return;
+            var pos = Here();
+            if (!pos.HasValue) return;
+            if (!C.NoiseEnabled) { Context.Respond("Base noise is switched off."); return; }
+            Context.Respond(S.HeatReport(pos.Value));
+        }
+
+        [Command("evolution", "How far the spiders have evolved this season.")]
+        [Permission(MyPromoteLevel.None)]
+        public void Evolution()
+        {
+            if (!Ready()) return;
+            if (!C.EvolutionEnabled) { Context.Respond("Spider evolution is switched off."); return; }
+            double e = P.Nests.Evolution;
+            var kinds = C.SpiderTiers.Where(t => t.MinEvolution <= e).Select(t => t.Type.Replace("SpaceSpider", "").Trim()).Select(t => t.Length == 0 ? "standard" : t.ToLowerInvariant());
+            Context.Respond("Spider evolution: " + (e * 100).ToString("0.0") + "%. Health x" + EvolutionRules.HealthFactor(C, e).ToString("0.00") + ", waves x" + (1 + C.EvoWaveBonus * e).ToString("0.00") +
+                            ". Kinds out there: " + string.Join(", ", kinds) + ". Killing nests speeds it up too.");
+        }
+
+        [Command("setevolution", "Admin: set spider evolution 0..1 (0 for a new season): !spiders setevolution 0")]
+        [Permission(MyPromoteLevel.Admin)]
+        public void SetEvolution()
+        {
+            if (!Ready()) return;
+            double e;
+            if (!double.TryParse(Arg(0) ?? "", NumberStyles.Float, CultureInfo.InvariantCulture, out e)) { Context.Respond("Give a number from 0 to 1, e.g. !spiders setevolution 0.25"); return; }
+            S.SetEvolution(e);
+            Context.Respond("Spider evolution set to " + (P.Nests.Evolution * 100).ToString("0.0") + "%.");
+        }
+
+        [Command("expand", "Admin: send an expansion party out from a nest now to build a new one.")]
+        [Permission(MyPromoteLevel.Admin)]
+        public void Expand()
+        {
+            if (!Ready()) return;
+            var err = S.StartExpansion();
+            Context.Respond(err == null ? "An expansion party is out building a nest (players near it were told)." : "No expansion: " + err + ".");
+        }
+
+                [Command("status", "Spiders, nests and the join fix.")]
         [Permission(MyPromoteLevel.Moderator)]
         public void Status()
         {
@@ -57,6 +100,7 @@ namespace GwSpiders.Game
             var sb = new StringBuilder();
             sb.AppendLine("Spawning " + (C.Enabled ? "on" : "OFF") + ". Spiders " + S.OrdinaryCount + "/" + C.MaxSpiders + " + " + S.RaidCount + " raid spiders, nests " + P.Nests.Nests.Count + "/" + C.MaxNests + " (" + P.Nests.CleanUp.Count + " waiting for ground clean-up).");
             sb.AppendLine(S.RaidSummary());
+            sb.AppendLine("Evolution " + (P.Nests.Evolution * 100).ToString("0.0") + "%, loud areas " + P.Nests.Heat.Count + ", expansion parties out " + S.Expansions + ".");
             try { sb.AppendLine("World bot limit " + MySession.Static.Settings.TotalBotLimit + ", free bot slots " + MyAIComponent.Static.GetAvailableUncontrolledBotsCount() + " (keeps " + C.ReserveBotSlots + " for others)."); } catch (Exception) { }
             sb.AppendLine("Join fix: " + (C.JoinFix ? "checkpoint " + JoinFix.CheckpointHooked + ", bots " + JoinFix.BotsHooked + ", clean-up " + JoinFix.CleanUpHooked : "off in config") +
                           "; joins served " + JoinFix.ClientCopies + ", bots left out of saves " + JoinFix.SkippedBots + ".");
@@ -223,8 +267,8 @@ namespace GwSpiders.Game
         [Permission(MyPromoteLevel.None)]
         public void Help()
         {
-            Context.Respond("!spiders nests - closest spider nest (GPS)\n" +
-                            "Admin: !spiders status | nest here | nest auto | nest list | nest remove <#> | raid start [#] | raid here | raid stop | raid status | spawn [n] | clear | fix | on | off | here | reload");
+            Context.Respond("!spiders nests - closest spider nest (GPS)\n!spiders heat - how loud your base is\n!spiders evolution - how tough the spiders are now\n" +
+                            "Admin: !spiders status | nest here | nest auto | nest list | nest remove <#> | raid start [#] | raid here | raid stop | raid status | expand | setevolution <0-1> | spawn [n] | clear | fix | on | off | here | reload");
         }
     }
 }

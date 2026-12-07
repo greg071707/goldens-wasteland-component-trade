@@ -61,14 +61,41 @@ A nest that is still alive **24 hours** after it appeared sends a raid, and anot
   The world bot limit (1000) is only a ceiling; `RaidMaxAlive` is what decides how many spiders a raid brings.
   Start at 150, watch sim speed on the first raid, then raise or lower it.
 
+## Factorio-style spiders
+
+**Base noise.** Busy player bases on a planet make noise: each working refinery 4 a minute, drill 3, assembler 2,
+reactor 1, gas generator 1, firing thruster 0.5 (`NoisePerMinute`). Noise builds heat in 500 m areas, and heat drains a
+quarter an hour when a base goes quiet. When an area reaches 600 heat and a nest is within 3 km, that nest sends an
+attack party of 8 or more spiders (more for louder bases, up to 40). They come out of the ground 200 m away on the
+nest's side, and players near the base get a warning with the nest's GPS. The next party can come 20 minutes later.
+A nest near an area at half that heat also counts down to its raid twice as fast. `!spiders heat` tells a player how
+loud their spot is. The scan looks at 25 grids a second, so it stays light.
+
+**Evolution.** One number for the whole server, 0 to 100%, saved with the nests. It climbs slowly with time (about a
+third in a month), with total base noise, and with every nest players destroy. As it climbs:
+- new kinds join in: green spiders from the start, standard ones at 15%, black at 35%, brown at 60% (`SpiderTiers`),
+- spiders get more health (up to 2.5 times),
+- waves, attack parties and expansion parties get bigger (up to double),
+- raids and expansions come more often (up to twice as often).
+`!spiders evolution` shows it. Set it back to 0 for a new season with `!spiders setevolution 0`.
+
+**Expansion.** Every 3 hours (less at high evolution), a party of 4 spiders goes 1 to 3 km out from a nest and starts
+building a new nest. Players within 800 m are told, with a GPS. Kill the whole party within 10 minutes and there's no
+nest; otherwise a new nest rises there. Nests stay within `MaxNests`.
+
+**Nest loot.** A destroyed nest drops silver, gold and uranium ingots on the spot (`NestLootItems`), and everyone within
+300 m gets a 20,000 SC bounty (`NestLootCredits`). Both grow with evolution. Removing a nest by admin command drops
+nothing.
+
 ## Commands
 
 - `!spiders nests`: closest nest and its GPS (everyone).
+- `!spiders heat`, `!spiders evolution` (everyone).
 - `!spiders status` (moderator): counts, bot slots, join-fix state.
 - Admin: `!spiders nest here` (12 m in front of you), `!spiders nest auto`, `!spiders nest list`,
   `!spiders nest remove <#>`, `!spiders raid start [nest #]` (closest nest if no number), `!spiders raid here`
   (raid round you, no nest needed), `!spiders raid stop` (ends raids, removes raid spiders), `!spiders raid status`,
-  `!spiders spawn [n]`, `!spiders clear`, `!spiders fix`, `!spiders on|off`,
+  `!spiders expand` (send an expansion party now), `!spiders setevolution <0-1>`, `!spiders spawn [n]`, `!spiders clear`, `!spiders fix`, `!spiders on|off`,
   `!spiders here` (your distance from the planet centre), `!spiders reload`.
 
 ## Settings

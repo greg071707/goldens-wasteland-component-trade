@@ -121,6 +121,82 @@ namespace GwSpiders.Core
         }
     }
 
+    public static class EvolutionRules
+    {
+        /// <summary>Adds <paramref name="amount"/> of what's left to 1 (Factorio-style: fast early, never reaches 1).</summary>
+        public static double Add(double evo, double amount)
+        {
+            if (amount <= 0) return Clamp(evo);
+            return Clamp(evo + (1 - Clamp(evo)) * Math.Min(1, amount));
+        }
+
+        public static double Clamp(double e) { return double.IsNaN(e) || e < 0 ? 0 : e > 0.9999 ? 0.9999 : e; }
+
+        /// <summary>
+        /// A spider kind for this evolution: among the unlocked tiers, newer ones weigh more (weight 1, 2, 3 ...).
+        /// Falls back to <paramref name="fallback"/> when no tier is unlocked.
+        /// </summary>
+        public static string PickType(IList<SpiderTier> tiers, double evo, double roll, IList<string> fallback)
+        {
+            var open = new List<SpiderTier>();
+            if (tiers != null) foreach (var t in tiers) if (t != null && !string.IsNullOrWhiteSpace(t.Type) && t.MinEvolution <= evo) open.Add(t);
+            if (open.Count == 0)
+                return fallback == null || fallback.Count == 0 ? "SpaceSpider" : fallback[Math.Min(fallback.Count - 1, (int)(roll * fallback.Count))];
+            open.Sort((a, b) => a.MinEvolution.CompareTo(b.MinEvolution));
+            int total = open.Count * (open.Count + 1) / 2;
+            double pick = roll * total;
+            for (int i = 0; i < open.Count; i++)
+            {
+                pick -= i + 1;
+                if (pick < 0) return open[i].Type;
+            }
+            return open[open.Count - 1].Type;
+        }
+
+        public static double HealthFactor(SpiderConfig c, double evo) { return 1 + c.EvoHealthBonus * evo; }
+        public static int Scale(int n, double bonus, double evo) { return (int)Math.Round(n * (1 + bonus * evo)); }
+        public static double Faster(SpiderConfig c, double hours, double evo) { return hours * (1 - c.EvoFaster * evo); }
+    }
+
+    public static class NoiseRules
+    {
+        /// <summary>Heat after one minute: decays by its hourly share, then this minute's noise is added.</summary>
+        public static double Step(double heat, double noiseThisMinute, double decayPerHour)
+        {
+            double keep = Math.Pow(1 - Math.Min(0.9999, Math.Max(0, decayPerHour)), 1.0 / 60);
+            return heat * keep + Math.Max(0, noiseThisMinute);
+        }
+
+        public static string CellKey(double x, double y, double z, double size)
+        {
+            return ((long)Math.Floor(x / size)) + ":" + ((long)Math.Floor(y / size)) + ":" + ((long)Math.Floor(z / size));
+        }
+
+        public static int PartySize(SpiderConfig c, double heat, double evo)
+        {
+            double over = c.AttackHeat <= 0 ? 1 : heat / c.AttackHeat;
+            int n = (int)Math.Round(c.AttackPartyBase * Math.Max(1, over) * (1 + c.EvoWaveBonus * evo));
+            return Math.Max(1, Math.Min(n, c.AttackPartyMax));
+        }
+
+        /// <summary>0 calm .. 3 about to attack, for players.</summary>
+        public static string Level(SpiderConfig c, double heat)
+        {
+            double f = c.AttackHeat <= 0 ? 0 : heat / c.AttackHeat;
+            if (f < 0.25) return "calm";
+            if (f < 0.5) return "the spiders are listening";
+            if (f < 0.85) return "the spiders are restless";
+            return "an attack is coming";
+        }
+    }
+
+    public class HeatCell
+    {
+        public double Heat;
+        public double X, Y, Z;     // where the noise comes from (loudest grid last scan)
+        public DateTime LastAttackUtc;
+    }
+
     public class NestRecord
     {
         public int Id;
@@ -147,6 +223,9 @@ namespace GwSpiders.Core
         public List<NestRecord> Nests = new List<NestRecord>();
         /// <summary>Destroyed or removed nests whose leftover rock still has to be put back to normal ground.</summary>
         public List<NestRecord> CleanUp = new List<NestRecord>();
+        /// <summary>Server-wide evolution 0..1 (set back to 0 for a new season with !spiders evolution set 0).</summary>
+        public double Evolution;
+        public Dictionary<string, HeatCell> Heat = new Dictionary<string, HeatCell>();
 
         public static bool LastLoadFailed;
 
@@ -156,10 +235,12 @@ namespace GwSpiders.Core
             try
             {
                 if (!File.Exists(path)) return new NestStore();
-                var s = JsonConvert.DeserializeObject<NestStore>(File.ReadAllText(path));
+                var s = JsonConvert.DeserializeObject<NestStore>(File.ReadAllText(path), new JsonSerializerSettings { ObjectCreationHandling = ObjectCreationHandling.Replace });
                 if (s == null) return new NestStore();
                 if (s.Nests == null) s.Nests = new List<NestRecord>();
                 if (s.CleanUp == null) s.CleanUp = new List<NestRecord>();
+                if (s.Heat == null) s.Heat = new Dictionary<string, HeatCell>();
+                s.Evolution = EvolutionRules.Clamp(s.Evolution);
                 foreach (var n in s.Nests) if (n.Id >= s.NextId) s.NextId = n.Id + 1;
                 foreach (var n in s.CleanUp) if (n.Id >= s.NextId) s.NextId = n.Id + 1;
                 return s;

@@ -6,9 +6,21 @@ using Newtonsoft.Json;
 // Game-free code: no Sandbox/VRage references here, so it can be unit-tested anywhere.
 namespace GwSpiders.Core
 {
+    public class SpiderTier
+    {
+        public string Type;
+        public double MinEvolution;
+    }
+
+    public class LootItem
+    {
+        public string Item;
+        public double Min, Max;
+    }
+
     public class SpiderConfig
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
         public int ConfigVersion;
 
         // ------------------------------------------------------------- join fix (works even with spawning off)
@@ -117,12 +129,80 @@ namespace GwSpiders.Core
         /// <summary>After a raid ends, its spiders more than 150 m from every player go after this many minutes.</summary>
         public double RaidCleanupMinutes = 3;
 
-        public static SpiderConfig LoadOrCreate(string path)
+        // ------------------------------------------------------------- base noise (Factorio pollution)
+        /// <summary>
+        /// Busy player bases make noise. Noise builds "heat" in 500 m areas; an area whose heat reaches AttackHeat
+        /// draws an attack party from the nearest nest within NoiseReach. Nests near loud areas also raid sooner.
+        /// </summary>
+        public bool NoiseEnabled = true;
+        /// <summary>Noise per minute for each working block of a kind.</summary>
+        public Dictionary<string, double> NoisePerMinute = new Dictionary<string, double>
+        {
+            { "Refinery", 4 }, { "Assembler", 2 }, { "Drill", 3 }, { "Reactor", 1 }, { "Thruster", 0.5 }, { "GasGenerator", 1 }
+        };
+        public double HeatCellSize = 500;
+        /// <summary>Share of heat lost per hour (0..1), so a base that goes quiet calms the spiders down again.</summary>
+        public double HeatDecayPerHour = 0.25;
+        public double AttackHeat = 600;
+        public double NoiseReach = 3000;
+        public int AttackCooldownMinutes = 20;
+        public int AttackPartyBase = 8;
+        public int AttackPartyMax = 40;
+        /// <summary>A nest within NoiseReach of an area at half AttackHeat or more counts down to its raid this much faster (1 = twice as fast).</summary>
+        public double NoiseRaidSpeedup = 1.0;
+        /// <summary>Grids looked at per second (spreads the scan out).</summary>
+        public int NoiseGridsPerSecond = 25;
+
+        // ------------------------------------------------------------- evolution
+        public bool EvolutionEnabled = true;
+        /// <summary>Evolution goes 0..1; each source adds its share of what's left (like Factorio).</summary>
+        public double EvoPerHour = 0.0006;
+        public double EvoPerNoise = 0.00000005;
+        public double EvoPerNestKill = 0.004;
+        /// <summary>Spider kinds and the evolution they appear at; newer kinds are picked more often.</summary>
+        public List<SpiderTier> SpiderTiers = new List<SpiderTier>
+        {
+            new SpiderTier { Type = "SpaceSpiderGreen", MinEvolution = 0 },
+            new SpiderTier { Type = "SpaceSpider", MinEvolution = 0.15 },
+            new SpiderTier { Type = "SpaceSpiderBlack", MinEvolution = 0.35 },
+            new SpiderTier { Type = "SpaceSpiderBrown", MinEvolution = 0.6 },
+        };
+        /// <summary>At evolution 1: spider health x(1+this), waves x(1+EvoWaveBonus), raids and expansion (1-EvoFaster) of the time apart.</summary>
+        public double EvoHealthBonus = 1.5;
+        public double EvoWaveBonus = 1.0;
+        public double EvoFaster = 0.5;
+
+        // ------------------------------------------------------------- expansion
+        public bool ExpansionEnabled = true;
+        public double ExpansionHours = 3;
+        public int ExpansionPartySize = 4;
+        public double ExpansionMinDistance = 1000;
+        public double ExpansionMaxDistance = 3000;
+        /// <summary>Minutes the party needs to build; kill all of it first and there's no new nest.</summary>
+        public double ExpansionBuildMinutes = 10;
+        public double ExpansionAlertRange = 800;
+
+        // ------------------------------------------------------------- nest loot
+        public bool NestLoot = true;
+        /// <summary>Items dropped at a destroyed nest ("Ore/Iron", "Ingot/Gold", "Component/SteelPlate" ...), more at higher evolution.</summary>
+        public List<LootItem> NestLootItems = new List<LootItem>
+        {
+            new LootItem { Item = "Ingot/Silver", Min = 50, Max = 150 },
+            new LootItem { Item = "Ingot/Gold", Min = 20, Max = 60 },
+            new LootItem { Item = "Ingot/Uranium", Min = 10, Max = 30 },
+        };
+        /// <summary>Space credits to each player within NestLootCreditRange when a nest is destroyed.</summary>
+        public long NestLootCredits = 20000;
+        public double NestLootCreditRange = 300;
+        public double LootEvoBonus = 1.0;
+
+                public static SpiderConfig LoadOrCreate(string path)
         {
             SpiderConfig c = null;
             try
             {
-                if (File.Exists(path)) c = JsonConvert.DeserializeObject<SpiderConfig>(File.ReadAllText(path));
+                // Replace: lists in the file replace the defaults instead of being added to them.
+                if (File.Exists(path)) c = JsonConvert.DeserializeObject<SpiderConfig>(File.ReadAllText(path), new JsonSerializerSettings { ObjectCreationHandling = ObjectCreationHandling.Replace });
             }
             catch (Exception) { c = null; }
             if (c == null) c = new SpiderConfig();
@@ -173,6 +253,31 @@ namespace GwSpiders.Core
             RaidSpawnMaxDistance = Range(RaidSpawnMaxDistance, RaidSpawnMinDistance, 1000);
             RaidMinSimSpeed = Range(RaidMinSimSpeed, 0, 1);
             RaidCleanupMinutes = Range(RaidCleanupMinutes, 0, 120);
+            if (NoisePerMinute == null) NoisePerMinute = new Dictionary<string, double>();
+            HeatCellSize = Range(HeatCellSize, 100, 5000);
+            HeatDecayPerHour = Range(HeatDecayPerHour, 0, 1);
+            AttackHeat = Range(AttackHeat, 1, 1e9);
+            NoiseReach = Range(NoiseReach, 100, 50000);
+            AttackCooldownMinutes = Range(AttackCooldownMinutes, 1, 10000);
+            AttackPartyBase = Range(AttackPartyBase, 1, 200);
+            AttackPartyMax = Range(AttackPartyMax, AttackPartyBase, 500);
+            NoiseRaidSpeedup = Range(NoiseRaidSpeedup, 0, 20);
+            NoiseGridsPerSecond = Range(NoiseGridsPerSecond, 1, 1000);
+            EvoPerHour = Range(EvoPerHour, 0, 1);
+            EvoPerNoise = Range(EvoPerNoise, 0, 1);
+            EvoPerNestKill = Range(EvoPerNestKill, 0, 1);
+            if (SpiderTiers == null) SpiderTiers = new List<SpiderTier>();
+            EvoHealthBonus = Range(EvoHealthBonus, 0, 20);
+            EvoWaveBonus = Range(EvoWaveBonus, 0, 20);
+            EvoFaster = Range(EvoFaster, 0, 0.9);
+            ExpansionHours = Range(ExpansionHours, 0.1, 24 * 30);
+            ExpansionPartySize = Range(ExpansionPartySize, 1, 30);
+            ExpansionMinDistance = Range(ExpansionMinDistance, 100, 20000);
+            ExpansionMaxDistance = Range(ExpansionMaxDistance, ExpansionMinDistance, 20000);
+            ExpansionBuildMinutes = Range(ExpansionBuildMinutes, 0.5, 600);
+            if (NestLootItems == null) NestLootItems = new List<LootItem>();
+            NestLootCredits = Math.Max(0, NestLootCredits);
+            LootEvoBonus = Range(LootEvoBonus, 0, 20);
             if (string.IsNullOrWhiteSpace(NestGpsName)) NestGpsName = "Spider Nest";
         }
 

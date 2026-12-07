@@ -206,3 +206,92 @@ public class RaidRulesTests
         finally { System.IO.File.Delete(path); }
     }
 }
+
+public class FactorioRulesTests
+{
+    readonly SpiderConfig c = new SpiderConfig();
+
+    [Fact] public void EvolutionAddsShareOfWhatsLeft() { Assert.Equal(0.55, EvolutionRules.Add(0.5, 0.1), 6); }
+    [Fact] public void EvolutionNeverReachesOne() { Assert.True(EvolutionRules.Add(0.99, 1) < 1); }
+    [Fact] public void EvolutionClamped() { Assert.Equal(0, EvolutionRules.Clamp(-3)); Assert.Equal(0, EvolutionRules.Clamp(double.NaN)); }
+
+    [Fact]
+    public void OnlyUnlockedKinds()
+    {
+        for (double r = 0; r < 1; r += 0.05) Assert.Equal("SpaceSpiderGreen", EvolutionRules.PickType(c.SpiderTiers, 0.0, r, c.SpiderTypes));
+        for (double r = 0; r < 1; r += 0.05) Assert.NotEqual("SpaceSpiderBrown", EvolutionRules.PickType(c.SpiderTiers, 0.5, r, c.SpiderTypes));
+    }
+
+    [Fact]
+    public void NewestKindMostLikely()
+    {
+        // 4 kinds open: weights 1,2,3,4 of 10, so rolls 0.6..1 give the newest.
+        Assert.Equal("SpaceSpiderBrown", EvolutionRules.PickType(c.SpiderTiers, 0.9, 0.65, c.SpiderTypes));
+        Assert.Equal("SpaceSpiderGreen", EvolutionRules.PickType(c.SpiderTiers, 0.9, 0.05, c.SpiderTypes));
+    }
+
+    [Fact] public void FallbackWithoutTiers() { Assert.Equal("SpaceSpider", EvolutionRules.PickType(new System.Collections.Generic.List<SpiderTier>(), 0.5, 0.3, new[] { "SpaceSpider" })); }
+
+    [Fact] public void TougherWhenEvolved() { Assert.Equal(2.5, EvolutionRules.HealthFactor(c, 1), 6); Assert.Equal(1, EvolutionRules.HealthFactor(c, 0), 6); }
+    [Fact] public void FasterRaids() { Assert.Equal(12, EvolutionRules.Faster(c, 24, 1), 6); }
+
+    [Fact]
+    public void HeatDecaysAndAdds()
+    {
+        double h = 1000;
+        for (int i = 0; i < 60; i++) h = NoiseRules.Step(h, 0, 0.25);
+        Assert.Equal(750, h, 1);                       // a quiet hour loses a quarter
+        Assert.Equal(10, NoiseRules.Step(0, 10, 0.25), 6);
+    }
+
+    [Fact]
+    public void CellsGroupNearbyGrids()
+    {
+        Assert.Equal(NoiseRules.CellKey(10, 20, 30, 500), NoiseRules.CellKey(400, 100, 499, 500));
+        Assert.NotEqual(NoiseRules.CellKey(10, 20, 30, 500), NoiseRules.CellKey(510, 20, 30, 500));
+        Assert.Equal("-1:0:0", NoiseRules.CellKey(-1, 0, 0, 500));
+    }
+
+    [Fact]
+    public void PartyGrowsWithHeatAndEvolution()
+    {
+        Assert.Equal(8, NoiseRules.PartySize(c, 600, 0));
+        Assert.Equal(16, NoiseRules.PartySize(c, 1200, 0));
+        Assert.Equal(16, NoiseRules.PartySize(c, 600, 1));
+        Assert.Equal(40, NoiseRules.PartySize(c, 60000, 1));   // capped
+    }
+
+    [Fact] public void Levels() { Assert.Equal("calm", NoiseRules.Level(c, 0)); Assert.Equal("an attack is coming", NoiseRules.Level(c, 590)); }
+    [Fact] public void Scale() { Assert.Equal(24, EvolutionRules.Scale(12, 1.0, 1)); Assert.Equal(12, EvolutionRules.Scale(12, 1.0, 0)); }
+
+    [Fact]
+    public void ListsInConfigReplaceDefaults()
+    {
+        var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "gwspiders-cfg2-" + Guid.NewGuid() + ".json");
+        try
+        {
+            SpiderConfig.LoadOrCreate(path);                 // writes defaults
+            var c2 = SpiderConfig.LoadOrCreate(path);        // reads them back
+            Assert.Equal(4, c2.SpiderTiers.Count);
+            Assert.Equal(3, c2.RaidWarningMinutes.Count);
+            Assert.Equal(3, c2.NestLootItems.Count);
+        }
+        finally { System.IO.File.Delete(path); }
+    }
+
+    [Fact]
+    public void EvolutionAndHeatSaved()
+    {
+        var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "gwspiders-st-" + Guid.NewGuid() + ".json");
+        try
+        {
+            var s = new NestStore { Evolution = 0.3 };
+            s.Heat["1:2:3"] = new HeatCell { Heat = 250, X = 1 };
+            s.Save(path);
+            var t = NestStore.Load(path);
+            Assert.Equal(0.3, t.Evolution, 6);
+            Assert.Equal(250, t.Heat["1:2:3"].Heat, 6);
+        }
+        finally { System.IO.File.Delete(path); }
+    }
+}
