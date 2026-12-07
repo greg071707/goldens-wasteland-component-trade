@@ -29,6 +29,10 @@ namespace GwOfflineProtection
     {
         public Dictionary<long, DateTime> LastSeen = new Dictionary<long, DateTime>();
         public Dictionary<long, OffRec> Off = new Dictionary<long, OffRec>();
+        // Grids we made indestructible/uneditable: grid id -> original flags (1 = was destructible, 2 = was editable).
+        public Dictionary<long, int> Locked = new Dictionary<long, int>();
+        // True once the old OfflineProtection.state.txt was taken over.
+        public bool ImportedOld;
     }
 
     public class Station
@@ -220,9 +224,35 @@ namespace GwOfflineProtection
 
             // Switch blocks off on protected grids (and keep them off), back on when an owner is back.
             int switchedOff = 0, switchedOn = 0;
+            int locked = 0, unlocked = 0;
             if (!cfg.TestMode)
                 foreach (var gi in groups)
-                    if (gi.Protect) switchedOff += HoldOff(gi, now, cfg);
+                    if (gi.Protect)
+                    {
+                        switchedOff += HoldOff(gi, now, cfg);
+                        foreach (var n in gi.Grids) if (Lock(n)) locked++;
+                    }
+            // Any grid we (or the old plugin) locked that is no longer protected becomes destructible again.
+            // Far-away ships and debris locked by the old plugin are freed here on the first check.
+            if (_state.Locked.Count > 0)
+            {
+                var keep = cfg.TestMode ? new HashSet<long>() : newProtected;
+                foreach (var kv in _state.Locked.ToList())
+                {
+                    if (keep.Contains(kv.Key)) continue;
+                    var g = MyEntities.GetEntityById(kv.Key) as MyCubeGrid;
+                    if (g == null)
+                    {
+                        continue; // not loaded right now, or gone
+
+                    }
+                    if (cfg.TestMode) continue; // the old plugin may still own these locks
+                    Unlock(g, kv.Value);
+                    _state.Locked.Remove(kv.Key);
+                    _dirty = true;
+                    unlocked++;
+                }
+            }
             var backGrids = new HashSet<long>();
             foreach (var gi in groups)
                 if (!gi.Away)
@@ -235,12 +265,13 @@ namespace GwOfflineProtection
             LastGroups = groups;
             LastScanUtc = now;
 
-            if (gained > 0 || lost > 0 || switchedOff > 0 || switchedOn > 0)
+            if (gained > 0 || lost > 0 || switchedOff > 0 || switchedOn > 0 || locked > 0 || unlocked > 0)
             {
                 int outside = groups.Count(x => x.Away && !x.Unowned && !x.Eligible);
                 Log.Info((cfg.TestMode ? "TEST (nothing protected): would protect " : "Protected ") + newProtected.Count +
                          " grids (+" + gained + " -" + lost + "). Offline grids outside base range: " + outside +
-                         ". Blocks off +" + switchedOff + ", back on +" + switchedOn + ", held off " + _state.Off.Count + ".");
+                         ". Blocks off +" + switchedOff + ", back on +" + switchedOn + ", held off " + _state.Off.Count +
+                         ". Grids locked +" + locked + ", unlocked +" + unlocked + ".");
             }
 
             // Old lastHit entries.
@@ -372,6 +403,13 @@ namespace GwOfflineProtection
             var type = b.BlockDefinition.Id.TypeId.ToString();
             if (type.StartsWith(Prefix, StringComparison.Ordinal)) type = type.Substring(Prefix.Length);
             if (type.Equals("SurvivalKit", StringComparison.OrdinalIgnoreCase)) return false;
+            if (cfg.OffAllExceptKeepOn)
+            {
+                if (cfg.KeepOnTypes != null)
+                    foreach (var k in cfg.KeepOnTypes)
+                        if (!string.IsNullOrWhiteSpace(k) && type.IndexOf(k.Trim(), StringComparison.OrdinalIgnoreCase) >= 0) return false;
+                return true;
+            }
             if (cfg.OffWeapons && b is Sandbox.ModAPI.Ingame.IMyUserControllableGun) return true;
             if (cfg.OffAutomation && Automation.Contains(type)) return true;
             if (cfg.OffShipTools && Tools.Contains(type)) return true;
@@ -433,6 +471,56 @@ namespace GwOfflineProtection
             return n;
         }
 
+        private bool Lock(MyCubeGrid g)
+        {
+            if (_state.Locked.ContainsKey(g.EntityId)) { g.DestructibleBlocks = false; g.Editable = false; return false; }
+            int flags = (g.DestructibleBlocks ? 1 : 0) | (g.Editable ? 2 : 0);
+            g.DestructibleBlocks = false;
+            g.Editable = false;
+            _state.Locked[g.EntityId] = flags;
+            _dirty = true;
+            return true;
+        }
+
+        private static void Unlock(MyCubeGrid g, int flags)
+        {
+            g.DestructibleBlocks = (flags & 1) != 0;
+            g.Editable = (flags & 2) != 0;
+        }
+
+        // Takes over the old OfflineProtection plugin's Instance/OfflineProtection.state.txt once:
+        // "seen p<identity> <ticks>", "off <blockId>", "lock <gridId> <flags>". The old file is left untouched.
+        public string ImportOld(string path, bool force)
+        {
+            if (_state.ImportedOld && !force) return "already imported";
+            if (!File.Exists(path)) return "no old state file";
+            int seen = 0, off = 0, locks = 0;
+            foreach (var raw in File.ReadAllLines(path))
+            {
+                var parts = raw.Trim().Split(' ');
+                long a; long b; int f;
+                if (parts.Length == 3 && parts[0] == "seen" && parts[1].StartsWith("p") &&
+                    long.TryParse(parts[1].Substring(1), out a) && long.TryParse(parts[2], out b))
+                {
+                    var t = new DateTime(b, DateTimeKind.Utc);
+                    DateTime cur;
+                    if (!_state.LastSeen.TryGetValue(a, out cur) || cur < t) { _state.LastSeen[a] = t; seen++; }
+                }
+                else if (parts.Length == 2 && parts[0] == "off" && long.TryParse(parts[1], out a))
+                {
+                    if (!_state.Off.ContainsKey(a)) { _state.Off[a] = new OffRec { GridId = 0, SinceUtc = DateTime.UtcNow }; off++; }
+                }
+                else if (parts.Length == 3 && parts[0] == "lock" && long.TryParse(parts[1], out a) && int.TryParse(parts[2], out f))
+                {
+                    if (!_state.Locked.ContainsKey(a)) { _state.Locked[a] = f; locks++; }
+                }
+            }
+            _state.ImportedOld = true;
+            _dirty = true;
+            SaveState();
+            return "imported " + seen + " last-seen times, " + off + " switched-off blocks, " + locks + " locked grids";
+        }
+
         // Admin: switch every block we switched off back on and forget them (for removing the plugin).
         public int RestoreAll()
         {
@@ -443,6 +531,13 @@ namespace GwOfflineProtection
                 if (b != null && !b.Enabled) { b.Enabled = true; n++; }
                 _state.Off.Remove(kv.Key);
             }
+            foreach (var kv in _state.Locked.ToList())
+            {
+                var g = MyEntities.GetEntityById(kv.Key) as MyCubeGrid;
+                if (g != null) Unlock(g, kv.Value);
+                _state.Locked.Remove(kv.Key);
+            }
+            _protected = new HashSet<long>();
             _dirty = true;
             SaveState();
             return n;
@@ -509,6 +604,64 @@ namespace GwOfflineProtection
                    ". Blocks held off: " + _state.Off.Count + ". Last check " + (LastScanUtc == DateTime.MinValue ? "never" : ((int)(DateTime.UtcNow - LastScanUtc).TotalSeconds) + " s ago") + ".";
         }
 
+        private static string OwnerLabel(long id)
+        {
+            var f = MySession.Static.Factions.TryGetPlayerFaction(id);
+            if (f != null) return "[" + f.Tag + "] " + f.Name;
+            var ident = MySession.Static.Players.TryGetIdentity(id);
+            return ident != null ? ident.DisplayName : "Player " + id;
+        }
+
+        private static string LabelOf(GroupInfo g)
+        {
+            var names = new SortedSet<string>(g.Owners.Select(OwnerLabel));
+            return string.Join(", ", names);
+        }
+
+        // !unprotected: who has a base that is NOT offline-protected right now.
+        public string UnprotectedReport()
+        {
+            if (LastScanUtc == DateTime.MinValue) return "Not checked yet. Try again in a minute.";
+            var labels = new SortedDictionary<string, int>();
+            foreach (var g in LastGroups)
+            {
+                if (g.Unowned || !g.IsBase || g.Protect) continue;
+                var l = LabelOf(g);
+                int c; labels.TryGetValue(l, out c); labels[l] = c + 1;
+            }
+            if (labels.Count == 0) return "Every base is offline-protected right now.";
+            var sb = new StringBuilder("Bases NOT protected right now (owner online, just logged off, or recently in a fight):\n");
+            int i = 0;
+            foreach (var kv in labels)
+            {
+                if (i++ >= 25) { sb.Append("...and ").Append(labels.Count - 25).Append(" more\n"); break; }
+                sb.Append(kv.Key).Append(": ").Append(kv.Value).Append(" base grid(s)\n");
+            }
+            return sb.ToString().TrimEnd();
+        }
+
+        // !protect list (admin): who is protected right now.
+        public string ProtectedList()
+        {
+            if (LastScanUtc == DateTime.MinValue) return "Not checked yet. Try again in a minute.";
+            var labels = new SortedDictionary<string, int>();
+            foreach (var g in LastGroups)
+            {
+                if (!g.Protect) continue;
+                var l = LabelOf(g);
+                int c; labels.TryGetValue(l, out c); labels[l] = c + g.Grids.Count;
+            }
+            if (labels.Count == 0) return "Nobody is offline-protected right now." + (_plugin.Config.TestMode ? " (TEST MODE)" : "");
+            var sb = new StringBuilder((_plugin.Config.TestMode ? "TEST MODE, would protect: " : "Protected: ") + labels.Count + " owners\n");
+            int i = 0;
+            foreach (var kv in labels)
+            {
+                if (i++ >= 40) { sb.Append("...and ").Append(labels.Count - 40).Append(" more\n"); break; }
+                sb.Append(kv.Key).Append(": ").Append(kv.Value).Append(" grid(s)\n");
+            }
+            return sb.ToString().TrimEnd();
+        }
+
         // ---------- state ----------
 
         private void LoadState()
@@ -521,6 +674,7 @@ namespace GwOfflineProtection
             catch (Exception e) { Log.Warn(e, "GwOfflineProtection could not read its state file; starting fresh."); _state = new OpState(); }
             if (_state.LastSeen == null) _state.LastSeen = new Dictionary<long, DateTime>();
             if (_state.Off == null) _state.Off = new Dictionary<long, OffRec>();
+            if (_state.Locked == null) _state.Locked = new Dictionary<long, int>();
         }
 
         private void SaveState()

@@ -45,6 +45,8 @@ namespace GwOfflineProtection
             if (state == TorchSessionState.Loaded)
             {
                 Protector.OnLoaded();
+                if (!Config.TestMode && Config.ImportOldState)
+                    Log.Info("GwOfflineProtection: old state " + Protector.ImportOld(OldStatePath, false) + ".");
                 _loaded = true;
             }
             else if (state == TorchSessionState.Unloading)
@@ -60,6 +62,8 @@ namespace GwOfflineProtection
             try { Protector.Tick(); }
             catch (Exception e) { Log.Error(e, "GwOfflineProtection tick failed."); }
         }
+
+        public string OldStatePath { get { return Path.Combine(StoragePath, "OfflineProtection.state.txt"); } }
 
         public bool TryLoad(out string error)
         {

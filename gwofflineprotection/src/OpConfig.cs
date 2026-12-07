@@ -7,7 +7,7 @@ namespace GwOfflineProtection
     {
         // true: only works out and logs who WOULD be protected. Nothing is made invulnerable
         // and no block is switched off. Use this to check the rule next to the old plugin first.
-        public bool TestMode = true;
+        public bool TestMode = false;
 
         // An owner (and, with FactionShares, every member of their faction) must be offline this long.
         public int OfflineMinutes = 10;
@@ -32,7 +32,23 @@ namespace GwOfflineProtection
         // How often grids are checked.
         public int ScanSeconds = 30;
 
-        // While protected, these kinds of blocks are switched off (and kept off) so an
+        // Same as the old OfflineProtection plugin: while protected, switch off EVERY functional block
+        // except the types below (matched as part of the block type, e.g. "Thrust" covers all thrusters).
+        // Set false to switch off only the groups chosen with the Off... settings below.
+        public bool OffAllExceptKeepOn = true;
+        public List<string> KeepOnTypes = new List<string>
+        {
+            "Thrust", "Battery", "Reactor", "HydrogenEngine", "SolarPanel", "WindTurbine", "GasTank", "OxygenTank",
+            "GasGenerator", "OxygenGenerator", "ShipConnector", "MergeBlock", "LandingGear", "MotorStator",
+            "MotorAdvancedStator", "MotorSuspension", "PistonBase", "ExtendedPistonBase", "Parachute",
+            "MedicalRoom", "SurvivalKit", "Cockpit", "CryoChamber"
+        };
+
+        // Take over the old plugin's Instance/OfflineProtection.state.txt at the first start with TestMode false,
+        // so the blocks it switched off come back on at login and its locked grids are freed or kept by the new rule.
+        public bool ImportOldState = true;
+
+        // Used only when OffAllExceptKeepOn is false: these kinds of blocks are switched off (and kept off) so an
         // invulnerable base can't shoot back. Exactly those blocks come back on when an owner logs in.
         public bool OffWeapons = true;      // every turret and fixed gun, mod weapons included
         public bool OffAutomation = true;   // timers, programmable blocks, sensors, event controllers, AI blocks, custom turret controllers
