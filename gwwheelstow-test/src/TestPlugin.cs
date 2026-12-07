@@ -678,6 +678,37 @@ namespace GwWheelStowTest
             return n;
         }
 
+        // Concealment puts a group it has just hidden on its list a moment later (not in the same tick), and it
+        // can only be asked to show a group on that list. Waits (at most 30 s) until every vehicle is listed
+        // and logs how long that took; _listedTicks is -1 if some were still not listed.
+        private int _listedTicks;
+        private IEnumerable<int> WaitListed(List<Vehicle> vs, string step)
+        {
+            _listedTicks = -1;
+            for (int t = 0; t < 60 * 30; t++)
+            {
+                if (vs.All(Listed)) { _listedTicks = t; break; }
+                yield return 1;
+            }
+            Log.Info("GWTEST " + step + " Concealment listed " + vs.Count(Listed) + " of " + vs.Count + " hidden vehicles" +
+                     (_listedTicks >= 0 ? " after " + _listedTicks + " ticks" : " within 30 s"));
+        }
+
+        private static bool Listed(Vehicle v) { return P.Concealment.GroupsHolding(Group(v)).Count > 0; }
+
+        // Shows the vehicles (see RevealVehicles), trying again every second until all are shown or the time is up.
+        private int _shownGroups;
+        private IEnumerable<int> ShowVehicles(List<Vehicle> vs, int seconds)
+        {
+            _shownGroups = 0;
+            for (int s = 0; ; s++)
+            {
+                _shownGroups += RevealVehicles(vs);
+                if (s >= seconds || vs.All(v => !Hidden(v))) yield break;
+                yield return 60;
+            }
+        }
+
         // Wheel grids lying near a vehicle that are not on it (a wheel left behind would show up here).
         private static int LooseWheelsNear(Vehicle v)
         {
@@ -746,6 +777,8 @@ namespace GwWheelStowTest
             foreach (var v in _vehicles.Take(2)) Log.Info("GWTEST C1 " + Describe(v));
             var hv = _vehicles.Where(Hidden).ToList();
             if (!Check(hv.Count >= 4, "C1 Concealment hid the parked vehicles (" + hv.Count + " of " + _vehicles.Count + ")")) yield break;
+            Log.Info("GWTEST C1 listed by Concealment in the same tick: " + hv.Count(Listed) + " of " + hv.Count);
+            foreach (var w in WaitListed(hv, "C1")) yield return w;
             foreach (var v in hv) v.Pos = Pos(v);
             int total = hv.Sum(v => v.Susp);
 
@@ -779,6 +812,9 @@ namespace GwWheelStowTest
             Check(hv.All(Hidden), "C3 Concealment hid the held vehicles again (" + hv.Count(Hidden) + " of " + hv.Count + ")");
             Check(hv.All(Held), "C3 they are still held");
             Check(hv.All(v => Moved(v) < 0.05), "C3 still exactly in place (max " + hv.Max(v => Moved(v)).ToString("0.000") + " m)");
+            Log.Info("GWTEST C3 listed by Concealment in the same tick: " + hv.Count(Listed) + " of " + hv.Count);
+            foreach (var w in WaitListed(hv, "C3")) yield return w;
+            Check(_listedTicks >= 0, "C3 Concealment lists every hidden held vehicle (" + hv.Count(Listed) + " of " + hv.Count + ")");
 
             // C4: a player comes near. Concealment would show the vehicles; here its timer is paused and its own
             // RevealGroup shows them. The wheels then go back on the normal way.
@@ -788,6 +824,11 @@ namespace GwWheelStowTest
             foreach (var v in hv.Take(2)) Log.Info("GWTEST C4 right after RevealGroup: " + Describe(v));
             yield return 2;
             foreach (var v in hv.Take(2)) Log.Info("GWTEST C4 two ticks later: " + Describe(v));
+            if (hv.Any(Hidden))
+            {
+                foreach (var w in ShowVehicles(hv, 10)) yield return w;
+                shownByTest += _shownGroups;
+            }
             Check(hv.All(v => !Hidden(v)), "C4 the vehicles are shown (" + hv.Count(v => !Hidden(v)) + " of " + hv.Count + ", " + shownByTest + " groups)");
             var watchPos = hv[0].Pos;
             _watch.Add(watchPos);
@@ -795,11 +836,12 @@ namespace GwWheelStowTest
             double worst = 0;
             var wc4 = new WheelCounter();
             wc4.Sample(hv, _tick);
+            int reshown = 0;
             for (int t = 0; t < 60 * 240; t++)
             {
                 yield return 1;
                 wc4.Sample(hv, _tick);
-                if (!paused && t % 60 == 0) RevealVehicles(hv);     // a player nearby keeps them shown
+                if (t % 60 == 0 && hv.Any(Hidden)) reshown += RevealVehicles(hv);     // a player nearby keeps them shown
                 foreach (var v in hv)
                 {
                     if (!released.ContainsKey(v) && !Held(v)) released[v] = _tick;
@@ -807,6 +849,7 @@ namespace GwWheelStowTest
                 }
                 if (released.Count == hv.Count && released.Values.All(r => _tick - r > 600)) break;
             }
+            Log.Info("GWTEST C4 groups the test had to show again while the wheels went back (Concealment " + (paused ? "paused" : "running") + "): " + reshown);
             Check(released.Count == hv.Count, "C4 every vehicle got its wheels back once shown (" + released.Count + " of " + hv.Count + ") - " + Status() + " - " + Problems() + " - " + HiddenStatus());
             CheckRestoreRate("C4", wc4);
             Check(worst < 3, "C4 no vehicle moved fast after release (worst " + worst.ToString("0.00") + " m/s)");
@@ -824,12 +867,13 @@ namespace GwWheelStowTest
             // C5: removing the plugin while Concealment hides everything. Stow again, let Concealment hide the held
             // vehicles, then turn auto stow off: each hidden vehicle is shown a few at a time and gets its wheels.
             _watch.Clear();
-            SetConceal("Enabled", true);
             for (int i = 0; i < 300 && !hv.All(Held); i++) yield return 60;
             Check(hv.All(Held), "C5 stowed again with nobody near (" + hv.Count(Held) + " of " + hv.Count + ") - " + HiddenStatus());
+            SetConceal("Enabled", true);
             ForceConceal();
             for (int i = 0; i < 400 && !hv.All(Hidden); i++) yield return 60;
             Check(hv.All(Hidden), "C5 Concealment hid them (" + hv.Count(Hidden) + " of " + hv.Count + ")");
+            foreach (var w in WaitListed(hv, "C5")) yield return w;
             int shown5 = P.Concealment.GroupsShown;
             var rc5 = new CounterWindow();
             rc5.Sample(P.Concealment.GroupsShown, _tick);
@@ -848,7 +892,7 @@ namespace GwWheelStowTest
 
             // Look at every vehicle (shown again for the check, Concealment paused).
             SetConceal("Enabled", false);
-            RevealVehicles(_vehicles);
+            foreach (var w in ShowVehicles(_vehicles, 30)) yield return w;
             yield return 180;
             foreach (var v in hv)
             {
