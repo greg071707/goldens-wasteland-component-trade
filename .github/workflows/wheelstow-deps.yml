@@ -51,8 +51,6 @@ jobs:
             @('Sandbox.Game.dll','Sandbox.Game.SessionComponents.MySessionComponentTrash'),
             @('Sandbox.Game.dll','Sandbox.Game.Entities.MyTrashRemoval'),
             @('Sandbox.Game.dll','Sandbox.Game.World.MySessionSnapshot'),
-            @('SpaceEngineers.Game.dll','SpaceEngineers.Game.Entities.Blocks.MyMotorSuspension'),
-            @('SpaceEngineers.Game.dll','SpaceEngineers.Game.Entities.Blocks.MyWheel'),
             @('VRage.Game.dll','VRage.Game.MyTrashRemovalFlags')
           )
           New-Item -ItemType Directory -Force src | Out-Null
@@ -69,7 +67,14 @@ jobs:
             try { ilspycmd -t $t -r $bin "$bin/Sandbox.Game.dll" 2>$null | Set-Content $out } catch { }
             if (Test-Path $out) { "{0} lines  {1}" -f (Get-Content $out).Count, $t }
           }
-          Get-ChildItem $bin -Filter *.dll | ForEach-Object { $_.Name } | Select-String 'VRage|Sandbox|SpaceEngineers' | ForEach-Object { $_.Line } | Out-String
+          foreach ($dll in 'Sandbox.Game.dll','SpaceEngineers.Game.dll') {
+            foreach ($t in (ilspycmd -l c -r $bin "$bin/$dll" 2>$null | Select-String '\.(MyMotorSuspension|MyWheel|MyMotorStator)$' | ForEach-Object { ($_.Line -split ' ')[-1] })) {
+              $out = "src/" + $t + ".cs"
+              try { ilspycmd -t $t -r $bin "$bin/$dll" 2>$null | Set-Content $out } catch { }
+              if (Test-Path $out) { "{0} lines  {1}  ({2})" -f (Get-Content $out).Count, $t, $dll }
+            }
+          }
+          exit 0
 
       - name: Print what the review needs
         run: |
@@ -100,10 +105,8 @@ jobs:
           Get-Content 'src/Sandbox.Game.Entities.Blocks.MyAttachableTopBlockBase.cs'
           "##### FULL MyMotorBase"
           Get-Content 'src/Sandbox.Game.Entities.Cube.MyMotorBase.cs'
-          "##### FULL MyMotorSuspension"
-          Get-Content 'src/SpaceEngineers.Game.Entities.Blocks.MyMotorSuspension.cs'
-          "##### FULL MyWheel"
-          Get-Content 'src/SpaceEngineers.Game.Entities.Blocks.MyWheel.cs'
+          Get-ChildItem src -Filter '*MyMotorSuspension.cs' | ForEach-Object { "##### FULL " + $_.Name; Get-Content $_.FullName }
+          Get-ChildItem src -Filter '*MyWheel.cs' | ForEach-Object { "##### FULL " + $_.Name; Get-Content $_.FullName }
           "##### FULL MyTrashRemovalFlags"
           if (Test-Path 'src/VRage.Game.MyTrashRemovalFlags.cs') { Get-Content 'src/VRage.Game.MyTrashRemovalFlags.cs' }
           "##### FULL trash types"
@@ -138,3 +141,4 @@ jobs:
           Show-Member $e 'static void Close\(|void CloseAll|DeleteRememberedEntities|void Remove\(MyEntity'
           "##### MyPlayer GetPosition"
           Show-Member 'src/Sandbox.Game.World.MyPlayer.cs' 'Vector3D GetPosition\('
+          exit 0
