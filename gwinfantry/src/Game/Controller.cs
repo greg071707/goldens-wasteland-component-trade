@@ -674,7 +674,11 @@ namespace GwInfantry.Game
                 fighting = PickHostileTarget(rec, ch, me, now);
 
             if (!fighting && !m_blockTargets.ContainsKey(rec.Id)) HoldGun(rec, ch, now);
-            else if (fighting && !m_blockTargets.ContainsKey(rec.Id)) RifleBeyondRocketRange(rec, ch, me);
+            else if (fighting && !m_blockTargets.ContainsKey(rec.Id))
+            {
+                RifleBeyondRocketRange(rec, ch, me);
+                if (C.LeadAim && !seated) m_aimers[ch.EntityId] = ch;
+            }
             else if (Internals.HoldingTool(ch)) FightWithGun(rec, ch);
             bool shootingBlock = ShootBlock(rec, ch, me);
 
@@ -914,6 +918,34 @@ namespace GwInfantry.Game
             return true;
         }
 
+        readonly Dictionary<long, MyCharacter> m_aimers = new Dictionary<long, MyCharacter>();
+        readonly List<long> m_aimDone = new List<long>();
+
+        /// <summary>
+        /// Every game tick, for soldiers the game's AI has fighting a player/NPC: point the aim where the round will meet
+        /// the target. The game leads targets as if every round flew at a fixed speed, so rockets (which speed up, and
+        /// fall in gravity) and slow modded rounds landed in front of or behind a moving target. This aims at the chest,
+        /// leading by the real flight time of the held gun's round, relative to the soldier's own motion. The game's
+        /// ShootTarget then fires whenever that aim is on target, exactly as before.
+        /// </summary>
+        public void UpdateAim()
+        {
+            if (m_aimers.Count == 0) return;
+            m_aimDone.Clear();
+            foreach (var kv in m_aimers)
+            {
+                var ch = kv.Value;
+                if (ch == null || ch.Closed || ch.MarkedForClose || ch.IsDead || ch.Parent != null || !Internals.HoldingGun(ch)) { m_aimDone.Add(kv.Key); continue; }
+                var t = Internals.TargetCharacter(ch);
+                if (t == null) { m_aimDone.Add(kv.Key); continue; }
+                var chest = t.PositionComp.GetPosition() + t.WorldMatrix.Up * (t.IsCrouching ? 0.8 : 1.2);
+                var vel = t.Physics != null ? t.Physics.LinearVelocity : Vector3.Zero;
+                if (t.Parent != null) vel = Internals.VelocityAt(t.GetTopMostParent() as VRage.Game.Entity.MyEntity, chest);
+                Internals.FaceToward(ch, Internals.LeadPoint(ch, chest, vel));
+            }
+            foreach (var id in m_aimDone) m_aimers.Remove(id);
+        }
+
         class FireOrder { public MyCharacter Ch; public MySlimBlock Block; public bool Rocket; }
         readonly Dictionary<Guid, FireOrder> m_fire = new Dictionary<Guid, FireOrder>();
         readonly List<Guid> m_fireDone = new List<Guid>();
@@ -934,10 +966,13 @@ namespace GwInfantry.Game
                 if (ch == null || ch.Closed || ch.MarkedForClose || ch.IsDead) { m_fireDone.Add(kv.Key); continue; }
                 if (BlockGone(o.Block) || !m_blockTargets.ContainsKey(kv.Key)) { Internals.StopShooting(ch); m_fireDone.Add(kv.Key); continue; }
                 var grid = o.Block.CubeGrid;
-                var vel = grid.Physics != null ? grid.Physics.LinearVelocity : Vector3.Zero;
-                var aim = Internals.LeadPoint(ch, BlockPos(o.Block), vel);
+                var bp = BlockPos(o.Block);
+                var aim = Internals.LeadPoint(ch, bp, Internals.VelocityAt(grid, bp));
                 Internals.FaceToward(ch, aim);
-                double tol = o.Rocket ? 1.0 : Math.Max(0.5, C.AimToleranceDeg);
+                // Fire as soon as the aim is on the block (a block is a big target: 1.25 m large grid, half that small).
+                double half = Math.Max(0.4, o.Block.CubeGrid.GridSize * 0.6);
+                double d = Math.Max(1.0, Vector3D.Distance(ch.PositionComp.GetPosition(), aim));
+                double tol = Math.Max(Math.Max(0.5, C.AimToleranceDeg), MathHelper.ToDegrees(Math.Atan(half / d)));
                 if (Internals.AimErrorDeg(ch, aim) <= tol) Internals.StartShooting(ch);
                 else Internals.StopShooting(ch);
             }

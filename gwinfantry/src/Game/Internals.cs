@@ -374,6 +374,25 @@ namespace GwInfantry.Game
             }, false);
         }
 
+        /// <summary>The character the bot is fighting, if its target is a (living) character.</summary>
+        public static MyCharacter TargetCharacter(MyCharacter c)
+        {
+            return Guard("read bot target", () =>
+            {
+                var bot = GetBot(c);
+                if (bot == null || bot.AgentLogic == null || bot.AgentLogic.AiTarget == null || !bot.AgentLogic.AiTarget.HasTarget()) return null;
+                var t = bot.AgentLogic.AiTarget.TargetEntity as MyCharacter;
+                return t == null || t.IsDead || t.Closed ? null : t;
+            }, (MyCharacter)null);
+        }
+
+        /// <summary>Velocity of whatever is at <paramref name="pos"/> on <paramref name="e"/> (spinning grids included); zero if unknown.</summary>
+        public static Vector3 VelocityAt(MyEntity e, Vector3D pos)
+        {
+            if (e == null || e.Physics == null) return Vector3.Zero;
+            return Guard("read velocity", () => e.Physics.GetVelocityAtPoint(pos), e.Physics.LinearVelocity);
+        }
+
         /// <summary>Where the bot's current target is, if it has one.</summary>
         public static bool TargetPosition(MyCharacter c, out Vector3D pos)
         {

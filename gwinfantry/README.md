@@ -42,6 +42,13 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
 
+## Changes in 1.11.8
+
+- No range cut: `RifleEngageRange` is 0 (full gun reach) again; config v8 resets it once. Rifles fire as far as they reach, rockets as far as rockets fly.
+- Lead aim (`LeadAim`, on): soldiers fighting a player/NPC aim at the chest, ahead of a moving target by the real flight time of the round in their hands (rockets speed up and can fall in gravity, which the game's own lead ignores, so rockets landed in front of or behind targets). Relative to the soldier's own motion; a target in a vehicle is led by the vehicle's speed at that point.
+- Grids: aimed with the block's real velocity (spinning/turning grids too), and fired as soon as the aim is on the block, not only within 1 degree.
+- Rockets first: grids within rocket range and players 50 m+ away (game rule) get rockets; beyond rocket range or out of rockets, rifles.
+
 ## Changes in 1.11.7
 
 - `!npc dismount [name]`: seated soldiers get out and are put down on the ground round the outside of their vehicle, spread evenly, two a second, then hold there (`!npc follow` to move on). `!npc follow` etc. still get them out of their seats inside the vehicle.

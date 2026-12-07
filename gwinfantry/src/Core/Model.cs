@@ -127,6 +127,8 @@ namespace GwInfantry.Core
         public float AimToleranceDeg = 2.5f;
         /// <summary>Soldiers fire in bursts this long (ms) instead of holding the trigger, so rifle recoil can't walk their aim off. 0 = off.</summary>
         public int BurstMs = 250;
+        /// <summary>Soldiers aim at players/NPCs themselves, leading moving targets by the real flight time of their round (rockets included).</summary>
+        public bool LeadAim = true;
         /// <summary>Pause between bursts (ms). Never shorter than the gun's own recoil reset time, so each burst starts on target.</summary>
         public int BurstPauseMs = 350;
         /// <summary>!npc arm: how many different guns (rifles, pistols; launchers not counted) a soldier carries.</summary>
@@ -141,8 +143,8 @@ namespace GwInfantry.Core
         public double LauncherMinRange = 15;
         /// <summary>...and at most this far. 0 = as far as the rocket flies (its ammo's max trajectory).</summary>
         public double LauncherMaxRange = 0;
-        /// <summary>Rifles and pistols open fire only within this many metres (or the gun's own reach, if shorter); farther out they close in first. Long shots mostly miss.</summary>
-        public double RifleEngageRange = 500;
+        /// <summary>Optional cap (metres) on how far rifles and pistols open fire; 0 = the gun's full reach (default, Greg wants full range).</summary>
+        public double RifleEngageRange = 0;
         /// <summary>Extra rifle item ids (mods). Vanilla rifles are always allowed.</summary>
         public List<string> RifleItemIds = new List<string>();
 
@@ -196,6 +198,12 @@ namespace GwInfantry.Core
                 if (c.BurstMs == 400) c.BurstMs = 250;
                 if (c.BurstPauseMs == 300) c.BurstPauseMs = 350;
                 c.ConfigVersion = 7;
+            }
+            if (c.ConfigVersion < 8)
+            {
+                // 1.11.8: no range cut at all; rifles fire as far as they reach.
+                c.RifleEngageRange = 0;
+                c.ConfigVersion = 8;
             }
             File.WriteAllText(path, JsonConvert.SerializeObject(c, Formatting.Indented));
             return c;
