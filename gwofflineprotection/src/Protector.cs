@@ -126,12 +126,24 @@ namespace GwOfflineProtection
 
         public void RequestScan() { _nextScan = DateTime.UtcNow; }
 
+        private readonly System.Diagnostics.Stopwatch _scanWatch = new System.Diagnostics.Stopwatch();
+        private int _slowScans;
+        public double LastScanMs;
+
         public void Tick()
         {
             var now = DateTime.UtcNow;
             if (now < _nextScan) return;
             _nextScan = now.AddSeconds(Math.Max(5, _plugin.Config.ScanSeconds));
+            _scanWatch.Restart();
             Scan(now);
+            LastScanMs = _scanWatch.Elapsed.TotalMilliseconds;
+            // The check runs on the game thread: say so when it takes long enough to be felt (first 20 times).
+            if (LastScanMs > 50 && _slowScans < 20)
+            {
+                _slowScans++;
+                Log.Warn("GwOfflineProtection: protection check took " + LastScanMs.ToString("0") + " ms (" + (LastGroups == null ? 0 : LastGroups.Count) + " grid groups).");
+            }
         }
 
         // ---------- damage ----------
@@ -448,6 +460,23 @@ namespace GwOfflineProtection
             return false;
         }
 
+        // What happens to a block type on a protected grid. It depends only on the block's definition and class, so it is
+        // worked out once per type (per loaded config) instead of with string compares on every block every scan.
+        private const byte KeepOn = 0, OffNoRestore = 1, OffRestore = 2;
+        private readonly Dictionary<MyDefinitionId, byte> _typeDecision = new Dictionary<MyDefinitionId, byte>();
+        private OpConfig _decisionCfg;
+
+        private byte Decide(MyFunctionalBlock b, OpConfig cfg)
+        {
+            if (!ReferenceEquals(cfg, _decisionCfg)) { _typeDecision.Clear(); _decisionCfg = cfg; }
+            var id = b.BlockDefinition.Id;
+            byte d;
+            if (_typeDecision.TryGetValue(id, out d)) return d;
+            d = MatchesType(b, cfg.OffNoRestoreTypes) ? OffNoRestore : ShouldSwitchOff(b, cfg) ? OffRestore : KeepOn;
+            _typeDecision[id] = d;
+            return d;
+        }
+
         private int HoldOff(GroupInfo gi, DateTime now, OpConfig cfg)
         {
             int n = 0;
@@ -456,14 +485,15 @@ namespace GwOfflineProtection
                 {
                     var b = fat as MyFunctionalBlock;
                     if (b == null || !b.Enabled) continue;
-                    if (MatchesType(b, cfg.OffNoRestoreTypes))
+                    var d = Decide(b, cfg);
+                    if (d == OffNoRestore)
                     {
                         // e.g. ore detectors: switched off and NOT switched back on at login.
                         b.Enabled = false;
                         n++;
                         continue;
                     }
-                    if (!ShouldSwitchOff(b, cfg)) continue;
+                    if (d != OffRestore) continue;
                     b.Enabled = false;
                     if (!_state.Off.ContainsKey(b.EntityId))
                         _state.Off[b.EntityId] = new OffRec { GridId = g.EntityId, SinceUtc = now };
@@ -684,7 +714,7 @@ namespace GwOfflineProtection
                    "Groups: " + gs.Count + ". " + (cfg.TestMode ? "Would protect: " : "Protected: ") + prot +
                    ". Offline but outside " + Km(cfg.BaseRadiusMeters) + " of a base (no protection): " + outside +
                    ". Waiting out combat: " + combat + ". Unowned debris: " + unowned +
-                   ". Blocks held off: " + _state.Off.Count + ". Last check " + (LastScanUtc == DateTime.MinValue ? "never" : ((int)(DateTime.UtcNow - LastScanUtc).TotalSeconds) + " s ago") + ".";
+                   ". Blocks held off: " + _state.Off.Count + ". Last check " + (LastScanUtc == DateTime.MinValue ? "never" : ((int)(DateTime.UtcNow - LastScanUtc).TotalSeconds) + " s ago, took " + LastScanMs.ToString("0") + " ms") + ".";
         }
 
         private static string OwnerLabel(long id)

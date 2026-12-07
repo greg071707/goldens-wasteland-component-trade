@@ -43,3 +43,8 @@ Both plugins use the same commands, so don't run them side by side.
 3. Upload `manifest.xml` + `GwOfflineProtection.dll` to `Plugins/GwOfflineProtection/`. Start.
 4. Torch log should show "GwOfflineProtection loaded" and "old state imported ...". Then `!protection status`.
 Undo: put the old manifest name back, rename ours to `manifest-disabled`, run `!protection restoreall` first if you want everything back on.
+
+## Changes in 2.0.1 (overnight review, Dec 7)
+
+- The protection check runs on the game thread every 30 s. It used to work out each block's on/off rule with string compares on every block of every protected grid, every check; it now works the rule out once per block type (cleared when the config is reloaded). Same results, much less work on big bases.
+- Times each check: a warning in the Torch log when one takes over 50 ms (first 20 times), and `!protection status` shows how long the last one took.
