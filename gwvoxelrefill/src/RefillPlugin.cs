@@ -71,7 +71,7 @@ namespace GwVoxelRefill
     {
         public static RefillPlugin Instance;
         public RefillConfig Config = new RefillConfig();
-        public RefillState State = new RefillState();
+        public RefillState Saved = new RefillState();
         public VoxelWorker Worker;
 
         private static readonly Logger Log = LogManager.GetCurrentClassLogger();
@@ -94,14 +94,14 @@ namespace GwVoxelRefill
             SaveConfig();
             if (File.Exists(_statePath))
             {
-                try { State = JsonConvert.DeserializeObject<RefillState>(File.ReadAllText(_statePath)) ?? new RefillState(); }
-                catch (Exception e) { Log.Warn(e, "GwVoxelRefill state unreadable, starting empty."); State = new RefillState(); }
+                try { Saved = JsonConvert.DeserializeObject<RefillState>(File.ReadAllText(_statePath)) ?? new RefillState(); }
+                catch (Exception e) { Log.Warn(e, "GwVoxelRefill state unreadable, starting empty."); Saved = new RefillState(); }
             }
             Worker = new VoxelWorker(this);
 
             var sessions = torch.Managers.GetManager<ITorchSessionManager>();
             if (sessions != null) sessions.SessionStateChanged += OnSessionState;
-            Log.Info("GwVoxelRefill loaded. Tracking " + State.Maps.Count + " voxel map(s).");
+            Log.Info("GwVoxelRefill loaded. Tracking " + Saved.Maps.Count + " voxel map(s).");
         }
 
         private void OnSessionState(ITorchSession session, TorchSessionState state)
@@ -126,7 +126,7 @@ namespace GwVoxelRefill
             try
             {
                 var tmp = _statePath + ".tmp";
-                File.WriteAllText(tmp, JsonConvert.SerializeObject(State));
+                File.WriteAllText(tmp, JsonConvert.SerializeObject(Saved));
                 if (File.Exists(_statePath)) File.Delete(_statePath);
                 File.Move(tmp, _statePath);
             }
@@ -164,7 +164,7 @@ namespace GwVoxelRefill
             if (OreResetDue(now))
             {
                 var r = Worker.OreReset();
-                State.LastOreResetUtc = now;
+                Saved.LastOreResetUtc = now;
                 Log.Info("GwVoxelRefill weekly ore reset: " + r);
             }
             if (Config.RefillOnStartup)
@@ -188,7 +188,7 @@ namespace GwVoxelRefill
         public bool OreResetDue(DateTime nowUtc)
         {
             var moment = LastResetMomentUtc(nowUtc);
-            if (State.LastOreResetUtc >= moment) return false;
+            if (Saved.LastOreResetUtc >= moment) return false;
             if (Config.OreResetOnlyOnResetDay && nowUtc.ToLocalTime().DayOfWeek != Config.OreResetDay) return false;
             return true;
         }

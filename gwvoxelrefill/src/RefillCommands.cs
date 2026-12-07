@@ -16,7 +16,7 @@ namespace GwVoxelRefill
             int maps, holes, ore;
             p.Worker.Counts(out maps, out holes, out ore);
             var now = DateTime.UtcNow;
-            var last = p.State.LastOreResetUtc == DateTime.MinValue ? "never" : p.State.LastOreResetUtc.ToLocalTime().ToString("ddd yyyy-MM-dd HH:mm");
+            var last = p.Saved.LastOreResetUtc == DateTime.MinValue ? "never" : p.Saved.LastOreResetUtc.ToLocalTime().ToString("ddd yyyy-MM-dd HH:mm");
             Context.Respond(
                 "Voxel refill " + (p.Config.Enabled ? "ON" : "OFF") +
                 ". Holes waiting to be filled: " + holes + " area(s) of 16 m. Areas whose ore comes back on reset day: " + ore +
@@ -44,7 +44,7 @@ namespace GwVoxelRefill
             if (!Confirmed("!refill orereset confirm")) return;
             var p = RefillPlugin.Instance;
             var r = p.Worker.OreReset();
-            p.State.LastOreResetUtc = DateTime.UtcNow;
+            p.Saved.LastOreResetUtc = DateTime.UtcNow;
             p.SaveState();
             Context.Respond("Ore reset: " + r + " Players near these areas should leave and rejoin to see it.");
         }

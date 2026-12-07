@@ -31,8 +31,8 @@ namespace GwVoxelRefill
 
         private static readonly Logger Log = LogManager.GetCurrentClassLogger();
         private readonly RefillPlugin _p;
-        private readonly Dictionary<IMyStorage, Action<Vector3I, Vector3I, MyStorageDataTypeFlags>> _hooks =
-            new Dictionary<IMyStorage, Action<Vector3I, Vector3I, MyStorageDataTypeFlags>>();
+        // voxel map -> how to unhook it
+        private readonly Dictionary<MyVoxelBase, Action> _hooks = new Dictionary<MyVoxelBase, Action>();
         private bool _busy;
         private bool[] _isOre;
 
@@ -57,7 +57,7 @@ namespace GwVoxelRefill
         {
             var id = MapId(map);
             MapState s;
-            if (!_p.State.Maps.TryGetValue(id, out s)) { s = new MapState(); _p.State.Maps[id] = s; }
+            if (!_p.Saved.Maps.TryGetValue(id, out s)) { s = new MapState(); _p.Saved.Maps[id] = s; }
             return s;
         }
 
@@ -81,18 +81,18 @@ namespace GwVoxelRefill
         private void Attach(MyVoxelBase map)
         {
             var storage = ((IMyVoxelBase)map).Storage;
-            if (storage == null || _hooks.ContainsKey(storage)) return;
+            if (storage == null || _hooks.ContainsKey(map)) return;
             var state = StateFor(map);
-            Action<Vector3I, Vector3I, MyStorageDataTypeFlags> h = (min, max, flags) => OnChanged(state, storage, min, max);
-            storage.RangeChanged += h;
-            _hooks[storage] = h;
+            MyVoxelBase.StorageChanged h = (vb, min, max, flags) => OnChanged(state, storage, min, max);
+            map.RangeChanged += h;
+            _hooks[map] = () => map.RangeChanged -= h;
         }
 
         public void Detach()
         {
             foreach (var kv in _hooks)
             {
-                try { kv.Key.RangeChanged -= kv.Value; } catch { }
+                try { kv.Value(); } catch { }
             }
             _hooks.Clear();
             MyEntities.OnEntityAdd -= OnEntityAdd;
@@ -321,9 +321,9 @@ namespace GwVoxelRefill
 
         public void Counts(out int maps, out int holes, out int oreCells)
         {
-            maps = _p.State.Maps.Count;
-            holes = _p.State.Maps.Values.Sum(m => m.Holes.Count);
-            oreCells = _p.State.Maps.Values.Sum(m => m.OreCells.Count);
+            maps = _p.Saved.Maps.Count;
+            holes = _p.Saved.Maps.Values.Sum(m => m.Holes.Count);
+            oreCells = _p.Saved.Maps.Values.Sum(m => m.OreCells.Count);
         }
     }
 }
