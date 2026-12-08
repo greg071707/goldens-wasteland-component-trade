@@ -36,6 +36,8 @@ namespace GwOfflineProtection
         // When each station was first seen (a new station only counts as a base after StationMinAgeHours).
         public Dictionary<long, DateTime> StationSeen = new Dictionary<long, DateTime>();
         public bool StationsSeeded;
+        // One-time after taking over the old plugin: unlock any player grid it left indestructible/uneditable.
+        public bool StrayUnlockPending;
     }
 
     public class Station
@@ -130,9 +132,23 @@ namespace GwOfflineProtection
         private int _slowScans;
         public double LastScanMs;
 
+        private DateTime _nextLoginPoll = DateTime.MinValue;
+        private readonly HashSet<long> _pollOnline = new HashSet<long>();
+
         public void Tick()
         {
             var now = DateTime.UtcNow;
+            // Every 2 s: if someone just joined, check at once so their grids unlock and switch back on right away.
+            if (now >= _nextLoginPoll && _nextScan != DateTime.MaxValue)
+            {
+                _nextLoginPoll = now.AddSeconds(2);
+                bool joined = false;
+                var cur = new HashSet<long>();
+                foreach (var p in MySession.Static.Players.GetOnlinePlayers())
+                    if (p != null && p.Identity != null) { cur.Add(p.Identity.IdentityId); if (!_pollOnline.Contains(p.Identity.IdentityId)) joined = true; }
+                _pollOnline.Clear(); _pollOnline.UnionWith(cur);
+                if (joined) _nextScan = now;
+            }
             if (now < _nextScan) return;
             _nextScan = now.AddSeconds(Math.Max(5, _plugin.Config.ScanSeconds));
             _scanWatch.Restart();
@@ -288,6 +304,19 @@ namespace GwOfflineProtection
             int lost = wasProtected.Count(id => !newProtected.Contains(id));
             if (!_state.StationsSeeded) { _state.StationsSeeded = true; _dirty = true; }
             if (!cfg.TestMode) GuardOwnership(groups);
+            if (!cfg.TestMode && _state.StrayUnlockPending)
+            {
+                int stray = 0;
+                foreach (var gi in groups)
+                {
+                    if (gi.Unowned || gi.Protect) continue;
+                    foreach (var n in gi.Grids)
+                        if (!n.DestructibleBlocks || !n.Editable) { n.DestructibleBlocks = true; n.Editable = true; _state.Locked.Remove(n.EntityId); stray++; }
+                }
+                _state.StrayUnlockPending = false;
+                _dirty = true;
+                Log.Info("GwOfflineProtection: unlocked " + stray + " player grids the old plugin had left locked.");
+            }
             _protected = newProtected;
             LastGroups = groups;
             LastScanUtc = now;
@@ -378,6 +407,9 @@ namespace GwOfflineProtection
             if (online.Contains(id)) return false;
             DateTime seen;
             if (!_state.LastSeen.TryGetValue(id, out seen)) seen = _loadedAt;
+            // Restart/crash grace: anyone seen in the hour before this start counts as "just left" at the start,
+            // so a restart doesn't protect, lock and switch off the bases of players who are about to reconnect.
+            else if (seen < _loadedAt && (_loadedAt - seen).TotalMinutes <= cfg.RestartGraceMinutes) seen = _loadedAt;
             return (now - seen).TotalMinutes >= cfg.OfflineMinutes;
         }
 
@@ -652,6 +684,7 @@ namespace GwOfflineProtection
                 }
             }
             _state.ImportedOld = true;
+            _state.StrayUnlockPending = true;
             _dirty = true;
             SaveState();
             return "imported " + seen + " last-seen times, " + off + " switched-off blocks, " + locks + " locked grids";

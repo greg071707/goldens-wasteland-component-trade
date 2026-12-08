@@ -48,3 +48,9 @@ Undo: put the old manifest name back, rename ours to `manifest-disabled`, run `!
 
 - The protection check runs on the game thread every 30 s. It used to work out each block's on/off rule with string compares on every block of every protected grid, every check; it now works the rule out once per block type (cleared when the config is reloaded). Same results, much less work on big bases.
 - Times each check: a warning in the Torch log when one takes over 50 ms (first 20 times), and `!protection status` shows how long the last one took.
+
+## Changes in 2.0.2 (install fixes, Dec 7)
+- Restart grace: players seen in the hour before a restart/crash get the full 10 minutes again from the start, so a restart no longer locks and switches off everyone's base while they reconnect.
+- Logins are checked every 2 s: a player's grids unlock and switch back on within seconds of joining (the old plugin took 6-32 min).
+- After taking over the old plugin's state, every player grid it left indestructible/uneditable that isn't protected is unlocked once.
+- Online players' grids are never protected, so they can always be damaged, and owners can always build on their own grids.

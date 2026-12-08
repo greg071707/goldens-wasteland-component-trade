@@ -12,6 +12,10 @@ namespace GwOfflineProtection
         // An owner (and, with FactionShares, every member of their faction) must be offline this long.
         public int OfflineMinutes = 10;
 
+        // After a restart or crash, players seen within this many minutes before the start get the full
+        // OfflineMinutes again from the start (so restarts don't lock everyone's base while they reconnect).
+        public int RestartGraceMinutes = 60;
+
         // THE BASE RULE: a grid is only protected if it is a friendly station itself,
         // or is within this many metres of one. Ships, debris and combat grids left out in the
         // open get no protection.
