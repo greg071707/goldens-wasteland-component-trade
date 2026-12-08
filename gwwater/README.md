@@ -66,4 +66,19 @@ Static grids (stations) are never moved.
 - Swim: a player in the water should drift up to the surface, with or without the jetpack.
 - Run `!water here` on a beach to check that 0 m matches the coastline.
 
-The visible water surface is part of the planet mod (from version 0.9), not this plugin.
+## The visible sea (planet mod 0.9)
+
+The water players see is part of the planet mod (GW Wasteland S4 0.9): a planet "cloud layer" at
+sea level, drawn with the game's own sky-sphere model and a murky sea texture. It is data only, so
+Xbox loads it.
+
+That sphere is made of about 4000 flat triangles, so the visible water sits up to ~150 m below a
+perfect sphere in the middle of each triangle (about 80 m on average on the 120 km planet). The plugin
+reads the same model (`Content/Models/Environment/Sky/CloudSphere.mwm` on the server) and floats things
+on exactly those triangles, so boats always sit on the water you see. The catch: in many places the sea
+starts at the edge of the shallow shelf instead of the 0 m coastline, leaving a strip of mudflat. The
+water is never above 0 m (at most +8 m), so no land or coastal base is flooded.
+
+`SeaLevelMeters` must match the layer's `RelativeAltitude` in the planet mod
+(`RelativeAltitude = -1 + SeaLevelMeters / 700` on the 120 km planet). Leave both at their defaults
+unless you change them together.

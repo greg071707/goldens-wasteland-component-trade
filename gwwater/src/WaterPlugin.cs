@@ -156,7 +156,7 @@ namespace GwWater
                     if (FloatGrid((MyCubeGrid)_grids[i].Entity, _grids[i].Ocean)) g++;
                 if (Config.FloatItems)
                     for (int i = 0; i < _items.Count; i++)
-                        if (FloatSimple(_items[i].Entity, _items[i].Ocean, 0.5, Config.Buoyancy, Config.LinearDrag * 2)) it++;
+                        if (FloatSimple(_items[i].Entity, _items[i].Ocean, 0.5, Config.Buoyancy, Config.LinearDrag * 2, Dt)) it++;
                 GridsInWater = g; ItemsInWater = it;
 
                 if (Config.FloatPlayers && _tick % 2 == 0) FloatPlayers();
@@ -314,7 +314,7 @@ namespace GwWater
         // ---------------------------------------------------------------- small things: items, players
 
         // Pushes a small entity up and slows it down by changing its speed directly. halfHeight in metres.
-        private bool FloatSimple(MyEntity e, Ocean o, double halfHeight, double buoyancy, double drag)
+        private bool FloatSimple(MyEntity e, Ocean o, double halfHeight, double buoyancy, double drag, float step)
         {
             if (e.MarkedForClose || e.Physics == null || !e.Physics.Enabled) return false;
             Vector3D pos = e.PositionComp.WorldAABB.Center;
@@ -326,7 +326,6 @@ namespace GwWater
             float g = gravity.Length();
             if (g < 0.01f) return false;
             Vector3 up = -gravity / g;
-            float step = Dt * 2; // called every other tick for players; items use the same small step
             Vector3 v = e.Physics.LinearVelocity;
             v += up * (float)(g * buoyancy * sub * step);
             v *= (float)(1 - Math.Min(0.5, drag * sub * step));
@@ -346,7 +345,7 @@ namespace GwWater
                 if (c == null || c.IsDead || c.MarkedForClose || c.Parent != null || c.Physics == null) continue;
                 var o = OceanAt(c.PositionComp.GetPosition());
                 if (o == null) continue;
-                if (FloatSimple(c, o, 0.9, Config.PlayerBuoyancy, Config.PlayerDrag))
+                if (FloatSimple(c, o, 0.9, Config.PlayerBuoyancy, Config.PlayerDrag, Dt * 2))
                 {
                     n++;
                     if (topUp) MyVisualScriptLogicProvider.SetPlayersHydrogenLevel(player.Identity.IdentityId, 1f);
