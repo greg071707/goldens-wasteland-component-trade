@@ -7,7 +7,7 @@ on:
       - '.github/workflows/research-gwwater.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   research:
@@ -60,7 +60,9 @@ jobs:
             'Sandbox.Game.Replication.StateGroups.MyEntityPhysicsStateGroup',
             'Sandbox.Game.Replication.StateGroups.MyEntityPhysicsStateGroupWithSupport',
             'Sandbox.Game.Replication.History.MySnapshotSyncSetup',
-            'Sandbox.Game.GameSystems.MyGravityProviderSystem'
+            'Sandbox.Game.GameSystems.MyGravityProviderSystem',
+            'Sandbox.Game.MyVisualScriptLogicProvider',
+            'Sandbox.Game.Entities.Character.Components.MyCharacterOxygenComponent'
           )
           foreach ($t in $types) {
             $out = "research/$t.cs"
@@ -68,14 +70,25 @@ jobs:
           }
           # whole-assembly member search for things we may need
           ilspycmd -l c $sg | Out-File -Encoding utf8 research/classes.txt
+          ilspycmd -l c deps/DedicatedServer64/VRage.Game.dll | Out-File -Encoding utf8 research/classes-vragegame.txt
+          ilspycmd -t VRage.Game.MyCloudLayerSettings deps/DedicatedServer64/VRage.Game.dll 2>&1 | Out-File -Encoding utf8 research/MyCloudLayerSettings.cs
+          foreach ($t in (Select-String -Path research/classes.txt -Pattern 'Verification|PhysicsStateGroup|Snapshot' | ForEach-Object { ($_.Line -split ' ')[-1] })) {
+            ilspycmd -t $t $sg 2>&1 | Out-File -Encoding utf8 "research/sync.$t.cs"
+          }
           Get-ChildItem research | Select-Object Name, Length
 
-      - name: Show key bits in the log
-        run: |
-          Select-String -Path research/Sandbox.Game.Entities.MyPlanet.cs -Pattern 'CloudLayer|RelativeAltitude|AverageRadius|MinimumRadius|MaximumRadius' | Select-Object -First 60 | ForEach-Object { $_.Line }
-          Select-String -Path research/classes.txt -Pattern 'Verification|PhysicsStateGroup|Snapshot|CloudLayer|VisualScriptLogicProvider' | ForEach-Object { $_.Line }
-
-      - uses: actions/upload-artifact@v4
+      - uses: actions/checkout@v4
         with:
-          name: gwwater-research
-          path: research/
+          path: repo
+      - name: Push results to branch gwwater-research
+        run: |
+          cd repo
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan gwwater-research
+          git rm -rq --cached .
+          Get-ChildItem -Force | Where-Object { $_.Name -ne '.git' } | Remove-Item -Recurse -Force
+          Copy-Item -Recurse ../research/* .
+          git add -A
+          git commit -qm "decompiled research output"
+          git push -f origin gwwater-research
