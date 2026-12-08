@@ -33,6 +33,12 @@ namespace GwSpiders.Core
         public bool RepairBrokenWildlife = true;
         public int RepairCheckSeconds = 30;
 
+        /// <summary>
+        /// The planet's own spiders (planet AnimalSpawnInfo + world Enable spiders) are refused while the plugin runs,
+        /// so only GwSpiders' spiders are out. The world setting isn't changed: without the plugin they come back.
+        /// </summary>
+        public bool TakeOverVanillaSpiders = true;
+
         // ------------------------------------------------------------- spiders
         /// <summary>Master switch for spawning (the join fix stays on).</summary>
         public bool Enabled = true;

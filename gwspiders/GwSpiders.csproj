@@ -5,7 +5,7 @@
     <PlatformTarget>x64</PlatformTarget>
     <AssemblyName>GwSpiders</AssemblyName>
     <RootNamespace>GwSpiders</RootNamespace>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <LangVersion>7.3</LangVersion>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>

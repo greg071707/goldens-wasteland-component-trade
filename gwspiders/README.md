@@ -20,7 +20,14 @@ This works even with spawning switched off, and it also protects GwInfantry sold
 
 ## Spiders
 
-Leave the world's own **Enable spiders** setting **off**. GwSpiders spawns spiders itself through the game's NPC spawner:
+**Planet spiders vs the plugin.** The Season 4 planet can spawn spiders by itself (world setting **Enable spiders on**),
+so spiders work with no plugin at all. While GwSpiders runs, it refuses the planet's own spider spawns
+(`TakeOverVanillaSpiders`, on by default) and spawns its own through the game's NPC spawner instead. The world setting
+isn't changed, so taking the plugin out brings the planet's spiders straight back. Spiders already out when the plugin
+starts are taken over and despawn by its rules. Wolves aren't touched. `!spiders status` shows how many planet spawns
+were refused.
+
+GwSpiders' own spawning:
 
 - **Ambient:** every 90 s, each player on the ground (within 60 m of the surface, not in a safe zone) has a 20% chance
   (35% at night) of 1 to 3 spiders appearing 60 to 120 m away, never within 50 m of a grid.
@@ -114,6 +121,6 @@ world saves. Useful settings for Season 4:
 
 1. GitHub > Actions > "Build GwSpiders plugin" > latest run > Artifacts > GwSpiders; unzip.
 2. Qonzer File Manager: create `Plugins/GwSpiders/`, upload `manifest.xml` and `GwSpiders.dll`, restart.
-3. In the world settings: Enable spiders **off**. Keep the bot limit high (1000 is fine) so raids have room.
+3. World settings: Enable spiders can stay **on** (the plugin takes over). Keep the bot limit high (1000 is fine) so raids have room.
 
 The log should show `GwSpiders: join fix on (checkpoint True, bots True, clean-up True).` and `GwSpiders ready`.

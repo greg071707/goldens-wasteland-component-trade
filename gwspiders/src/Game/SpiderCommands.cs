@@ -104,6 +104,7 @@ namespace GwSpiders.Game
             try { sb.AppendLine("World bot limit " + MySession.Static.Settings.TotalBotLimit + ", free bot slots " + MyAIComponent.Static.GetAvailableUncontrolledBotsCount() + " (keeps " + C.ReserveBotSlots + " for others)."); } catch (Exception) { }
             sb.AppendLine("Join fix: " + (C.JoinFix ? "checkpoint " + JoinFix.CheckpointHooked + ", bots " + JoinFix.BotsHooked + ", clean-up " + JoinFix.CleanUpHooked : "off in config") +
                           "; joins served " + JoinFix.ClientCopies + ", bots left out of saves " + JoinFix.SkippedBots + ".");
+            sb.AppendLine("Planet's own spiders: " + (!C.TakeOverVanillaSpiders ? "allowed (TakeOverVanillaSpiders off)" : VanillaTakeover.Installed ? "blocked (" + VanillaTakeover.Blocked + " refused)" : "NOT blocked: hook failed, turn Enable spiders off in the world settings") + ".");
             sb.AppendLine("Since start: spawned " + S.SpawnedTotal + ", removed " + S.RemovedTotal + ", wildlife repaired " + S.RepairedTotal + ", nests destroyed " + S.NestsDestroyed + ".");
             sb.Append("Parts switched off: " + S.FailedParts);
             Context.Respond(sb.ToString());

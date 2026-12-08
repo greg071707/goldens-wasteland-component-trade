@@ -36,6 +36,8 @@ namespace GwSpiders.Game
             Config = SpiderConfig.LoadOrCreate(m_cfgPath);
             if (Config.JoinFix) JoinFix.Install(torch.Managers.GetManager<PatchManager>());
             else Log.Warn("GwSpiders: join fix switched off in the config.");
+            VanillaTakeover.Active = () => Config.TakeOverVanillaSpiders;
+            VanillaTakeover.Install(torch.Managers.GetManager<PatchManager>());
             var sessions = torch.Managers.GetManager<TorchSessionManager>();
             if (sessions != null) sessions.SessionStateChanged += OnSessionState;
             Log.Info("GwSpiders loaded. Spawning " + (Config.Enabled ? "on" : "off") + ", max " + Config.MaxSpiders + " spiders, " + Config.MaxNests + " nests.");
