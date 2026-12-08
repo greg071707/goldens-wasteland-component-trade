@@ -15,6 +15,7 @@ using Torch.API;
 using Torch.API.Managers;
 using Torch.API.Session;
 using VRage.Game.Components;
+using VRage.FileSystem;
 using VRage.Game.Entity;
 using VRageMath;
 
@@ -39,7 +40,7 @@ namespace GwWater
         private readonly List<Floater> _grids = new List<Floater>();
         private readonly List<Floater> _items = new List<Floater>();
         private readonly Vector3D[] _corners = new Vector3D[8];
-        private readonly double[] _cornerR = new double[8];
+        private readonly double[] _cornerDepth = new double[8];
 
         // stats for !water status
         public int GridsInWater, PlayersInWater, ItemsInWater, Candidates;
@@ -51,8 +52,50 @@ namespace GwWater
         {
             public MyPlanet Planet;
             public Vector3D Center;
-            public double SeaRadius;
+            public double SeaRadius;   // radius of the (perfect) sea sphere; the visible surface is the model scaled by this
             public string Name;
+
+            // Signed height of a point above the water (negative = under water), on the same flat
+            // triangles the players see. Also gives the local water plane's normal.
+            public double Height(Vector3D p, SeaSurface surface, out Vector3D normal, out double planeOffset)
+            {
+                var rel = p - Center;
+                double r = rel.Length();
+                if (surface == null || r < 1)
+                {
+                    normal = r < 1 ? Vector3D.Up : rel / r;
+                    planeOffset = SeaRadius;
+                    return r - SeaRadius;
+                }
+                int hint = -1;
+                double d;
+                surface.PlaneAt(rel / r, ref hint, out normal, out d);
+                planeOffset = d * SeaRadius;
+                return Vector3D.Dot(normal, rel) - planeOffset;
+            }
+        }
+
+        public SeaSurface Surface;
+        public string SurfaceInfo = "not loaded";
+
+        public void ReloadSurface() { LoadSurface(); }
+
+        private void LoadSurface()
+        {
+            Surface = null;
+            if (!Config.MatchVisibleSurface) { SurfaceInfo = "perfect sphere (MatchVisibleSurface off)"; return; }
+            try
+            {
+                var path = Path.Combine(MyFileSystem.ContentPath, Config.SurfaceModel);
+                Surface = SeaSurface.Load(path);
+                SurfaceInfo = Config.SurfaceModel + " (" + Surface.TriangleCount + " triangles)";
+                Log.Info("GwWater: water surface follows " + SurfaceInfo + ".");
+            }
+            catch (Exception e)
+            {
+                SurfaceInfo = "perfect sphere (could not read " + Config.SurfaceModel + ")";
+                Log.Warn(e, "GwWater: could not read the water surface model; using a perfect sphere.");
+            }
         }
 
         private struct Floater
@@ -90,7 +133,7 @@ namespace GwWater
 
         private void OnSessionState(ITorchSession session, TorchSessionState state)
         {
-            if (state == TorchSessionState.Loaded) { _loaded = true; _tick = 0; }
+            if (state == TorchSessionState.Loaded) { LoadSurface(); _loaded = true; _tick = 0; }
             else if (state == TorchSessionState.Unloading)
             {
                 _loaded = false;
@@ -175,7 +218,7 @@ namespace GwWater
             {
                 var o = _oceans[i];
                 double d = (vol.Center - o.Center).Length();
-                if (d - vol.Radius < o.SeaRadius + margin && d > o.SeaRadius - 3000) return o;
+                if (d - vol.Radius < o.SeaRadius * 1.001 + margin && d > o.SeaRadius - 3000) return o;
             }
             return null;
         }
@@ -198,16 +241,19 @@ namespace GwWater
             if (grid.MarkedForClose || grid.Physics == null || grid.IsStatic || !grid.Physics.Enabled) return false;
             var phys = grid.Physics;
             var vol = grid.PositionComp.WorldVolume;
-            if ((vol.Center - o.Center).Length() - vol.Radius > o.SeaRadius) return false; // all of it above water
+            if ((vol.Center - o.Center).Length() - vol.Radius > o.SeaRadius * 1.001) return false; // all of it above water
 
             float mass = phys.Mass;
             if (mass <= 0) return false;
             if (Config.MaxFloatingMassKg > 0 && mass > Config.MaxFloatingMassKg) return false;
 
-            // the 8 corners of the grid's box, and how far each is from the planet centre
+            // the water plane under the grid, then how deep each of the 8 corners of the grid's box is
+            Vector3D com = phys.CenterOfMassWorld;
+            Vector3D plane; double planeOffset;
+            o.Height(com, Surface, out plane, out planeOffset);
             var box = grid.PositionComp.LocalAABB;
             var wm = grid.PositionComp.WorldMatrixRef;
-            double rMin = double.MaxValue, rMax = double.MinValue;
+            double dMin = double.MaxValue, dMax = double.MinValue;
             for (int i = 0; i < 8; i++)
             {
                 var local = new Vector3D((i & 1) == 0 ? box.Min.X : box.Max.X,
@@ -216,16 +262,15 @@ namespace GwWater
                 Vector3D w;
                 Vector3D.Transform(ref local, ref wm, out w);
                 _corners[i] = w;
-                double r = (w - o.Center).Length();
-                _cornerR[i] = r;
-                if (r < rMin) rMin = r;
-                if (r > rMax) rMax = r;
+                double depth = planeOffset - Vector3D.Dot(plane, w - o.Center); // + = under water
+                _cornerDepth[i] = depth;
+                if (depth < dMin) dMin = depth;
+                if (depth > dMax) dMax = depth;
             }
-            double height = Math.Max(rMax - rMin, Config.MinGridHeight);
-            double sub = MathHelper.Clamp((o.SeaRadius - rMin) / height, 0, 1);
+            double height = Math.Max(dMax - dMin, Config.MinGridHeight);
+            double sub = MathHelper.Clamp(dMax / height, 0, 1);
             if (sub <= 0) return false;
 
-            Vector3D com = phys.CenterOfMassWorld;
             Vector3 gravity = MyGravityProviderSystem.CalculateNaturalGravityInPoint(com);
             float g = gravity.Length();
             Vector3 up = g > 0.01f ? -gravity / g : (Vector3)Vector3D.Normalize(com - o.Center);
@@ -239,11 +284,11 @@ namespace GwWater
             if (spread > 0)
             {
                 double wSum = 0;
-                for (int i = 0; i < 8; i++) wSum += MathHelper.Clamp((o.SeaRadius - _cornerR[i]) / height, 0, 1);
+                for (int i = 0; i < 8; i++) wSum += MathHelper.Clamp(_cornerDepth[i] / height, 0, 1);
                 if (wSum > 1e-6)
                     for (int i = 0; i < 8; i++)
                     {
-                        double w = MathHelper.Clamp((o.SeaRadius - _cornerR[i]) / height, 0, 1);
+                        double w = MathHelper.Clamp(_cornerDepth[i] / height, 0, 1);
                         if (w <= 0) continue;
                         phys.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, up * (float)(lift * spread * w / wSum), _corners[i], null);
                     }
@@ -273,8 +318,9 @@ namespace GwWater
         {
             if (e.MarkedForClose || e.Physics == null || !e.Physics.Enabled) return false;
             Vector3D pos = e.PositionComp.WorldAABB.Center;
-            double r = (pos - o.Center).Length();
-            double sub = MathHelper.Clamp((o.SeaRadius - (r - halfHeight)) / (2 * halfHeight), 0, 1);
+            Vector3D n; double off;
+            double h = o.Height(pos, Surface, out n, out off);
+            double sub = MathHelper.Clamp((halfHeight - h) / (2 * halfHeight), 0, 1);
             if (sub <= 0) return false;
             Vector3 gravity = MyGravityProviderSystem.CalculateNaturalGravityInPoint(pos);
             float g = gravity.Length();
@@ -315,7 +361,9 @@ namespace GwWater
             if (_oceans.Count == 0) Scan();
             var o = OceanAt(pos);
             planet = o == null ? null : o.Name;
-            return o == null ? double.NaN : (pos - o.Center).Length() - o.SeaRadius;
+            if (o == null) return double.NaN;
+            Vector3D n; double off;
+            return o.Height(pos, Surface, out n, out off);
         }
     }
 }

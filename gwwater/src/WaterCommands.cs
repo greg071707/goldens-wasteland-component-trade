@@ -19,7 +19,7 @@ namespace GwWater
             Context.Respond("Water " + (c.Enabled ? "ON" : "OFF") + ". Sea level " + c.SeaLevelMeters + " m. In water now: " +
                 p.GridsInWater + " grid(s), " + p.PlayersInWater + " player(s), " + p.ItemsInWater + " item(s) (" + p.Candidates +
                 " near the sea). Cost " + p.AvgMs.ToString("0.000") + " ms per tick. Buoyancy " + c.Buoyancy + ", drag " + c.LinearDrag +
-                " + " + c.QuadraticDrag + " x speed, players float: " + c.FloatPlayers + ".");
+                " + " + c.QuadraticDrag + " x speed, players float: " + c.FloatPlayers + ". Surface: " + p.SurfaceInfo + ".");
         }
 
         [Command("here", "Tells you how high above (or deep below) sea level you are.")]
@@ -104,6 +104,7 @@ namespace GwWater
         {
             var p = WaterPlugin.Instance;
             p.LoadConfig();
+            p.ReloadSurface();
             p.Scan();
             Context.Respond("GwWater settings reloaded.");
         }

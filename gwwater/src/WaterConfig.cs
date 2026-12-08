@@ -12,7 +12,13 @@ namespace GwWater
         public List<string> Planets = new List<string> { "GWWastelandS4" };
 
         // Sea level in metres above the planet's base radius. GW Wasteland S4 is built with its coastline at 0 m.
+        // Must match the water layer in the planet mod (RelativeAltitude -1 = 0 m). If you change one, change both.
         public double SeaLevelMeters = 0;
+
+        // Float things on exactly the same flat triangles the planet mod draws the sea with
+        // (the game's sky-sphere model, read from the server's Content folder). Off = a perfect sphere.
+        public bool MatchVisibleSurface = true;
+        public string SurfaceModel = "Models/Environment/Sky/CloudSphere.mwm";
 
         // Lift when a grid is fully under water, as a multiple of its weight.
         // 2.0 = a grid floats with about half of its height under water. Must be above 1 to float.
