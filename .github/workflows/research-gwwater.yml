@@ -1,0 +1,81 @@
+name: GwWater game API research
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/research-gwwater.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  research:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Cache key
+        id: month
+        run: echo "key=$(Get-Date -Format yyyy-MM)" >> $env:GITHUB_OUTPUT
+
+      - name: Restore cached game DLLs
+        id: secache
+        uses: actions/cache@v4
+        with:
+          path: deps/DedicatedServer64
+          key: se-ds-refs-${{ steps.month.outputs.key }}
+
+      - name: Download Space Engineers Dedicated Server (only for its DLLs)
+        if: steps.secache.outputs.cache-hit != 'true'
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds, deps/DedicatedServer64 | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds'
+          $dll = Join-Path $dir 'DedicatedServer64/Sandbox.Game.dll'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path $dll) { break }
+          }
+          if (-not (Test-Path $dll)) { throw "download failed" }
+          Copy-Item (Join-Path $dir 'DedicatedServer64/*.dll') deps/DedicatedServer64/
+          exit 0
+
+      - name: Decompile the types GwWater touches
+        run: |
+          dotnet tool install -g ilspycmd
+          $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
+          New-Item -ItemType Directory -Force research | Out-Null
+          $sg = "deps/DedicatedServer64/Sandbox.Game.dll"
+          $types = @(
+            'Sandbox.Game.Entities.MyPlanet',
+            'Sandbox.Game.Entities.Character.Components.MyCharacterJetpackComponent',
+            'Sandbox.Game.Entities.Character.MyCharacter',
+            'Sandbox.Game.Replication.StateGroups.MyEntityPositionVerificationStateGroup',
+            'Sandbox.Game.Replication.StateGroups.MyGridPositionVerificationStateGroup',
+            'Sandbox.Game.Replication.StateGroups.MyCharacterPhysicsStateGroup',
+            'Sandbox.Game.Replication.StateGroups.MyEntityPhysicsStateGroup',
+            'Sandbox.Game.Replication.StateGroups.MyEntityPhysicsStateGroupWithSupport',
+            'Sandbox.Game.Replication.History.MySnapshotSyncSetup',
+            'Sandbox.Game.GameSystems.MyGravityProviderSystem'
+          )
+          foreach ($t in $types) {
+            $out = "research/$t.cs"
+            ilspycmd -t $t $sg 2>&1 | Out-File -Encoding utf8 $out
+          }
+          # whole-assembly member search for things we may need
+          ilspycmd -l c $sg | Out-File -Encoding utf8 research/classes.txt
+          Get-ChildItem research | Select-Object Name, Length
+
+      - name: Show key bits in the log
+        run: |
+          Select-String -Path research/Sandbox.Game.Entities.MyPlanet.cs -Pattern 'CloudLayer|RelativeAltitude|AverageRadius|MinimumRadius|MaximumRadius' | Select-Object -First 60 | ForEach-Object { $_.Line }
+          Select-String -Path research/classes.txt -Pattern 'Verification|PhysicsStateGroup|Snapshot|CloudLayer|VisualScriptLogicProvider' | ForEach-Object { $_.Line }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gwwater-research
+          path: research/
