@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PluginManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Name>GwFactionIcons</Name>
+  <Guid>aeafccd7-d785-44a2-9c09-353eb2778d4a</Guid>
+  <Repository></Repository>
+  <Version>v1.0.0</Version>
+</PluginManifest>
