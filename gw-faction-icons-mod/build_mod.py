@@ -97,9 +97,17 @@ def thumb(items, path):
     t = Image.new("RGB", (640, 360), (28, 26, 24))
     d = ImageDraw.Draw(t)
     shown = items[:8]
+    big = len(shown) <= 3
+    sz = 230 if big else 130
+    per_row = len(shown) if big else 4
+    rows = 1 if big else (len(shown) + 3) // 4
     for n, (_, im) in enumerate(shown):
-        x, y = 30 + (n % 4) * 150, 40 + (n // 4) * 150
-        t.paste(im.resize((130, 130), Image.LANCZOS).convert("RGB"), (x, y), im.resize((130, 130), Image.LANCZOS))
+        r, col = divmod(n, per_row)
+        in_row = min(per_row, len(shown) - r * per_row)
+        x0 = (640 - in_row * (sz + 20) + 20) // 2
+        y0 = (320 - rows * (sz + 10) + 10) // 2
+        small = im.resize((sz, sz), Image.LANCZOS)
+        t.paste(small.convert("RGB"), (x0 + col * (sz + 20), y0 + r * (sz + 10)), small)
     d.rectangle([0, 320, 640, 360], fill=(150, 30, 20))
     d.text((320, 340), "GOLDEN'S WASTELAND FACTION ICONS", fill=(255, 235, 200), font=font(22), anchor="mm")
     t.save(path, quality=90)
