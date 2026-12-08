@@ -52,11 +52,11 @@ jobs:
           New-Item -ItemType Directory -Force research | Out-Null
           $sg = "deps/DedicatedServer64/Sandbox.Game.dll"
           ilspycmd -l c deps/DedicatedServer64/Sandbox.Game.dll | Out-File -Encoding utf8 research/classes.txt
-          foreach ($t in (Select-String -Path research/classes.txt -Pattern 'RenderComponentPlanet|Planet.*Cloud|Cloud.*Layer' | ForEach-Object { ($_.Line -split ' ')[-1] })) {
+          foreach ($t in (Select-String -Path research/classes.txt -Pattern 'ZZZNONE' | ForEach-Object { ($_.Line -split ' ')[-1] })) {
             ilspycmd -t $t $sg 2>&1 | Out-File -Encoding utf8 "research/$t.cs"
           }
           foreach ($dll in (Get-ChildItem deps/DedicatedServer64 -Filter *.dll)) {
-            $hits = ilspycmd -l c $dll.FullName 2>$null | Select-String -Pattern 'CloudLayer'
+            $hits = ilspycmd -l c $dll.FullName 2>$null | Select-String -Pattern 'MyCloudRenderer|CloudLayer|MyCloud'
             foreach ($h in $hits) { $t = ($h.Line -split ' ')[-1]; ilspycmd -t $t $dll.FullName 2>&1 | Out-File -Encoding utf8 "research/$($dll.BaseName).$t.cs" }
           }
           Get-ChildItem research | Select-Object Name, Length
