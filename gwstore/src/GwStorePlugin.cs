@@ -36,44 +36,22 @@ namespace GwStore
         public List<StoreTrade> Trades = new List<StoreTrade>();
     }
 
-    // A store block that an admin linked with !gwstore link. Only linked stores are ever refilled.
-    public class LinkedStore
-    {
-        public long EntityId;
-        public string Profile = "";
-        public long OwnerId;
-        public string Name = "";
-    }
-
     public class StoreConfig
     {
         // How often linked stores are put back to their preset trades.
         public int RefillMinutes = 60;
 
+        // How often the world is checked for newly built or pasted linked stores (they get filled straight away).
+        public int NewStoreCheckSeconds = 60;
+
         // true: listings on a linked store that are not in its preset are removed at each refill,
         // so the store always shows exactly the preset.
         public bool RemoveOtherListings = true;
-
-        // Player-owned stores sell from cargo on the same grid. true: before each refill, cargo containers on
-        // the store's grid whose name contains StockTag are topped up so every offer has its full amount in stock.
-        public bool StockOffers = true;
-        public string StockTag = "[STOCK]";
-
-        // true: items players sold to the store's orders are deleted from the [STOCK] cargo at each refill
-        // (unless the same item is also an offer), so the cargo never fills up.
-        public bool ClearOrderItems = true;
-
-        // true: the store owner's credits are topped up so the store can always pay for every order in full.
-        public bool TopUpOwnerCredits = true;
-
-        // Extra credits kept on the owner above what the orders need.
-        public long CreditBuffer = 0;
 
         // Say "Admin stores restocked" in server chat after each automatic refill.
         public bool Announce = false;
 
         public Dictionary<string, StoreProfile> Profiles = new Dictionary<string, StoreProfile>();
-        public List<LinkedStore> Stores = new List<LinkedStore>();
     }
 
     public class GwStorePlugin : TorchPluginBase
@@ -96,7 +74,8 @@ namespace GwStore
             LoadConfig();
             // First refill 2 minutes after start, once the world has loaded.
             _nextRefill = DateTime.UtcNow.AddMinutes(2);
-            Log.Info("GwStore loaded. " + Config.Stores.Count + " linked store(s), " + Config.Profiles.Count + " preset(s).");
+            Log.Info("GwStore loaded. " + Config.Profiles.Count + " preset(s).");
+            StorePatches.Apply(torch);
         }
 
         public string LoadConfig()
@@ -112,7 +91,6 @@ namespace GwStore
                 }
             }
             if (Config.Profiles == null) Config.Profiles = new Dictionary<string, StoreProfile>();
-            if (Config.Stores == null) Config.Stores = new List<LinkedStore>();
             // Preset names are not case sensitive.
             Config.Profiles = Config.Profiles.ToDictionary(k => k.Key.Trim().ToLowerInvariant(), v => v.Value ?? new StoreProfile());
             foreach (var p in Config.Profiles.Values) if (p.Trades == null) p.Trades = new List<StoreTrade>();
@@ -133,20 +111,38 @@ namespace GwStore
 
         public DateTime NextRefill { get { return _nextRefill; } }
 
+        private DateTime _nextNewCheck = DateTime.UtcNow.AddMinutes(2);
+        private readonly HashSet<long> _seen = new HashSet<long>();
+
         // Called by Torch on the game thread, every tick.
         public override void Update()
         {
-            if (DateTime.UtcNow < _nextRefill) return;
-            ScheduleNext();
-            if (Config.Stores.Count == 0) return;
-            try
+            var now = DateTime.UtcNow;
+            if (now >= _nextRefill)
             {
-                var text = RefillAll();
-                Log.Info("Auto refill: " + text.Replace('\n', ' '));
-                if (Config.Announce)
-                    MyVisualScriptLogicProvider.SendChatMessage("Admin stores restocked.", "Server", 0, "Green");
+                ScheduleNext();
+                _nextNewCheck = now.AddSeconds(Math.Max(10, Config.NewStoreCheckSeconds));
+                try
+                {
+                    var text = RefillAll();
+                    Log.Info("Auto refill: " + text.Replace('\n', ' '));
+                    if (Config.Announce)
+                        MyVisualScriptLogicProvider.SendChatMessage("Admin stores restocked.", "Server", 0, "Green");
+                }
+                catch (Exception e) { Log.Error(e, "GwStore refill failed."); }
+                return;
             }
-            catch (Exception e) { Log.Error(e, "GwStore refill failed."); }
+            if (now >= _nextNewCheck)
+            {
+                _nextNewCheck = now.AddSeconds(Math.Max(10, Config.NewStoreCheckSeconds));
+                try
+                {
+                    // Stores built from a blueprint or pasted since the last look get filled straight away.
+                    foreach (var store in LinkedStores())
+                        if (_seen.Add(store.EntityId)) RefillOne(store);
+                }
+                catch (Exception e) { Log.Error(e, "GwStore new store check failed."); }
+            }
         }
 
         // ---------- helpers shared with the commands ----------
@@ -218,20 +214,83 @@ namespace GwStore
             return MySession.Static.GetUserPromoteLevel(steam) >= MyPromoteLevel.Admin;
         }
 
+        // The link lives in the block's Custom Data as a line "gwstore:<preset>", so copies, pastes and
+        // blueprints of a linked store are linked too.
+        private static readonly System.Text.RegularExpressions.Regex TagRx =
+            new System.Text.RegularExpressions.Regex(@"^\s*gwstore\s*:\s*([A-Za-z0-9_\-]+)\s*$",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Multiline);
+
+        public static string PresetOf(Sandbox.ModAPI.IMyStoreBlock store)
+        {
+            var data = store.CustomData;
+            if (string.IsNullOrEmpty(data) || data.IndexOf("gwstore", StringComparison.OrdinalIgnoreCase) < 0) return null;
+            var m = TagRx.Match(data);
+            return m.Success ? m.Groups[1].Value.ToLowerInvariant() : null;
+        }
+
+        public static string SetTag(string data, string preset)
+        {
+            var line = "gwstore:" + preset;
+            if (string.IsNullOrEmpty(data)) return line;
+            if (TagRx.IsMatch(data)) return TagRx.Replace(data, line, 1);
+            return line + "\n" + data;
+        }
+
+        public static string RemoveTag(string data)
+        {
+            if (string.IsNullOrEmpty(data)) return data;
+            return TagRx.Replace(data, "").Trim('\r', '\n');
+        }
+
+        // True when this store's trades run on GwStore rules: tagged, owner allowed, preset exists.
+        public bool IsActive(Sandbox.ModAPI.IMyStoreBlock store)
+        {
+            var preset = PresetOf(store);
+            return preset != null && Config.Profiles.ContainsKey(preset) && OwnerAllowed(store.OwnerId);
+        }
+
+        public static List<Sandbox.ModAPI.IMyStoreBlock> LinkedStores()
+        {
+            var list = new List<Sandbox.ModAPI.IMyStoreBlock>();
+            foreach (var entity in MyEntities.GetEntities())
+            {
+                var grid = entity as MyCubeGrid;
+                if (grid == null || grid.Closed || grid.Physics == null) continue; // skip projections
+                foreach (var block in grid.GetFatBlocks())
+                {
+                    var store = block as Sandbox.ModAPI.IMyStoreBlock;
+                    if (store != null && !store.Closed && PresetOf(store) != null) list.Add(store);
+                }
+            }
+            return list;
+        }
+
+        // Lets players use the store without being in the owner's faction.
+        public static void OpenToEveryone(Sandbox.ModAPI.IMyStoreBlock store)
+        {
+            try
+            {
+                var prop = store.GetType().GetProperty("AnyoneCanUse", BindingFlags.Public | BindingFlags.Instance);
+                if (prop != null && prop.CanWrite && !(bool)prop.GetValue(store)) prop.SetValue(store, true);
+            }
+            catch (Exception e) { Log.Warn(e, "GwStore could not switch on 'anyone can use'."); }
+        }
+
         // ---------- refill ----------
 
         public string RefillAll()
         {
             int ok = 0;
             var problems = new List<string>();
-            foreach (var link in Config.Stores.ToList())
+            foreach (var store in LinkedStores())
             {
-                string err = RefillOne(link);
+                _seen.Add(store.EntityId);
+                string err = RefillOne(store);
                 if (err == null) ok++;
-                else problems.Add((string.IsNullOrEmpty(link.Name) ? "#" + link.EntityId : link.Name) + ": " + err);
+                else problems.Add((store.CustomName ?? "store") + ": " + err);
             }
             LastRefill = DateTime.UtcNow;
-            var sb = new StringBuilder("Refilled " + ok + " of " + (ok + problems.Count) + " store(s).");
+            var sb = new StringBuilder("Refilled " + ok + " of " + (ok + problems.Count) + " linked store(s).");
             foreach (var p in problems.Take(6)) sb.Append("\n- ").Append(p);
             if (problems.Count > 6) sb.Append("\n...and " + (problems.Count - 6) + " more");
             LastResult = sb.ToString();
@@ -239,20 +298,18 @@ namespace GwStore
         }
 
         // Returns null when fine, otherwise a short reason.
-        public string RefillOne(LinkedStore link)
+        public string RefillOne(Sandbox.ModAPI.IMyStoreBlock store)
         {
-            var store = FindStore(link.EntityId);
-            if (store == null)
-                // Could just be unloaded; the link is kept until an admin types !gwstore unlink.
-                return "not loaded or destroyed";
-            link.Name = store.CustomName ?? link.Name;
-
-            if (store.OwnerId != link.OwnerId) return "owner changed since it was linked; skipped (relink it)";
-            if (!OwnerAllowed(store.OwnerId)) return "owner is no longer an admin or NPC; skipped";
+            var preset = PresetOf(store);
+            if (preset == null) return "not linked";
+            if (!OwnerAllowed(store.OwnerId)) return "owner isn't an admin or NPC; skipped";
+            if (MySession.Static.Factions.TryGetPlayerFaction(store.OwnerId) == null)
+                return "owner isn't in a faction, so players can't trade with it (put the owner in a faction)";
+            OpenToEveryone(store);
 
             StoreProfile profile;
-            if (!Config.Profiles.TryGetValue((link.Profile ?? "").ToLowerInvariant(), out profile))
-                return "preset '" + link.Profile + "' doesn't exist";
+            if (!Config.Profiles.TryGetValue(preset, out profile))
+                return "preset '" + preset + "' doesn't exist";
 
             // 1. Work out the preset as game items.
             var wanted = new List<KeyValuePair<StoreTrade, MyDefinitionId>>();
@@ -264,12 +321,7 @@ namespace GwStore
                 wanted.Add(new KeyValuePair<StoreTrade, MyDefinitionId>(t, id));
             }
 
-            // 2. Stock cargo: top up offers, clear order-only items.
-            string stockNote = null;
-            if (Config.StockOffers || Config.ClearOrderItems)
-                stockNote = Restock(store, wanted);
-
-            // 3. Listings: put each preset trade back to full amount and price.
+            // 2. Listings: put each preset trade back to full amount and price.
             var current = new List<IMyStoreItem>();
             store.GetStoreItems(current);
             var used = new HashSet<long>();
@@ -281,11 +333,15 @@ namespace GwStore
                 if (match != null)
                 {
                     used.Add(match.Id);
-                    if (match.Amount == w.Key.Amount && match.PricePerUnit == w.Key.Price) continue;
+                    if (match.Amount == w.Key.Amount && match.PricePerUnit == w.Key.Price && match.IsCustomStoreItem) continue;
                     // Replace instead of editing in place, so every client sees the new numbers.
                     store.RemoveStoreItem(match);
                 }
                 var item = store.CreateStoreItem(w.Value, w.Key.Amount, w.Key.Price, type);
+                // "Custom" items are the game's server-side kind: offers are created from nothing for the buyer,
+                // and what players sell to orders is simply removed. No cargo is involved. StorePatches makes
+                // sure no credits end up with the owner or their faction.
+                item.IsCustomStoreItem = true;
                 store.InsertStoreItem(item);
             }
             if (Config.RemoveOtherListings)
@@ -294,139 +350,9 @@ namespace GwStore
                     if (!used.Contains(i.Id) && store.GetStoreItemById(i.Id) != null)
                         store.RemoveStoreItem(i);
 
-            // 4. Credits for orders.
-            if (Config.TopUpOwnerCredits)
-            {
-                long need = Config.CreditBuffer;
-                foreach (var w in wanted) if (!IsOffer(w.Key)) need += (long)w.Key.Amount * w.Key.Price;
-                if (need > 0 && !Banking.TopUp(store.OwnerId, need))
-                    stockNote = (stockNote == null ? "" : stockNote + "; ") + "couldn't top up owner credits";
-            }
-
             if (bad.Count > 0)
                 return "refilled, but skipped unknown or zero items: " + string.Join(", ", bad.Take(5));
-            return stockNote;
-        }
-
-        // Tops up [STOCK] cargo on the store's grid. Returns null when fine.
-        private string Restock(Sandbox.ModAPI.IMyStoreBlock store, List<KeyValuePair<StoreTrade, MyDefinitionId>> wanted)
-        {
-            var grid = store.CubeGrid as MyCubeGrid;
-            if (grid == null) return null;
-            var boxes = new List<MyInventory>();
-            foreach (var block in grid.GetFatBlocks())
-            {
-                var cargo = block as MyCargoContainer;
-                if (cargo == null) continue;
-                var name = cargo.CustomName == null ? "" : cargo.CustomName.ToString();
-                if (name.IndexOf(Config.StockTag ?? "[STOCK]", StringComparison.OrdinalIgnoreCase) < 0) continue;
-                var inv = cargo.GetInventory(0) as MyInventory;
-                if (inv != null) boxes.Add(inv);
-            }
-
-            bool hasOffers = wanted.Any(w => IsOffer(w.Key));
-            if (boxes.Count == 0)
-            {
-                if (hasOffers && Config.StockOffers && !MySession.Static.Players.IdentityIsNpc(store.OwnerId))
-                    return "no cargo named " + Config.StockTag + " on its grid, so offers may show as out of stock";
-                return null;
-            }
-
-            var offerIds = new HashSet<MyDefinitionId>(wanted.Where(w => IsOffer(w.Key)).Select(w => w.Value));
-            bool full = false;
-
-            if (Config.ClearOrderItems)
-                foreach (var w in wanted)
-                {
-                    if (IsOffer(w.Key) || offerIds.Contains(w.Value)) continue;
-                    foreach (var inv in boxes)
-                    {
-                        var have = inv.GetItemAmount(w.Value);
-                        if (have > 0) inv.RemoveItemsOfType(have, w.Value);
-                    }
-                }
-
-            if (Config.StockOffers)
-            {
-                // Offers of the same item add up.
-                var need = new Dictionary<MyDefinitionId, long>();
-                foreach (var w in wanted)
-                    if (IsOffer(w.Key))
-                    {
-                        long n; need.TryGetValue(w.Value, out n);
-                        need[w.Value] = n + w.Key.Amount;
-                    }
-
-                foreach (var kv in need)
-                {
-                    long have = 0;
-                    foreach (var inv in boxes) have += (long)(decimal)inv.GetItemAmount(kv.Key);
-                    long missing = kv.Value - have;
-                    if (missing <= 0) continue;
-                    var ob = VRage.ObjectBuilders.MyObjectBuilderSerializer.CreateNewObject(kv.Key);
-                    foreach (var inv in boxes)
-                    {
-                        if (missing <= 0) break;
-                        long fits = (long)Math.Floor((double)(decimal)inv.ComputeAmountThatFits(kv.Key));
-                        long add = Math.Min(fits, missing);
-                        if (add <= 0) continue;
-                        inv.AddItems((MyFixedPoint)(decimal)add, ob);
-                        missing -= add;
-                    }
-                    if (missing > 0) full = true;
-                }
-            }
-            return full ? Config.StockTag + " cargo is full, some offers are short" : null;
-        }
-    }
-
-    // Credits. Reached by reflection so a game update that renames an overload doesn't stop the plugin loading.
-    public static class Banking
-    {
-        private static MethodInfo _get, _change;
-        private static bool _looked;
-
-        private static void Find()
-        {
-            if (_looked) return;
-            _looked = true;
-            var t = typeof(MySession).Assembly.GetType("Sandbox.Game.SessionComponents.MyBankingSystem");
-            if (t == null) return;
-            foreach (var m in t.GetMethods(BindingFlags.Public | BindingFlags.Static))
-            {
-                var p = m.GetParameters();
-                if (m.Name == "GetBalance" && p.Length == 1 && p[0].ParameterType == typeof(long)) _get = m;
-                if (m.Name == "ChangeBalance" && p.Length >= 2 && p[0].ParameterType == typeof(long) && p[1].ParameterType == typeof(long)
-                    && p.Skip(2).All(x => x.IsOptional)) _change = m;
-            }
-        }
-
-        public static long? Balance(long identityId)
-        {
-            Find();
-            if (_get == null) return null;
-            try { return Convert.ToInt64(_get.Invoke(null, new object[] { identityId })); }
-            catch { return null; }
-        }
-
-        // Makes sure the identity has at least 'need' credits.
-        public static bool TopUp(long identityId, long need)
-        {
-            Find();
-            if (_get == null || _change == null) return false;
-            try
-            {
-                var bal = Balance(identityId);
-                if (bal == null) return false;
-                if (bal.Value >= need) return true;
-                var args = new object[_change.GetParameters().Length];
-                args[0] = identityId;
-                args[1] = need - bal.Value;
-                for (int i = 2; i < args.Length; i++) args[i] = Type.Missing;
-                _change.Invoke(null, BindingFlags.OptionalParamBinding, null, args, null);
-                return true;
-            }
-            catch { return false; }
+            return null;
         }
     }
 }

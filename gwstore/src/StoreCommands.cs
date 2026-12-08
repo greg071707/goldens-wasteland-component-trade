@@ -38,7 +38,7 @@ namespace GwStore
                 "Admin store (stand within 15 m of the store):\n" +
                 "!gwstore capture <preset>: save this store's current trades as a preset\n" +
                 "!gwstore link <preset>: this store refills to that preset\n" +
-                "!gwstore unlink [number]: stop refilling this store (or number from list)\n" +
+                "!gwstore unlink: stop this store being an admin store\n" +
                 "!gwstore refill: refill every linked store now\n" +
                 "!gwstore list / show <preset> / presets\n" +
                 "!gwstore add <preset> offer|order <Type/Subtype> <amount> <price>\n" +
@@ -94,41 +94,27 @@ namespace GwStore
             if (store == null) return;
             if (!GwStorePlugin.OwnerAllowed(store.OwnerId))
             {
-                Context.Respond("This store must be owned by an admin or an NPC faction before it can be linked (players could exploit free refills otherwise).");
+                Context.Respond("This store must be owned by an admin or an NPC before it can be linked (players could exploit free trades otherwise).");
                 return;
             }
-
-            var link = P.Config.Stores.FirstOrDefault(s => s.EntityId == store.EntityId);
-            if (link == null) { link = new LinkedStore { EntityId = store.EntityId }; P.Config.Stores.Add(link); }
-            link.Profile = name;
-            link.OwnerId = store.OwnerId;
-            link.Name = store.CustomName ?? "";
-            P.SaveConfig();
-            var result = P.RefillOne(link);
-            Context.Respond("Linked '" + link.Name + "' to preset '" + name + "' and refilled it." + (result != null ? " Note: " + result : ""));
+            store.CustomData = GwStorePlugin.SetTag(store.CustomData, name);
+            var result = P.RefillOne(store);
+            Context.Respond("Linked '" + store.CustomName + "' to preset '" + name + "' and filled it. Copies and pastes of this store stay linked." +
+                            (result != null ? "\nNote: " + result : ""));
         }
 
-        [Command("unlink", "Stops refilling the store next to you, or number N from !gwstore list.")]
+        [Command("unlink", "Stops the store next to you being an admin store.")]
         [Permission(MyPromoteLevel.Admin)]
         public void Unlink()
         {
-            LinkedStore link = null;
-            int n;
-            if (int.TryParse(Arg(0), out n))
-            {
-                if (n < 1 || n > P.Config.Stores.Count) { Context.Respond("No store number " + n + ". See !gwstore list."); return; }
-                link = P.Config.Stores[n - 1];
-            }
-            else
-            {
-                var store = Nearby();
-                if (store == null) return;
-                link = P.Config.Stores.FirstOrDefault(s => s.EntityId == store.EntityId);
-                if (link == null) { Context.Respond("That store isn't linked."); return; }
-            }
-            P.Config.Stores.Remove(link);
-            P.SaveConfig();
-            Context.Respond("Unlinked '" + link.Name + "'. Its current trades stay but won't refill.");
+            var store = Nearby();
+            if (store == null) return;
+            if (GwStorePlugin.PresetOf(store) == null) { Context.Respond("That store isn't linked."); return; }
+            var items = new List<IMyStoreItem>();
+            store.GetStoreItems(items);
+            foreach (var i in items) store.RemoveStoreItem(i);
+            store.CustomData = GwStorePlugin.RemoveTag(store.CustomData);
+            Context.Respond("Unlinked '" + store.CustomName + "' and cleared its listings (they traded from nothing, so they can't stay).");
         }
 
         [Command("refill", "Refills every linked store now.")]
@@ -139,19 +125,21 @@ namespace GwStore
             P.ScheduleNext();
         }
 
-        [Command("list", "Lists linked stores.")]
+        [Command("list", "Lists linked stores in the loaded world.")]
         [Permission(MyPromoteLevel.Admin)]
         public void List()
         {
-            if (P.Config.Stores.Count == 0) { Context.Respond("No stores linked yet. Stand at one and type !gwstore link <preset>."); return; }
-            var sb = new StringBuilder("Linked stores:");
-            for (int i = 0; i < P.Config.Stores.Count; i++)
+            var stores = GwStorePlugin.LinkedStores();
+            if (stores.Count == 0) { Context.Respond("No linked stores loaded. Stand at one and type !gwstore link <preset>."); return; }
+            var sb = new StringBuilder("Linked stores (" + stores.Count + "):");
+            foreach (var s in stores.Take(15))
             {
-                var s = P.Config.Stores[i];
-                bool loaded = GwStorePlugin.FindStore(s.EntityId) != null;
-                sb.Append("\n").Append(i + 1).Append(". ").Append(s.Name).Append(" -> ").Append(s.Profile)
-                  .Append(loaded ? "" : " (not loaded)");
+                var pos = s.GetPosition();
+                sb.Append("\n- ").Append(s.CustomName).Append(" -> ").Append(GwStorePlugin.PresetOf(s))
+                  .Append(P.IsActive(s) ? "" : " (NOT active: owner or preset problem)")
+                  .Append(" at ").Append((int)pos.X).Append(", ").Append((int)pos.Y).Append(", ").Append((int)pos.Z);
             }
+            if (stores.Count > 15) sb.Append("\n...and " + (stores.Count - 15) + " more");
             Context.Respond(sb.ToString());
         }
 
@@ -242,15 +230,17 @@ namespace GwStore
         public void Status()
         {
             var next = P.NextRefill - DateTime.UtcNow;
-            Context.Respond("Admin store: " + P.Config.Stores.Count + " linked, " + P.Config.Profiles.Count + " preset(s), every " +
-                            P.Config.RefillMinutes + " min. Next in " + Math.Max(0, (int)next.TotalMinutes) + " min.\nLast: " + P.LastResult);
+            Context.Respond("Admin store: " + GwStorePlugin.LinkedStores().Count + " linked store(s) loaded, " + P.Config.Profiles.Count +
+                            " preset(s), refill every " + P.Config.RefillMinutes + " min, next in " + Math.Max(0, (int)next.TotalMinutes) + " min." +
+                            (StorePatches.Applied ? "" : "\nWARNING: money rules not active (see Torch log). Linked stores would pay their owner.") +
+                            "\nLast: " + P.LastResult);
         }
 
         [Command("reload", "Reloads Instance/GwStore.json after editing it by hand.")]
         [Permission(MyPromoteLevel.Admin)]
         public void Reload()
         {
-            Context.Respond(P.LoadConfig() + " " + P.Config.Stores.Count + " linked store(s), " + P.Config.Profiles.Count + " preset(s).");
+            Context.Respond(P.LoadConfig() + " " + P.Config.Profiles.Count + " preset(s).");
         }
 
         private string Presets()
