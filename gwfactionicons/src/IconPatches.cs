@@ -3,6 +3,7 @@ using System.Reflection;
 using NLog;
 using Sandbox.Game.Multiplayer;
 using Torch.API;
+using Torch.API.Managers;
 using Torch.Managers.PatchManager;
 using VRage.Network;
 
@@ -60,7 +61,7 @@ namespace GwFactionIcons
             {
                 var p = IconsPlugin.Instance;
                 if (p == null || !msg.FactionIconGroupId.HasValue) return;
-                var path = MyFactionCollection.GetFactionIcon(msg.FactionIconGroupId.Value, msg.FactionIconId);
+                var path = MyFactionCollection.GetFactionIcon(msg.FactionIconGroupId.Value, msg.FactionIconId, out var workshopId);
                 var code = FactionIconApi.CodeFromPath(path, p.Config.IconFolder);
                 if (code == null || p.MayUse(code, factionId)) return;
 
