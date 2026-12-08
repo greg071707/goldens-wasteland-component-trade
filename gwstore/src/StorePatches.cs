@@ -4,6 +4,7 @@ using NLog;
 using Sandbox.Game.GameSystems.BankingAndCurrency;
 using Sandbox.Game.World;
 using Torch.API;
+using Torch.API.Managers;
 using Torch.Managers.PatchManager;
 using VRage.Game.ModAPI;
 
