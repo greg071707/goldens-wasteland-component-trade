@@ -1,0 +1,79 @@
+name: GwWater game API research
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/research-gwwater.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  research:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Cache key
+        id: month
+        run: echo "key=$(Get-Date -Format yyyy-MM)" >> $env:GITHUB_OUTPUT
+
+      - name: Restore cached game DLLs
+        id: secache
+        uses: actions/cache@v4
+        with:
+          path: deps/DedicatedServer64
+          key: se-ds-refs-${{ steps.month.outputs.key }}
+
+      - name: Download Space Engineers Dedicated Server (only for its DLLs)
+        if: steps.secache.outputs.cache-hit != 'true'
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds, deps/DedicatedServer64 | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds'
+          $dll = Join-Path $dir 'DedicatedServer64/Sandbox.Game.dll'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path $dll) { break }
+          }
+          if (-not (Test-Path $dll)) { throw "download failed" }
+          Copy-Item (Join-Path $dir 'DedicatedServer64/*.dll') deps/DedicatedServer64/
+          exit 0
+
+      - name: Decompile the types GwWater touches
+        run: |
+          $ErrorActionPreference = 'Continue'
+          dotnet tool install -g ilspycmd
+          $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
+          New-Item -ItemType Directory -Force research | Out-Null
+          $sg = "deps/DedicatedServer64/Sandbox.Game.dll"
+          ilspycmd -l c deps/DedicatedServer64/Sandbox.Game.dll | Out-File -Encoding utf8 research/classes.txt
+          foreach ($t in (Select-String -Path research/classes.txt -Pattern 'RenderComponentPlanet|Planet.*Cloud|Cloud.*Layer' | ForEach-Object { ($_.Line -split ' ')[-1] })) {
+            ilspycmd -t $t $sg 2>&1 | Out-File -Encoding utf8 "research/$t.cs"
+          }
+          foreach ($dll in (Get-ChildItem deps/DedicatedServer64 -Filter *.dll)) {
+            $hits = ilspycmd -l c $dll.FullName 2>$null | Select-String -Pattern 'CloudLayer'
+            foreach ($h in $hits) { $t = ($h.Line -split ' ')[-1]; ilspycmd -t $t $dll.FullName 2>&1 | Out-File -Encoding utf8 "research/$($dll.BaseName).$t.cs" }
+          }
+          Get-ChildItem research | Select-Object Name, Length
+          exit 0
+
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      - name: Push results to branch gwwater-research
+        run: |
+          cd repo
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan gwwater-research2
+          git rm -rq --cached .
+          Get-ChildItem -Force | Where-Object { $_.Name -ne '.git' } | Remove-Item -Recurse -Force
+          Copy-Item -Recurse ../research/* .
+          git add -A
+          git commit -qm "decompiled research output"
+          git push -f origin gwwater-research2
