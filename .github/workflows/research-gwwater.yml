@@ -46,6 +46,7 @@ jobs:
 
       - name: Decompile the types GwWater touches
         run: |
+          $ErrorActionPreference = 'Continue'
           dotnet tool install -g ilspycmd
           $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
           New-Item -ItemType Directory -Force research | Out-Null
@@ -72,10 +73,12 @@ jobs:
           ilspycmd -l c $sg | Out-File -Encoding utf8 research/classes.txt
           ilspycmd -l c deps/DedicatedServer64/VRage.Game.dll | Out-File -Encoding utf8 research/classes-vragegame.txt
           ilspycmd -t VRage.Game.MyCloudLayerSettings deps/DedicatedServer64/VRage.Game.dll 2>&1 | Out-File -Encoding utf8 research/MyCloudLayerSettings.cs
+          $ErrorActionPreference = 'Continue'
           foreach ($t in (Select-String -Path research/classes.txt -Pattern 'Verification|PhysicsStateGroup|Snapshot' | ForEach-Object { ($_.Line -split ' ')[-1] })) {
             ilspycmd -t $t $sg 2>&1 | Out-File -Encoding utf8 "research/sync.$t.cs"
           }
           Get-ChildItem research | Select-Object Name, Length
+          exit 0
 
       - uses: actions/checkout@v4
         with:
