@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PluginManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Name>GwAntiCheat</Name>
+  <Guid>8d2f6b0e-4a51-4c7e-9a3b-2e5f71c0d6a4</Guid>
+  <Repository></Repository>
+  <Version>v0.1.0</Version>
+</PluginManifest>
