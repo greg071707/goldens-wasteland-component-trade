@@ -1,0 +1,893 @@
+\AIBehavior.sbc
+\AmmoMagazines.sbc
+\Ammos.sbc
+\Animations_Spider.sbc
+\Animations.sbc
+\AsteroidGenerators.sbc
+\Audio_gui.sbc
+\Audio_music.sbc
+\Audio_player.sbc
+\Audio_shipSounds.sbc
+\Audio_Weather.sbc
+\Audio.sbc
+\AudioEffects.sbc
+\BlockCategories.sbc
+\BlockTags.sbc
+\BlockVariantGroups.sbc
+\BlueprintClasses_Food.sbc
+\BlueprintClasses.sbc
+\Blueprints_Food.sbc
+\Blueprints.sbc
+\Bots.sbc
+\Characters_Npc.sbc
+\Characters.sbc
+\Components.sbc
+\Configuration.sbc
+\ContainerTypes.sbc
+\ContractTypes_Economy.sbc
+\ControllerSchemeGenericJoystick.sbc
+\ControllerSchemes.sbc
+\Curves.sbc
+\DebrisModels.sbc
+\DebugEnvironmnentItemClasses.sbc
+\DebugMenuSearchCache.sbc
+\Decals_trails.sbc
+\Decals.sbc
+\DefinitionsToPreload.sbc
+\DroneBehaviors.sbc
+\DropContainers.sbc
+\Edges.sbc
+\EmissiveColors.sbc
+\Emotes.sbc
+\EntityComponents.sbc
+\EntityContainers.sbc
+\Environment.sbc
+\EnvironmentItemClasses.sbc
+\ExhaustEffects.sbc
+\FactionIconTextures.sbc
+\FactionNames.sbc
+\Factions.sbc
+\FactionStationAdverts.sbc
+\FactionTypes.sbc
+\flares.sbc
+\Fonts.sbc
+\GasProperties.sbc
+\GlobalEvents.sbc
+\GoodAIControlHandTools.sbc
+\GoodBot.sbc
+\GuiTextures.sbc
+\HandItems.sbc
+\LCDTextures_Economy.sbc
+\LCDTextures_Emotes.sbc
+\LCDTextures_FrozenPack.sbc
+\LCDTextures_HeavyIndustry.sbc
+\LCDTextures_SoF.sbc
+\LCDTextures.sbc
+\MainMenuInventoryScenes.sbc
+\MaterialProperties.sbc
+\NpcChatMessages.sbc
+\OffensiveWords.sbc
+\Particles_B.sbc
+\Particles_Weather.sbc
+\PhysicalItems_Food.sbc
+\PhysicalItems.sbc
+\PhysicalMaterials.sbc
+\PirateAntennas.sbc
+\PlanetGeneratorDefinitions_ModExamples.sbc
+\PlanetGeneratorDefinitions.sbc
+\RadialMenu.sbc
+\ResearchBlocks.sbc
+\ResearchGroups.sbc
+\ResourceDistributionGroups.sbc
+\RespawnShips.sbc
+\SafeZoneTextures_Economy.sbc
+\ScenarioCategories.sbc
+\ShadowTextureSets.sbc
+\ShipSoundGroups.sbc
+\SoundCategories.sbc
+\SpawnGroups_CargoShips.sbc
+\SpawnGroups_Contracts.sbc
+\SpawnGroups_Drones.sbc
+\SpawnGroups_GlobalEncounters.sbc
+\SpawnGroups_Misc.sbc
+\SpawnGroups_PlanetaryEncounters.sbc
+\SpawnGroups_RandomEncounters.sbc
+\Stations_Economy.sbc
+\Stats.sbc
+\Stories.sbc
+\TargetGroups.sbc
+\ToolbarItems.sbc
+\TransparentMaterials.sbc
+\TreesMedium.sbc
+\VoxelMapStorages.sbc
+\VoxelMaterialChanges.sbc
+\VoxelMaterials_asteroids.sbc
+\VoxelMaterials_planetary.sbc
+\Weapons.sbc
+\WeatherEffects.sbc
+\WheelModels.sbc
+\AnimationControllers\AC_Astronaut_Female.sbc
+\AnimationControllers\AC_Astronaut.sbc
+\AnimationControllers\AC_Debug.sbc
+\AnimationControllers\AC_Spider.sbc
+\AnimationControllers\AC_Wolf.sbc
+\AssetModifiers\ArmorModifiers.sbc
+\AssetModifiers\AssetModifiers.sbc
+\Blueprints\Mission02_large_A.sbc
+\Blueprints\Mission02_large_B.sbc
+\Blueprints\Mission02_large_C.sbc
+\Blueprints\Mission02_small_A.sbc
+\Blueprints\Mission02_small_B.sbc
+\Blueprints\Mission02_small_C.sbc
+\CubeBlocks\BlockPositions.sbc
+\CubeBlocks\CubeBlocks_ApexSurvivalPack.sbc
+\CubeBlocks\CubeBlocks_Armor_2.sbc
+\CubeBlocks\CubeBlocks_Armor_3.sbc
+\CubeBlocks\CubeBlocks_Armor.sbc
+\CubeBlocks\CubeBlocks_ArmorPanels.sbc
+\CubeBlocks\CubeBlocks_Automation.sbc
+\CubeBlocks\CubeBlocks_Communications.sbc
+\CubeBlocks\CubeBlocks_ContactPack.sbc
+\CubeBlocks\CubeBlocks_Control.sbc
+\CubeBlocks\CubeBlocks_CoreSystemsPack.sbc
+\CubeBlocks\CubeBlocks_DecorativePack.sbc
+\CubeBlocks\CubeBlocks_DecorativePack2.sbc
+\CubeBlocks\CubeBlocks_DecorativePack3.sbc
+\CubeBlocks\CubeBlocks_Doors.sbc
+\CubeBlocks\CubeBlocks_Economy.sbc
+\CubeBlocks\CubeBlocks_Economy2Pack.sbc
+\CubeBlocks\CubeBlocks_EconomyDeluxe.sbc
+\CubeBlocks\CubeBlocks_Energy.sbc
+\CubeBlocks\CubeBlocks_Extras.sbc
+\CubeBlocks\CubeBlocks_Fieldwork.sbc
+\CubeBlocks\CubeBlocks_Frostbite.sbc
+\CubeBlocks\CubeBlocks_Gravity.sbc
+\CubeBlocks\CubeBlocks_GridAIPack.sbc
+\CubeBlocks\CubeBlocks_IndustrialPack.sbc
+\CubeBlocks\CubeBlocks_Interiors.sbc
+\CubeBlocks\CubeBlocks_LCDPanels.sbc
+\CubeBlocks\CubeBlocks_Lights.sbc
+\CubeBlocks\CubeBlocks_Logistics.sbc
+\CubeBlocks\CubeBlocks_Mechanical.sbc
+\CubeBlocks\CubeBlocks_Medical.sbc
+\CubeBlocks\CubeBlocks_Production.sbc
+\CubeBlocks\CubeBlocks_ProsperityPack.sbc
+\CubeBlocks\CubeBlocks_Prototech.sbc
+\CubeBlocks\CubeBlocks_ScrapRacePack.sbc
+\CubeBlocks\CubeBlocks_SignalsPack.sbc
+\CubeBlocks\CubeBlocks_SparksOfTheFuturePack.sbc
+\CubeBlocks\CubeBlocks_Structural.sbc
+\CubeBlocks\CubeBlocks_Symbols.sbc
+\CubeBlocks\CubeBlocks_Thrusters.sbc
+\CubeBlocks\CubeBlocks_Tools.sbc
+\CubeBlocks\CubeBlocks_Utility.sbc
+\CubeBlocks\CubeBlocks_Warfare1.sbc
+\CubeBlocks\CubeBlocks_Warfare2.sbc
+\CubeBlocks\CubeBlocks_Warfare3.sbc
+\CubeBlocks\CubeBlocks_Weapons.sbc
+\CubeBlocks\CubeBlocks_Wheels.sbc
+\CubeBlocks\CubeBlocks_Windows.sbc
+\CubeBlocks\Testing.sbc
+\Environment\EnvironmentModules.sbc
+\Environment\PhysicalModelCollections.sbc
+\Environment\PhysicalModels_Bushes.sbc
+\Environment\PhysicalModels_Trees.sbc
+\Environment\VoxelMapCollections.sbc
+\Game\BankingSystem.sbc
+\Game\DLCs.sbc
+\Game\Game.sbc
+\Game\SessionComponents_AntiCheat.sbc
+\Game\SessionComponents_Economy.sbc
+\Game\SessionComponents.sbc
+\Hud\Default.sbc
+\Prefabs\CargoShips\C00_Builder_Hauler.sbc
+\Prefabs\CargoShips\C01_Builder_MUP.sbc
+\Prefabs\CargoShips\C02_Builder_MobileShipyard.sbc
+\Prefabs\CargoShips\C03_Builder_TugDrone.sbc
+\Prefabs\CargoShips\C10_Mining_Carriage.sbc
+\Prefabs\CargoShips\C11_Mining_Puller.sbc
+\Prefabs\CargoShips\C12_Mining_Armed_Tender.sbc
+\Prefabs\CargoShips\C13_Mining_SurveyDrone.sbc
+\Prefabs\CargoShips\C20_Trade_PrivateSail.sbc
+\Prefabs\CargoShips\C21_Trade_ConsignmentDrone.sbc
+\Prefabs\CargoShips\C22_Trade_Merchant.sbc
+\Prefabs\CargoShips\C23_Trade_SolarBarge.sbc
+\Prefabs\CargoShips\C30_Military_Escort.sbc
+\Prefabs\CargoShips\C32_Military_MissileFrigate.sbc
+\Prefabs\CargoShips\C33_Military_Enforcer.sbc
+\Prefabs\CargoShips\C34_Military_Munitions_Drone.sbc
+\Prefabs\CargoShips\C40_Pirate_Vulture.sbc
+\Prefabs\CargoShips\C40_Pirate_VultureB.sbc
+\Prefabs\CargoShips\C40_Pirate_VultureC.sbc
+\Prefabs\CargoShips\C41_Pirate_Carriage.sbc
+\Prefabs\CargoShips\C42_Pirate_SalvageCarrier.sbc
+\Prefabs\CargoShips\C43_Pirate_ScoutDrone.sbc
+\Prefabs\CargoShips\C51_Derelict_Shuttle.sbc
+\Prefabs\CargoShips\C52_Derelict_ObserverDrone.sbc
+\Prefabs\CargoShips\C55_Derelict_CommercialHopper.sbc
+\Prefabs\Drones\DA_Bastion.sbc
+\Prefabs\Drones\DA_BullyBot.sbc
+\Prefabs\Drones\DA_TripropAssaultDrone.sbc
+\Prefabs\Drones\DA_TwinTailedShiv.sbc
+\Prefabs\Drones\DS_Adjudicator.sbc
+\Prefabs\Drones\DS_Assault_Support.sbc
+\Prefabs\Drones\DS_AutomatedGunShip.sbc
+\Prefabs\Drones\DS_Avenger.sbc
+\Prefabs\Drones\DS_Builder_CoilDrone.sbc
+\Prefabs\Drones\DS_Builder_HullBreaker.sbc
+\Prefabs\Drones\DS_Builder_SentryDrone.sbc
+\Prefabs\Drones\DS_BumbleMissile.sbc
+\Prefabs\Drones\DS_DemoDrone.sbc
+\Prefabs\Drones\DS_Enforcer.sbc
+\Prefabs\Drones\DS_Factorum_EMPMissile.sbc
+\Prefabs\Drones\DS_Factorum_RailDrone.sbc
+\Prefabs\Drones\DS_FactorumSpyDrone.sbc
+\Prefabs\Drones\DS_Gunboat_B.sbc
+\Prefabs\Drones\DS_Gunboat.sbc
+\Prefabs\Drones\DS_Harbinger.sbc
+\Prefabs\Drones\DS_Military_GunnerDrone.sbc
+\Prefabs\Drones\DS_Military_Missile2.sbc
+\Prefabs\Drones\DS_MilitaryHeavyDrone.sbc
+\Prefabs\Drones\DS_MilitaryMissile.sbc
+\Prefabs\Drones\DS_Miner_DrifterDrone.sbc
+\Prefabs\Drones\DS_MiniMuleDrone.sbc
+\Prefabs\Drones\DS_Mining_ForemanDrone.sbc
+\Prefabs\Drones\DS_Mining_MiningDrone.sbc
+\Prefabs\Drones\DS_OldContainer.sbc
+\Prefabs\Drones\DS_OldDrone.sbc
+\Prefabs\Drones\DS_OldSupplyModule.sbc
+\Prefabs\Drones\DS_PerimeterDrone.sbc
+\Prefabs\Drones\DS_Pirate_Bandit.sbc
+\Prefabs\Drones\DS_Pirate_Bruiser_A.sbc
+\Prefabs\Drones\DS_Pirate_Bruiser_R.sbc
+\Prefabs\Drones\DS_Pirate_Scavenger.sbc
+\Prefabs\Drones\DS_Pirate_Scimitar.sbc
+\Prefabs\Drones\DS_Pirate_ShakedownDrone.sbc
+\Prefabs\Drones\DS_PirateBeaconDrone.sbc
+\Prefabs\Drones\DS_PirateCorsair.sbc
+\Prefabs\Drones\DS_PrivateerDrone.sbc
+\Prefabs\Drones\DS_Sentinel.sbc
+\Prefabs\Drones\DS_SnubShipAutocannon.sbc
+\Prefabs\Drones\DS_SnubShipGatling.sbc
+\Prefabs\Drones\DS_SolarOrbiter_Patrolling.sbc
+\Prefabs\Drones\DS_Trade_SolarDefender.sbc
+\Prefabs\Drones\DS_Trade_SolarOrbiter.sbc
+\Prefabs\Drones\DS_TwinrailDrone.sbc
+\Prefabs\Economy\Missions\Bounty\Bounty_AutomatedPatrolCraft.sbc
+\Prefabs\Economy\Missions\Bounty\Bounty_D2Hauler.sbc
+\Prefabs\Economy\Missions\Bounty\Bounty_MilitaryEnforcer.sbc
+\Prefabs\Economy\Missions\Bounty\Bounty_MilitaryMissileFrigate.sbc
+\Prefabs\Economy\Missions\Bounty\Bounty_PirateBulwarkHauler.sbc
+\Prefabs\Economy\Missions\Bounty\Bounty_PirateHaulframe.sbc
+\Prefabs\Economy\Missions\Bounty\Bounty_PirateHeavyTowship.sbc
+\Prefabs\Economy\Missions\Bounty\Bounty_RogueWarden1.sbc
+\Prefabs\Economy\Missions\Bounty\Bounty_RogueWarden2.sbc
+\Prefabs\Economy\Missions\Bounty\Bounty_RookGunship.sbc
+\Prefabs\Economy\Missions\Bounty\Bounty_SnubShipLeader.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_L_1.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_L_2.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_L_3.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_L_4.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_L_5.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_L_6.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_L_7.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_M_1.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_M_2.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_M_3.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_M_4.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_M_5.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_M_6.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_S_1.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_S_2.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_S_3.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_S_4.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_S_5.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_XL_1.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_XL_2.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_XL_3.sbc
+\Prefabs\Economy\Missions\HaulingContainers\HaulContainer_XL_4.sbc
+\Prefabs\Economy\Missions\Repair\Repair_Beacon.sbc
+\Prefabs\Economy\Missions\Repair\Repair_Beacon2.sbc
+\Prefabs\Economy\Missions\Repair\Repair_Comm.sbc
+\Prefabs\Economy\Missions\Repair\Repair_EscapePod.sbc
+\Prefabs\Economy\Missions\Repair\Repair_FuelTank.sbc
+\Prefabs\Economy\Missions\Repair\Repair_Lab.sbc
+\Prefabs\Economy\Missions\Repair\Repair_Mine.sbc
+\Prefabs\Economy\Missions\Repair\Repair_Observatory.sbc
+\Prefabs\Economy\Missions\Repair\Repair_OxygenFarm.sbc
+\Prefabs\Economy\Missions\Repair\Repair_OxygenModule.sbc
+\Prefabs\Economy\Missions\Repair\Repair_PerimeterGun.sbc
+\Prefabs\Economy\Missions\Repair\Repair_Satellite.sbc
+\Prefabs\Economy\Missions\Repair\Repair_Satellite2.sbc
+\Prefabs\Economy\Missions\Repair\Repair_Surveyor.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Planetary_AbandonedFarm.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Planetary_AeroShuttle.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Planetary_BombSkiff.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Planetary_CargoFerry.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Planetary_EscapePod.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Planetary_FreighterAft.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Planetary_FreighterBridge.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Planetary_HydroProbe.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Planetary_IonShuttle.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Planetary_MoonHopper.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Planetary_OldProspector.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Planetary_PatrolCraft.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Planetary_RescueRover.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Planetary_RookGunship.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Planetary_Satellite.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Planetary_SmallHomestead.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Planetary_SmallTransport.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Space_AeroShuttle.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Space_Agripost.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Space_B980Wreck.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Space_BombSkiff.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Space_CargoFerry.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Space_EscapePod.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Space_FreighterBridge.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Space_HabModule.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Space_HydroProbe.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Space_IonShuttle.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Space_JackdawMk2.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Space_MoonHopper.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Space_OldProspector.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Space_PatrolCraft.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Space_RhinoMiner.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Space_RookGunship.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Space_Satellite.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Space_SmallTransport.sbc
+\Prefabs\Economy\Sales\Eco_Missile_LM3LateralMissile.sbc
+\Prefabs\Economy\Sales\Eco_Rover_LunarScoutMk2.sbc
+\Prefabs\Economy\Sales\Eco_Rover_LunarScoutMk6.sbc
+\Prefabs\Economy\Sales\Eco_Rover_OR7Graveler.sbc
+\Prefabs\Economy\Sales\Eco_Ship_A6Wasp.sbc
+\Prefabs\Economy\Sales\Eco_Ship_AmbassadorExplorer.sbc
+\Prefabs\Economy\Sales\Eco_Ship_B60BulkFreighter.sbc
+\Prefabs\Economy\Sales\Eco_Ship_B980Hauler.sbc
+\Prefabs\Economy\Sales\Eco_Ship_BuddyMiner.sbc
+\Prefabs\Economy\Sales\Eco_Ship_CivicHauler.sbc
+\Prefabs\Economy\Sales\Eco_Ship_CR2Shrike.sbc
+\Prefabs\Economy\Sales\Eco_Ship_H01Prospector.sbc
+\Prefabs\Economy\Sales\Eco_Ship_H01Sapper.sbc
+\Prefabs\Economy\Sales\Eco_Ship_H04Advanced.sbc
+\Prefabs\Economy\Sales\Eco_Ship_H1IndustrialCorvette.sbc
+\Prefabs\Economy\Sales\Eco_Ship_H2BulwarkHauler.sbc
+\Prefabs\Economy\Sales\Eco_Ship_HaulFrameC.sbc
+\Prefabs\Economy\Sales\Eco_Ship_HaulFrameJ.sbc
+\Prefabs\Economy\Sales\Eco_Ship_HeavyModuleFreighter.sbc
+\Prefabs\Economy\Sales\Eco_Ship_HF3NarrowframeFreighter.sbc
+\Prefabs\Economy\Sales\Eco_Ship_HorizonForge.sbc
+\Prefabs\Economy\Sales\Eco_Ship_HullBreaker.sbc
+\Prefabs\Economy\Sales\Eco_Ship_Jackdaw.sbc
+\Prefabs\Economy\Sales\Eco_Ship_JClassCourier.sbc
+\Prefabs\Economy\Sales\Eco_Ship_KiteMiner.sbc
+\Prefabs\Economy\Sales\Eco_Ship_LightSupplyCraft.sbc
+\Prefabs\Economy\Sales\Eco_Ship_LunarArk.sbc
+\Prefabs\Economy\Sales\Eco_Ship_MiniMerchant.sbc
+\Prefabs\Economy\Sales\Eco_Ship_Pirate_CR2Shrike.sbc
+\Prefabs\Economy\Sales\Eco_Ship_Pirate_HaulFrameJ.sbc
+\Prefabs\Economy\Sales\Eco_Ship_Pirate_HullBreaker.sbc
+\Prefabs\Economy\Sales\Eco_Ship_Pirate_JClassCourier.sbc
+\Prefabs\Economy\Sales\Eco_Ship_Pirate_MiniMerchant.sbc
+\Prefabs\Economy\Sales\Eco_Ship_Pirate_RookGunship.sbc
+\Prefabs\Economy\Sales\Eco_Ship_R3StartSkiff.sbc
+\Prefabs\Economy\Sales\Eco_Ship_RhinoMiner.sbc
+\Prefabs\Economy\Sales\Eco_Ship_RookGunship.sbc
+\Prefabs\Economy\Sales\Eco_Ship_RST6Salvador.sbc
+\Prefabs\Economy\Sales\Eco_Ship_SnubShip.sbc
+\Prefabs\Economy\Sales\Eco_Ship_TIon.sbc
+\Prefabs\Economy\Sales\Eco_Ship_TurtleMiner.sbc
+\Prefabs\Economy\Sales\Eco_Ship_TwinRailDrone.sbc
+\Prefabs\Economy\Sales\Eco_Ship_WardenStrikeCraft.sbc
+\Prefabs\Economy\Sales\Eco_Ship_WaylineSutler.sbc
+\Prefabs\Economy\Stations\Economy_Outpost_10.sbc
+\Prefabs\Economy\Stations\Economy_Outpost_11_Pirate.sbc
+\Prefabs\Economy\Stations\Economy_Outpost_11.sbc
+\Prefabs\Economy\Stations\Economy_Outpost_12_Pirate.sbc
+\Prefabs\Economy\Stations\Economy_Outpost_12.sbc
+\Prefabs\Economy\Stations\Economy_Outpost_13_Pirate.sbc
+\Prefabs\Economy\Stations\Economy_Outpost_13.sbc
+\Prefabs\Economy\Stations\Economy_Outpost_14.sbc
+\Prefabs\Economy\Stations\Economy_SpaceStation_10.sbc
+\Prefabs\Economy\Stations\Economy_SpaceStation_11_Pirate.sbc
+\Prefabs\Economy\Stations\Economy_SpaceStation_11.sbc
+\Prefabs\Economy\Stations\Economy_SpaceStation_12.sbc
+\Prefabs\Economy\Stations\Economy_SpaceStation_13.sbc
+\Prefabs\Economy\Stations\Economy_SpaceStation_14_Pirate.sbc
+\Prefabs\Economy\Stations\Economy_SpaceStation_14.sbc
+\Prefabs\Economy\Stations\Economy_SpaceStation_15_Pirate.sbc
+\Prefabs\Economy\Stations\Economy_SpaceStation_15.sbc
+\Prefabs\GlobalEncounters\GE_Ambush.sbc
+\Prefabs\GlobalEncounters\GE_AmbushB.sbc
+\Prefabs\GlobalEncounters\GE_BioResearch.sbc
+\Prefabs\GlobalEncounters\GE_BioResearchB.sbc
+\Prefabs\GlobalEncounters\GE_DroneDepotA.sbc
+\Prefabs\GlobalEncounters\GE_DroneDepotB.sbc
+\Prefabs\GlobalEncounters\GE_FactorumWarship.sbc
+\Prefabs\GlobalEncounters\GE_FactorumWarshipB.sbc
+\Prefabs\GlobalEncounters\GE_FactorumWarshipC.sbc
+\Prefabs\GlobalEncounters\GE_FactorumWarshipD.sbc
+\Prefabs\GlobalEncounters\GE_HighProfileTransport.sbc
+\Prefabs\GlobalEncounters\GE_HighProfileTransportB.sbc
+\Prefabs\GlobalEncounters\GE_ListeningPost.sbc
+\Prefabs\GlobalEncounters\GE_ListeningPostB.sbc
+\Prefabs\GlobalEncounters\GE_ListeningPostC.sbc
+\Prefabs\GlobalEncounters\GE_LogisticsFacility.sbc
+\Prefabs\GlobalEncounters\GE_LogisticsFacilityB.sbc
+\Prefabs\GlobalEncounters\GE_StorageFacility.sbc
+\Prefabs\GlobalEncounters\GE_StorageFacilityB.sbc
+\Prefabs\GlobalEncounters\GlobalSubEncounters\DS_FactorumCorvette.sbc
+\Prefabs\GlobalEncounters\GlobalSubEncounters\DS_M2_Barrage.sbc
+\Prefabs\GlobalEncounters\GlobalSubEncounters\GE_Debris_Ambush.sbc
+\Prefabs\GlobalEncounters\GlobalSubEncounters\GE_Debris_Tube.sbc
+\Prefabs\GlobalEncounters\GlobalSubEncounters\GE_DroneRelayA.sbc
+\Prefabs\GlobalEncounters\GlobalSubEncounters\GE_DroneRelayB.sbc
+\Prefabs\GlobalEncounters\GlobalSubEncounters\GE_DroneRelayC.sbc
+\Prefabs\GlobalEncounters\GlobalSubEncounters\GE_FactorumGunPlatform_A.sbc
+\Prefabs\GlobalEncounters\GlobalSubEncounters\GE_FactorumGunPlatform_B.sbc
+\Prefabs\GlobalEncounters\GlobalSubEncounters\GE_FactorumGunPlatform_C.sbc
+\Prefabs\GlobalEncounters\GlobalSubEncounters\GE_FreightPlateA.sbc
+\Prefabs\GlobalEncounters\GlobalSubEncounters\GE_FreightPlateB.sbc
+\Prefabs\GlobalEncounters\GlobalSubEncounters\GE_Mine.sbc
+\Prefabs\GlobalEncounters\GlobalSubEncounters\GE_Reclaimer.sbc
+\Prefabs\GlobalEncounters\GlobalSubEncounters\GE_SmallShipyard_Empty.sbc
+\Prefabs\GlobalEncounters\GlobalSubEncounters\GE_SmallShipyard.sbc
+\Prefabs\GlobalEncounters\GlobalSubEncounters\GE_ZoneSubStationA.sbc
+\Prefabs\GlobalEncounters\GlobalSubEncounters\GE_ZoneSubStationB.sbc
+\Prefabs\GlobalEncounters\GlobalSubEncounters\GE_ZoneSubStationC.sbc
+\Prefabs\GlobalEncounters\GlobalSubEncounters\HighProfileEscort.sbc
+\Prefabs\LegacyContent\'Tick'_Ore_Scow_and_'Mite'_Mining_Drone.sbc
+\Prefabs\LegacyContent\(DL._Inc)_Defender_Drone_MK_I.sbc
+\Prefabs\LegacyContent\(DL._Inc)_Defender_Drone_Mk_II.sbc
+\Prefabs\LegacyContent\(DL._Inc)_Grinder_Drone_Mk_I.sbc
+\Prefabs\LegacyContent\(DL._Inc)_Grinder_Drone_Mk_II.sbc
+\Prefabs\LegacyContent\(DL._Inc)_Mining_Drone_MK_I.sbc
+\Prefabs\LegacyContent\(DL._Inc)_Mining_Drone_Mk_II.sbc
+\Prefabs\LegacyContent\(DL._Inc)_Welder_Drone_Mk_I.sbc
+\Prefabs\LegacyContent\(DL._Inc)_Welder_Drone_Mk_II.sbc
+\Prefabs\LegacyContent\[O-S-L-E]_Enforcer.sbc
+\Prefabs\LegacyContent\Ablator.sbc
+\Prefabs\LegacyContent\AlienEasyStation.sbc
+\Prefabs\LegacyContent\AlienLander.sbc
+\Prefabs\LegacyContent\Arke_Supply_Ship.sbc
+\Prefabs\LegacyContent\Armed_Transport_Charon.sbc
+\Prefabs\LegacyContent\ASM-2.sbc
+\Prefabs\LegacyContent\Assailant_mk.1.sbc
+\Prefabs\LegacyContent\Atmospheric_Miner_mk.2.sbc
+\Prefabs\LegacyContent\AtmosphericLander.sbc
+\Prefabs\LegacyContent\Barb_mk.1.sbc
+\Prefabs\LegacyContent\Base1.sbc
+\Prefabs\LegacyContent\Base4.sbc
+\Prefabs\LegacyContent\BaseEasyStart1.sbc
+\Prefabs\LegacyContent\BaseLoneSurvivor.sbc
+\Prefabs\LegacyContent\Buggy.sbc
+\Prefabs\LegacyContent\Bumblebee.sbc
+\Prefabs\LegacyContent\Camera_Creep_mk.1.sbc
+\Prefabs\LegacyContent\Cargo_Buddy_mk.1.sbc
+\Prefabs\LegacyContent\CargoShip.sbc
+\Prefabs\LegacyContent\Carrier_[Infinity].sbc
+\Prefabs\LegacyContent\CarrierShipProjector.sbc
+\Prefabs\LegacyContent\Civil_Station.sbc
+\Prefabs\LegacyContent\Combatant mk.1_13 Weapons Ready.sbc
+\Prefabs\LegacyContent\Commercial_Salvager.sbc
+\Prefabs\LegacyContent\Computer_Part_Factory_(No_Mods).sbc
+\Prefabs\LegacyContent\ConstructionShip.sbc
+\Prefabs\LegacyContent\Constructor_mk.1.sbc
+\Prefabs\LegacyContent\ContainerSpaceSmall1.sbc
+\Prefabs\LegacyContent\Deterrent_mk.1.sbc
+\Prefabs\LegacyContent\Dread_Hulk_Nefarious_[A2-9604-p].sbc
+\Prefabs\LegacyContent\Drifting_Pursuant_mk.1.sbc
+\Prefabs\LegacyContent\Drill_Ship_Moon_mk.1.sbc
+\Prefabs\LegacyContent\Drillbot_mk.1.sbc
+\Prefabs\LegacyContent\DSF3_Duchessa.sbc
+\Prefabs\LegacyContent\EarthEasyStation.sbc
+\Prefabs\LegacyContent\EasyStartPirate.sbc
+\Prefabs\LegacyContent\EasyStartSpacePirate.sbc
+\Prefabs\LegacyContent\Encounter Ambasador A.sbc
+\Prefabs\LegacyContent\Encounter Ambasador B.sbc
+\Prefabs\LegacyContent\Encounter Blue frame.sbc
+\Prefabs\LegacyContent\Encounter Citadel Station.sbc
+\Prefabs\LegacyContent\Encounter Corvette A.sbc
+\Prefabs\LegacyContent\Encounter Corvette B.sbc
+\Prefabs\LegacyContent\Encounter Debris A.sbc
+\Prefabs\LegacyContent\Encounter Debris B.sbc
+\Prefabs\LegacyContent\Encounter Droneyard.sbc
+\Prefabs\LegacyContent\Encounter Ghoul Corvette A.sbc
+\Prefabs\LegacyContent\Encounter Ghoul Corvette B.sbc
+\Prefabs\LegacyContent\Encounter Ghoul Corvette C.sbc
+\Prefabs\LegacyContent\Encounter Habitat Pods.sbc
+\Prefabs\LegacyContent\Encounter Haunted Section.sbc
+\Prefabs\LegacyContent\Encounter HEC Debris A.sbc
+\Prefabs\LegacyContent\Encounter HEC Debris B.sbc
+\Prefabs\LegacyContent\Encounter Hermit Station.sbc
+\Prefabs\LegacyContent\Encounter Homing beacon.sbc
+\Prefabs\LegacyContent\Encounter Hydro Tanker.sbc
+\Prefabs\LegacyContent\Encounter Imp A.sbc
+\Prefabs\LegacyContent\Encounter Imp B.sbc
+\Prefabs\LegacyContent\Encounter Industrial Ship A.sbc
+\Prefabs\LegacyContent\Encounter Industrial Ship B.sbc
+\Prefabs\LegacyContent\Encounter Mercenary Wreckage.sbc
+\Prefabs\LegacyContent\Encounter Mercenary.sbc
+\Prefabs\LegacyContent\Encounter Minefield.sbc
+\Prefabs\LegacyContent\Encounter Minelayer.sbc
+\Prefabs\LegacyContent\Encounter Mining Outpost.sbc
+\Prefabs\LegacyContent\Encounter Mining Vessel.sbc
+\Prefabs\LegacyContent\Encounter MushStation A.sbc
+\Prefabs\LegacyContent\Encounter MushStation B.sbc
+\Prefabs\LegacyContent\Encounter Pilgrim A.sbc
+\Prefabs\LegacyContent\Encounter Pilgrim B.sbc
+\Prefabs\LegacyContent\Encounter Pirate Raider.sbc
+\Prefabs\LegacyContent\Encounter Ponos-F1.sbc
+\Prefabs\LegacyContent\Encounter Prometheus A.sbc
+\Prefabs\LegacyContent\Encounter Prometheus B.sbc
+\Prefabs\LegacyContent\Encounter Red A.sbc
+\Prefabs\LegacyContent\Encounter Red B.sbc
+\Prefabs\LegacyContent\Encounter RespawnShip.sbc
+\Prefabs\LegacyContent\Encounter RoidStation.sbc
+\Prefabs\LegacyContent\Encounter RS-1217 Transporter A.sbc
+\Prefabs\LegacyContent\Encounter RS-1217 Transporter B.sbc
+\Prefabs\LegacyContent\Encounter Safehouse station.sbc
+\Prefabs\LegacyContent\Encounter Salvage station.sbc
+\Prefabs\LegacyContent\Encounter Section-F.sbc
+\Prefabs\LegacyContent\Encounter Severed Bow.sbc
+\Prefabs\LegacyContent\Encounter Shuttle.sbc
+\Prefabs\LegacyContent\Encounter Skyheart A.sbc
+\Prefabs\LegacyContent\Encounter Skyheart B.sbc
+\Prefabs\LegacyContent\Encounter Stealth pirate station.sbc
+\Prefabs\LegacyContent\Encounter Stingray II A.sbc
+\Prefabs\LegacyContent\Encounter Stingray II B.sbc
+\Prefabs\LegacyContent\Encounter Vulture vessel.sbc
+\Prefabs\LegacyContent\Enforcer_mk.2.sbc
+\Prefabs\LegacyContent\Explorer.sbc
+\Prefabs\LegacyContent\Fighter.sbc
+\Prefabs\LegacyContent\Fleeting_Rival_mk.1.sbc
+\Prefabs\LegacyContent\GLU_Jaguar_B-1,_light_Interceptor.sbc
+\Prefabs\LegacyContent\GLU_Mule_A-1,_light_Freighter.sbc
+\Prefabs\LegacyContent\GM2-411_Combat_Destroyer.sbc
+\Prefabs\LegacyContent\Grindbot_mk.1.sbc
+\Prefabs\LegacyContent\Hostile Miner.sbc
+\Prefabs\LegacyContent\Hydrogen_Test_Drone.sbc
+\Prefabs\LegacyContent\IMDC_Cerberus_Destroyer_Mk.3.sbc
+\Prefabs\LegacyContent\IMDC_Defense_Platform_NPC.sbc
+\Prefabs\LegacyContent\IMDC_Vulture_Fighter_Bomber.sbc
+\Prefabs\LegacyContent\Informant_mk.1.sbc
+\Prefabs\LegacyContent\Kestral-Class_Assault_Fighter.sbc
+\Prefabs\LegacyContent\Large_Ship_1360.sbc
+\Prefabs\LegacyContent\LargeShipBlue.sbc
+\Prefabs\LegacyContent\LargeShipRed.sbc
+\Prefabs\LegacyContent\LargeShipRedBuilding.sbc
+\Prefabs\LegacyContent\LargeShipRedCrashed.sbc
+\Prefabs\LegacyContent\LargeShipRedQS1.sbc
+\Prefabs\LegacyContent\LargeShipUnderConstruction.sbc
+\Prefabs\LegacyContent\Light patrol drone.sbc
+\Prefabs\LegacyContent\Longsword_Mk._9S.sbc
+\Prefabs\LegacyContent\MarsEasyStation.sbc
+\Prefabs\LegacyContent\MarsLander.sbc
+\Prefabs\LegacyContent\Medium-Sized_Explorer_Christine.sbc
+\Prefabs\LegacyContent\Military1_Legacy.sbc
+\Prefabs\LegacyContent\Military2.sbc
+\Prefabs\LegacyContent\Military3.sbc
+\Prefabs\LegacyContent\Mining1Legacy.sbc
+\Prefabs\LegacyContent\Mining2.sbc
+\Prefabs\LegacyContent\Mining3.sbc
+\Prefabs\LegacyContent\MoonEasyStation.sbc
+\Prefabs\LegacyContent\NewLargeShipPrefab.sbc
+\Prefabs\LegacyContent\NewLargeShipPrefabSurvival.sbc
+\Prefabs\LegacyContent\NewSmallShipPrefab.sbc
+\Prefabs\LegacyContent\NewSmallShipPrefabSurvival.sbc
+\Prefabs\LegacyContent\NewStationPrefab.sbc
+\Prefabs\LegacyContent\NewStationPrefabSurvival.sbc
+\Prefabs\LegacyContent\Old Mining Drone.sbc
+\Prefabs\LegacyContent\Ore_Detection_Station_mk.1.sbc
+\Prefabs\LegacyContent\PatrolBot.sbc
+\Prefabs\LegacyContent\Penguin_mk.1.sbc
+\Prefabs\LegacyContent\Pirate_Base_Large_mk.2.sbc
+\Prefabs\LegacyContent\Pirate_Base_Medium_mk.1.sbc
+\Prefabs\LegacyContent\PirateBase.sbc
+\Prefabs\LegacyContent\Pitbull_Bomber.sbc
+\Prefabs\LegacyContent\Plataforma_1000.sbc
+\Prefabs\LegacyContent\Platform_417.sbc
+\Prefabs\LegacyContent\Platform_5546.sbc
+\Prefabs\LegacyContent\Platform_6572.sbc
+\Prefabs\LegacyContent\Platform_6674.sbc
+\Prefabs\LegacyContent\Platform_7912.sbc
+\Prefabs\LegacyContent\Platform_8820.sbc
+\Prefabs\LegacyContent\Platform_9178.sbc
+\Prefabs\LegacyContent\Platform4328.sbc
+\Prefabs\LegacyContent\PractiseShip.sbc
+\Prefabs\LegacyContent\Projector_large_ship.sbc
+\Prefabs\LegacyContent\Projector_small_ship.sbc
+\Prefabs\LegacyContent\ProtectoBot.sbc
+\Prefabs\LegacyContent\PZK_Coockie_monster_hull.sbc
+\Prefabs\LegacyContent\R.U.S.T._Freighter.sbc
+\Prefabs\LegacyContent\Raefftech_Base_Ship_(outdated).sbc
+\Prefabs\LegacyContent\Raider Drone.sbc
+\Prefabs\LegacyContent\Raiding_Outpost_mk.1.sbc
+\Prefabs\LegacyContent\Raiding_Station_-_Scourge.sbc
+\Prefabs\LegacyContent\Raven_MkII.sbc
+\Prefabs\LegacyContent\RAVEN.sbc
+\Prefabs\LegacyContent\Renaissance.sbc
+\Prefabs\LegacyContent\RespawnMoonPod.sbc
+\Prefabs\LegacyContent\RespawnPlanetPod.sbc
+\Prefabs\LegacyContent\RespawnSpacePod.sbc
+\Prefabs\LegacyContent\Salvage Drone.sbc
+\Prefabs\LegacyContent\Seeker Mine.sbc
+\Prefabs\LegacyContent\SF-45.sbc
+\Prefabs\LegacyContent\Small Ship 5418.sbc
+\Prefabs\LegacyContent\Small_Grid_1642.sbc
+\Prefabs\LegacyContent\Small_Ship_5727.sbc
+\Prefabs\LegacyContent\SmallShip_SingleBlock.sbc
+\Prefabs\LegacyContent\Snub Fighter.sbc
+\Prefabs\LegacyContent\Space_Mine_mk.1.sbc
+\Prefabs\LegacyContent\Spaceport_Terminal.sbc
+\Prefabs\LegacyContent\SpawnShipAssembler.sbc
+\Prefabs\LegacyContent\SpawnShipDrill.sbc
+\Prefabs\LegacyContent\SpawnShipEscapePod.sbc
+\Prefabs\LegacyContent\SpawnShipRefineryAssembler.sbc
+\Prefabs\LegacyContent\Spiteful_Aggressor_mk.1.sbc
+\Prefabs\LegacyContent\Starfury_MkII.sbc
+\Prefabs\LegacyContent\STARTERSHIP.sbc
+\Prefabs\LegacyContent\Stash-satellite.sbc
+\Prefabs\LegacyContent\Station_8315622.sbc
+\Prefabs\LegacyContent\Stinging_Adversary_mk.1.sbc
+\Prefabs\LegacyContent\SuicideShip.sbc
+\Prefabs\LegacyContent\The Pilgrims Curiosity.sbc
+\Prefabs\LegacyContent\Thief_mk.1.sbc
+\Prefabs\LegacyContent\TLF-28a_(LSF_CargoShip_Mod).sbc
+\Prefabs\LegacyContent\Trade1.sbc
+\Prefabs\LegacyContent\Trade2.sbc
+\Prefabs\LegacyContent\Trade3.sbc
+\Prefabs\LegacyContent\Trader1.sbc
+\Prefabs\LegacyContent\Trainspark.sbc
+\Prefabs\LegacyContent\Tusk_mk.1.sbc
+\Prefabs\LegacyContent\Ubumboo_(for_Exploration).sbc
+\Prefabs\LegacyContent\V2-Gunboat.sbc
+\Prefabs\LegacyContent\VehicleProjector.sbc
+\Prefabs\LegacyContent\Volunder_exploration_ship.sbc
+\Prefabs\LegacyContent\Vulture Drone.sbc
+\Prefabs\LegacyContent\Weapon_Platform_Gatling_mk.1.sbc
+\Prefabs\LegacyContent\Xedus_Ophiniam_class_Attack_Frigate.sbc
+\Prefabs\LegacyContent\YellowDrone.sbc
+\Prefabs\LegacyContent\Economy\Missions\Escort B-980.sbc
+\Prefabs\LegacyContent\Economy\Missions\Escort Freighter.sbc
+\Prefabs\LegacyContent\Economy\Missions\Escort HydroTanker.sbc
+\Prefabs\LegacyContent\Economy\Missions\Escort Mining1.sbc
+\Prefabs\LegacyContent\Economy\Missions\Escort Mining2.sbc
+\Prefabs\LegacyContent\Economy\Missions\Escort Trade1.sbc
+\Prefabs\LegacyContent\Economy\Missions\Escort Trade2.sbc
+\Prefabs\LegacyContent\Economy\Missions\Escort Trade3.sbc
+\Prefabs\LegacyContent\Economy\Missions\Escort TT-420.sbc
+\Prefabs\LegacyContent\Economy\Sales\Aggressive Miner.sbc
+\Prefabs\LegacyContent\Economy\Sales\Atmo Constructor.sbc
+\Prefabs\LegacyContent\Economy\Sales\ATV-Survivor.sbc
+\Prefabs\LegacyContent\Economy\Sales\B-60 Bulk Freighter.sbc
+\Prefabs\LegacyContent\Economy\Sales\B-980 Hauler.sbc
+\Prefabs\LegacyContent\Economy\Sales\Blue Ambassador Explorer.sbc
+\Prefabs\LegacyContent\Economy\Sales\Buddy Miner.sbc
+\Prefabs\LegacyContent\Economy\Sales\Burstfire Bomber.sbc
+\Prefabs\LegacyContent\Economy\Sales\Cargo Shuttle.sbc
+\Prefabs\LegacyContent\Economy\Sales\Civic Hauler.sbc
+\Prefabs\LegacyContent\Economy\Sales\Cursor.sbc
+\Prefabs\LegacyContent\Economy\Sales\Fighter2.sbc
+\Prefabs\LegacyContent\Economy\Sales\Gerbil Miner.sbc
+\Prefabs\LegacyContent\Economy\Sales\H-01 Prospector.sbc
+\Prefabs\LegacyContent\Economy\Sales\H-01 Sapper.sbc
+\Prefabs\LegacyContent\Economy\Sales\Hydro Scout Rover.sbc
+\Prefabs\LegacyContent\Economy\Sales\Ion Constructor.sbc
+\Prefabs\LegacyContent\Economy\Sales\Ion Light Scout.sbc
+\Prefabs\LegacyContent\Economy\Sales\Ion Tug Ship.sbc
+\Prefabs\LegacyContent\Economy\Sales\J-Class Courier.sbc
+\Prefabs\LegacyContent\Economy\Sales\Kite Miner.sbc
+\Prefabs\LegacyContent\Economy\Sales\LCC-3 Freighter.sbc
+\Prefabs\LegacyContent\Economy\Sales\Lunar Scout mk.2.sbc
+\Prefabs\LegacyContent\Economy\Sales\Lunar Scout mk.4.sbc
+\Prefabs\LegacyContent\Economy\Sales\MinerSmallShip.sbc
+\Prefabs\LegacyContent\Economy\Sales\MiniMerchant.sbc
+\Prefabs\LegacyContent\Economy\Sales\PV-4 Buggy.sbc
+\Prefabs\LegacyContent\Economy\Sales\Red Cruiser.sbc
+\Prefabs\LegacyContent\Economy\Sales\Rescue Rover 1.sbc
+\Prefabs\LegacyContent\Economy\Sales\RespawnShip.sbc
+\Prefabs\LegacyContent\Economy\Sales\Scout Miner.sbc
+\Prefabs\LegacyContent\Economy\Sales\Solar Scout.sbc
+\Prefabs\LegacyContent\Economy\Sales\T-Ion Fade.sbc
+\Prefabs\LegacyContent\Economy\Sales\TT-15 Freighter.sbc
+\Prefabs\LegacyContent\Economy\Sales\TT-420 Freighter.sbc
+\Prefabs\LegacyContent\Economy\Sales\Turtle Miner.sbc
+\Prefabs\LegacyContent\Economy\Sales\U-92 Patrol Craft.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_MiningStation_1.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_MiningStation_2.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_MiningStation_3.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_OrbitalStation_1.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_OrbitalStation_2.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_OrbitalStation_3.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_OrbitalStation_4.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_OrbitalStation_5.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_OrbitalStation_6.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_OrbitalStation_7.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_Outpost_1.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_Outpost_2.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_Outpost_3.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_Outpost_4.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_Outpost_5.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_Outpost_6.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_Outpost_7.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_Outpost_8.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_Outpost_9.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_SpaceStation_1.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_SpaceStation_2.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_SpaceStation_3.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_SpaceStation_4.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_SpaceStation_5.sbc
+\Prefabs\PlanetaryEncounters\P1_SupplyPost_Moon.sbc
+\Prefabs\PlanetaryEncounters\P1_SupplyPost.sbc
+\Prefabs\PlanetaryEncounters\P10_MilitaryBarracks_Moon.sbc
+\Prefabs\PlanetaryEncounters\P10_MilitaryBarracks.sbc
+\Prefabs\PlanetaryEncounters\P11_VanguardOutpost_Moon.sbc
+\Prefabs\PlanetaryEncounters\P11_VanguardOutpost.sbc
+\Prefabs\PlanetaryEncounters\P12_MilitaryWatchtower_Moon.sbc
+\Prefabs\PlanetaryEncounters\P12_MilitaryWatchtower.sbc
+\Prefabs\PlanetaryEncounters\P13_PirateRelayPost.sbc
+\Prefabs\PlanetaryEncounters\P13_PirateRelayPostFrozen.sbc
+\Prefabs\PlanetaryEncounters\P14_FrozenSalvageYard.sbc
+\Prefabs\PlanetaryEncounters\P14_SalvageYard.sbc
+\Prefabs\PlanetaryEncounters\P15_PirateStronghold.sbc
+\Prefabs\PlanetaryEncounters\P15_PirateStrongholdFrozen.sbc
+\Prefabs\PlanetaryEncounters\P16_FrozenRover.sbc
+\Prefabs\PlanetaryEncounters\P17_RustedRover.sbc
+\Prefabs\PlanetaryEncounters\P18_FrozenShuttle.sbc
+\Prefabs\PlanetaryEncounters\P19_RustedShuttle.sbc
+\Prefabs\PlanetaryEncounters\P2_StorageDepot_Moon.sbc
+\Prefabs\PlanetaryEncounters\P2_StorageDepot.sbc
+\Prefabs\PlanetaryEncounters\P20_FrozenExplorer.sbc
+\Prefabs\PlanetaryEncounters\P21_RustedExplorer.sbc
+\Prefabs\PlanetaryEncounters\P22_FrozenColonyShip.sbc
+\Prefabs\PlanetaryEncounters\P23_RustedColonyShip.sbc
+\Prefabs\PlanetaryEncounters\P24_Alien1.sbc
+\Prefabs\PlanetaryEncounters\P25_Alien2.sbc
+\Prefabs\PlanetaryEncounters\P26_HaulerWreck.sbc
+\Prefabs\PlanetaryEncounters\P26_HaulerWreckFrozen.sbc
+\Prefabs\PlanetaryEncounters\P27_TradeRunnerWreck.sbc
+\Prefabs\PlanetaryEncounters\P28_LogisticsPost.sbc
+\Prefabs\PlanetaryEncounters\P29_WreckedHopper.sbc
+\Prefabs\PlanetaryEncounters\P3_ManufacturingFacility_Moon.sbc
+\Prefabs\PlanetaryEncounters\P3_ManufacturingFacility.sbc
+\Prefabs\PlanetaryEncounters\P30_AbandonedFarmstead.sbc
+\Prefabs\PlanetaryEncounters\P4_ProcessingPlant_Moon.sbc
+\Prefabs\PlanetaryEncounters\P4_ProcessingPlant.sbc
+\Prefabs\PlanetaryEncounters\P5_ProspectingStation_Moon.sbc
+\Prefabs\PlanetaryEncounters\P5_ProspectingStation.sbc
+\Prefabs\PlanetaryEncounters\P6_OreProcessingFacility_Moon.sbc
+\Prefabs\PlanetaryEncounters\P6_OreProcessingFacility.sbc
+\Prefabs\PlanetaryEncounters\P7_FieldResearchOutpost_Moon.sbc
+\Prefabs\PlanetaryEncounters\P7_FieldResearchOutpost.sbc
+\Prefabs\PlanetaryEncounters\P8_ShippingPlatform_Moon.sbc
+\Prefabs\PlanetaryEncounters\P8_ShippingPlatform.sbc
+\Prefabs\PlanetaryEncounters\P9_RegionalHeadquarters_Moon.sbc
+\Prefabs\PlanetaryEncounters\P9_RegionalHeadquarters.sbc
+\Prefabs\RandomEncounters\RE01_FactorumRelaySatellite.sbc
+\Prefabs\RandomEncounters\RE02_Hullbreaker.sbc
+\Prefabs\RandomEncounters\RE03_PirateOutpost.sbc
+\Prefabs\RandomEncounters\RE04_SafehouseStation.sbc
+\Prefabs\RandomEncounters\RE05_StagingStation.sbc
+\Prefabs\RandomEncounters\RE06_ScienceShuttle.sbc
+\Prefabs\RandomEncounters\RE07_PirateSmuggler.sbc
+\Prefabs\RandomEncounters\RE08_LostTradeRunner.sbc
+\Prefabs\RandomEncounters\RE09_PirateCutter.sbc
+\Prefabs\RandomEncounters\RE10_Privateer.sbc
+\Prefabs\RandomEncounters\RE11_SolarBargeWreck.sbc
+\Prefabs\RandomEncounters\RE12_D2HaulerWreck.sbc
+\Prefabs\RandomEncounters\RE13_WreckedHauler.sbc
+\Prefabs\RandomEncounters\RE14_StratoFreighterWreck.sbc
+\Prefabs\RandomEncounters\RE15_PrivateSailWreck.sbc
+\Prefabs\RandomEncounters\RE16_CorvetteWreck.sbc
+\Prefabs\RandomEncounters\RE17_FracturedStation.sbc
+\Prefabs\RandomEncounters\RE18_AutonomousGunShip.sbc
+\Prefabs\RandomEncounters\RE19_PirateDepot.sbc
+\Prefabs\RandomEncounters\RE20_MoonmothShuttle.sbc
+\Prefabs\RandomEncounters\RE21_AssemblyBarge.sbc
+\Prefabs\RandomEncounters\RE22_Modules_A.sbc
+\Prefabs\RandomEncounters\RE22_Modules_B.sbc
+\Prefabs\RandomEncounters\RE22_Modules_C.sbc
+\Prefabs\RandomEncounters\RE23_BioRoid.sbc
+\Prefabs\RandomEncounters\RE24_PirateHideout.sbc
+\Prefabs\RandomEncounters\RE25_DistressedVessel.sbc
+\Prefabs\RandomEncounters\RE26_Mercenary2.sbc
+\Prefabs\RandomEncounters\RE27_OldRelayAntenna.sbc
+\Prefabs\RandomEncounters\RE28_PirateBeacon.sbc
+\Prefabs\RandomEncounters\RE29_OldSalvager.sbc
+\Prefabs\RandomEncounters\RE30_CrazedMiner.sbc
+\Prefabs\Respawn\RespawnRover.sbc
+\Prefabs\Respawn\RespawnSpace.sbc
+\Prefabs\Scenarios\Monolith.sbc
+\Prefabs\Scenarios\DeadDrop\DoM_Blue01.sbc
+\Prefabs\Scenarios\DeadDrop\DoM_Blue02.sbc
+\Prefabs\Scenarios\DeadDrop\DoM_Blue03.sbc
+\Prefabs\Scenarios\DeadDrop\DoM_Blue04.sbc
+\Prefabs\Scenarios\DeadDrop\DoM_Red01.sbc
+\Prefabs\Scenarios\DeadDrop\DoM_Red02.sbc
+\Prefabs\Scenarios\DeadDrop\DoM_Red03.sbc
+\Prefabs\Scenarios\DeadDrop\DoM_Red04.sbc
+\Prefabs\Scenarios\Frostbite\CoolBox.sbc
+\Prefabs\Scenarios\Frostbite\Frostbite Bombing Drone Mk2.sbc
+\Prefabs\Scenarios\Frostbite\GatlingDrone.sbc
+\Prefabs\Scenarios\Frostbite\GatlingTurret Drone.sbc
+\Prefabs\Scenarios\Frostbite\Large Control Drone.sbc
+\Prefabs\Scenarios\Frostbite\Large Suport Drone.sbc
+\Prefabs\Scenarios\Frostbite\Mining Drone.sbc
+\Prefabs\Scenarios\Frostbite\MULE Drone.sbc
+\Prefabs\Scenarios\Frostbite\Scout Drone.sbc
+\Prefabs\Scenarios\Frostbite\SmartMissile Drone.sbc
+\Prefabs\Scenarios\Frostbite\SpiderDrone.sbc
+\Prefabs\Scenarios\NeverSurrender\Argentavis_mk.1.sbc
+\Prefabs\Scenarios\NeverSurrender\Blue Drone MK1.sbc
+\Prefabs\Scenarios\NeverSurrender\Blue Drone MK2.sbc
+\Prefabs\Scenarios\NeverSurrender\BossDroneL 1RL.2GT.1MT.2IT.sbc
+\Prefabs\Scenarios\NeverSurrender\DroneL 1RL.1GG.2IT.sbc
+\Prefabs\Scenarios\NeverSurrender\DroneS 1GG_1.sbc
+\Prefabs\Scenarios\NeverSurrender\DroneS 1GG_2.sbc
+\Prefabs\Scenarios\NeverSurrender\DroneS 1GG_3.sbc
+\Prefabs\Scenarios\NeverSurrender\DroneS 1MT.2GG.sbc
+\Prefabs\Scenarios\NeverSurrender\DroneS 2GG.1GT.1RL.sbc
+\Prefabs\Scenarios\NeverSurrender\DroneS 2GG.1GT.sbc
+\Prefabs\Scenarios\NeverSurrender\DroneS 2GG.2GT.sbc
+\Prefabs\Scenarios\NeverSurrender\DroneS Drill.Warhead.sbc
+\Prefabs\Scenarios\NeverSurrender\Dyad_mk.1.sbc
+\Prefabs\Scenarios\NeverSurrender\Eradicator_mk.1.sbc
+\Prefabs\Scenarios\NeverSurrender\Escord Drone.sbc
+\Prefabs\Scenarios\NeverSurrender\Imperator_mk.1.sbc
+\Prefabs\Scenarios\NeverSurrender\Incisor_mk.1.sbc
+\Prefabs\Scenarios\NeverSurrender\Insinuator_mk.1.sbc
+\Prefabs\Scenarios\NeverSurrender\Instigator_mk.1.sbc
+\Prefabs\Scenarios\NeverSurrender\King_Molar_mk.1.sbc
+\Prefabs\Scenarios\NeverSurrender\Molar_mk.1.sbc
+\Prefabs\Scenarios\NeverSurrender\Red Drone MK1.sbc
+\Prefabs\Scenarios\NeverSurrender\Spur_mk.1.sbc
+\Prefabs\Scenarios\NeverSurrender\Tusk.sbc
+\Prefabs\Scenarios\Scrap\Scrap_Blank.sbc
+\Prefabs\Scenarios\Scrap\Scrap_Buggy.sbc
+\Prefabs\Scenarios\Scrap\Scrap_Car.sbc
+\Prefabs\Scenarios\Scrap\Scrap_Hatch.sbc
+\Prefabs\Scenarios\Scrap\Scrap_Rod.sbc
+\Prefabs\Scenarios\Scrap\Scrap_Truck.sbc
+\Prefabs\Scenarios\Scrap\ScrapRaceGarage.sbc
+\Prefabs\UnknownSignals\Container_MK-1.sbc
+\Prefabs\UnknownSignals\Container_MK-10.sbc
+\Prefabs\UnknownSignals\Container_MK-11.sbc
+\Prefabs\UnknownSignals\Container_MK-12.sbc
+\Prefabs\UnknownSignals\Container_MK-13.sbc
+\Prefabs\UnknownSignals\Container_MK-14.sbc
+\Prefabs\UnknownSignals\Container_MK-15.sbc
+\Prefabs\UnknownSignals\Container_MK-16.sbc
+\Prefabs\UnknownSignals\Container_MK-17.sbc
+\Prefabs\UnknownSignals\Container_MK-18.sbc
+\Prefabs\UnknownSignals\Container_MK-19.sbc
+\Prefabs\UnknownSignals\Container_MK-2.sbc
+\Prefabs\UnknownSignals\Container_MK-20.sbc
+\Prefabs\UnknownSignals\Container_MK-21.sbc
+\Prefabs\UnknownSignals\Container_MK-22.sbc
+\Prefabs\UnknownSignals\Container_MK-23.sbc
+\Prefabs\UnknownSignals\Container_MK-24.sbc
+\Prefabs\UnknownSignals\Container_MK-25.sbc
+\Prefabs\UnknownSignals\Container_MK-26.sbc
+\Prefabs\UnknownSignals\Container_MK-3.sbc
+\Prefabs\UnknownSignals\Container_MK-4.sbc
+\Prefabs\UnknownSignals\Container_MK-5.sbc
+\Prefabs\UnknownSignals\Container_MK-6.sbc
+\Prefabs\UnknownSignals\Container_MK-7.sbc
+\Prefabs\UnknownSignals\Container_MK-8.sbc
+\Prefabs\UnknownSignals\Container_MK-9.sbc
+\Prefabs\UnknownSignals\LargeContainer_Mk-1.sbc
+\Prefabs\UnknownSignals\LargeContainer_Mk-10.sbc
+\Prefabs\UnknownSignals\LargeContainer_Mk-11.sbc
+\Prefabs\UnknownSignals\LargeContainer_Mk-12.sbc
+\Prefabs\UnknownSignals\LargeContainer_Mk-13.sbc
+\Prefabs\UnknownSignals\LargeContainer_Mk-14.sbc
+\Prefabs\UnknownSignals\LargeContainer_Mk-15.sbc
+\Prefabs\UnknownSignals\LargeContainer_Mk-2.sbc
+\Prefabs\UnknownSignals\LargeContainer_Mk-3.sbc
+\Prefabs\UnknownSignals\LargeContainer_Mk-4.sbc
+\Prefabs\UnknownSignals\LargeContainer_Mk-5.sbc
+\Prefabs\UnknownSignals\LargeContainer_Mk-6.sbc
+\Prefabs\UnknownSignals\LargeContainer_Mk-7.sbc
+\Prefabs\UnknownSignals\LargeContainer_Mk-8.sbc
+\Prefabs\UnknownSignals\LargeContainer_Mk-9.sbc
+\Reputation\ReputationSettings.sbc

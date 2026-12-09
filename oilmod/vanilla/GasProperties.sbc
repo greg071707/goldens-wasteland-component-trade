@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <GasProperties>
+        <Gas>
+            <Id>
+                <TypeId>MyObjectBuilder_GasProperties</TypeId>
+                <SubtypeId>Oxygen</SubtypeId>
+            </Id>
+            <DisplayName>DisplayName_Item_Oxygen</DisplayName>
+            <Icon>Textures\GUI\Icons\OxygenIcon.dds</Icon>
+            <EnergyDensity>0</EnergyDensity>
+            <CanPlayerOffer>true</CanPlayerOffer>
+        </Gas>
+        <Gas>
+            <Id>
+                <TypeId>MyObjectBuilder_GasProperties</TypeId>
+                <SubtypeId>Hydrogen</SubtypeId>
+            </Id>
+            <DisplayName>DisplayName_Item_Hydrogen</DisplayName>
+            <Icon>Textures\GUI\Icons\HydrogenIcon.dds</Icon>
+            <!-- MWh/litres -->
+            <EnergyDensity>0.001556</EnergyDensity>
+            <CanPlayerOffer>true</CanPlayerOffer>
+        </Gas>
+        <Gas>
+            <Id>
+                <TypeId>MyObjectBuilder_GasProperties</TypeId>
+                <SubtypeId>Water</SubtypeId>
+            </Id>
+            <DisplayName>DisplayName_Item_Water</DisplayName>
+            <EnergyDensity>0</EnergyDensity>
+        </Gas>
+    </GasProperties>
+</Definitions>
