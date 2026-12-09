@@ -20,7 +20,7 @@ namespace GoldensWasteland.Water
     {
         private int _t;
         private MyPlanet _planet;
-        private Vector3D _dir;
+        private Vector3D _dir, _c;
         private int _spawnTick = -1;
         private readonly List<Boat> _boats = new List<Boat>();
         private bool _done;
@@ -57,13 +57,15 @@ namespace GoldensWasteland.Water
             if (_t == 240)
             {
                 // a spot well out at sea: sea floor at least 300 m below the water
+                _c = _planet.PositionComp.GetPosition(); // planet centre (SpawnPlanet's position is its corner)
+                Log("planet centre " + _c);
                 var rnd = new Random(7);
                 double bestDepth = 0;
                 for (int i = 0; i < 400; i++)
                 {
                     var d = Vector3D.Normalize(new Vector3D(rnd.NextDouble() * 2 - 1, rnd.NextDouble() * 2 - 1, rnd.NextDouble() * 2 - 1));
-                    var ground = _planet.GetClosestSurfacePointGlobal(d * _planet.AverageRadius);
-                    double depth = _planet.AverageRadius - ground.Length();
+                    var ground = _planet.GetClosestSurfacePointGlobal(_c + d * _planet.AverageRadius);
+                    double depth = _planet.AverageRadius - (ground - _c).Length();
                     if (depth > bestDepth) { bestDepth = depth; _dir = d; }
                     if (depth > 500) break;
                 }
@@ -72,15 +74,15 @@ namespace GoldensWasteland.Water
 
                 // where the visible water is right there
                 string name;
-                double h0 = w.HeightAboveSea(_dir * _planet.AverageRadius, out name);
+                double h0 = w.HeightAboveSea(_c + _dir * _planet.AverageRadius, out name);
                 double seaR = _planet.AverageRadius - h0; // water radius along _dir (approx, h is along the plane normal)
                 Log(string.Format("visible water at r={0:0.0} ({1:0.0} m below the 0 m sphere)", seaR, _planet.AverageRadius - seaR));
 
                 var fwd = Vector3D.Normalize(Vector3D.Cross(_dir, Math.Abs(_dir.X) < 0.9 ? Vector3D.Right : Vector3D.Up));
                 var side = Vector3D.Cross(fwd, _dir);
-                Spawn("sunk8m", _dir * (seaR - 8) , fwd, _dir);
-                Spawn("drop40m", _dir * (seaR + 40) + side * 60, fwd, _dir);
-                Spawn("tilted", _dir * (seaR - 2) - side * 60, Vector3D.Normalize(fwd + _dir * 0.6), Vector3D.Normalize(_dir - fwd * 0.6));
+                Spawn("sunk8m", _c + _dir * (seaR - 8), fwd, _dir);
+                Spawn("drop40m", _c + _dir * (seaR + 40) + side * 60, fwd, _dir);
+                Spawn("tilted", _c + _dir * (seaR - 2) - side * 60, Vector3D.Normalize(fwd + _dir * 0.6), Vector3D.Normalize(_dir - fwd * 0.6));
                 _spawnTick = _t;
                 return;
             }
