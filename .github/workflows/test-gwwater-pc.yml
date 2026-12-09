@@ -59,6 +59,13 @@ jobs:
       - name: Type check the scripts (C# 6, game DLLs)
         run: dotnet build repo/gwwater-pc/ci/ScriptCheck.csproj -c Release -o check_out "-p:SEBin=$PWD/se_ds/DedicatedServer64"
 
+      - name: Build the CI server harness (lets the server load a local mod)
+        run: |
+          dotnet build repo/gwwater-pc/ci/harness/DsHarness.csproj -c Release -o harness_out "-p:SEBin=$PWD/se_ds/DedicatedServer64"
+          Copy-Item harness_out/DsHarness.exe se_ds/DedicatedServer64/
+          Copy-Item harness_out/0Harmony.dll se_ds/DedicatedServer64/
+          Copy-Item se_ds/DedicatedServer64/SpaceEngineersDedicated.exe.config se_ds/DedicatedServer64/DsHarness.exe.config
+
       - name: Set up a test server instance with the mod
         run: |
           $inst = Join-Path $PWD 'inst'
@@ -111,8 +118,8 @@ jobs:
       - name: Run the dedicated server until the float test finishes
         run: |
           $inst = Join-Path $PWD 'inst'
-          $exe = Join-Path $PWD 'se_ds/DedicatedServer64/SpaceEngineersDedicated.exe'
-          $proc = Start-Process -FilePath $exe -ArgumentList @('-console', '-ignorelastsession', '-path', "`"$inst`"") -WorkingDirectory (Split-Path $exe) -PassThru
+          $exe = Join-Path $PWD 'se_ds/DedicatedServer64/DsHarness.exe'
+          $proc = Start-Process -FilePath $exe -ArgumentList @('-console', '-ignorelastsession', '-path', "`"$inst`"") -WorkingDirectory (Split-Path $exe) -PassThru -RedirectStandardOutput stdout.txt
           $deadline = (Get-Date).AddMinutes(15)
           $done = $false
           while ((Get-Date) -lt $deadline -and -not $proc.HasExited) {
@@ -127,10 +134,11 @@ jobs:
           Start-Sleep -Seconds 5
           New-Item -ItemType Directory -Force out | Out-Null
           Get-ChildItem $inst -Recurse -Filter '*.log' | ForEach-Object { Copy-Item $_.FullName out/ }
+          if (Test-Path stdout.txt) { Copy-Item stdout.txt out/ }
           Get-ChildItem $inst -Recurse -Include 'GwWater.xml' | ForEach-Object { Copy-Item $_.FullName out/ }
           Get-ChildItem out
           $all = Get-ChildItem out -Filter '*.log' | ForEach-Object { Get-Content $_.FullName }
-          $all | Select-String -Pattern 'GWTEST|GwWater|Compil|error CS|Script|whitelist' | ForEach-Object { $_.Line } | Out-File -Encoding utf8 out/summary.txt
+          $all | Select-String -Pattern 'GWTEST|GwWater|HARNESS|Compil|error CS|Script|whitelist|mods|Exception' | ForEach-Object { $_.Line } | Out-File -Encoding utf8 out/summary.txt
           Get-Content out/summary.txt
           "done=$done" | Out-File -Append -Encoding utf8 out/summary.txt
           exit 0
