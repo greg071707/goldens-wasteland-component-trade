@@ -49,6 +49,13 @@ jobs:
           if (-not (Test-Path $exe)) { throw "download failed" }
           exit 0
 
+      - name: Save dedicated server cache now (so a failed test doesn't lose it)
+        if: steps.dscache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: se_ds
+          key: se-ds-full-${{ steps.month.outputs.key }}
+
       - name: Type check the scripts (C# 6, game DLLs)
         run: dotnet build repo/gwwater-pc/ci/ScriptCheck.csproj -c Release -o check_out "-p:SEBin=$PWD/se_ds/DedicatedServer64"
 
@@ -70,18 +77,22 @@ jobs:
           Write-Host "Using premade world: $($src.Name)"
           $world = Join-Path $inst 'Saves/GWTest'
           Copy-Item -Recurse $src.FullName $world
-          $sbc = Join-Path $world 'Sandbox.sbc'
-          [xml]$x = Get-Content $sbc
-          $root = $x.DocumentElement
-          $mods = $root.SelectSingleNode('Mods')
-          if ($mods -eq $null) { $mods = $x.CreateElement('Mods'); $root.AppendChild($mods) | Out-Null }
-          $mods.RemoveAll()
-          $mi = $x.CreateElement('ModItem'); $mi.SetAttribute('FriendlyName', 'GW Wasteland PC test')
-          $n = $x.CreateElement('Name'); $n.InnerText = 'GWWastelandPCTest'; $mi.AppendChild($n) | Out-Null
-          $p = $x.CreateElement('PublishedFileId'); $p.InnerText = '0'; $mi.AppendChild($p) | Out-Null
-          $mods.AppendChild($mi) | Out-Null
-          $x.Save($sbc)
-          Select-String -Path $sbc -Pattern 'ModItem' -Context 0,3
+          # the mod list lives in Sandbox_config.sbc on current versions (and Sandbox.sbc on old ones): set both
+          foreach ($f in @('Sandbox.sbc', 'Sandbox_config.sbc')) {
+            $sbc = Join-Path $world $f
+            if (-not (Test-Path $sbc)) { continue }
+            [xml]$x = Get-Content $sbc
+            $root = $x.DocumentElement
+            $mods = $root.SelectSingleNode('Mods')
+            if ($mods -eq $null) { $mods = $x.CreateElement('Mods'); $root.AppendChild($mods) | Out-Null }
+            $mods.RemoveAll()
+            $mi = $x.CreateElement('ModItem'); $mi.SetAttribute('FriendlyName', 'GW Wasteland PC test')
+            $n = $x.CreateElement('Name'); $n.InnerText = 'GWWastelandPCTest'; $mi.AppendChild($n) | Out-Null
+            $p = $x.CreateElement('PublishedFileId'); $p.InnerText = '0'; $mi.AppendChild($p) | Out-Null
+            $mods.AppendChild($mi) | Out-Null
+            $x.Save($sbc)
+            Select-String -Path $sbc -Pattern 'ModItem' -Context 0,3
+          }
 
           @"
           <?xml version="1.0"?>
@@ -102,13 +113,13 @@ jobs:
           $inst = Join-Path $PWD 'inst'
           $exe = Join-Path $PWD 'se_ds/DedicatedServer64/SpaceEngineersDedicated.exe'
           $proc = Start-Process -FilePath $exe -ArgumentList @('-console', '-ignorelastsession', '-path', "`"$inst`"") -WorkingDirectory (Split-Path $exe) -PassThru
-          $deadline = (Get-Date).AddMinutes(30)
+          $deadline = (Get-Date).AddMinutes(15)
           $done = $false
           while ((Get-Date) -lt $deadline -and -not $proc.HasExited) {
             Start-Sleep -Seconds 15
             $log = Get-ChildItem $inst -Recurse -Filter '*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
             if ($log) {
-              $hits = Select-String -Path $log.FullName -Pattern 'GWTEST DONE|Compilation of .* failed|Mod.*Error' -ErrorAction SilentlyContinue
+              $hits = Select-String -Path $log.FullName -Pattern 'GWTEST DONE|GWTEST RESULT' -ErrorAction SilentlyContinue
               if ($hits | Where-Object { $_.Line -match 'GWTEST DONE' }) { $done = $true; break }
             }
           }
