@@ -1,0 +1,83 @@
+name: GwWater PC script research
+
+on:
+  push:
+    branches: [gwwater-pc-research]
+
+permissions:
+  contents: write
+
+jobs:
+  research:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Cache key
+        id: month
+        run: echo "key=$(Get-Date -Format yyyy-MM)" >> $env:GITHUB_OUTPUT
+      - name: Restore cached game DLLs
+        id: secache
+        uses: actions/cache@v4
+        with:
+          path: deps/DedicatedServer64
+          key: se-ds-refs-${{ steps.month.outputs.key }}
+      - name: Download Space Engineers Dedicated Server (only for its DLLs)
+        if: steps.secache.outputs.cache-hit != 'true'
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds, deps/DedicatedServer64 | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds'
+          $dll = Join-Path $dir 'DedicatedServer64/Sandbox.Game.dll'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path $dll) { break }
+          }
+          if (-not (Test-Path $dll)) { throw "download failed" }
+          Copy-Item (Join-Path $dir 'DedicatedServer64/*.dll') deps/DedicatedServer64/
+          exit 0
+      - name: Decompile
+        run: |
+          $ErrorActionPreference = 'Continue'
+          dotnet tool install -g ilspycmd
+          $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
+          New-Item -ItemType Directory -Force research | Out-Null
+          $d = "deps/DedicatedServer64"
+          Get-ChildItem $d -Filter *.dll | Select-Object Name, Length | Out-File -Encoding utf8 research/dlls.txt
+          foreach ($f in @('Sandbox.Game','Sandbox.Common','VRage.Game','VRage','VRage.Scripting','VRage.Library','VRage.Math','SpaceEngineers.Game','Sandbox.Graphics','VRage.Render')) {
+            if (Test-Path "$d/$f.dll") { ilspycmd -l ci "$d/$f.dll" 2>&1 | Out-File -Encoding utf8 "research/types-$f.txt" }
+          }
+          $jobs = @(
+            @('VRage.Scripting','VRage.Scripting.MyScriptCompiler'),
+            @('VRage.Scripting','VRage.Scripting.MyScriptWhitelist'),
+            @('VRage.Scripting','VRage.Scripting.MyVRageScripting'),
+            @('Sandbox.Game','Sandbox.MySandboxGame'),
+            @('Sandbox.Game','Sandbox.Game.World.MyScriptManager'),
+            @('VRage.Game','VRage.Game.Components.MyPhysicsComponentBase'),
+            @('VRage.Game','VRage.Game.ModAPI.IMyUtilities'),
+            @('VRage.Game','Sandbox.ModAPI.IMyUtilities'),
+            @('VRage.Game','VRage.Game.ModAPI.IMyPhysics'),
+            @('VRage.Game','Sandbox.ModAPI.IMyPhysics'),
+            @('Sandbox.Game','Sandbox.Game.Entities.MyPlanet')
+          )
+          foreach ($j in $jobs) { ilspycmd -t $j[1] "$d/$($j[0]).dll" 2>&1 | Out-File -Encoding utf8 "research/$($j[1]).cs" }
+          Get-ChildItem research | Select-Object Name, Length
+          exit 0
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      - name: Push results
+        run: |
+          cd repo
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan gwwater-pc-research-out
+          git rm -rq --cached .
+          Get-ChildItem -Force | Where-Object { $_.Name -ne '.git' } | Remove-Item -Recurse -Force
+          Copy-Item -Recurse ../research/* .
+          git add -A
+          git commit -qm "research output"
+          git push -f origin gwwater-pc-research-out
