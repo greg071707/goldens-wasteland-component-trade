@@ -57,9 +57,10 @@ jobs:
           $inst = Join-Path $PWD 'inst'
           $mod = Join-Path $inst 'Mods/GWWastelandPCTest'
           New-Item -ItemType Directory -Force $mod, (Join-Path $inst 'Saves') | Out-Null
-          Copy-Item -Recurse repo/gwwater-pc/planetdata/* $mod
-          Copy-Item -Recurse repo/gwwater-pc/mod/* $mod
-          Copy-Item repo/gwwater-pc/test/*.cs (Join-Path $mod 'Data/Scripts/GwWater')
+          robocopy repo/gwwater-pc/planetdata $mod /E /NFL /NDL /NJH /NJS | Out-Null
+          robocopy repo/gwwater-pc/mod $mod /E /NFL /NDL /NJH /NJS | Out-Null
+          robocopy repo/gwwater-pc/test (Join-Path $mod 'Data/Scripts/GwWater') *.cs /NFL /NDL /NJH /NJS | Out-Null
+          $global:LASTEXITCODE = 0
           Get-ChildItem -Recurse $mod | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 300
 
           $worlds = Get-ChildItem se_ds/Content/CustomWorlds -Directory
