@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-16"?>
+<WaterSettings xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Enabled>true</Enabled>
+  <Planets>
+    <string>GWWastelandS4</string>
+  </Planets>
+  <SeaLevelMeters>0</SeaLevelMeters>
+  <MatchVisibleSurface>true</MatchVisibleSurface>
+  <Buoyancy>2</Buoyancy>
+  <SelfRighting>0.5</SelfRighting>
+  <LinearDrag>0.6</LinearDrag>
+  <QuadraticDrag>0.02</QuadraticDrag>
+  <VerticalDrag>0.8</VerticalDrag>
+  <AngularDrag>1.5</AngularDrag>
+  <MinGridHeight>2.5</MinGridHeight>
+  <MaxFloatingMassKg>0</MaxFloatingMassKg>
+  <FloatPlayers>true</FloatPlayers>
+  <PlayerBuoyancy>1.3</PlayerBuoyancy>
+  <PlayerDrag>1.5</PlayerDrag>
+  <FloatItems>true</FloatItems>
+  <ScanIntervalTicks>60</ScanIntervalTicks>
+</WaterSettings>

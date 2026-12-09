@@ -1,0 +1,212 @@
+HARNESS: patched DownloadWorldModsBlockingInternal
+HARNESS: patched MyDedicatedServerBase.Mods setter
+2026-12-09 23:18:11.780: App Version: 01_211_019
+2026-12-09 23:18:11.795: Is official: True [NO][NIS][NAMP]
+2026-12-09 23:18:11.796: Client Build Number: 1
+2026-12-09 23:18:11.796: Server Build Number: 0
+2026-12-09 23:18:11.796: Environment.ProcessorCount: 4
+2026-12-09 23:18:11.810: Environment.OSVersion: Microsoft Windows Server 2025 Datacenter (Microsoft Windows NT 6.2.9200.0)
+2026-12-09 23:18:11.810: Environment.CommandLine: "D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\DedicatedServer64\DsHarness.exe" -console -ignorelastsession -path "D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\inst"
+2026-12-09 23:18:11.810: Environment.Is64BitProcess: True
+2026-12-09 23:18:11.811: Environment.Is64BitOperatingSystem: True
+2026-12-09 23:18:11.811: Environment.Version: .NET Framework 4.8.9363.0
+2026-12-09 23:18:11.811: Environment.CurrentDirectory: D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\DedicatedServer64
+2026-12-09 23:18:11.811: CPU Info: AMD EPYC 9V74 80-Core Processor                
+Computer does not meet minimum requirements, forcing Experimental mode
+2026-12-09 23:18:13.454: Bind IP : 0.0.0.0:27016
+2026-12-09 23:18:16.918: Networking service: Steam
+2026-12-09 23:18:16.919: Server successfully started
+2026-12-09 23:18:16.919: Product name: Space Engineers
+2026-12-09 23:18:16.919: Desc: Space Engineers
+2026-12-09 23:18:16.919: Public IP: 52.156.110.225
+2026-12-09 23:18:16.919: User ID: [009...442]
+2026-12-09 23:18:16.922: Server connected to Steam
+2026-12-09 23:18:17.321: Server Name: gwwater-ci
+2026-12-09 23:18:17.321: World Name: GWTest
+2026-12-09 23:18:17.326: Auto Restart Enabled
+2026-12-09 23:18:19.291: Loading Sandbox world configuration file D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\inst\Saves\GWTest\Sandbox_config.sbc
+2026-12-09 23:18:19.298: Sandbox world configuration file found, overriding checkpoint settings.
+2026-12-09 23:18:19.300: Server PolicyResponse (1)
+HARNESS: skipping the workshop download (local test mod)
+2026-12-09 23:18:19.318: Loading session: D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\inst\Saves\GWTest
+2026-12-09 23:18:19.400: Experimental mode: Yes
+2026-12-09 23:18:19.400: Experimental mode reason: ExperimentalMode, EnableIngameScripts, InsufficientHardware
+2026-12-09 23:18:19.400: Console compatibility: No
+2026-12-09 23:18:29.455: GwWater (mod): ready. Sea level 0 m, surface Models/GW/GW_SeaSphere.mwm (3968 triangles), server.
+2026-12-09 23:18:30.190: Analytics session started: UserID = (1296970803899884998) SessionID = (50df7cbf-bdea-4786-874d-761e5fca7ebf)
+2026-12-09 23:18:30.207: Session loaded
+HARNESS: skipping the server's mod list update (local test mod)
+2026-12-09 23:18:30.790: Game ready... Press Ctrl+C to exit
+2026-12-09 23:18:31.622: GWTEST water session present, surface Models/GW/GW_SeaSphere.mwm (3968 triangles)
+2026-12-09 23:18:33.667: GWTEST spawned planet: GWWastelandS4 avg radius 60000
+2026-12-09 23:18:36.651: GWTEST planet centre X:65536.5 Y:65536.5 Z:65536.5
+2026-12-09 23:18:36.655: GWTEST test spot dir X:-0.277285575495186 Y:0.881523029036364 Z:0.382138533650897 sea floor 795 m below 0 m
+2026-12-09 23:18:36.659: GWTEST visible water at r=59976.9 (23.1 m below the 0 m sphere)
+2026-12-09 23:18:36.932: GWTEST spawned sunk8m: ok, mass 17500 kg
+2026-12-09 23:18:36.935: GWTEST spawned drop40m: ok, mass 17500 kg
+2026-12-09 23:18:36.939: GWTEST spawned tilted: ok, mass 17500 kg
+2026-12-09 23:18:38.012: GWTEST t=1s sunk8m: height -4.88 m, vertical speed 4.88 m/s, tilt 0 deg, speed 4.88
+2026-12-09 23:18:38.013: GWTEST t=1s drop40m: height 33.28 m, vertical speed -9.81 m/s, tilt 0 deg, speed 9.81
+2026-12-09 23:18:38.013: GWTEST t=1s tilted: height -0.10 m, vertical speed 0.32 m/s, tilt 2 deg, speed 0.32
+2026-12-09 23:18:38.013: GWTEST status: grids in water 2, candidates 3
+2026-12-09 23:18:39.012: GWTEST t=2s sunk8m: height 0.49 m, vertical speed 4.81 m/s, tilt 4 deg, speed 4.81
+2026-12-09 23:18:39.013: GWTEST t=2s drop40m: height 18.50 m, vertical speed -19.62 m/s, tilt 0 deg, speed 19.62
+2026-12-09 23:18:39.013: GWTEST t=2s tilted: height 0.09 m, vertical speed -0.03 m/s, tilt 2 deg, speed 0.03
+2026-12-09 23:18:39.013: GWTEST status: grids in water 2, candidates 3
+2026-12-09 23:18:40.012: GWTEST t=3s sunk8m: height 0.84 m, vertical speed -4.05 m/s, tilt 4 deg, speed 4.05
+2026-12-09 23:18:40.012: GWTEST t=3s drop40m: height -4.59 m, vertical speed -17.16 m/s, tilt 1 deg, speed 17.16
+2026-12-09 23:18:40.012: GWTEST t=3s tilted: height -0.07 m, vertical speed -0.11 m/s, tilt 2 deg, speed 0.11
+2026-12-09 23:18:40.012: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:18:41.012: GWTEST t=4s sunk8m: height -0.95 m, vertical speed 1.78 m/s, tilt 2 deg, speed 1.78
+2026-12-09 23:18:41.012: GWTEST t=4s drop40m: height -9.95 m, vertical speed 1.25 m/s, tilt 3 deg, speed 1.25
+2026-12-09 23:18:41.012: GWTEST t=4s tilted: height -0.03 m, vertical speed 0.12 m/s, tilt 3 deg, speed 0.12
+2026-12-09 23:18:41.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:18:42.012: GWTEST t=5s sunk8m: height 0.73 m, vertical speed -0.18 m/s, tilt 3 deg, speed 0.18
+2026-12-09 23:18:42.013: GWTEST t=5s drop40m: height -6.24 m, vertical speed 5.14 m/s, tilt 4 deg, speed 5.14
+2026-12-09 23:18:42.013: GWTEST t=5s tilted: height 0.01 m, vertical speed -0.07 m/s, tilt 2 deg, speed 0.07
+2026-12-09 23:18:42.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:18:43.012: GWTEST t=6s sunk8m: height -0.51 m, vertical speed -0.36 m/s, tilt 3 deg, speed 0.36
+2026-12-09 23:18:43.012: GWTEST t=6s drop40m: height -0.62 m, vertical speed 5.77 m/s, tilt 3 deg, speed 5.77
+2026-12-09 23:18:43.012: GWTEST t=6s tilted: height -0.04 m, vertical speed 0.02 m/s, tilt 4 deg, speed 0.02
+2026-12-09 23:18:43.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:18:44.012: GWTEST t=7s sunk8m: height 0.22 m, vertical speed 0.65 m/s, tilt 3 deg, speed 0.65
+2026-12-09 23:18:44.013: GWTEST t=7s drop40m: height 1.56 m, vertical speed -2.44 m/s, tilt 2 deg, speed 2.44
+2026-12-09 23:18:44.013: GWTEST t=7s tilted: height 0.00 m, vertical speed 0.01 m/s, tilt 2 deg, speed 0.01
+2026-12-09 23:18:44.013: GWTEST status: grids in water 2, candidates 3
+2026-12-09 23:18:45.012: GWTEST t=8s sunk8m: height -0.09 m, vertical speed -0.63 m/s, tilt 3 deg, speed 0.63
+2026-12-09 23:18:45.012: GWTEST t=8s drop40m: height -1.20 m, vertical speed 0.49 m/s, tilt 4 deg, speed 0.49
+2026-12-09 23:18:45.012: GWTEST t=8s tilted: height -0.02 m, vertical speed -0.02 m/s, tilt 3 deg, speed 0.02
+2026-12-09 23:18:45.012: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:18:46.012: GWTEST t=9s sunk8m: height -0.04 m, vertical speed 0.47 m/s, tilt 3 deg, speed 0.47
+2026-12-09 23:18:46.012: GWTEST t=9s drop40m: height 0.63 m, vertical speed 0.97 m/s, tilt 2 deg, speed 0.97
+2026-12-09 23:18:46.012: GWTEST t=9s tilted: height -0.01 m, vertical speed 0.02 m/s, tilt 2 deg, speed 0.02
+2026-12-09 23:18:46.012: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:18:47.013: GWTEST t=10s sunk8m: height 0.04 m, vertical speed -0.31 m/s, tilt 3 deg, speed 0.31
+2026-12-09 23:18:47.013: GWTEST t=10s drop40m: height -0.34 m, vertical speed -1.18 m/s, tilt 3 deg, speed 1.18
+2026-12-09 23:18:47.014: GWTEST t=10s tilted: height -0.01 m, vertical speed -0.02 m/s, tilt 3 deg, speed 0.02
+2026-12-09 23:18:47.014: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:18:48.012: GWTEST t=11s sunk8m: height -0.08 m, vertical speed 0.16 m/s, tilt 3 deg, speed 0.16
+2026-12-09 23:18:48.013: GWTEST t=11s drop40m: height 0.04 m, vertical speed 1.01 m/s, tilt 3 deg, speed 1.01
+2026-12-09 23:18:48.013: GWTEST t=11s tilted: height -0.02 m, vertical speed 0.01 m/s, tilt 3 deg, speed 0.01
+2026-12-09 23:18:48.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:18:49.012: GWTEST t=12s sunk8m: height 0.04 m, vertical speed -0.05 m/s, tilt 3 deg, speed 0.05
+2026-12-09 23:18:49.013: GWTEST t=12s drop40m: height 0.05 m, vertical speed -0.75 m/s, tilt 3 deg, speed 0.75
+2026-12-09 23:18:49.013: GWTEST t=12s tilted: height -0.01 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:18:49.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:18:50.013: GWTEST t=13s sunk8m: height -0.06 m, vertical speed -0.01 m/s, tilt 3 deg, speed 0.01
+2026-12-09 23:18:50.013: GWTEST t=13s drop40m: height -0.13 m, vertical speed 0.44 m/s, tilt 3 deg, speed 0.44
+2026-12-09 23:18:50.013: GWTEST t=13s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:18:50.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:18:51.012: GWTEST t=14s sunk8m: height 0.01 m, vertical speed 0.04 m/s, tilt 3 deg, speed 0.04
+2026-12-09 23:18:51.013: GWTEST t=14s drop40m: height 0.10 m, vertical speed -0.21 m/s, tilt 3 deg, speed 0.21
+2026-12-09 23:18:51.013: GWTEST t=14s tilted: height -0.01 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:18:51.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:18:52.013: GWTEST t=15s sunk8m: height -0.03 m, vertical speed -0.04 m/s, tilt 3 deg, speed 0.04
+2026-12-09 23:18:52.013: GWTEST t=15s drop40m: height -0.11 m, vertical speed 0.05 m/s, tilt 3 deg, speed 0.05
+2026-12-09 23:18:52.013: GWTEST t=15s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:18:52.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:18:53.013: GWTEST t=16s sunk8m: height -0.01 m, vertical speed 0.04 m/s, tilt 3 deg, speed 0.04
+2026-12-09 23:18:53.013: GWTEST t=16s drop40m: height 0.05 m, vertical speed 0.04 m/s, tilt 3 deg, speed 0.04
+2026-12-09 23:18:53.013: GWTEST t=16s tilted: height -0.01 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:18:53.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:18:54.013: GWTEST t=17s sunk8m: height -0.01 m, vertical speed -0.03 m/s, tilt 3 deg, speed 0.03
+2026-12-09 23:18:54.013: GWTEST t=17s drop40m: height -0.05 m, vertical speed -0.07 m/s, tilt 3 deg, speed 0.07
+2026-12-09 23:18:54.013: GWTEST t=17s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:18:54.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:18:55.012: GWTEST t=18s sunk8m: height -0.02 m, vertical speed 0.02 m/s, tilt 3 deg, speed 0.02
+2026-12-09 23:18:55.013: GWTEST t=18s drop40m: height 0.00 m, vertical speed 0.07 m/s, tilt 3 deg, speed 0.07
+2026-12-09 23:18:55.013: GWTEST t=18s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:18:55.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:18:56.013: GWTEST t=19s sunk8m: height -0.01 m, vertical speed -0.01 m/s, tilt 3 deg, speed 0.01
+2026-12-09 23:18:56.013: GWTEST t=19s drop40m: height -0.02 m, vertical speed -0.06 m/s, tilt 3 deg, speed 0.06
+2026-12-09 23:18:56.013: GWTEST t=19s tilted: height -0.01 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:18:56.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:18:57.013: GWTEST t=20s sunk8m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:18:57.013: GWTEST t=20s drop40m: height -0.02 m, vertical speed 0.04 m/s, tilt 3 deg, speed 0.04
+2026-12-09 23:18:57.013: GWTEST t=20s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:18:57.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:18:58.013: GWTEST t=21s sunk8m: height -0.01 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:18:58.013: GWTEST t=21s drop40m: height -0.01 m, vertical speed -0.02 m/s, tilt 3 deg, speed 0.02
+2026-12-09 23:18:58.013: GWTEST t=21s tilted: height -0.01 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:18:58.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:18:59.013: GWTEST t=22s sunk8m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:18:59.013: GWTEST t=22s drop40m: height -0.02 m, vertical speed 0.01 m/s, tilt 3 deg, speed 0.01
+2026-12-09 23:18:59.013: GWTEST t=22s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:18:59.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:19:00.013: GWTEST t=23s sunk8m: height -0.01 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:00.013: GWTEST t=23s drop40m: height -0.01 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:00.013: GWTEST t=23s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:00.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:19:01.012: GWTEST t=24s sunk8m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:01.012: GWTEST t=24s drop40m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:01.013: GWTEST t=24s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:01.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:19:02.013: GWTEST t=25s sunk8m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:02.013: GWTEST t=25s drop40m: height -0.01 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:02.013: GWTEST t=25s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:02.014: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:19:03.013: GWTEST t=26s sunk8m: height -0.01 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:03.013: GWTEST t=26s drop40m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:03.013: GWTEST t=26s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:03.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:19:04.013: GWTEST t=27s sunk8m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:04.013: GWTEST t=27s drop40m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:04.013: GWTEST t=27s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:04.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:19:05.013: GWTEST t=28s sunk8m: height -0.01 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:05.013: GWTEST t=28s drop40m: height -0.01 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:05.013: GWTEST t=28s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:05.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:19:06.012: GWTEST t=29s sunk8m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:06.013: GWTEST t=29s drop40m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:06.013: GWTEST t=29s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:06.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:19:07.013: GWTEST t=30s sunk8m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:07.013: GWTEST t=30s drop40m: height -0.01 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:07.013: GWTEST t=30s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:07.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:19:08.012: GWTEST t=31s sunk8m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:08.013: GWTEST t=31s drop40m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:08.013: GWTEST t=31s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:08.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:19:09.013: GWTEST t=32s sunk8m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:09.013: GWTEST t=32s drop40m: height -0.01 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:09.013: GWTEST t=32s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:09.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:19:10.013: GWTEST t=33s sunk8m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:10.013: GWTEST t=33s drop40m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:10.013: GWTEST t=33s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:10.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:19:11.013: GWTEST t=34s sunk8m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:11.013: GWTEST t=34s drop40m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:11.014: GWTEST t=34s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:11.014: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:19:12.012: GWTEST t=35s sunk8m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:12.013: GWTEST t=35s drop40m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:12.013: GWTEST t=35s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:12.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:19:13.015: GWTEST t=36s sunk8m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:13.015: GWTEST t=36s drop40m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:13.015: GWTEST t=36s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:13.015: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:19:14.013: GWTEST t=37s sunk8m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:14.013: GWTEST t=37s drop40m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:14.013: GWTEST t=37s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:14.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:19:15.013: GWTEST t=38s sunk8m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:15.014: GWTEST t=38s drop40m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:15.014: GWTEST t=38s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:15.014: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:19:16.013: GWTEST t=39s sunk8m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:16.013: GWTEST t=39s drop40m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:16.014: GWTEST t=39s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:16.014: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:19:17.013: GWTEST t=40s sunk8m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:17.013: GWTEST t=40s drop40m: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:17.013: GWTEST t=40s tilted: height -0.02 m, vertical speed 0.00 m/s, tilt 3 deg, speed 0.00
+2026-12-09 23:19:17.013: GWTEST status: grids in water 3, candidates 3
+2026-12-09 23:19:17.013: GWTEST sunk8m: PASS (height -0.02..-0.01 m over the last 20 s, vertical speed 0.00)
+2026-12-09 23:19:17.013: GWTEST drop40m: PASS (height -0.02..-0.01 m over the last 20 s, vertical speed 0.00)
+2026-12-09 23:19:17.014: GWTEST tilted: PASS (height -0.02..-0.01 m over the last 20 s, vertical speed 0.00)
+2026-12-09 23:19:17.014: GWTEST RESULT PASS
+2026-12-09 23:19:17.014: GWTEST DONE
