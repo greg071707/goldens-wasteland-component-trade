@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <CategoryClasses>
+        <Category xsi:type="MyObjectBuilder_GuiBlockCategoryDefinition">
+            <Id>
+                <TypeId>GuiBlockCategoryDefinition</TypeId>
+                <SubtypeId />
+            </Id>
+            <DisplayName>GW Oil Industry</DisplayName>
+            <Name>GW Oil Industry</Name>
+            <StrictSearch>true</StrictSearch>
+            <ItemIds>
+                <string>Refinery/GWOilDistillationTower</string>
+                <string>Refinery/GWOilFieldStill</string>
+                <string>OxygenGenerator/GWDieselPumpLarge</string>
+                <string>OxygenGenerator/GWDieselPumpSmall</string>
+                <string>OxygenTank/GWDieselTankLarge</string>
+                <string>OxygenTank/GWDieselTankLargeSmall</string>
+                <string>OxygenTank/GWDieselTankSmall</string>
+                <string>OxygenTank/GWDieselTankSmallSmall</string>
+                <string>Thrust/GWDieselThrustLargeLarge</string>
+                <string>Thrust/GWDieselThrustLargeSmall</string>
+                <string>Thrust/GWDieselThrustSmallLarge</string>
+                <string>Thrust/GWDieselThrustSmallSmall</string>
+                <string>Reactor/GWOilPowerPlantLargeLarge</string>
+                <string>Reactor/GWOilPowerPlantLargeSmall</string>
+                <string>Reactor/GWOilPowerPlantSmallLarge</string>
+                <string>Reactor/GWOilPowerPlantSmallSmall</string>
+                <string>HydrogenEngine/GWDieselGeneratorLarge</string>
+                <string>HydrogenEngine/GWDieselGeneratorSmall</string>
+            </ItemIds>
+        </Category>
+    </CategoryClasses>
+    <BlockVariantGroups>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWOilDistillers" />
+            <Icon>Textures\GUI\Icons\GWOilDistillationTower.dds</Icon>
+            <DisplayName>Oil Distillers</DisplayName>
+            <Description>GW Oil Industry</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_Refinery" Subtype="GWOilDistillationTower" />
+                <Block Type="MyObjectBuilder_Refinery" Subtype="GWOilFieldStill" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWDieselPumps" />
+            <Icon>Textures\GUI\Icons\GWDieselPump.dds</Icon>
+            <DisplayName>Diesel Pumps</DisplayName>
+            <Description>GW Oil Industry</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_OxygenGenerator" Subtype="GWDieselPumpLarge" />
+                <Block Type="MyObjectBuilder_OxygenGenerator" Subtype="GWDieselPumpSmall" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWDieselTanks" />
+            <Icon>Textures\GUI\Icons\GWDieselTank.dds</Icon>
+            <DisplayName>Diesel Tanks</DisplayName>
+            <Description>GW Oil Industry</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_OxygenTank" Subtype="GWDieselTankLarge" />
+                <Block Type="MyObjectBuilder_OxygenTank" Subtype="GWDieselTankLargeSmall" />
+                <Block Type="MyObjectBuilder_OxygenTank" Subtype="GWDieselTankSmall" />
+                <Block Type="MyObjectBuilder_OxygenTank" Subtype="GWDieselTankSmallSmall" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWDieselThrusters" />
+            <Icon>Textures\GUI\Icons\GWDieselThrust.dds</Icon>
+            <DisplayName>Diesel Thrusters</DisplayName>
+            <Description>GW Oil Industry</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDieselThrustLargeLarge" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDieselThrustLargeSmall" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDieselThrustSmallLarge" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDieselThrustSmallSmall" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWOilPowerPlants" />
+            <Icon>Textures\GUI\Icons\GWOilPowerPlant.dds</Icon>
+            <DisplayName>Oil Power Plants</DisplayName>
+            <Description>GW Oil Industry</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_Reactor" Subtype="GWOilPowerPlantLargeLarge" />
+                <Block Type="MyObjectBuilder_Reactor" Subtype="GWOilPowerPlantLargeSmall" />
+                <Block Type="MyObjectBuilder_Reactor" Subtype="GWOilPowerPlantSmallLarge" />
+                <Block Type="MyObjectBuilder_Reactor" Subtype="GWOilPowerPlantSmallSmall" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWDieselGenerators" />
+            <Icon>Textures\GUI\Icons\GWDieselGenerator.dds</Icon>
+            <DisplayName>Diesel Generators</DisplayName>
+            <Description>GW Oil Industry</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_HydrogenEngine" Subtype="GWDieselGeneratorLarge" />
+                <Block Type="MyObjectBuilder_HydrogenEngine" Subtype="GWDieselGeneratorSmall" />
+            </Blocks>
+        </BlockVariantGroup>
+    </BlockVariantGroups>
+</Definitions>

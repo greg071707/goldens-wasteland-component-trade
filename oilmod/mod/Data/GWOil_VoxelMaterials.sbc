@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <VoxelMaterials>
+        <VoxelMaterial xsi:type="MyObjectBuilder_Dx11VoxelMaterialDefinition">
+            <Id>
+                <TypeId>VoxelMaterialDefinition</TypeId>
+                <SubtypeId>CrudeOil_01</SubtypeId>
+            </Id>
+            <MaterialTypeName>Rock</MaterialTypeName>
+            <MinedOre>CrudeOil</MinedOre>
+            <MinedOreRatio>5</MinedOreRatio>
+            <CanBeHarvested>true</CanBeHarvested>
+            <IsRare>true</IsRare>
+            <SpawnsInAsteroids>true</SpawnsInAsteroids>
+            <AsteroidGeneratorSpawnProbabilityMultiplier>3</AsteroidGeneratorSpawnProbabilityMultiplier>
+            <!-- placeholder look: base-game dark stone textures until we make our own oil-rock textures -->
+            <VoxelHandPreview>Textures\Voxels\Stone_05_Thumbnail.dds</VoxelHandPreview>
+            <ColorMetalXZnY>Textures\Voxels\Stone_05_ForAxisXZ_cm.dds</ColorMetalXZnY>
+            <NormalGlossXZnY>Textures\Voxels\Stone_05_ForAxisXZ_ng.dds</NormalGlossXZnY>
+            <ExtXZnY>Textures\Voxels\Dummy_add.dds</ExtXZnY>
+            <ColorMetalXZnYFar1>Textures\Voxels\Stone_05_ForAxisXZ_cm.dds</ColorMetalXZnYFar1>
+            <NormalGlossXZnYFar1>Textures\Voxels\Stone_05_ForAxisXZ_ng.dds</NormalGlossXZnYFar1>
+            <ExtXZnYFar1>Textures\Voxels\Dummy_add.dds</ExtXZnYFar1>
+            <ColorMetalXZnYFar2>Textures\Voxels\Stone_05_ForAxisXZ_distance_cm.dds</ColorMetalXZnYFar2>
+            <NormalGlossXZnYFar2>Textures\Voxels\Stone_05_ForAxisXZ_distance_ng.dds</NormalGlossXZnYFar2>
+            <ExtXZnYFar2>Textures\Voxels\Dummy_add.dds</ExtXZnYFar2>
+            <ExtDetailScale>0.005</ExtDetailScale>
+            <InitialScale>2</InitialScale>
+            <ScaleMultiplier>6</ScaleMultiplier>
+            <InitialDistance>4</InitialDistance>
+            <DistanceMultiplier>4</DistanceMultiplier>
+            <Far3Distance>2000</Far3Distance>
+            <Far3Color>
+                <X>0.05</X>
+                <Y>0.04</Y>
+                <Z>0.03</Z>
+                <W>1.0</W>
+            </Far3Color>
+            <LandingEffect>Landing_Jet_Ground_Dust</LandingEffect>
+            <ColorKey Hex="#1E140A"/>
+        </VoxelMaterial>
+    </VoxelMaterials>
+</Definitions>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <BlueprintClasses>
+        <Class>
+            <Id>
+                <TypeId>BlueprintClassDefinition</TypeId>
+                <SubtypeId>GWOilDistilling</SubtypeId>
+            </Id>
+            <DisplayName>Crude Oil</DisplayName>
+            <Description>Distils Crude Oil</Description>
+            <Icon>Textures\GUI\Icons\GWCrudeOil.dds</Icon>
+            <HighlightIcon>Textures\GUI\Icons\GWCrudeOil.dds</HighlightIcon>
+            <FocusIcon>Textures\GUI\Icons\GWCrudeOil.dds</FocusIcon>
+            <InputConstraintIcon>Textures\GUI\Icons\filter_ore.dds</InputConstraintIcon>
+            <OutputConstraintIcon>Textures\GUI\Icons\filter_ingot.dds</OutputConstraintIcon>
+        </Class>
+        <Class>
+            <Id>
+                <TypeId>BlueprintClassDefinition</TypeId>
+                <SubtypeId>GWDieselFuel</SubtypeId>
+            </Id>
+            <DisplayName>Refined Diesel</DisplayName>
+            <Description>Refined Diesel</Description>
+            <Icon>Textures\GUI\Icons\GWRefinedDiesel.dds</Icon>
+            <HighlightIcon>Textures\GUI\Icons\GWRefinedDiesel.dds</HighlightIcon>
+            <FocusIcon>Textures\GUI\Icons\GWRefinedDiesel.dds</FocusIcon>
+            <InputConstraintIcon>Textures\GUI\Icons\filter_ore.dds</InputConstraintIcon>
+            <InputConstraintDescription>Refined Diesel</InputConstraintDescription>
+        </Class>
+    </BlueprintClasses>
+    <BlueprintClassEntries>
+        <Entry Class="GWOilDistilling" BlueprintSubtypeId="GWCrudeOilDistilling" />
+        <Entry Class="GWDieselFuel" BlueprintSubtypeId="GWRefinedDieselToGas" />
+        <Entry Class="Components" BlueprintSubtypeId="GWPlasticComponent" />
+    </BlueprintClassEntries>
+</Definitions>

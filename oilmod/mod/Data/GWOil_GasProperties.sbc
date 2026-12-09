@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <GasProperties>
+        <Gas>
+            <Id>
+                <TypeId>MyObjectBuilder_GasProperties</TypeId>
+                <SubtypeId>GWDiesel</SubtypeId>
+            </Id>
+            <DisplayName>Diesel</DisplayName>
+            <Icon>Textures\GUI\Icons\GWDiesel.dds</Icon>
+            <!-- MWh/litres (hydrogen 0.001556) -->
+            <EnergyDensity>0.0047</EnergyDensity>
+            <CanPlayerOffer>false</CanPlayerOffer>
+        </Gas>
+    </GasProperties>
+</Definitions>

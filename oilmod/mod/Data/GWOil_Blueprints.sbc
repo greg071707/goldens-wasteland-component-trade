@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <Blueprints>
+        <Blueprint>
+            <Id>
+                <TypeId>BlueprintDefinition</TypeId>
+                <SubtypeId>GWCrudeOilDistilling</SubtypeId>
+            </Id>
+            <DisplayName>Crude Oil distilling</DisplayName>
+            <Icon>Textures\GUI\Icons\GWCrudeOil.dds</Icon>
+            <Prerequisites>
+                <Item Amount="100" TypeId="Ore" SubtypeId="CrudeOil" />
+            </Prerequisites>
+            <Results>
+                <Item Amount="35" TypeId="Ore" SubtypeId="GWRefinedDiesel" />
+                <Item Amount="30" TypeId="Ingot" SubtypeId="GWFuelOil" />
+                <Item Amount="15" TypeId="Ingot" SubtypeId="GWBitumen" />
+                <Item Amount="10" TypeId="Ingot" SubtypeId="GWNaphtha" />
+            </Results>
+            <BaseProductionTimeInSeconds>4</BaseProductionTimeInSeconds>
+            <IsPrimary>true</IsPrimary>
+        </Blueprint>
+        <Blueprint>
+            <Id>
+                <TypeId>BlueprintDefinition</TypeId>
+                <SubtypeId>GWRefinedDieselToGas</SubtypeId>
+            </Id>
+            <DisplayName>Diesel</DisplayName>
+            <Icon>Textures\GUI\Icons\GWDiesel.dds</Icon>
+            <Prerequisites>
+                <Item Amount="1" TypeId="Ore" SubtypeId="GWRefinedDiesel" />
+            </Prerequisites>
+            <Result Amount="0.9" TypeId="Ingot" SubtypeId="Stone" />
+            <BaseProductionTimeInSeconds>0.1</BaseProductionTimeInSeconds>
+        </Blueprint>
+        <Blueprint>
+            <Id>
+                <TypeId>BlueprintDefinition</TypeId>
+                <SubtypeId>GWPlasticComponent</SubtypeId>
+            </Id>
+            <DisplayName>Plastic</DisplayName>
+            <Icon>Textures\GUI\Icons\GWPlastic.dds</Icon>
+            <Prerequisites>
+                <Item Amount="3" TypeId="Ingot" SubtypeId="GWNaphtha" />
+            </Prerequisites>
+            <Result Amount="1" TypeId="Component" SubtypeId="GWPlastic" />
+            <BaseProductionTimeInSeconds>2</BaseProductionTimeInSeconds>
+            <IsPrimary>true</IsPrimary>
+        </Blueprint>
+    </Blueprints>
+</Definitions>
