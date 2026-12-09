@@ -47,23 +47,20 @@ jobs:
           New-Item -ItemType Directory -Force research | Out-Null
           $d = "deps/DedicatedServer64"
           Get-ChildItem $d -Filter *.dll | Select-Object Name, Length | Out-File -Encoding utf8 research/dlls.txt
-          foreach ($f in @('Sandbox.Game','Sandbox.Common','VRage.Game','VRage','VRage.Scripting','VRage.Library','VRage.Math','SpaceEngineers.Game','Sandbox.Graphics','VRage.Render')) {
+          foreach ($f in @()) {
             if (Test-Path "$d/$f.dll") { ilspycmd -l ci "$d/$f.dll" 2>&1 | Out-File -Encoding utf8 "research/types-$f.txt" }
           }
           $jobs = @(
-            @('VRage.Scripting','VRage.Scripting.MyScriptCompiler'),
-            @('VRage.Scripting','VRage.Scripting.MyScriptWhitelist'),
-            @('VRage.Scripting','VRage.Scripting.MyVRageScripting'),
-            @('Sandbox.Game','Sandbox.MySandboxGame'),
-            @('Sandbox.Game','Sandbox.Game.World.MyScriptManager'),
-            @('VRage.Game','VRage.Game.Components.MyPhysicsComponentBase'),
-            @('VRage.Game','VRage.Game.ModAPI.IMyUtilities'),
-            @('VRage.Game','Sandbox.ModAPI.IMyUtilities'),
-            @('VRage.Game','VRage.Game.ModAPI.IMyPhysics'),
-            @('VRage.Game','Sandbox.ModAPI.IMyPhysics'),
-            @('Sandbox.Game','Sandbox.Game.Entities.MyPlanet')
+            @('Sandbox.Game','Sandbox.Engine.Networking.MyWorkshop'),
+            @('Sandbox.Game','Sandbox.Engine.Utils.MyFakes'),
+            @('Sandbox.Game','Sandbox.Game.World.MySession'),
+            @('SpaceEngineers.Game','SpaceEngineers.Game.SpaceEngineersGame'),
+            @('VRage.Dedicated','VRage.Dedicated.DedicatedServer'),
+            @('VRage.Dedicated','VRage.Dedicated.MyConfigDedicated')
           )
           foreach ($j in $jobs) { ilspycmd -t $j[1] "$d/$($j[0]).dll" 2>&1 | Out-File -Encoding utf8 "research/$($j[1]).cs" }
+          Get-ChildItem $d -Filter *.exe | Select-Object Name | Out-File -Encoding utf8 research/exes.txt
+          ilspycmd -l c "$d/VRage.Dedicated.dll" 2>&1 | Out-File -Encoding utf8 research/types-VRage.Dedicated.txt
           Get-ChildItem research | Select-Object Name, Length
           exit 0
       - uses: actions/checkout@v4
