@@ -1,0 +1,144 @@
+name: GwWater PC mod - compile and float test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [gwwater-pc]
+    paths:
+      - 'gwwater-pc/**'
+      - '.github/workflows/test-gwwater-pc.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+
+      - name: Cache key (monthly, follows game updates)
+        id: month
+        run: echo "key=$(Get-Date -Format yyyy-MM)" >> $env:GITHUB_OUTPUT
+
+      - name: Restore cached dedicated server
+        id: dscache
+        uses: actions/cache@v4
+        with:
+          path: se_ds
+          key: se-ds-full-${{ steps.month.outputs.key }}
+
+      - name: Download Space Engineers Dedicated Server
+        if: steps.dscache.outputs.cache-hit != 'true'
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds'
+          $exe = Join-Path $dir 'DedicatedServer64/SpaceEngineersDedicated.exe'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path $exe) { break }
+          }
+          if (-not (Test-Path $exe)) { throw "download failed" }
+          exit 0
+
+      - name: Type check the scripts (C# 6, game DLLs)
+        run: dotnet build repo/gwwater-pc/ci/ScriptCheck.csproj -c Release -o check_out "-p:SEBin=$PWD/se_ds/DedicatedServer64"
+
+      - name: Set up a test server instance with the mod
+        run: |
+          $inst = Join-Path $PWD 'inst'
+          $mod = Join-Path $inst 'Mods/GWWastelandPCTest'
+          New-Item -ItemType Directory -Force $mod, (Join-Path $inst 'Saves') | Out-Null
+          Copy-Item -Recurse repo/gwwater-pc/planetdata/* $mod
+          Copy-Item -Recurse repo/gwwater-pc/mod/* $mod
+          Copy-Item repo/gwwater-pc/test/*.cs (Join-Path $mod 'Data/Scripts/GwWater')
+          Get-ChildItem -Recurse $mod | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 300
+
+          $worlds = Get-ChildItem se_ds/Content/CustomWorlds -Directory
+          $worlds | ForEach-Object { $_.Name }
+          $src = $worlds | Where-Object { $_.Name -match 'Empty' } | Select-Object -First 1
+          if (-not $src) { $src = $worlds | Select-Object -First 1 }
+          Write-Host "Using premade world: $($src.Name)"
+          $world = Join-Path $inst 'Saves/GWTest'
+          Copy-Item -Recurse $src.FullName $world
+          $sbc = Join-Path $world 'Sandbox.sbc'
+          [xml]$x = Get-Content $sbc
+          $root = $x.DocumentElement
+          $mods = $root.SelectSingleNode('Mods')
+          if ($mods -eq $null) { $mods = $x.CreateElement('Mods'); $root.AppendChild($mods) | Out-Null }
+          $mods.RemoveAll()
+          $mi = $x.CreateElement('ModItem'); $mi.SetAttribute('FriendlyName', 'GW Wasteland PC test')
+          $n = $x.CreateElement('Name'); $n.InnerText = 'GWWastelandPCTest'; $mi.AppendChild($n) | Out-Null
+          $p = $x.CreateElement('PublishedFileId'); $p.InnerText = '0'; $mi.AppendChild($p) | Out-Null
+          $mods.AppendChild($mi) | Out-Null
+          $x.Save($sbc)
+          Select-String -Path $sbc -Pattern 'ModItem' -Context 0,3
+
+          @"
+          <?xml version="1.0"?>
+          <MyConfigDedicated xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+            <LoadWorld>$world</LoadWorld>
+            <IP>0.0.0.0</IP>
+            <SteamPort>8766</SteamPort>
+            <ServerPort>27016</ServerPort>
+            <ServerName>gwwater-ci</ServerName>
+            <WorldName>GWTest</WorldName>
+            <PauseGameWhenEmpty>false</PauseGameWhenEmpty>
+            <IgnoreLastSession>true</IgnoreLastSession>
+          </MyConfigDedicated>
+          "@.Trim() | Set-Content -Encoding utf8 (Join-Path $inst 'SpaceEngineers-Dedicated.cfg')
+
+      - name: Run the dedicated server until the float test finishes
+        run: |
+          $inst = Join-Path $PWD 'inst'
+          $exe = Join-Path $PWD 'se_ds/DedicatedServer64/SpaceEngineersDedicated.exe'
+          $proc = Start-Process -FilePath $exe -ArgumentList @('-console', '-ignorelastsession', '-path', "`"$inst`"") -WorkingDirectory (Split-Path $exe) -PassThru
+          $deadline = (Get-Date).AddMinutes(30)
+          $done = $false
+          while ((Get-Date) -lt $deadline -and -not $proc.HasExited) {
+            Start-Sleep -Seconds 15
+            $log = Get-ChildItem $inst -Recurse -Filter '*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+            if ($log) {
+              $hits = Select-String -Path $log.FullName -Pattern 'GWTEST DONE|Compilation of .* failed|Mod.*Error' -ErrorAction SilentlyContinue
+              if ($hits | Where-Object { $_.Line -match 'GWTEST DONE' }) { $done = $true; break }
+            }
+          }
+          if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+          Start-Sleep -Seconds 5
+          New-Item -ItemType Directory -Force out | Out-Null
+          Get-ChildItem $inst -Recurse -Filter '*.log' | ForEach-Object { Copy-Item $_.FullName out/ }
+          Get-ChildItem $inst -Recurse -Include 'GwWater.xml' | ForEach-Object { Copy-Item $_.FullName out/ }
+          Get-ChildItem out
+          $all = Get-ChildItem out -Filter '*.log' | ForEach-Object { Get-Content $_.FullName }
+          $all | Select-String -Pattern 'GWTEST|GwWater|Compil|error CS|Script|whitelist' | ForEach-Object { $_.Line } | Out-File -Encoding utf8 out/summary.txt
+          Get-Content out/summary.txt
+          "done=$done" | Out-File -Append -Encoding utf8 out/summary.txt
+          exit 0
+
+      - name: Publish results to branch gwwater-pc-ci-out
+        if: always()
+        run: |
+          if (-not (Test-Path out)) { New-Item -ItemType Directory -Force out | Out-Null; "no output" | Out-File out/summary.txt }
+          cd repo
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan gwwater-pc-ci-out
+          git rm -rq --cached .
+          Get-ChildItem -Force | Where-Object { $_.Name -ne '.git' } | Remove-Item -Recurse -Force
+          Copy-Item -Recurse ../out/* .
+          git add -A
+          git commit -qm "GwWater PC CI output ${{ github.run_id }}"
+          git push -f origin gwwater-pc-ci-out
+
+      - name: Pass or fail
+        run: |
+          $s = Get-Content out/summary.txt -Raw
+          if ($s -notmatch 'GWTEST RESULT PASS') { throw "Float test did not pass. See branch gwwater-pc-ci-out." }
