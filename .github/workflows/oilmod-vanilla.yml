@@ -1,0 +1,71 @@
+name: Oil mod - fetch vanilla data
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [oil-mod]
+    paths:
+      - '.github/workflows/oilmod-vanilla.yml'
+      - 'oilmod/vanilla/request.txt'
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Space Engineers Dedicated Server
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path (Join-Path $dir 'Content/Data/CubeBlocks')) { break }
+          }
+          Get-ChildItem (Join-Path $dir 'Content/Data') | Select-Object Name
+          exit 0
+      - name: Copy vanilla definitions
+        run: |
+          $d = 'se_ds/Content/Data'
+          $o = 'oilmod/vanilla'
+          New-Item -ItemType Directory -Force $o | Out-Null
+          Get-ChildItem -Recurse $d -Filter *.sbc | ForEach-Object { $_.FullName.Substring((Resolve-Path $d).Path.Length) } | Out-File "$o/sbc-list.txt"
+          foreach ($pat in @('PhysicalItems*.sbc','Blueprints*.sbc','BlueprintClasses*.sbc','GasProperties*.sbc','VoxelMaterials*.sbc','Ores.sbc','*ResourceDistribution*.sbc','BlockCategories.sbc','BlockVariantGroups.sbc','Components.sbc')) {
+            Get-ChildItem -Recurse $d -Filter $pat | ForEach-Object { Copy-Item $_.FullName (Join-Path $o $_.Name) -Force }
+          }
+          New-Item -ItemType Directory -Force "$o/CubeBlocks" | Out-Null
+          Get-ChildItem -Recurse "$d/CubeBlocks" -Filter *.sbc | Where-Object { Select-String -Path $_.FullName -Quiet -Pattern 'MyObjectBuilder_(Refinery|Reactor|HydrogenEngine|Thrust|OxygenGenerator|OxygenTank|GasTank|Assembler|OxygenFarm|SurvivalKit)Definition|<TypeId>(Refinery|Reactor|HydrogenEngine|Thrust|OxygenGenerator|OxygenTank)</TypeId>' } | ForEach-Object { Copy-Item $_.FullName "$o/CubeBlocks/" -Force }
+          Get-ChildItem -Recurse 'se_ds/Content/Textures/GUI/Icons' -Filter *.dds | Measure-Object | Select-Object Count | Out-File "$o/icon-count.txt"
+          Get-ChildItem -Recurse 'se_ds/Content/Textures/Voxels' -ErrorAction SilentlyContinue | Select-Object -First 400 FullName | Out-File "$o/voxel-textures.txt"
+          Get-ChildItem -Recurse 'se_ds/Content/Models/Cubes' -Filter *.mwm | Where-Object { $_.Name -match 'Refinery|Reactor|Hydrogen|Thrust|Tank|Generator|Engine|Oxygen|Assembler|Furnace|Pipe|Conveyor' } | ForEach-Object { $_.FullName.Substring((Resolve-Path 'se_ds/Content').Path.Length) } | Out-File "$o/model-list.txt"
+      - name: Decompile gas generator, engine, thrust, reactor
+        run: |
+          dotnet tool install -g ilspycmd 2>&1 | Out-Null
+          $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
+          $o = 'oilmod/vanilla/decomp'
+          New-Item -ItemType Directory -Force $o | Out-Null
+          $dll = 'se_ds/DedicatedServer64/Sandbox.Game.dll'
+          foreach ($t in @('Sandbox.Game.Entities.Blocks.MyGasGenerator','Sandbox.Game.Entities.Blocks.MyHydrogenEngine','Sandbox.Game.Entities.MyThrust','Sandbox.Game.Entities.Cube.MyReactor','Sandbox.Game.Entities.Blocks.MyGasTank','Sandbox.Game.Entities.Cube.MyRefinery')) {
+            try { ilspycmd -t $t $dll | Out-File (Join-Path $o ($t.Split('.')[-1] + '.cs')) } catch { "fail $t $_" | Out-File -Append "$o/errors.txt" }
+          }
+          foreach ($t in @('Sandbox.Definitions.MyGasGeneratorDefinition','Sandbox.Definitions.MyHydrogenEngineDefinition','Sandbox.Definitions.MyReactorDefinition','Sandbox.Definitions.MyThrustDefinition','Sandbox.Definitions.MyGasTankDefinition')) {
+            try { ilspycmd -t $t $dll | Out-File (Join-Path $o ($t.Split('.')[-1] + '.cs')) } catch { "fail $t $_" | Out-File -Append "$o/errors.txt" }
+          }
+          Get-ChildItem $o | Select-Object Name, Length
+      - name: Commit
+        run: |
+          git config user.name "oilmod-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add oilmod/vanilla
+          git commit -m "Oil mod: vanilla reference data [skip ci]"
+          git pull -q --rebase origin oil-mod
+          git push origin HEAD:oil-mod
+          exit 0
