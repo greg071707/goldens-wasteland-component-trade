@@ -96,6 +96,7 @@ jobs:
             $mi = $x.CreateElement('ModItem'); $mi.SetAttribute('FriendlyName', 'GW Wasteland PC test')
             $n = $x.CreateElement('Name'); $n.InnerText = 'GWWastelandPCTest'; $mi.AppendChild($n) | Out-Null
             $p = $x.CreateElement('PublishedFileId'); $p.InnerText = '0'; $mi.AppendChild($p) | Out-Null
+            $sv = $x.CreateElement('PublishedServiceName'); $sv.InnerText = 'Steam'; $mi.AppendChild($sv) | Out-Null
             $mods.AppendChild($mi) | Out-Null
             $x.Save($sbc)
             Select-String -Path $sbc -Pattern 'ModItem' -Context 0,3
