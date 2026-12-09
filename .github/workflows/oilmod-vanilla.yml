@@ -61,6 +61,11 @@ jobs:
           foreach ($t in @('Sandbox.Definitions.MyGasGeneratorDefinition','Sandbox.Definitions.MyHydrogenEngineDefinition','Sandbox.Definitions.MyReactorDefinition','Sandbox.Definitions.MyThrustDefinition','Sandbox.Definitions.MyGasTankDefinition')) {
             try { ilspycmd -t $t $dll | Out-File (Join-Path $o ($t.Split('.')[-1] + '.cs')) } catch { "fail $t $_" | Out-File -Append "$o/errors.txt" }
           }
+          $ob = 'se_ds/DedicatedServer64/SpaceEngineers.ObjectBuilders.dll'
+          foreach ($t in @('Sandbox.Common.ObjectBuilders.Definitions.MyObjectBuilder_FueledPowerProducerDefinition','Sandbox.Common.ObjectBuilders.Definitions.MyObjectBuilder_ReactorDefinition','Sandbox.Common.ObjectBuilders.Definitions.MyObjectBuilder_OxygenGeneratorDefinition','Sandbox.Common.ObjectBuilders.Definitions.MyObjectBuilder_GasTankDefinition','Sandbox.Common.ObjectBuilders.Definitions.MyObjectBuilder_ThrustDefinition')) {
+            ilspycmd -t $t $ob | Out-File (Join-Path $o ($t.Split('.')[-1] + '.cs'))
+          }
+          ilspycmd -l c $ob | Select-String 'FueledPower|ReactorDef|GasTankDef|OxygenGenerator' | Out-File "$o/ob-types.txt"
           Get-ChildItem $o | Select-Object Name, Length
           exit 0
       - name: Commit
