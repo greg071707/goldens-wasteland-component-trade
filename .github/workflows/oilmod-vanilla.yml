@@ -34,6 +34,7 @@ jobs:
           exit 0
       - name: Copy vanilla definitions
         run: |
+          $ErrorActionPreference = 'Continue'
           $d = 'se_ds/Content/Data'
           $o = 'oilmod/vanilla'
           New-Item -ItemType Directory -Force $o | Out-Null
@@ -43,9 +44,10 @@ jobs:
           }
           New-Item -ItemType Directory -Force "$o/CubeBlocks" | Out-Null
           Get-ChildItem -Recurse "$d/CubeBlocks" -Filter *.sbc | Where-Object { Select-String -Path $_.FullName -Quiet -Pattern 'MyObjectBuilder_(Refinery|Reactor|HydrogenEngine|Thrust|OxygenGenerator|OxygenTank|GasTank|Assembler|OxygenFarm|SurvivalKit)Definition|<TypeId>(Refinery|Reactor|HydrogenEngine|Thrust|OxygenGenerator|OxygenTank)</TypeId>' } | ForEach-Object { Copy-Item $_.FullName "$o/CubeBlocks/" -Force }
-          Get-ChildItem -Recurse 'se_ds/Content/Textures/GUI/Icons' -Filter *.dds | Measure-Object | Select-Object Count | Out-File "$o/icon-count.txt"
+          Get-ChildItem -Recurse 'se_ds/Content/Textures' -Filter *.dds -ErrorAction SilentlyContinue | Measure-Object | Select-Object Count | Out-File "$o/icon-count.txt"
           Get-ChildItem -Recurse 'se_ds/Content/Textures/Voxels' -ErrorAction SilentlyContinue | Select-Object -First 400 FullName | Out-File "$o/voxel-textures.txt"
           Get-ChildItem -Recurse 'se_ds/Content/Models/Cubes' -Filter *.mwm | Where-Object { $_.Name -match 'Refinery|Reactor|Hydrogen|Thrust|Tank|Generator|Engine|Oxygen|Assembler|Furnace|Pipe|Conveyor' } | ForEach-Object { $_.FullName.Substring((Resolve-Path 'se_ds/Content').Path.Length) } | Out-File "$o/model-list.txt"
+          exit 0
       - name: Decompile gas generator, engine, thrust, reactor
         run: |
           dotnet tool install -g ilspycmd 2>&1 | Out-Null
@@ -60,6 +62,7 @@ jobs:
             try { ilspycmd -t $t $dll | Out-File (Join-Path $o ($t.Split('.')[-1] + '.cs')) } catch { "fail $t $_" | Out-File -Append "$o/errors.txt" }
           }
           Get-ChildItem $o | Select-Object Name, Length
+          exit 0
       - name: Commit
         run: |
           git config user.name "oilmod-bot"
