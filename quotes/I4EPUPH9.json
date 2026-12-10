@@ -1,0 +1,126 @@
+{
+ "meta": {
+  "id": "I4EPUPH9",
+  "t": 1796941239030,
+  "player": "GHOST141#3891",
+  "faction": "AUT",
+  "image": "quotes/I4EPUPH9.png"
+ },
+ "quote": {
+  "name": "GHOST ROVER",
+  "total": 2544,
+  "grids": 13,
+  "unk": 0,
+  "est": 0,
+  "rows": [
+   {
+    "id": "SteelPlate",
+    "base": 43218,
+    "need": 51862
+   },
+   {
+    "id": "Construction",
+    "base": 20919,
+    "need": 25103
+   },
+   {
+    "id": "InteriorPlate",
+    "base": 12878,
+    "need": 15454
+   },
+   {
+    "id": "SmallTube",
+    "base": 6712,
+    "need": 8055
+   },
+   {
+    "id": "Motor",
+    "base": 4924,
+    "need": 5909
+   },
+   {
+    "id": "Computer",
+    "base": 4623,
+    "need": 5548
+   },
+   {
+    "id": "SolarCell",
+    "base": 4096,
+    "need": 4916
+   },
+   {
+    "id": "MetalGrid",
+    "base": 2878,
+    "need": 3454
+   },
+   {
+    "id": "BulletproofGlass",
+    "base": 2513,
+    "need": 3016
+   },
+   {
+    "id": "Girder",
+    "base": 2438,
+    "need": 2926
+   },
+   {
+    "id": "LargeTube",
+    "base": 1304,
+    "need": 1565
+   },
+   {
+    "id": "PowerCell",
+    "base": 1078,
+    "need": 1294
+   },
+   {
+    "id": "Display",
+    "base": 578,
+    "need": 694
+   },
+   {
+    "id": "Reactor",
+    "base": 200,
+    "need": 240
+   },
+   {
+    "id": "RadioCommunication",
+    "base": 165,
+    "need": 198
+   },
+   {
+    "id": "Superconductor",
+    "base": 140,
+    "need": 168
+   },
+   {
+    "id": "Detector",
+    "base": 113,
+    "need": 136
+   },
+   {
+    "id": "Medical",
+    "base": 12,
+    "need": 15
+   },
+   {
+    "id": "KingT3Core",
+    "base": 12,
+    "need": 15
+   },
+   {
+    "id": "HackingChip",
+    "base": 10,
+    "need": 12
+   }
+  ],
+  "fee": [
+   "Uranium Ingot",
+   100
+  ],
+  "parts": 130580,
+  "banned": []
+ },
+ "compNames": {},
+ "post": "**Price for GHOST141#3891's request: GHOST ROVER**  (#I4EPUPH9)\nFaction: AUT | Player: GHOST141#3891 | Xbox\nBlocks: 2,544 across 13 grid(s) | Spawn: Planet surface\n\n**Payment (120% + fee)**\n- Steel Plate × 51,862\n- Construction Comp. × 25,103\n- Interior Plate × 15,454\n- Small Steel Tube × 8,055\n- Motor × 5,909\n- Computer × 5,548\n- Solar Cell × 4,916\n- Metal Grid × 3,454\n- Bulletproof Glass × 3,016\n- Girder × 2,926\n- Large Steel Tube × 1,565\n- Power Cell × 1,294\n- Display × 694\n- Reactor Comp. × 240\n- Radio-comm Comp. × 198\n- Superconductor × 168\n- Detector Comp. × 136\n- Medical Comp. × 15\n- King T3Core × 15\n- Hacking Chip × 12\n- Uranium Ingot × 100 (fee)\n\nBring all of this and ping the admin when you're ready.\n`GWCT:eyJ2IjoxLCJpZCI6Ikk0RVBVUEg5IiwidCI6MTc5Njk0MTIzOTAzMCwiYnAiOiJHSE9TVCBST1ZFUiIsImYiOiJBVVQiLCJwIjoiR0hPU1QxNDEjMzg5MSIsInciOiIiLCJwbCI6Ilhib3giLCJzcCI6IlBsYW5ldCBzdXJmYWNlIiwibiI6IiIsImIiOjI1NDQsImciOjEzLCJ1IjowLCJtIjoxMjAsImZlZSI6WyJVcmFuaXVtIEluZ290IiwxMDBdLCJjIjp7IlN0ZWVsUGxhdGUiOjUxODYyLCJDb25zdHJ1Y3Rpb24iOjI1MTAzLCJJbnRlcmlvclBsYXRlIjoxNTQ1NCwiU21hbGxUdWJlIjo4MDU1LCJNb3RvciI6NTkwOSwiQ29tcHV0ZXIiOjU1NDgsIlNvbGFyQ2VsbCI6NDkxNiwiTWV0YWxHcmlkIjozNDU0LCJCdWxsZXRwcm9vZkdsYXNzIjozMDE2LCJHaXJkZXIiOjI5MjYsIkxhcmdlVHViZSI6MTU2NSwiUG93ZXJDZWxsIjoxMjk0LCJEaXNwbGF5Ijo2OTQsIlJlYWN0b3IiOjI0MCwiUmFkaW9Db21tdW5pY2F0aW9uIjoxOTgsIlN1cGVyY29uZHVjdG9yIjoxNjgsIkRldGVjdG9yIjoxMzYsIk1lZGljYWwiOjE1LCJLaW5nVDNDb3JlIjoxNSwiSGFja2luZ0NoaXAiOjEyfSwicmVwbHkiOjEsImJvdCI6MX0=`"
+}
