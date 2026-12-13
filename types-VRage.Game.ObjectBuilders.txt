@@ -1,0 +1,2 @@
+Specify --help for a list of available options and commands.
+File 'D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\deps/DedicatedServer64/VRage.Game.ObjectBuilders.dll' does not exist!
