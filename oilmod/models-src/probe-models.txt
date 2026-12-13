@@ -1,0 +1,25 @@
+# vanilla models whose dummies (ports, flame points, upgrade ports) our models copy
+Models\Cubes\large\Refinery.mwm
+Models\Cubes\large\BasicRefinery.mwm
+Models\Cubes\large\OxygenGenerator.mwm
+Models\Cubes\small\OxygenGenerator.mwm
+Models\Cubes\large\HydrogenTank.mwm
+Models\Cubes\large\HydrogenTankSmall.mwm
+Models\Cubes\small\HydrogenTank.mwm
+Models\Cubes\small\HydrogenTankSmall.mwm
+Models\Cubes\large\HydrogenThrusterLarge.mwm
+Models\Cubes\large\HydrogenThrusterSmall.mwm
+Models\Cubes\small\HydrogenThrusterLarge.mwm
+Models\Cubes\small\HydrogenThrusterSmall.mwm
+Models\Cubes\large\GeneratorLarge.mwm
+Models\Cubes\large\GeneratorSmall.mwm
+Models\Cubes\small\GeneratorLarge.mwm
+Models\Cubes\small\GeneratorSmall.mwm
+Models\Cubes\large\HydrogenEngine.mwm
+Models\Cubes\small\HydrogenEngine.mwm
+Models\Cubes\large\AtmosphericThrusterLarge.mwm
+Models\Cubes\large\AtmosphericThrusterSmall.mwm
+Models\Cubes\small\AtmosphericThrusterLarge.mwm
+Models\Cubes\small\AtmosphericThrusterSmall.mwm
+Models\Cubes\large\UpgradeEffectiveness.mwm
+Models\Cubes\small\Wheel1x1.mwm

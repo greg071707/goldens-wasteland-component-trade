@@ -1,0 +1,93 @@
+name: Oil mod - build models
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [oil-mod]
+    paths:
+      - 'oilmod/modelmaker/**'
+      - 'oilmod/models-src/**'
+      - '.github/workflows/oilmod-models.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: oilmod-models
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache key (refreshes monthly to follow game updates)
+        id: month
+        run: echo "key=$(Get-Date -Format yyyy-MM)" >> $env:GITHUB_OUTPUT
+
+      - name: Restore cached game files
+        id: secache
+        uses: actions/cache@v4
+        with:
+          path: deps
+          key: oilmod-se-ds-${{ steps.month.outputs.key }}
+
+      - name: Download Space Engineers Dedicated Server (DLLs + cube models)
+        if: steps.secache.outputs.cache-hit != 'true'
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds, deps/DedicatedServer64, deps/Content/Models | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path (Join-Path $dir 'Content/Models/Cubes')) { break }
+          }
+          Copy-Item (Join-Path $dir 'DedicatedServer64/*.dll') deps/DedicatedServer64/
+          Copy-Item -Recurse (Join-Path $dir 'Content/Models/Cubes') deps/Content/Models/
+          Remove-Item -Recurse -Force se_ds
+          exit 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Design models (geometry text files)
+        run: |
+          pip install -q pillow numpy
+          python oilmod/models-src/design.py gwm-out
+          Copy-Item oilmod/models-src/probe-models.txt gwm-out/
+          if ($LASTEXITCODE -ne 0) { throw "design failed" }
+
+      - name: Write .mwm models with the game's exporter
+        run: |
+          dotnet build oilmod/modelmaker/OilModelMaker.csproj -c Release -o mm-out "-p:SEBin=$PWD/deps/DedicatedServer64"
+          if ($LASTEXITCODE -ne 0) { throw "build failed" }
+          Copy-Item deps/DedicatedServer64/*.dll mm-out/ -Force -ErrorAction SilentlyContinue
+          $ErrorActionPreference = 'Continue'
+          New-Item -ItemType Directory -Force oilmod/mod/Models, oilmod/models-probe | Out-Null
+          ./mm-out/OilModelMaker.exe "$PWD/deps/DedicatedServer64" "$PWD/deps/Content" "$PWD/gwm-out" "$PWD/oilmod/mod/Models" "$PWD/oilmod/models-probe" 2>&1 | Tee-Object oilmod/models-probe/models-log.txt
+          if ($LASTEXITCODE -ne 0) { throw "OilModelMaker failed ($LASTEXITCODE)" }
+
+      - name: Save models
+        if: always()
+        run: |
+          git config user.name "oilmod-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          $tmp = Join-Path $env:RUNNER_TEMP 'oilmodels'
+          New-Item -ItemType Directory -Force $tmp | Out-Null
+          Copy-Item -Recurse -Force oilmod/mod/Models, oilmod/models-probe $tmp -ErrorAction SilentlyContinue
+          git fetch -q origin oil-mod
+          git reset -q --hard origin/oil-mod
+          New-Item -ItemType Directory -Force oilmod/mod | Out-Null
+          Copy-Item -Recurse -Force (Join-Path $tmp 'Models') oilmod/mod/ -ErrorAction SilentlyContinue
+          Copy-Item -Recurse -Force (Join-Path $tmp 'models-probe') oilmod/ -ErrorAction SilentlyContinue
+          git add oilmod/mod/Models oilmod/models-probe
+          git commit -m "Oil mod models [skip ci]"
+          git push origin HEAD:oil-mod
+          exit 0
