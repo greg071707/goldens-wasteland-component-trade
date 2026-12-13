@@ -52,6 +52,7 @@ namespace GwInstantProjector
         private int _storageAgeTicks;
         private int _cooldownTicks;       // wait before starting the next scan cycle
         private int _idleTicks;
+        private int _lastRemaining = int.MaxValue;
         private int _waitMsgTicks;
         private bool _cycleProgress;
         private int _cycleBlocked;        // buildable-looking blocks that failed for other reasons
@@ -81,7 +82,13 @@ namespace GwInstantProjector
             if (Finished) return;
             if (Projector == null || Projector.Closed || Projector.MarkedForClose) { Stop("the projector is gone"); return; }
             if (!Projector.Enabled || !Projector.IsWorking) { Stop("the projector was turned off or lost power"); return; }
-            if (Projector.ProjectedGrid == null) { Stop("the projection was removed"); return; }
+            if (Projector.ProjectedGrid == null)
+            {
+                // Vanilla projectors drop the projection by themselves when the last block is built.
+                Stop(_lastRemaining <= 1 && Placed + Welded > 0 ? "done" : "the projection was removed");
+                return;
+            }
+            _lastRemaining = ((IMyProjector)Projector).RemainingBlocks;
 
             _budget = Math.Min(_budget + 1.0 / 60.0, 2.0 + MaxCost());
             if (_waitMsgTicks > 0) _waitMsgTicks--;
