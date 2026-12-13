@@ -25,13 +25,19 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 VAN = os.path.join(HERE, "..", "vanilla")
 MOD = os.path.join(HERE, "..", "mod")
-VERSION = "0.1"
+VERSION = "0.2"
+ICONS_3D = os.path.join(HERE, "..", "models-src", "icons")   # renders made by models-src/design.py --icons
 
 CUBES = "".join(open(f, encoding="utf-8-sig").read() for f in sorted(glob.glob(os.path.join(VAN, "CubeBlocks", "*.sbc"))))
 
 # ---- balance (see README for the maths) -------------------------------------------------------------------------
 DIESEL_ENERGY = 0.0047        # MWh per litre of Diesel gas (hydrogen is 0.001556, so 3x denser)
 FUEL_OIL_MULT = 900           # reactor FuelProductionToCapacityMultiplier: 1 kg Fuel Oil = 900/3600 = 0.25 MWh (uranium 1 MWh)
+NAPHTHA_RATIO = 1.25         # power plant burns 1.25 kg Naphtha for what 1 kg Fuel Oil gives (0.2 MWh/kg)
+BITUMEN_RATIO = 2.5          # and 2.5 kg Bitumen (0.1 MWh/kg): heavy residue, a poor but usable fuel
+JET_POWER = 6.0 / 16.8       # Diesel Jet Engine: same MW-to-fuel maths as thrusters, far less fuel than vanilla atmo power
+JET_FORCE = 1.25             # and 25% more push than the vanilla atmospheric thruster
+CRACKER_YIELD = 1.15         # Catalytic Cracker: +15% output per kg in a refinery (Effectiveness), costs more power
 PUMP_RATIO = 50               # litres of Diesel gas per kg of Refined Diesel
 DISTILL = [                   # per 100 kg Crude Oil
     ("Ore", "GWRefinedDiesel", 35),
@@ -85,7 +91,11 @@ def make(src, sub, name, desc, icon, pair, group, edits=(), comps=None, src_type
     d = re.sub(r"<SubtypeId>[^<]*</SubtypeId>", "<SubtypeId>%s</SubtypeId>" % sub, d, count=1)
     d = tag(d, "DisplayName", name)
     d = tag(d, "Description", desc, add_after="DisplayName")
-    d = tag(d, "Icon", "Textures\\GUI\\Icons\\%s.dds" % icon)
+    d = tag(d, "Icon", "Textures\\GUI\\Icons\\GWOil_%s.dds" % sub)
+    d = tag(d, "Model", "Models\\GWOil_%s.mwm" % sub)
+    d = tag(d, "BuildProgressModels", "\n" + "\n".join(
+        '                <Model BuildPercentUpperBound="%.2f" File="Models\\GWOil_%s_C%d.mwm" />' % (b, sub, k + 1)
+        for k, b in enumerate((0.33, 0.66, 1.0))) + "\n            ")
     d = tag(d, "BlockPairName", pair)
     d = remove(d, "GuiVisible")
     d = remove(d, "DLC")
@@ -130,7 +140,7 @@ def pump(d):
                     <IceToGasRatio>%d</IceToGasRatio>
                 </GasInfo>
             """ % PUMP_RATIO)
-    d = tag(d, "BlueprintClasses", "\n                <Class>GWDieselFuel</Class>\n            ")
+    d = tag(d, "BlueprintClasses", "\n                <Class>GWDieselFuel</Class>\n                <Class>GWDieselCans</Class>\n            ")
     d = remove(d, "IgnoredBlueprintClassesIcons")
     return d
 
@@ -150,7 +160,7 @@ make("OxygenGeneratorSmall", "GWDieselPumpSmall", "Diesel Pump",
 def tank(d):
     d = tag(d, "StoredGasId", gas_id("GWDiesel"))
     d = tag(d, "Capacity", "%d" % round(num(d, "Capacity") / 2))     # half the litres of hydrogen = 1.5x the energy
-    d = remove(d, "BlueprintClasses")
+    d = tag(d, "BlueprintClasses", "\n                <Class>GWDieselCans</Class>\n            ")
     return d
 
 
@@ -198,8 +208,23 @@ def plant(d):
                         <TypeId>Ingot</TypeId>
                         <SubtypeId>GWFuelOil</SubtypeId>
                     </Id>
+                    <Ratio>1</Ratio>
                 </FuelInfo>
-            """)
+                <FuelInfo>
+                    <Id>
+                        <TypeId>Ingot</TypeId>
+                        <SubtypeId>GWNaphtha</SubtypeId>
+                    </Id>
+                    <Ratio>%g</Ratio>
+                </FuelInfo>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>Ingot</TypeId>
+                        <SubtypeId>GWBitumen</SubtypeId>
+                    </Id>
+                    <Ratio>%g</Ratio>
+                </FuelInfo>
+            """ % (NAPHTHA_RATIO, BITUMEN_RATIO))
     d = tag(d, "FuelProductionToCapacityMultiplier", str(FUEL_OIL_MULT), add_after="FuelInfos")
     d = remove(d, "InventoryConstraintIcon")
     # no Reactor Components (no radioactive core); a boiler and turbine instead: tubes, motors, plates
@@ -253,6 +278,59 @@ def plastic_in_engine():
 
 plastic_in_engine()
 
+
+# ---- Catalytic Cracker (upgrade module): more output per kg from the tower, uses more power ------------------------
+def cracker(d):
+    d = tag(d, "Upgrades", """
+                <MyUpgradeModuleInfo>
+                    <UpgradeType>Effectiveness</UpgradeType>
+                    <Modifier>%g</Modifier>
+                    <ModifierType>Multiplicative</ModifierType>
+                </MyUpgradeModuleInfo>
+                <MyUpgradeModuleInfo>
+                    <UpgradeType>PowerEfficiency</UpgradeType>
+                    <Modifier>0.8</Modifier>
+                    <ModifierType>Multiplicative</ModifierType>
+                </MyUpgradeModuleInfo>
+            """ % CRACKER_YIELD)
+    return d
+
+
+make("LargeEffectivenessModule", "GWCatalyticCracker", "Catalytic Cracker",
+     "Upgrade module for the Oil Distillation Tower: cracks heavy oil into more product, +15% output per kg of Crude Oil, but the tower uses more power. Fits the tower's upgrade ports (back face).",
+     "GWCatalyticCracker", "GWCatalyticCracker", "GWCatalyticCrackers",
+     edits=[cracker],
+     comps=[("SteelPlate", 80), ("Construction", 40), ("LargeTube", 10), ("SmallTube", 20), ("GWPlastic", 10), ("Motor", 4), ("Computer", 20), ("SteelPlate", 20)])
+
+
+# ---- Diesel Jet Engines (atmospheric thruster type, burn Diesel) -------------------------------------------------
+def jet(d):
+    for t in ("PropellerUsesPropellerSystem", "PropellerSubpartEntityName", "PropellerRoundsPerSecondOnFullSpeed",
+              "PropellerRoundsPerSecondOnIdleSpeed", "PropellerAccelerationTime", "PropellerDecelerationTime",
+              "PropellerMaxVisibleDistance", "PropellerUse", "PropellerEntity", "PropellerFullSpeed", "PropellerIdleSpeed",
+              "PropellerAcceleration", "PropellerDeceleration", "PropellerMaxDistance"):
+        d = remove(d, t)
+    d = tag(d, "FuelConverter", """
+                <FuelId>
+                    <TypeId>GasProperties</TypeId>
+                    <SubtypeId>GWDiesel</SubtypeId>
+                </FuelId>
+                <Efficiency>1</Efficiency>
+            """, add_after="ThrusterType")
+    d = tag(d, "MaxPowerConsumption", "%g" % round(num(d, "MaxPowerConsumption") * JET_POWER, 4))
+    d = tag(d, "ForceMagnitude", "%d" % round(num(d, "ForceMagnitude") * JET_FORCE))
+    d = tag(d, "FlameIdleColor", "\n                <X>0.9</X>\n                <Y>0.5</Y>\n                <Z>0.2</Z>\n                <W>0.5</W>\n            ")
+    d = tag(d, "FlameFullColor", "\n                <X>1</X>\n                <Y>0.45</Y>\n                <Z>0.15</Z>\n                <W>0.7</W>\n            ")
+    return d
+
+
+for src, sub, name in [("LargeBlockLargeAtmosphericThrust", "GWDieselJetLargeLarge", "Large Diesel Jet Engine"),
+                       ("LargeBlockSmallAtmosphericThrust", "GWDieselJetLargeSmall", "Diesel Jet Engine"),
+                       ("SmallBlockLargeAtmosphericThrust", "GWDieselJetSmallLarge", "Large Diesel Jet Engine"),
+                       ("SmallBlockSmallAtmosphericThrust", "GWDieselJetSmallSmall", "Diesel Jet Engine")]:
+    make(src, sub, name, "Turbofan that burns Diesel from Diesel Tanks. Only works in atmosphere (like an atmospheric thruster), 25% more push, and sips fuel compared to Diesel Thrusters.",
+         "GWDieselJet", "GWDieselJet" + sub[-5:], "GWDieselJets", edits=[jet, thrust_comps])
+
 # ---- write SBC files ----------------------------------------------------------------------------------------------------
 HEAD = '<?xml version="1.0" encoding="utf-8"?>\n<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">\n'
 os.makedirs(os.path.join(MOD, "Data"), exist_ok=True)
@@ -298,6 +376,36 @@ for sub, (typ, name, icon, mass, vol, model, sym, mat) in ITEMS.items():
             <CanPlayerOrder>true</CanPlayerOrder>
             <CanPlayerOffer>true</CanPlayerOffer>
         </PhysicalItem>""" % (typ, sub, name, icon, mass, vol, model, mat))
+items.append("""        <PhysicalItem xsi:type="MyObjectBuilder_OxygenContainerDefinition">
+            <Id>
+                <TypeId>GasContainerObject</TypeId>
+                <SubtypeId>GWDieselCan</SubtypeId>
+            </Id>
+            <DisplayName>Diesel Jerry Can</DisplayName>
+            <Description>Carries Diesel by hand. Fill it at a Diesel Pump or Diesel Tank, empty it into a vehicle's Diesel Tank. Optional: nothing needs it.</Description>
+            <Icon>Textures\\GUI\\Icons\\GWOil_GWJerryCan.dds</Icon>
+            <Size>
+                <X>0.35</X>
+                <Y>0.47</Y>
+                <Z>0.17</Z>
+            </Size>
+            <Mass>4</Mass>
+            <Volume>25</Volume>
+            <Model>Models\\GWOil_GWJerryCan.mwm</Model>
+            <PhysicalMaterial>Metal</PhysicalMaterial>
+            <StoredGasId>
+                <TypeId>GasProperties</TypeId>
+                <SubtypeId>GWDiesel</SubtypeId>
+            </StoredGasId>
+            <Capacity>150</Capacity>
+            <MinimumOfferAmount>5</MinimumOfferAmount>
+            <MaximumOfferAmount>10</MaximumOfferAmount>
+            <MinimumOrderAmount>20</MinimumOrderAmount>
+            <MaximumOrderAmount>50</MaximumOrderAmount>
+            <DepositAllEnabled>false</DepositAllEnabled>
+            <CanPlayerOrder>true</CanPlayerOrder>
+            <CanPlayerOffer>true</CanPlayerOffer>
+        </PhysicalItem>""")
 write("GWOil_PhysicalItems.sbc", "    <PhysicalItems>\n" + "\n".join(items) + "\n    </PhysicalItems>\n")
 
 write("GWOil_Components.sbc", """    <Components>
@@ -391,6 +499,34 @@ write("GWOil_Blueprints.sbc", """    <Blueprints>
             <BaseProductionTimeInSeconds>2</BaseProductionTimeInSeconds>
             <IsPrimary>true</IsPrimary>
         </Blueprint>
+        <Blueprint>
+            <Id>
+                <TypeId>BlueprintDefinition</TypeId>
+                <SubtypeId>GWDieselCan</SubtypeId>
+            </Id>
+            <DisplayName>Diesel Jerry Can</DisplayName>
+            <Icon>Textures\\GUI\\Icons\\GWOil_GWJerryCan.dds</Icon>
+            <Prerequisites>
+                <Item Amount="20" TypeId="Ingot" SubtypeId="Iron" />
+                <Item Amount="2" TypeId="Component" SubtypeId="GWPlastic" />
+            </Prerequisites>
+            <Result Amount="1" TypeId="GasContainerObject" SubtypeId="GWDieselCan" />
+            <BaseProductionTimeInSeconds>8</BaseProductionTimeInSeconds>
+            <IsPrimary>true</IsPrimary>
+        </Blueprint>
+        <Blueprint>
+            <Id>
+                <TypeId>BlueprintDefinition</TypeId>
+                <SubtypeId>GWDieselCanRefill</SubtypeId>
+            </Id>
+            <DisplayName>Diesel Jerry Can</DisplayName>
+            <Icon>Textures\\GUI\\Icons\\GWOil_GWJerryCan.dds</Icon>
+            <Prerequisites>
+                <Item Amount="1" TypeId="GasContainerObject" SubtypeId="GWDieselCan" />
+            </Prerequisites>
+            <Result Amount="0.9" TypeId="Ingot" SubtypeId="Stone" />
+            <BaseProductionTimeInSeconds>0.1</BaseProductionTimeInSeconds>
+        </Blueprint>
     </Blueprints>
 """ % res)
 
@@ -421,11 +557,26 @@ write("GWOil_BlueprintClasses.sbc", """    <BlueprintClasses>
             <InputConstraintIcon>Textures\\GUI\\Icons\\filter_ore.dds</InputConstraintIcon>
             <InputConstraintDescription>Refined Diesel</InputConstraintDescription>
         </Class>
+        <Class>
+            <Id>
+                <TypeId>BlueprintClassDefinition</TypeId>
+                <SubtypeId>GWDieselCans</SubtypeId>
+            </Id>
+            <DisplayName>Diesel Jerry Cans</DisplayName>
+            <Description>Diesel Jerry Cans</Description>
+            <Icon>Textures\\GUI\\Icons\\GWOil_GWJerryCan.dds</Icon>
+            <HighlightIcon>Textures\\GUI\\Icons\\GWOil_GWJerryCan.dds</HighlightIcon>
+            <FocusIcon>Textures\\GUI\\Icons\\GWOil_GWJerryCan.dds</FocusIcon>
+            <InputConstraintIcon>Textures\\GUI\\Icons\\filter_ore.dds</InputConstraintIcon>
+        </Class>
     </BlueprintClasses>
     <BlueprintClassEntries>
         <Entry Class="GWOilDistilling" BlueprintSubtypeId="GWCrudeOilDistilling" />
         <Entry Class="GWDieselFuel" BlueprintSubtypeId="GWRefinedDieselToGas" />
         <Entry Class="Components" BlueprintSubtypeId="GWPlasticComponent" />
+        <Entry Class="GWDieselCans" BlueprintSubtypeId="GWDieselCanRefill" />
+        <Entry Class="SimpleEquipment" BlueprintSubtypeId="GWDieselCan" />
+        <Entry Class="EliteEquipment" BlueprintSubtypeId="GWDieselCan" />
     </BlueprintClassEntries>
 """)
 
@@ -479,11 +630,14 @@ GROUP_NAMES = {
     "GWDieselThrusters": ("Diesel Thrusters", "GWDieselThrust"),
     "GWOilPowerPlants": ("Oil Power Plants", "GWOilPowerPlant"),
     "GWDieselGenerators": ("Diesel Generators", "GWDieselGenerator"),
+    "GWCatalyticCrackers": ("Catalytic Cracker", "GWCatalyticCracker"),
+    "GWDieselJets": ("Diesel Jet Engines", "GWDieselJet"),
 }
 cat = "\n".join("                <string>%s</string>" % i for i in cat_ids)
 vg = []
 for g, ids in groups.items():
-    name, icon = GROUP_NAMES[g]
+    name, _ = GROUP_NAMES[g]
+    icon = "GWOil_" + ids[0].split("/")[1]
     vg.append("""        <BlockVariantGroup>
             <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="%s" />
             <Icon>Textures\\GUI\\Icons\\%s.dds</Icon>
@@ -657,18 +811,17 @@ save(ic_ingot((30, 28, 26, 255)), "GWBitumen")
 save(ic_ingot((215, 200, 120, 255)), "GWNaphtha")
 save(ic_plastic(), "GWPlastic")
 save(ic_gas(), "GWDiesel")
-save(ic_tower(), "GWOilDistillationTower")
-save(ic_still(), "GWOilFieldStill")
-save(ic_pump(), "GWDieselPump")
-save(ic_tank(), "GWDieselTank")
-save(ic_thrust(), "GWDieselThrust")
-save(ic_plant(), "GWOilPowerPlant")
-save(ic_engine(), "GWDieselGenerator")
+# block + jerry can icons: 3D renders of the models (SE style), converted to DDS
+for png in sorted(glob.glob(os.path.join(ICONS_3D, "*.png"))):
+    Image.open(png).convert("RGBA").save(os.path.join(ICON_DIR, "GWOil_" + os.path.basename(png)[:-4] + ".dds"))
+missing = [i for i in cat_ids if not os.path.exists(os.path.join(ICON_DIR, "GWOil_" + i.split("/")[1] + ".dds"))]
+if missing:
+    sys.exit("no rendered icon for: " + ", ".join(missing))
 
 # thumbnail + metadata
 th = Image.new("RGB", (512, 512), (28, 22, 18))
 d = ImageDraw.Draw(th)
-for i, n in enumerate(["GWOilDistillationTower", "GWOilPowerPlant", "GWDieselThrust", "GWCrudeOil"]):
+for i, n in enumerate(["GWOil_GWOilDistillationTower", "GWOil_GWOilPowerPlantLargeLarge", "GWOil_GWDieselThrustLargeLarge", "GWOil_GWDieselJetLargeLarge"]):
     ic = Image.open(os.path.join(ICON_DIR, n + ".dds")).resize((200, 200))
     th.paste(ic, (40 + (i % 2) * 232, 30 + (i // 2) * 210), ic)
 try:

@@ -47,5 +47,33 @@
             <BaseProductionTimeInSeconds>2</BaseProductionTimeInSeconds>
             <IsPrimary>true</IsPrimary>
         </Blueprint>
+        <Blueprint>
+            <Id>
+                <TypeId>BlueprintDefinition</TypeId>
+                <SubtypeId>GWDieselCan</SubtypeId>
+            </Id>
+            <DisplayName>Diesel Jerry Can</DisplayName>
+            <Icon>Textures\GUI\Icons\GWOil_GWJerryCan.dds</Icon>
+            <Prerequisites>
+                <Item Amount="20" TypeId="Ingot" SubtypeId="Iron" />
+                <Item Amount="2" TypeId="Component" SubtypeId="GWPlastic" />
+            </Prerequisites>
+            <Result Amount="1" TypeId="GasContainerObject" SubtypeId="GWDieselCan" />
+            <BaseProductionTimeInSeconds>8</BaseProductionTimeInSeconds>
+            <IsPrimary>true</IsPrimary>
+        </Blueprint>
+        <Blueprint>
+            <Id>
+                <TypeId>BlueprintDefinition</TypeId>
+                <SubtypeId>GWDieselCanRefill</SubtypeId>
+            </Id>
+            <DisplayName>Diesel Jerry Can</DisplayName>
+            <Icon>Textures\GUI\Icons\GWOil_GWJerryCan.dds</Icon>
+            <Prerequisites>
+                <Item Amount="1" TypeId="GasContainerObject" SubtypeId="GWDieselCan" />
+            </Prerequisites>
+            <Result Amount="0.9" TypeId="Ingot" SubtypeId="Stone" />
+            <BaseProductionTimeInSeconds>0.1</BaseProductionTimeInSeconds>
+        </Blueprint>
     </Blueprints>
 </Definitions>

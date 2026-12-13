@@ -7,14 +7,14 @@
                 <SubtypeId>GWOilDistillationTower</SubtypeId>
             </Id>
             <DisplayName>Oil Distillation Tower</DisplayName>
-            <Icon>Textures\GUI\Icons\GWOilDistillationTower.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWOilDistillationTower.dds</Icon>
             <Description>Splits Crude Oil into Refined Diesel, Fuel Oil, Bitumen and Naphtha (fractional distillation). Only refines Crude Oil.</Description>
             <Public>true</Public>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="4" z="2" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\Cubes\Large\Refinery.mwm</Model>
+            <Model>Models\GWOil_GWOilDistillationTower.mwm</Model>
             <Components>
                 <Component Subtype="SteelPlate" Count="1100" />
                 <Component Subtype="Construction" Count="40" />
@@ -39,11 +39,9 @@
                 <MountPoint Side="Right" StartX="0" StartY="0" EndX="1" EndY="4" />
             </MountPoints>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.16" File="Models\Cubes\Large\RefineryConstruction_1.mwm" />
-                <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\RefineryConstruction_2.mwm" />
-                <Model BuildPercentUpperBound="0.50" File="Models\Cubes\Large\RefineryConstruction_3.mwm" />
-                <Model BuildPercentUpperBound="0.83" File="Models\Cubes\Large\RefineryConstruction_4.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\RefineryConstruction_5.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWOilDistillationTower_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWOilDistillationTower_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWOilDistillationTower_C3.mwm" />
             </BuildProgressModels>
             <BlockPairName>GWOilDistillationTower</BlockPairName>
             <EdgeType>Light</EdgeType>
@@ -89,14 +87,14 @@
                 <SubtypeId>GWOilFieldStill</SubtypeId>
             </Id>
             <DisplayName>Oil Field Still</DisplayName>
-            <Icon>Textures\GUI\Icons\GWOilFieldStill.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWOilFieldStill.dds</Icon>
             <Description>Small, cheap oil still for early game. Slower than the Oil Distillation Tower and wastes a quarter of the oil.</Description>
             <Public>true</Public>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="2" z="1" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\Cubes\Large\BasicRefinery.mwm</Model>
+            <Model>Models\GWOil_GWOilFieldStill.mwm</Model>
             <Components>
                 <Component Subtype="SteelPlate" Count="100" />
                 <Component Subtype="Construction" Count="20" />
@@ -118,9 +116,9 @@
                 <MountPoint Side="Front" StartX="0" StartY="0" EndX="1" EndY="2" />
             </MountPoints>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\BasicRefineryConstruction_1.mwm" />
-                <Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\BasicRefineryConstruction_2.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\BasicRefineryConstruction_3.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWOilFieldStill_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWOilFieldStill_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWOilFieldStill_C3.mwm" />
             </BuildProgressModels>
             <BlockPairName>GWOilFieldStill</BlockPairName>
             <EdgeType>Light</EdgeType>
@@ -165,14 +163,14 @@
                 <SubtypeId>GWDieselPumpLarge</SubtypeId>
             </Id>
             <DisplayName>Diesel Pump</DisplayName>
-            <Icon>Textures\GUI\Icons\GWDieselPump.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselPumpLarge.dds</Icon>
             <Description>Pumps Refined Diesel into Diesel fuel for Diesel Tanks, Diesel Thrusters and Diesel Generators. Pulls Refined Diesel over conveyors.</Description>
             <Public>true</Public>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="2" z="1" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\Cubes\Large\OxygenGenerator.mwm</Model>
+            <Model>Models\GWOil_GWDieselPumpLarge.mwm</Model>
             <PreciseMode>true</PreciseMode>
             <Components>
                 <Component Subtype="SteelPlate" Count="100" />
@@ -197,9 +195,9 @@
             </MountPoints>
             <IsAirTight>true</IsAirTight>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\OxygenGeneratorConstruction_1.mwm" />
-                <Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\OxygenGeneratorConstruction_2.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\OxygenGeneratorConstruction_3.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDieselPumpLarge_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDieselPumpLarge_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWDieselPumpLarge_C3.mwm" />
             </BuildProgressModels>
             <BlockPairName>GWDieselPump</BlockPairName>
             <EdgeType>Light</EdgeType>
@@ -232,6 +230,7 @@
             </ProducedGases>
             <BlueprintClasses>
                 <Class>GWDieselFuel</Class>
+                <Class>GWDieselCans</Class>
             </BlueprintClasses>
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
@@ -255,14 +254,14 @@
                 <SubtypeId>GWDieselPumpSmall</SubtypeId>
             </Id>
             <DisplayName>Diesel Pump</DisplayName>
-            <Icon>Textures\GUI\Icons\GWDieselPump.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselPumpSmall.dds</Icon>
             <Description>Pumps Refined Diesel into Diesel fuel for Diesel Tanks, Diesel Thrusters and Diesel Generators. Pulls Refined Diesel over conveyors.</Description>
             <Public>true</Public>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="2" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\Cubes\Small\OxygenGenerator.mwm</Model>
+            <Model>Models\GWOil_GWDieselPumpSmall.mwm</Model>
             <SilenceableByShipSoundSystem>true</SilenceableByShipSoundSystem>
             <PreciseMode>true</PreciseMode>
             <Components>
@@ -290,8 +289,9 @@
                 <MountPoint Side="Back" StartX="0" StartY="1" EndX="3" EndY="2" />
             </MountPoints>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.50" File="Models\Cubes\Small\OxygenGeneratorConstruction_1.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\OxygenGeneratorConstruction_2.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDieselPumpSmall_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDieselPumpSmall_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWDieselPumpSmall_C3.mwm" />
             </BuildProgressModels>
             <Center x="1" y="1" z="0" />
             <BuildTimeSeconds>14</BuildTimeSeconds>
@@ -325,6 +325,7 @@
             </ProducedGases>
             <BlueprintClasses>
                 <Class>GWDieselFuel</Class>
+                <Class>GWDieselCans</Class>
             </BlueprintClasses>
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
@@ -351,14 +352,14 @@
                 <SubtypeId>GWDieselTankLarge</SubtypeId>
             </Id>
             <DisplayName>Diesel Tank</DisplayName>
-            <Icon>Textures\GUI\Icons\GWDieselTank.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselTankLarge.dds</Icon>
             <Description>Stores Diesel fuel for Diesel Thrusters and Diesel Generators. Holds half the litres of a hydrogen tank, but Diesel has 3x the energy per litre.</Description>
             <Public>true</Public>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\Cubes\Large\HydrogenTank.mwm</Model>
+            <Model>Models\GWOil_GWDieselTankLarge.mwm</Model>
             <Components>
                 <Component Subtype="SteelPlate" Count="160" />
                 <Component Subtype="LargeTube" Count="80" />
@@ -381,9 +382,9 @@
                 <MountPoint Side="Back" StartX="1" StartY="0" EndX="2" EndY="3" />
             </MountPoints>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\HydrogenTank_Construction_1.mwm" />
-                <Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\HydrogenTank_Construction_2.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\HydrogenTank_Construction_3.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDieselTankLarge_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDieselTankLarge_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWDieselTankLarge_C3.mwm" />
             </BuildProgressModels>
             <BlockPairName>GWDieselTankL</BlockPairName>
             <MirroringY>Z</MirroringY>
@@ -404,6 +405,9 @@
                 <TypeId>GasProperties</TypeId>
                 <SubtypeId>GWDiesel</SubtypeId>
             </StoredGasId>
+            <BlueprintClasses>
+                <Class>GWDieselCans</Class>
+            </BlueprintClasses>
             <BuildTimeSeconds>50</BuildTimeSeconds>
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
@@ -429,14 +433,14 @@
                 <SubtypeId>GWDieselTankLargeSmall</SubtypeId>
             </Id>
             <DisplayName>Small Diesel Tank</DisplayName>
-            <Icon>Textures\GUI\Icons\GWDieselTank.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselTankLargeSmall.dds</Icon>
             <Description>Stores Diesel fuel for Diesel Thrusters and Diesel Generators. Holds half the litres of a hydrogen tank, but Diesel has 3x the energy per litre.</Description>
             <Public>true</Public>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="2" z="1" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\Cubes\Large\HydrogenTankSmall.mwm</Model>
+            <Model>Models\GWOil_GWDieselTankLargeSmall.mwm</Model>
             <Components>
                 <Component Subtype="SteelPlate" Count="60" />
                 <Component Subtype="LargeTube" Count="40" />
@@ -455,8 +459,9 @@
                 <MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="2" />
             </MountPoints>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.5" File="Models\Cubes\Large\HydrogenTankSmallConstruction_1.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\HydrogenTankSmallConstruction_2.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDieselTankLargeSmall_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDieselTankLargeSmall_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWDieselTankLargeSmall_C3.mwm" />
             </BuildProgressModels>
             <BlockPairName>GWDieselTankS</BlockPairName>
             <MirroringY>Z</MirroringY>
@@ -477,6 +482,9 @@
                 <TypeId>GasProperties</TypeId>
                 <SubtypeId>GWDiesel</SubtypeId>
             </StoredGasId>
+            <BlueprintClasses>
+                <Class>GWDieselCans</Class>
+            </BlueprintClasses>
             <BuildTimeSeconds>32</BuildTimeSeconds>
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
@@ -500,14 +508,14 @@
                 <SubtypeId>GWDieselTankSmall</SubtypeId>
             </Id>
             <DisplayName>Diesel Tank</DisplayName>
-            <Icon>Textures\GUI\Icons\GWDieselTank.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselTankSmall.dds</Icon>
             <Description>Stores Diesel fuel for Diesel Thrusters and Diesel Generators. Holds half the litres of a hydrogen tank, but Diesel has 3x the energy per litre.</Description>
             <CubeSize>Small</CubeSize>
             <Public>true</Public>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\Cubes\Small\HydrogenTank.mwm</Model>
+            <Model>Models\GWOil_GWDieselTankSmall.mwm</Model>
             <Components>
                 <Component Subtype="SteelPlate" Count="30" />
                 <Component Subtype="LargeTube" Count="20" />
@@ -542,9 +550,9 @@
                 <MountPoint Side="Right" StartX="2.0" StartY="3.0" EndX="3.0" EndY="5.0" />
             </MountPoints>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\HydrogenTank_Construction_1.mwm" />
-                <Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\HydrogenTank_Construction_2.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\HydrogenTank_Construction_3.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDieselTankSmall_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDieselTankSmall_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWDieselTankSmall_C3.mwm" />
             </BuildProgressModels>
             <BlockPairName>GWDieselTankL</BlockPairName>
             <MirroringY>Z</MirroringY>
@@ -565,6 +573,9 @@
                 <TypeId>GasProperties</TypeId>
                 <SubtypeId>GWDiesel</SubtypeId>
             </StoredGasId>
+            <BlueprintClasses>
+                <Class>GWDieselCans</Class>
+            </BlueprintClasses>
             <BuildTimeSeconds>30</BuildTimeSeconds>
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
@@ -590,14 +601,14 @@
                 <SubtypeId>GWDieselTankSmallSmall</SubtypeId>
             </Id>
             <DisplayName>Small Diesel Tank</DisplayName>
-            <Icon>Textures\GUI\Icons\GWDieselTank.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselTankSmallSmall.dds</Icon>
             <Description>Stores Diesel fuel for Diesel Thrusters and Diesel Generators. Holds half the litres of a hydrogen tank, but Diesel has 3x the energy per litre.</Description>
             <Public>true</Public>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="1" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\Cubes\Small\HydrogenTankSmall.mwm</Model>
+            <Model>Models\GWOil_GWDieselTankSmallSmall.mwm</Model>
             <Components>
                 <Component Subtype="SteelPlate" Count="2" />
                 <Component Subtype="LargeTube" Count="1" />
@@ -616,8 +627,9 @@
                 <MountPoint Side="Back" StartX="0" StartY="0" EndX="2" EndY="2" />
             </MountPoints>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.5" File="Models\Cubes\Small\HydrogenTankSmallConstruction_1.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\HydrogenTankSmallConstruction_2.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDieselTankSmallSmall_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDieselTankSmallSmall_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWDieselTankSmallSmall_C3.mwm" />
             </BuildProgressModels>
             <BlockPairName>GWDieselTankS</BlockPairName>
             <MirroringX>Y</MirroringX>
@@ -638,6 +650,9 @@
                 <TypeId>GasProperties</TypeId>
                 <SubtypeId>GWDiesel</SubtypeId>
             </StoredGasId>
+            <BlueprintClasses>
+                <Class>GWDieselCans</Class>
+            </BlueprintClasses>
             <BuildTimeSeconds>12</BuildTimeSeconds>
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
@@ -663,13 +678,13 @@
                 <SubtypeId>GWDieselThrustLargeLarge</SubtypeId>
             </Id>
             <DisplayName>Large Diesel Thruster</DisplayName>
-            <Icon>Textures\GUI\Icons\GWDieselThrust.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselThrustLargeLarge.dds</Icon>
             <Description>Burns Diesel from Diesel Tanks. Same push as a hydrogen thruster, works in atmosphere and space, and uses a third of the litres (Diesel is 3x denser).</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\Cubes\Large\HydrogenThrusterLarge.mwm</Model>
+            <Model>Models\GWOil_GWDieselThrustLargeLarge.mwm</Model>
             <ThrusterType>Hydrogen</ThrusterType>
             <SilenceableByShipSoundSystem>true</SilenceableByShipSoundSystem>
             <Components>
@@ -693,9 +708,9 @@
                 <MountPoint Side="Top" StartX="1" StartY="0" EndX="2" EndY="1" />
             </MountPoints>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\HydrogenThrusterLarge_Construction_1.mwm" />
-                <Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\HydrogenThrusterLarge_Construction_2.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\HydrogenThrusterLarge_Construction_3.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDieselThrustLargeLarge_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDieselThrustLargeLarge_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWDieselThrustLargeLarge_C3.mwm" />
             </BuildProgressModels>
             <VoxelPlacement>
                 <!--Possible settings Both,InVoxel,OutsideVoxel,Volumetric. If volumetric set than MaxAllowed and MinAllowed will be used.-->
@@ -768,13 +783,13 @@
                 <SubtypeId>GWDieselThrustLargeSmall</SubtypeId>
             </Id>
             <DisplayName>Diesel Thruster</DisplayName>
-            <Icon>Textures\GUI\Icons\GWDieselThrust.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselThrustLargeSmall.dds</Icon>
             <Description>Burns Diesel from Diesel Tanks. Same push as a hydrogen thruster, works in atmosphere and space, and uses a third of the litres (Diesel is 3x denser).</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\Cubes\Large\HydrogenThrusterSmall.mwm</Model>
+            <Model>Models\GWOil_GWDieselThrustLargeSmall.mwm</Model>
             <ThrusterType>Hydrogen</ThrusterType>
             <SilenceableByShipSoundSystem>true</SilenceableByShipSoundSystem>
             <Components>
@@ -795,9 +810,9 @@
                 <MountPoint Side="Right" StartX="0" StartY="0.2" EndX="0.2" EndY="0.8" />
             </MountPoints>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\HydrogenThrusterSmall_Construction_1.mwm" />
-                <Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\HydrogenThrusterSmall_Construction_2.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\HydrogenThrusterSmall_Construction_3.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDieselThrustLargeSmall_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDieselThrustLargeSmall_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWDieselThrustLargeSmall_C3.mwm" />
             </BuildProgressModels>
             <VoxelPlacement>
                 <!--Possible settings Both,InVoxel,OutsideVoxel,Volumetric. If volumetric set than MaxAllowed and MinAllowed will be used.-->
@@ -872,14 +887,14 @@
                 <SubtypeId>GWDieselThrustSmallLarge</SubtypeId>
             </Id>
             <DisplayName>Large Diesel Thruster</DisplayName>
-            <Icon>Textures\GUI\Icons\GWDieselThrust.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselThrustSmallLarge.dds</Icon>
             <Description>Burns Diesel from Diesel Tanks. Same push as a hydrogen thruster, works in atmosphere and space, and uses a third of the litres (Diesel is 3x denser).</Description>
             <Public>true</Public>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\Cubes\Small\HydrogenThrusterLarge.mwm</Model>
+            <Model>Models\GWOil_GWDieselThrustSmallLarge.mwm</Model>
             <ThrusterType>Hydrogen</ThrusterType>
             <SilenceableByShipSoundSystem>true</SilenceableByShipSoundSystem>
             <Components>
@@ -903,9 +918,9 @@
                 <MountPoint Side="Top" StartX="1" StartY="0" EndX="2" EndY="1" />
             </MountPoints>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\HydrogenThrusterLarge_Construction_1.mwm" />
-                <Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\HydrogenThrusterLarge_Construction_2.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\HydrogenThrusterLarge_Construction_3.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDieselThrustSmallLarge_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDieselThrustSmallLarge_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWDieselThrustSmallLarge_C3.mwm" />
             </BuildProgressModels>
             <VoxelPlacement>
                 <!--Possible settings Both,InVoxel,OutsideVoxel,Volumetric. If volumetric set than MaxAllowed and MinAllowed will be used.-->
@@ -977,13 +992,13 @@
                 <SubtypeId>GWDieselThrustSmallSmall</SubtypeId>
             </Id>
             <DisplayName>Diesel Thruster</DisplayName>
-            <Icon>Textures\GUI\Icons\GWDieselThrust.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselThrustSmallSmall.dds</Icon>
             <Description>Burns Diesel from Diesel Tanks. Same push as a hydrogen thruster, works in atmosphere and space, and uses a third of the litres (Diesel is 3x denser).</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\Cubes\Small\HydrogenThrusterSmall.mwm</Model>
+            <Model>Models\GWOil_GWDieselThrustSmallSmall.mwm</Model>
             <ThrusterType>Hydrogen</ThrusterType>
             <SilenceableByShipSoundSystem>true</SilenceableByShipSoundSystem>
             <Components>
@@ -1004,9 +1019,9 @@
                 <MountPoint Side="Right" StartX="0" StartY="0.2" EndX="0.2" EndY="0.8" />
             </MountPoints>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\HydrogenThrusterSmall_Construction_1.mwm" />
-                <Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\HydrogenThrusterSmall_Construction_2.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\HydrogenThrusterSmall_Construction_3.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDieselThrustSmallSmall_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDieselThrustSmallSmall_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWDieselThrustSmallSmall_C3.mwm" />
             </BuildProgressModels>
             <VoxelPlacement>
                 <!--Possible settings Both,InVoxel,OutsideVoxel,Volumetric. If volumetric set than MaxAllowed and MinAllowed will be used.-->
@@ -1081,14 +1096,14 @@
                 <SubtypeId>GWOilPowerPlantLargeLarge</SubtypeId>
             </Id>
             <DisplayName>Large Oil Power Plant</DisplayName>
-            <Icon>Textures\GUI\Icons\GWOilPowerPlant.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWOilPowerPlantLargeLarge.dds</Icon>
             <Description>Burns Fuel Oil for the same power as the matching reactor. 1 kg of Fuel Oil makes 0.25 MWh (uranium makes 1 MWh), so it needs a steady supply from an Oil Distillation Tower.</Description>
             <Public>true</Public>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\Cubes\Large\GeneratorLarge.mwm</Model>
+            <Model>Models\GWOil_GWOilPowerPlantLargeLarge.mwm</Model>
             <Components>
                 <Component Subtype="SteelPlate" Count="800" />
                 <Component Subtype="Construction" Count="70" />
@@ -1112,11 +1127,9 @@
                 <MountPoint Side="Back" StartX="1" StartY="1" EndX="2" EndY="2" />
             </MountPoints>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.16" File="Models\Cubes\Large\GeneratorLargeConstruction_1.mwm" />
-                <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GeneratorLargeConstruction_2.mwm" />
-                <Model BuildPercentUpperBound="0.50" File="Models\Cubes\Large\GeneratorLargeConstruction_3.mwm" />
-                <Model BuildPercentUpperBound="0.83" File="Models\Cubes\Large\GeneratorLargeConstruction_4.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GeneratorLargeConstruction_5.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWOilPowerPlantLargeLarge_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWOilPowerPlantLargeLarge_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWOilPowerPlantLargeLarge_C3.mwm" />
             </BuildProgressModels>
             <BlockPairName>GWOilPowerPlantLarge</BlockPairName>
             <MirroringY>Z</MirroringY>
@@ -1152,6 +1165,21 @@
                         <TypeId>Ingot</TypeId>
                         <SubtypeId>GWFuelOil</SubtypeId>
                     </Id>
+                    <Ratio>1</Ratio>
+                </FuelInfo>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>Ingot</TypeId>
+                        <SubtypeId>GWNaphtha</SubtypeId>
+                    </Id>
+                    <Ratio>1.25</Ratio>
+                </FuelInfo>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>Ingot</TypeId>
+                        <SubtypeId>GWBitumen</SubtypeId>
+                    </Id>
+                    <Ratio>2.5</Ratio>
                 </FuelInfo>
             </FuelInfos>
             <FuelProductionToCapacityMultiplier>900</FuelProductionToCapacityMultiplier>
@@ -1178,14 +1206,14 @@
                 <SubtypeId>GWOilPowerPlantLargeSmall</SubtypeId>
             </Id>
             <DisplayName>Oil Power Plant</DisplayName>
-            <Icon>Textures\GUI\Icons\GWOilPowerPlant.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWOilPowerPlantLargeSmall.dds</Icon>
             <Description>Burns Fuel Oil for the same power as the matching reactor. 1 kg of Fuel Oil makes 0.25 MWh (uranium makes 1 MWh), so it needs a steady supply from an Oil Distillation Tower.</Description>
             <Public>true</Public>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\Cubes\Large\GeneratorSmall.mwm</Model>
+            <Model>Models\GWOil_GWOilPowerPlantLargeSmall.mwm</Model>
             <Components>
                 <Component Subtype="SteelPlate" Count="50" />
                 <Component Subtype="Construction" Count="40" />
@@ -1208,9 +1236,9 @@
                 <MountPoint Side="Front" StartX="0.3" StartY="0.3" EndX="0.7" EndY="0.7" />
             </MountPoints>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GeneratorSmallConstruction_1.mwm" />
-                <Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GeneratorSmallConstruction_2.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GeneratorSmallConstruction_3.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWOilPowerPlantLargeSmall_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWOilPowerPlantLargeSmall_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWOilPowerPlantLargeSmall_C3.mwm" />
             </BuildProgressModels>
             <BlockPairName>GWOilPowerPlantSmall</BlockPairName>
             <MirroringY>Z</MirroringY>
@@ -1248,6 +1276,21 @@
                         <TypeId>Ingot</TypeId>
                         <SubtypeId>GWFuelOil</SubtypeId>
                     </Id>
+                    <Ratio>1</Ratio>
+                </FuelInfo>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>Ingot</TypeId>
+                        <SubtypeId>GWNaphtha</SubtypeId>
+                    </Id>
+                    <Ratio>1.25</Ratio>
+                </FuelInfo>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>Ingot</TypeId>
+                        <SubtypeId>GWBitumen</SubtypeId>
+                    </Id>
+                    <Ratio>2.5</Ratio>
                 </FuelInfo>
             </FuelInfos>
             <FuelProductionToCapacityMultiplier>900</FuelProductionToCapacityMultiplier>
@@ -1275,14 +1318,14 @@
                 <SubtypeId>GWOilPowerPlantSmallLarge</SubtypeId>
             </Id>
             <DisplayName>Large Oil Power Plant</DisplayName>
-            <Icon>Textures\GUI\Icons\GWOilPowerPlant.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWOilPowerPlantSmallLarge.dds</Icon>
             <Description>Burns Fuel Oil for the same power as the matching reactor. 1 kg of Fuel Oil makes 0.25 MWh (uranium makes 1 MWh), so it needs a steady supply from an Oil Distillation Tower.</Description>
             <Public>true</Public>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\Cubes\Small\GeneratorLarge.mwm</Model>
+            <Model>Models\GWOil_GWOilPowerPlantSmallLarge.mwm</Model>
             <SilenceableByShipSoundSystem>true</SilenceableByShipSoundSystem>
             <Components>
                 <Component Subtype="SteelPlate" Count="40" />
@@ -1306,12 +1349,9 @@
                 <MountPoint Side="Back" StartX="1" StartY="1" EndX="2" EndY="2" />
             </MountPoints>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.16" File="Models\Cubes\Small\GeneratorLargeConstruction_1.mwm" />
-                <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GeneratorLargeConstruction_1.mwm" />
-                <Model BuildPercentUpperBound="0.50" File="Models\Cubes\Small\GeneratorLargeConstruction_1.mwm" />
-                <Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GeneratorLargeConstruction_2.mwm" />
-                <Model BuildPercentUpperBound="0.83" File="Models\Cubes\Small\GeneratorLargeConstruction_2.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GeneratorLargeConstruction_2.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWOilPowerPlantSmallLarge_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWOilPowerPlantSmallLarge_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWOilPowerPlantSmallLarge_C3.mwm" />
             </BuildProgressModels>
             <BlockPairName>GWOilPowerPlantLarge</BlockPairName>
             <MirroringY>Z</MirroringY>
@@ -1349,6 +1389,21 @@
                         <TypeId>Ingot</TypeId>
                         <SubtypeId>GWFuelOil</SubtypeId>
                     </Id>
+                    <Ratio>1</Ratio>
+                </FuelInfo>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>Ingot</TypeId>
+                        <SubtypeId>GWNaphtha</SubtypeId>
+                    </Id>
+                    <Ratio>1.25</Ratio>
+                </FuelInfo>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>Ingot</TypeId>
+                        <SubtypeId>GWBitumen</SubtypeId>
+                    </Id>
+                    <Ratio>2.5</Ratio>
                 </FuelInfo>
             </FuelInfos>
             <FuelProductionToCapacityMultiplier>900</FuelProductionToCapacityMultiplier>
@@ -1374,14 +1429,14 @@
                 <SubtypeId>GWOilPowerPlantSmallSmall</SubtypeId>
             </Id>
             <DisplayName>Oil Power Plant</DisplayName>
-            <Icon>Textures\GUI\Icons\GWOilPowerPlant.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWOilPowerPlantSmallSmall.dds</Icon>
             <Description>Burns Fuel Oil for the same power as the matching reactor. 1 kg of Fuel Oil makes 0.25 MWh (uranium makes 1 MWh), so it needs a steady supply from an Oil Distillation Tower.</Description>
             <Public>true</Public>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\Cubes\Small\GeneratorSmall.mwm</Model>
+            <Model>Models\GWOil_GWOilPowerPlantSmallSmall.mwm</Model>
             <SilenceableByShipSoundSystem>true</SilenceableByShipSoundSystem>
             <Components>
                 <Component Subtype="SteelPlate" Count="1" />
@@ -1405,8 +1460,9 @@
                 <MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
             </MountPoints>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.50" File="Models\Cubes\Small\GeneratorSmallConstruction_1.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GeneratorSmallConstruction_2.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWOilPowerPlantSmallSmall_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWOilPowerPlantSmallSmall_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWOilPowerPlantSmallSmall_C3.mwm" />
             </BuildProgressModels>
             <BlockPairName>GWOilPowerPlantSmall</BlockPairName>
             <MirroringY>Z</MirroringY>
@@ -1445,6 +1501,21 @@
                         <TypeId>Ingot</TypeId>
                         <SubtypeId>GWFuelOil</SubtypeId>
                     </Id>
+                    <Ratio>1</Ratio>
+                </FuelInfo>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>Ingot</TypeId>
+                        <SubtypeId>GWNaphtha</SubtypeId>
+                    </Id>
+                    <Ratio>1.25</Ratio>
+                </FuelInfo>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>Ingot</TypeId>
+                        <SubtypeId>GWBitumen</SubtypeId>
+                    </Id>
+                    <Ratio>2.5</Ratio>
                 </FuelInfo>
             </FuelInfos>
             <FuelProductionToCapacityMultiplier>900</FuelProductionToCapacityMultiplier>
@@ -1474,12 +1545,12 @@
             <DisplayName>Diesel Generator</DisplayName>
             <Description>Burns Diesel from Diesel Tanks for power. Twice the output of a hydrogen engine. Good backup power next to an Oil Power Plant.</Description>
             <Public>true</Public>
-            <Icon>Textures\GUI\Icons\GWDieselGenerator.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselGeneratorLarge.dds</Icon>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="2" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\Cubes\Large\HydrogenEngine.mwm</Model>
+            <Model>Models\GWOil_GWDieselGeneratorLarge.mwm</Model>
             <Components>
                 <Component Subtype="SteelPlate" Count="80" />
                 <Component Subtype="Construction" Count="60" />
@@ -1498,9 +1569,9 @@
                 <MountPoint Side="Front" StartX="0.15" StartY="0.15" EndX="0.85" EndY="0.85" />
             </MountPoints>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\HydrogenEngine_Construction1.mwm" />
-                <Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\HydrogenEngine_Construction2.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\HydrogenEngine_Construction3.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDieselGeneratorLarge_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDieselGeneratorLarge_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWDieselGeneratorLarge_C3.mwm" />
             </BuildProgressModels>
             <BlockPairName>GWDieselGenerator</BlockPairName>
             <MirroringY>Z</MirroringY>
@@ -1564,12 +1635,12 @@
             <DisplayName>Diesel Generator</DisplayName>
             <Description>Burns Diesel from Diesel Tanks for power. Twice the output of a hydrogen engine. Good backup power next to an Oil Power Plant.</Description>
             <Public>true</Public>
-            <Icon>Textures\GUI\Icons\GWDieselGenerator.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselGeneratorSmall.dds</Icon>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="2" z="2" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\Cubes\Small\HydrogenEngine.mwm</Model>
+            <Model>Models\GWOil_GWDieselGeneratorSmall.mwm</Model>
             <Components>
                 <Component Subtype="SteelPlate" Count="20" />
                 <Component Subtype="Construction" Count="18" />
@@ -1594,8 +1665,9 @@
                 <MountPoint Side="Back" StartX="1" StartY="1" EndX="2" EndY="2" />
             </MountPoints>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.5" File="Models\Cubes\Small\HydrogenEngine_Construction1.mwm" />
-                <Model BuildPercentUpperBound="1.0" File="Models\Cubes\Small\HydrogenEngine_Construction2.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDieselGeneratorSmall_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDieselGeneratorSmall_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWDieselGeneratorSmall_C3.mwm" />
             </BuildProgressModels>
             <BlockPairName>GWDieselGenerator</BlockPairName>
             <MirroringY>Z</MirroringY>
@@ -1634,6 +1706,514 @@
             <PCU>25</PCU>
             <TargetingGroups>
                 <string>PowerSystems</string>
+            </TargetingGroups>
+        </Definition>
+        <Definition xsi:type="MyObjectBuilder_UpgradeModuleDefinition">
+            <Id>
+                <TypeId>UpgradeModule</TypeId>
+                <SubtypeId>GWCatalyticCracker</SubtypeId>
+            </Id>
+            <DisplayName>Catalytic Cracker</DisplayName>
+            <Icon>Textures\GUI\Icons\GWOil_GWCatalyticCracker.dds</Icon>
+            <Description>Upgrade module for the Oil Distillation Tower: cracks heavy oil into more product, +15% output per kg of Crude Oil, but the tower uses more power. Fits the tower's upgrade ports (back face).</Description>
+            <Public>true</Public>
+            <CubeSize>Large</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="1" y="1" z="2" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\GWOil_GWCatalyticCracker.mwm</Model>
+            <Components>
+                <Component Subtype="SteelPlate" Count="80" />
+                <Component Subtype="Construction" Count="40" />
+                <Component Subtype="LargeTube" Count="10" />
+                <Component Subtype="SmallTube" Count="20" />
+                <Component Subtype="GWPlastic" Count="10" />
+                <Component Subtype="Motor" Count="4" />
+                <Component Subtype="Computer" Count="20" />
+                <Component Subtype="SteelPlate" Count="20" />
+            </Components>
+            <CriticalComponent Subtype="Motor" Index="0" />
+            <MountPoints>
+                <MountPoint Side="Right" StartX="0.15" StartY="0.15" EndX="1.85" EndY="0.85" Default="true" />
+                <MountPoint Side="Left" StartX="0.15" StartY="0.15" EndX="1.85" EndY="0.85" />
+                <MountPoint Side="Top" StartX="0.15" StartY="0.15" EndX="0.85" EndY="1.85" />
+                <MountPoint Side="Bottom" StartX="0.15" StartY="0.15" EndX="0.85" EndY="1.85" />
+                <MountPoint Side="Front" StartX="0.15" StartY="0.15" EndX="0.85" EndY="0.85" />
+                <MountPoint Side="Back" StartX="0.15" StartY="0.15" EndX="0.85" EndY="0.85" />
+            </MountPoints>
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWCatalyticCracker_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWCatalyticCracker_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWCatalyticCracker_C3.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>GWCatalyticCracker</BlockPairName>
+            <MirroringX>Z</MirroringX>
+            <MirroringZ>X</MirroringZ>
+            <EdgeType>Light</EdgeType>
+            <Upgrades>
+                <MyUpgradeModuleInfo>
+                    <UpgradeType>Effectiveness</UpgradeType>
+                    <Modifier>1.15</Modifier>
+                    <ModifierType>Multiplicative</ModifierType>
+                </MyUpgradeModuleInfo>
+                <MyUpgradeModuleInfo>
+                    <UpgradeType>PowerEfficiency</UpgradeType>
+                    <Modifier>0.8</Modifier>
+                    <ModifierType>Multiplicative</ModifierType>
+                </MyUpgradeModuleInfo>
+            </Upgrades>
+            <PrimarySound>BlockModuleEffectiveness</PrimarySound>
+            <DamageEffectName>Damage_Electrical_Damaged</DamageEffectName>
+            <DamagedSound>ParticleElectrical</DamagedSound>
+            <EmissiveColorPreset>Default</EmissiveColorPreset>
+            <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+            <PCU>1</PCU>
+            <IsAirTight>false</IsAirTight>
+        </Definition>
+        <Definition xsi:type="MyObjectBuilder_ThrustDefinition">
+            <Id>
+                <TypeId>Thrust</TypeId>
+                <SubtypeId>GWDieselJetLargeLarge</SubtypeId>
+            </Id>
+            <DisplayName>Large Diesel Jet Engine</DisplayName>
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselJetLargeLarge.dds</Icon>
+            <Description>Turbofan that burns Diesel from Diesel Tanks. Only works in atmosphere (like an atmospheric thruster), 25% more push, and sips fuel compared to Diesel Thrusters.</Description>
+            <CubeSize>Large</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="3" y="3" z="5" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\GWOil_GWDieselJetLargeLarge.mwm</Model>
+            <ThrusterType>Atmospheric</ThrusterType>
+            <FuelConverter>
+                <FuelId>
+                    <TypeId>GasProperties</TypeId>
+                    <SubtypeId>GWDiesel</SubtypeId>
+                </FuelId>
+                <Efficiency>1</Efficiency>
+            </FuelConverter>
+            <SilenceableByShipSoundSystem>true</SilenceableByShipSoundSystem>
+            <Components>
+                <Component Subtype="SteelPlate" Count="100" />
+                <Component Subtype="Construction" Count="40" />
+                <Component Subtype="LargeTube" Count="50" />
+                <Component Subtype="MetalGrid" Count="40" />
+                <Component Subtype="Motor" Count="1100" />
+                <Component Subtype="Construction" Count="20" />
+                <Component Subtype="GWPlastic" Count="9" />
+                <Component Subtype="SteelPlate" Count="130" />
+            </Components>
+            <CriticalComponent Subtype="Motor" Index="0" />
+            <MountPoints>
+                <MountPoint Side="Top" StartX="1" StartY="1" EndX="2" EndY="3" Default="true" />
+                <MountPoint Side="Bottom" StartX="1" StartY="2" EndX="2" EndY="4" />
+                <MountPoint Side="Left" StartX="2" StartY="1" EndX="4" EndY="2" />
+                <MountPoint Side="Right" StartX="1" StartY="1" EndX="3" EndY="2" />
+            </MountPoints>
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDieselJetLargeLarge_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDieselJetLargeLarge_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWDieselJetLargeLarge_C3.mwm" />
+            </BuildProgressModels>
+            <VoxelPlacement>
+                <!--Possible settings Both,InVoxel,OutsideVoxel,Volumetric. If volumetric set than MaxAllowed and MinAllowed will be used.-->
+                <StaticMode>
+                    <PlacementMode>Volumetric</PlacementMode>
+                    <MaxAllowed>0.2</MaxAllowed>
+                    <MinAllowed>0</MinAllowed>
+                </StaticMode>
+                <DynamicMode>
+                    <PlacementMode>Volumetric</PlacementMode>
+                    <MaxAllowed>0.2</MaxAllowed>
+                    <MinAllowed>0</MinAllowed>
+                </DynamicMode>
+            </VoxelPlacement>
+            <BlockPairName>GWDieselJetLarge</BlockPairName>
+            <Center x="1" y="1" z="2" />
+            <MirroringZ>Y</MirroringZ>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>90</BuildTimeSeconds>
+
+            <ResourceSinkGroup>Thrust</ResourceSinkGroup>
+            <ForceMagnitude>8100000</ForceMagnitude>
+            <MaxPowerConsumption>6</MaxPowerConsumption>
+            <MinPowerConsumption>0.000002</MinPowerConsumption>
+            <SlowdownFactor>1</SlowdownFactor>
+
+            <MinPlanetaryInfluence>0.3</MinPlanetaryInfluence>
+            <MaxPlanetaryInfluence>1</MaxPlanetaryInfluence>
+            <EffectivenessAtMinInfluence>0</EffectivenessAtMinInfluence>
+            <EffectivenessAtMaxInfluence>1</EffectivenessAtMaxInfluence>
+            <NeedsAtmosphereForInfluence>true</NeedsAtmosphereForInfluence>
+
+            <FlameDamageLengthScale>0.6</FlameDamageLengthScale>
+            <FlameLengthScale>1.15</FlameLengthScale>
+            <FlameIdleColor>
+                <X>0.9</X>
+                <Y>0.5</Y>
+                <Z>0.2</Z>
+                <W>0.5</W>
+            </FlameIdleColor>
+            <FlameFullColor>
+                <X>1</X>
+                <Y>0.45</Y>
+                <Z>0.15</Z>
+                <W>0.7</W>
+            </FlameFullColor>
+            <FlamePointMaterial>EngineThrustMiddle</FlamePointMaterial>
+            <FlameLengthMaterial>EngineThrustMiddle</FlameLengthMaterial>
+            <FlameFlare>LargeGridSmallThruster</FlameFlare>
+            <FlameVisibilityDistance>500</FlameVisibilityDistance>
+            <FlameGlareQuerySize>1</FlameGlareQuerySize>
+            <PrimarySound>LrgShipSmJetAtmo</PrimarySound>
+            <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <Public>true</Public>
+            <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+            <PCU>12</PCU>
+            <TieredUpdateTimes>
+                <unsignedInt>100</unsignedInt>
+                <unsignedInt>3600</unsignedInt>
+                <unsignedInt>0</unsignedInt>
+            </TieredUpdateTimes>
+            <TargetingGroups>
+                <string>Propulsion</string>
+            </TargetingGroups>
+        </Definition>
+        <Definition xsi:type="MyObjectBuilder_ThrustDefinition">
+            <Id>
+                <TypeId>Thrust</TypeId>
+                <SubtypeId>GWDieselJetLargeSmall</SubtypeId>
+            </Id>
+            <DisplayName>Diesel Jet Engine</DisplayName>
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselJetLargeSmall.dds</Icon>
+            <Description>Turbofan that burns Diesel from Diesel Tanks. Only works in atmosphere (like an atmospheric thruster), 25% more push, and sips fuel compared to Diesel Thrusters.</Description>
+            <CubeSize>Large</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="1" y="1" z="3" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\GWOil_GWDieselJetLargeSmall.mwm</Model>
+            <ThrusterType>Atmospheric</ThrusterType>
+            <FuelConverter>
+                <FuelId>
+                    <TypeId>GasProperties</TypeId>
+                    <SubtypeId>GWDiesel</SubtypeId>
+                </FuelId>
+                <Efficiency>1</Efficiency>
+            </FuelConverter>
+            <SilenceableByShipSoundSystem>true</SilenceableByShipSoundSystem>
+            <Components>
+                <Component Subtype="SteelPlate" Count="15" />
+                <Component Subtype="Construction" Count="30" />
+                <Component Subtype="LargeTube" Count="8" />
+                <Component Subtype="MetalGrid" Count="10" />
+                <Component Subtype="Motor" Count="110" />
+                <Component Subtype="Construction" Count="20" />
+                <Component Subtype="GWPlastic" Count="7" />
+                <Component Subtype="SteelPlate" Count="20" />
+            </Components>
+            <CriticalComponent Subtype="Motor" Index="0" />
+            <MountPoints>
+                <MountPoint Side="Top" StartX="0" StartY="1" EndX="1" EndY="2" Default="true"/>
+                <MountPoint Side="Bottom" StartX="0" StartY="1" EndX="1" EndY="2" />
+                <MountPoint Side="Left" StartX="1" StartY="0" EndX="2" EndY="1" />
+                <MountPoint Side="Right" StartX="1" StartY="0" EndX="2" EndY="1" />
+            </MountPoints>
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDieselJetLargeSmall_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDieselJetLargeSmall_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWDieselJetLargeSmall_C3.mwm" />
+            </BuildProgressModels>
+            <VoxelPlacement>
+                <!--Possible settings Both,InVoxel,OutsideVoxel,Volumetric. If volumetric set than MaxAllowed and MinAllowed will be used.-->
+                <StaticMode>
+                    <PlacementMode>Volumetric</PlacementMode>
+                    <MaxAllowed>0.2</MaxAllowed>
+                    <MinAllowed>0</MinAllowed>
+                </StaticMode>
+                <DynamicMode>
+                    <PlacementMode>Volumetric</PlacementMode>
+                    <MaxAllowed>0.2</MaxAllowed>
+                    <MinAllowed>0</MinAllowed>
+                </DynamicMode>
+            </VoxelPlacement>
+            <BlockPairName>GWDieselJetSmall</BlockPairName>
+            <Center x="0" y="0" z="1" />
+            <MirroringZ>Y</MirroringZ>
+            <MirroringY>Z</MirroringY>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>40</BuildTimeSeconds>
+
+            <ResourceSinkGroup>Thrust</ResourceSinkGroup>
+            <ForceMagnitude>810000</ForceMagnitude>
+            <MaxPowerConsumption>0.8571</MaxPowerConsumption>
+            <MinPowerConsumption>0.000002</MinPowerConsumption>
+            <SlowdownFactor>1</SlowdownFactor>
+
+            <MinPlanetaryInfluence>0.3</MinPlanetaryInfluence>
+            <MaxPlanetaryInfluence>1</MaxPlanetaryInfluence>
+            <EffectivenessAtMinInfluence>0</EffectivenessAtMinInfluence>
+            <EffectivenessAtMaxInfluence>1</EffectivenessAtMaxInfluence>
+            <NeedsAtmosphereForInfluence>true</NeedsAtmosphereForInfluence>
+
+            <FlameDamageLengthScale>0.6</FlameDamageLengthScale>
+            <FlameLengthScale>1.15</FlameLengthScale>
+            <FlameIdleColor>
+                <X>0.9</X>
+                <Y>0.5</Y>
+                <Z>0.2</Z>
+                <W>0.5</W>
+            </FlameIdleColor>
+            <FlameFullColor>
+                <X>1</X>
+                <Y>0.45</Y>
+                <Z>0.15</Z>
+                <W>0.7</W>
+            </FlameFullColor>
+            <FlamePointMaterial>EngineThrustMiddle</FlamePointMaterial>
+            <FlameLengthMaterial>EngineThrustMiddle</FlameLengthMaterial>
+            <FlameFlare>LargeGridSmallThruster</FlameFlare>
+            <FlameVisibilityDistance>500</FlameVisibilityDistance>
+            <FlameGlareQuerySize>1</FlameGlareQuerySize>
+            <PrimarySound>LrgShipSmJetAtmo</PrimarySound>
+            <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <Public>true</Public>
+            <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+            <PCU>12</PCU>
+            <TieredUpdateTimes>
+                <unsignedInt>100</unsignedInt>
+                <unsignedInt>3600</unsignedInt>
+                <unsignedInt>0</unsignedInt>
+            </TieredUpdateTimes>
+            <TargetingGroups>
+                <string>Propulsion</string>
+            </TargetingGroups>
+        </Definition>
+        <Definition xsi:type="MyObjectBuilder_ThrustDefinition">
+            <Id>
+                <TypeId>Thrust</TypeId>
+                <SubtypeId>GWDieselJetSmallLarge</SubtypeId>
+            </Id>
+            <DisplayName>Large Diesel Jet Engine</DisplayName>
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselJetSmallLarge.dds</Icon>
+            <Description>Turbofan that burns Diesel from Diesel Tanks. Only works in atmosphere (like an atmospheric thruster), 25% more push, and sips fuel compared to Diesel Thrusters.</Description>
+            <CubeSize>Small</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="3" y="3" z="5" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\GWOil_GWDieselJetSmallLarge.mwm</Model>
+            <ThrusterType>Atmospheric</ThrusterType>
+            <FuelConverter>
+                <FuelId>
+                    <TypeId>GasProperties</TypeId>
+                    <SubtypeId>GWDiesel</SubtypeId>
+                </FuelId>
+                <Efficiency>1</Efficiency>
+            </FuelConverter>
+            <SilenceableByShipSoundSystem>true</SilenceableByShipSoundSystem>
+            <Components>
+                <Component Subtype="SteelPlate" Count="10" />
+                <Component Subtype="Construction" Count="20" />
+                <Component Subtype="LargeTube" Count="4" />
+                <Component Subtype="MetalGrid" Count="8" />
+                <Component Subtype="Motor" Count="90" />
+                <Component Subtype="Construction" Count="10" />
+                <Component Subtype="GWPlastic" Count="4" />
+                <Component Subtype="SteelPlate" Count="10" />
+            </Components>
+            <CriticalComponent Subtype="Motor" Index="0" />
+            <MountPoints>
+                <MountPoint Side="Top" StartX="1" StartY="1" EndX="2" EndY="4" Default="true"/>
+                <MountPoint Side="Bottom" StartX="1" StartY="1" EndX="2" EndY="4" />
+                <MountPoint Side="Right" StartX="1" StartY="1" EndX="4" EndY="2" />
+                <MountPoint Side="Left" StartX="1" StartY="1" EndX="4" EndY="2" />
+            </MountPoints>
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDieselJetSmallLarge_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDieselJetSmallLarge_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWDieselJetSmallLarge_C3.mwm" />
+            </BuildProgressModels>
+            <VoxelPlacement>
+                <!--Possible settings Both,InVoxel,OutsideVoxel,Volumetric. If volumetric set than MaxAllowed and MinAllowed will be used.-->
+                <StaticMode>
+                    <PlacementMode>Volumetric</PlacementMode>
+                    <MaxAllowed>0.2</MaxAllowed>
+                    <MinAllowed>0</MinAllowed>
+                </StaticMode>
+                <DynamicMode>
+                    <PlacementMode>Volumetric</PlacementMode>
+                    <MaxAllowed>0.2</MaxAllowed>
+                    <MinAllowed>0</MinAllowed>
+                </DynamicMode>
+            </VoxelPlacement>
+            <BlockPairName>GWDieselJetLarge</BlockPairName>
+            <Center x="1" y="1" z="2" />
+            <MirroringY>Z</MirroringY>
+            <MirroringZ>Y</MirroringZ>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>20</BuildTimeSeconds>
+
+            <ResourceSinkGroup>Thrust</ResourceSinkGroup>
+            <ForceMagnitude>720000</ForceMagnitude>
+            <MaxPowerConsumption>0.8571</MaxPowerConsumption>
+            <MinPowerConsumption>0.000002</MinPowerConsumption>
+            <SlowdownFactor>1</SlowdownFactor>
+
+            <MinPlanetaryInfluence>0.3</MinPlanetaryInfluence>
+            <MaxPlanetaryInfluence>1</MaxPlanetaryInfluence>
+            <EffectivenessAtMinInfluence>0</EffectivenessAtMinInfluence>
+            <EffectivenessAtMaxInfluence>1</EffectivenessAtMaxInfluence>
+            <NeedsAtmosphereForInfluence>true</NeedsAtmosphereForInfluence>
+
+            <FlameDamageLengthScale>0.6</FlameDamageLengthScale>
+            <FlameDamage>0.2</FlameDamage>
+            <FlameLengthScale>1.15</FlameLengthScale>
+            <FlameIdleColor>
+                <X>0.9</X>
+                <Y>0.5</Y>
+                <Z>0.2</Z>
+                <W>0.5</W>
+            </FlameIdleColor>
+            <FlameFullColor>
+                <X>1</X>
+                <Y>0.45</Y>
+                <Z>0.15</Z>
+                <W>0.7</W>
+            </FlameFullColor>
+            <FlamePointMaterial>EngineThrustMiddle</FlamePointMaterial>
+            <FlameLengthMaterial>EngineThrustMiddle</FlameLengthMaterial>
+            <FlameFlare>SmallGridLargeThruster</FlameFlare>
+            <FlameVisibilityDistance>300</FlameVisibilityDistance>
+            <FlameGlareQuerySize>0.5</FlameGlareQuerySize>
+            <PrimarySound>SmShipLrgJetAtmo</PrimarySound>
+            <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <Public>true</Public>
+            <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+            <PCU>12</PCU>
+            <TieredUpdateTimes>
+                <unsignedInt>100</unsignedInt>
+                <unsignedInt>3600</unsignedInt>
+                <unsignedInt>0</unsignedInt>
+            </TieredUpdateTimes>
+            <TargetingGroups>
+                <string>Propulsion</string>
+            </TargetingGroups>
+        </Definition>
+        <Definition xsi:type="MyObjectBuilder_ThrustDefinition">
+            <Id>
+                <TypeId>Thrust</TypeId>
+                <SubtypeId>GWDieselJetSmallSmall</SubtypeId>
+            </Id>
+            <DisplayName>Diesel Jet Engine</DisplayName>
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselJetSmallSmall.dds</Icon>
+            <Description>Turbofan that burns Diesel from Diesel Tanks. Only works in atmosphere (like an atmospheric thruster), 25% more push, and sips fuel compared to Diesel Thrusters.</Description>
+            <CubeSize>Small</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="1" y="1" z="3" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\GWOil_GWDieselJetSmallSmall.mwm</Model>
+            <ThrusterType>Atmospheric</ThrusterType>
+            <FuelConverter>
+                <FuelId>
+                    <TypeId>GasProperties</TypeId>
+                    <SubtypeId>GWDiesel</SubtypeId>
+                </FuelId>
+                <Efficiency>1</Efficiency>
+            </FuelConverter>
+            <SilenceableByShipSoundSystem>true</SilenceableByShipSoundSystem>
+            <Components>
+                <Component Subtype="SteelPlate" Count="2" />
+                <Component Subtype="Construction" Count="20" />
+                <Component Subtype="LargeTube" Count="1" />
+                <Component Subtype="MetalGrid" Count="1" />
+                <Component Subtype="Motor" Count="18" />
+                <Component Subtype="Construction" Count="2" />
+                <Component Subtype="GWPlastic" Count="3" />
+                <Component Subtype="SteelPlate" Count="1" />
+            </Components>
+            <CriticalComponent Subtype="Motor" Index="0" />
+            <MountPoints>
+                <MountPoint Side="Bottom" StartX="0" StartY="1" EndX="1" EndY="2" />
+                <MountPoint Side="Left" StartX="1" StartY="0" EndX="2" EndY="1" />
+                <MountPoint Side="Top" StartX="0" StartY="1" EndX="1" EndY="2" Default="true" />
+                <MountPoint Side="Right" StartX="1" StartY="0" EndX="2" EndY="1" />
+            </MountPoints>
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDieselJetSmallSmall_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDieselJetSmallSmall_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWDieselJetSmallSmall_C3.mwm" />
+            </BuildProgressModels>
+            <VoxelPlacement>
+                <!--Possible settings Both,InVoxel,OutsideVoxel,Volumetric. If volumetric set than MaxAllowed and MinAllowed will be used.-->
+                <StaticMode>
+                    <PlacementMode>Volumetric</PlacementMode>
+                    <MaxAllowed>0.2</MaxAllowed>
+                    <MinAllowed>0</MinAllowed>
+                </StaticMode>
+                <DynamicMode>
+                    <PlacementMode>Volumetric</PlacementMode>
+                    <MaxAllowed>0.2</MaxAllowed>
+                    <MinAllowed>0</MinAllowed>
+                </DynamicMode>
+            </VoxelPlacement>
+            <BlockPairName>GWDieselJetSmall</BlockPairName>
+            <Center x="0" y="0" z="1" />
+            <MirroringZ>Y</MirroringZ>
+            <BuildTimeSeconds>10</BuildTimeSeconds>
+            <EdgeType>Light</EdgeType>
+
+            <ResourceSinkGroup>Thrust</ResourceSinkGroup>
+            <ForceMagnitude>120000</ForceMagnitude>
+            <MaxPowerConsumption>0.2143</MaxPowerConsumption>
+            <MinPowerConsumption>0.000002</MinPowerConsumption>
+            <SlowdownFactor>1</SlowdownFactor>
+
+            <MinPlanetaryInfluence>0.3</MinPlanetaryInfluence>
+            <MaxPlanetaryInfluence>1</MaxPlanetaryInfluence>
+            <EffectivenessAtMinInfluence>0</EffectivenessAtMinInfluence>
+            <EffectivenessAtMaxInfluence>1</EffectivenessAtMaxInfluence>
+            <NeedsAtmosphereForInfluence>true</NeedsAtmosphereForInfluence>
+
+            <FlameDamageLengthScale>0.35</FlameDamageLengthScale>
+            <FlameDamage>0.1</FlameDamage>
+            <FlameLengthScale>1.5</FlameLengthScale>
+            <FlameIdleColor>
+                <X>0.9</X>
+                <Y>0.5</Y>
+                <Z>0.2</Z>
+                <W>0.5</W>
+            </FlameIdleColor>
+            <FlameFullColor>
+                <X>1</X>
+                <Y>0.45</Y>
+                <Z>0.15</Z>
+                <W>0.7</W>
+            </FlameFullColor>
+            <FlamePointMaterial>EngineThrustMiddle</FlamePointMaterial>
+            <FlameLengthMaterial>EngineThrustMiddle</FlameLengthMaterial>
+            <FlameFlare>SmallGridSmallThruster</FlameFlare>
+            <FlameVisibilityDistance>200</FlameVisibilityDistance>
+            <FlameGlareQuerySize>0.25</FlameGlareQuerySize>
+            <PrimarySound>SmShipSmJetAtmo</PrimarySound>
+            <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <Public>true</Public>
+            <DestroyEffect>BlockDestroyedExplosion_Tiny</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+            <PCU>12</PCU>
+            <IsAirTight>false</IsAirTight>
+            <TieredUpdateTimes>
+                <unsignedInt>100</unsignedInt>
+                <unsignedInt>3600</unsignedInt>
+                <unsignedInt>0</unsignedInt>
+            </TieredUpdateTimes>
+            <TargetingGroups>
+                <string>Propulsion</string>
             </TargetingGroups>
         </Definition>
     </CubeBlocks>

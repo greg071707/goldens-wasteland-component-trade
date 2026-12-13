@@ -143,7 +143,12 @@ namespace OilModelMaker
                         if (!dummyCache.TryGetValue(source, out d))
                         {
                             var t = Load(source);
-                            d = t.ContainsKey(MyImporterConstants.TAG_DUMMIES) ? (Dictionary<string, MyModelDummy>)t[MyImporterConstants.TAG_DUMMIES] : new Dictionary<string, MyModelDummy>();
+                            d = new Dictionary<string, MyModelDummy>();
+                            // only ports, terminals, flame points and damage spots; never vanilla subparts (pistons, propellers)
+                            if (t.ContainsKey(MyImporterConstants.TAG_DUMMIES))
+                                foreach (var kv in (Dictionary<string, MyModelDummy>)t[MyImporterConstants.TAG_DUMMIES])
+                                    if (kv.Key.StartsWith("detector_", StringComparison.OrdinalIgnoreCase) || kv.Key.StartsWith("thruster_flame", StringComparison.OrdinalIgnoreCase) || kv.Key.StartsWith("Damage", StringComparison.OrdinalIgnoreCase))
+                                        d[kv.Key] = kv.Value;
                             dummyCache[source] = d;
                         }
                     }
