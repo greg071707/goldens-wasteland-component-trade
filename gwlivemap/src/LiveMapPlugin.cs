@@ -127,13 +127,25 @@ namespace GwLiveMap
             catch (Exception e) { Log.Error(e, "GwLiveMap snapshot failed."); }
         }
 
+        private List<MyPlanet> _planets = new List<MyPlanet>();
+        private DateTime _planetsAt = DateTime.MinValue;
+        private List<MyPlanet> Planets()
+        {
+            if (DateTime.UtcNow > _planetsAt)
+            {
+                _planets = MyEntities.GetEntities().OfType<MyPlanet>().ToList();
+                _planetsAt = DateTime.UtcNow.AddMinutes(2);
+            }
+            return _planets;
+        }
+
         private object Collect()
         {
             var mode = (Config.Mode ?? "optin").Trim().ToLowerInvariant();
             if (mode != "all" && mode != "none") mode = "optin";
 
             var planets = new List<object>();
-            foreach (var p in MyPlanets.GetPlanets())
+            foreach (var p in Planets())
             {
                 if (p == null || p.Closed) continue;
                 var c = p.PositionComp.GetPosition();
