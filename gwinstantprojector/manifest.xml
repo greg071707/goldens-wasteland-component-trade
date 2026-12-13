@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PluginManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Name>GW Instant Projector</Name>
+  <Guid>0abb6424-bfaf-42c7-a730-9e1318c4976c</Guid>
+  <Repository></Repository>
+  <Version>v0.1.0</Version>
+</PluginManifest>
