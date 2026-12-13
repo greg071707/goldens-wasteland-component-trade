@@ -116,5 +116,35 @@
             <CanPlayerOrder>true</CanPlayerOrder>
             <CanPlayerOffer>true</CanPlayerOffer>
         </PhysicalItem>
+        <PhysicalItem xsi:type="MyObjectBuilder_OxygenContainerDefinition">
+            <Id>
+                <TypeId>GasContainerObject</TypeId>
+                <SubtypeId>GWDieselCan</SubtypeId>
+            </Id>
+            <DisplayName>Diesel Jerry Can</DisplayName>
+            <Description>Carries Diesel by hand. Fill it at a Diesel Pump or Diesel Tank, empty it into a vehicle's Diesel Tank. Optional: nothing needs it.</Description>
+            <Icon>Textures\GUI\Icons\GWOil_GWJerryCan.dds</Icon>
+            <Size>
+                <X>0.35</X>
+                <Y>0.47</Y>
+                <Z>0.17</Z>
+            </Size>
+            <Mass>4</Mass>
+            <Volume>25</Volume>
+            <Model>Models\GWOil_GWJerryCan.mwm</Model>
+            <PhysicalMaterial>Metal</PhysicalMaterial>
+            <StoredGasId>
+                <TypeId>GasProperties</TypeId>
+                <SubtypeId>GWDiesel</SubtypeId>
+            </StoredGasId>
+            <Capacity>150</Capacity>
+            <MinimumOfferAmount>5</MinimumOfferAmount>
+            <MaximumOfferAmount>10</MaximumOfferAmount>
+            <MinimumOrderAmount>20</MinimumOrderAmount>
+            <MaximumOrderAmount>50</MaximumOrderAmount>
+            <DepositAllEnabled>false</DepositAllEnabled>
+            <CanPlayerOrder>true</CanPlayerOrder>
+            <CanPlayerOffer>true</CanPlayerOffer>
+        </PhysicalItem>
     </PhysicalItems>
 </Definitions>

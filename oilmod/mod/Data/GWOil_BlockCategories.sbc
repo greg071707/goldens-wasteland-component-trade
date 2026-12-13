@@ -28,13 +28,18 @@
                 <string>Reactor/GWOilPowerPlantSmallSmall</string>
                 <string>HydrogenEngine/GWDieselGeneratorLarge</string>
                 <string>HydrogenEngine/GWDieselGeneratorSmall</string>
+                <string>UpgradeModule/GWCatalyticCracker</string>
+                <string>Thrust/GWDieselJetLargeLarge</string>
+                <string>Thrust/GWDieselJetLargeSmall</string>
+                <string>Thrust/GWDieselJetSmallLarge</string>
+                <string>Thrust/GWDieselJetSmallSmall</string>
             </ItemIds>
         </Category>
     </CategoryClasses>
     <BlockVariantGroups>
         <BlockVariantGroup>
             <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWOilDistillers" />
-            <Icon>Textures\GUI\Icons\GWOilDistillationTower.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWOilDistillationTower.dds</Icon>
             <DisplayName>Oil Distillers</DisplayName>
             <Description>GW Oil Industry</Description>
             <Blocks>
@@ -44,7 +49,7 @@
         </BlockVariantGroup>
         <BlockVariantGroup>
             <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWDieselPumps" />
-            <Icon>Textures\GUI\Icons\GWDieselPump.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselPumpLarge.dds</Icon>
             <DisplayName>Diesel Pumps</DisplayName>
             <Description>GW Oil Industry</Description>
             <Blocks>
@@ -54,7 +59,7 @@
         </BlockVariantGroup>
         <BlockVariantGroup>
             <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWDieselTanks" />
-            <Icon>Textures\GUI\Icons\GWDieselTank.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselTankLarge.dds</Icon>
             <DisplayName>Diesel Tanks</DisplayName>
             <Description>GW Oil Industry</Description>
             <Blocks>
@@ -66,7 +71,7 @@
         </BlockVariantGroup>
         <BlockVariantGroup>
             <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWDieselThrusters" />
-            <Icon>Textures\GUI\Icons\GWDieselThrust.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselThrustLargeLarge.dds</Icon>
             <DisplayName>Diesel Thrusters</DisplayName>
             <Description>GW Oil Industry</Description>
             <Blocks>
@@ -78,7 +83,7 @@
         </BlockVariantGroup>
         <BlockVariantGroup>
             <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWOilPowerPlants" />
-            <Icon>Textures\GUI\Icons\GWOilPowerPlant.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWOilPowerPlantLargeLarge.dds</Icon>
             <DisplayName>Oil Power Plants</DisplayName>
             <Description>GW Oil Industry</Description>
             <Blocks>
@@ -90,12 +95,33 @@
         </BlockVariantGroup>
         <BlockVariantGroup>
             <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWDieselGenerators" />
-            <Icon>Textures\GUI\Icons\GWDieselGenerator.dds</Icon>
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselGeneratorLarge.dds</Icon>
             <DisplayName>Diesel Generators</DisplayName>
             <Description>GW Oil Industry</Description>
             <Blocks>
                 <Block Type="MyObjectBuilder_HydrogenEngine" Subtype="GWDieselGeneratorLarge" />
                 <Block Type="MyObjectBuilder_HydrogenEngine" Subtype="GWDieselGeneratorSmall" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWCatalyticCrackers" />
+            <Icon>Textures\GUI\Icons\GWOil_GWCatalyticCracker.dds</Icon>
+            <DisplayName>Catalytic Cracker</DisplayName>
+            <Description>GW Oil Industry</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_UpgradeModule" Subtype="GWCatalyticCracker" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWDieselJets" />
+            <Icon>Textures\GUI\Icons\GWOil_GWDieselJetLargeLarge.dds</Icon>
+            <DisplayName>Diesel Jet Engines</DisplayName>
+            <Description>GW Oil Industry</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDieselJetLargeLarge" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDieselJetLargeSmall" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDieselJetSmallLarge" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDieselJetSmallSmall" />
             </Blocks>
         </BlockVariantGroup>
     </BlockVariantGroups>
