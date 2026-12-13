@@ -46,8 +46,8 @@ jobs:
           $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
           New-Item -ItemType Directory -Force research | Out-Null
           $d = "deps/DedicatedServer64"
-          $want = @('MyProjectorBase','MySlimBlock','MyComponentStack','MySurvivalBuildComponent','MyBuildComponentBase','MyButtonPanel','MyShipWelder','MyCubeBuilder','IMyButtonPanel','IMySlimBlock','MyCubeGrid')
-          foreach ($dllName in @('Sandbox.Game','SpaceEngineers.Game','Sandbox.Common','VRage.Game')) {
+          $want = @('MySpaceBuildComponent','MyObjectBuilder_CubeBlock','MyObjectBuilder_CubeGrid','MyObjectBuilder_MechanicalConnectionBlock','MyVisualScriptLogicProvider','MyMechanicalConnectionBlockBase','MyAttachableTopBlockBase','MyComponentCombiner','MyEntityExtensions','MyGridConveyorSystem')
+          foreach ($dllName in @('Sandbox.Game','SpaceEngineers.Game','Sandbox.Common','VRage.Game','SpaceEngineers.ObjectBuilders','VRage.Game.ObjectBuilders')) {
             $types = ilspycmd -l ci "$d/$dllName.dll" 2>&1
             $types | Out-File -Encoding utf8 "research/types-$dllName.txt"
             foreach ($line in $types) {
