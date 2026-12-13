@@ -1,0 +1,77 @@
+name: Instant projector research
+
+on:
+  push:
+    branches: [instant-projector-research]
+
+permissions:
+  contents: write
+
+jobs:
+  research:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Cache key
+        id: month
+        run: echo "key=$(Get-Date -Format yyyy-MM)" >> $env:GITHUB_OUTPUT
+      - name: Restore cached game DLLs
+        id: secache
+        uses: actions/cache@v4
+        with:
+          path: deps/DedicatedServer64
+          key: se-ds-refs-${{ steps.month.outputs.key }}
+      - name: Download Space Engineers Dedicated Server (only for its DLLs)
+        if: steps.secache.outputs.cache-hit != 'true'
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds, deps/DedicatedServer64 | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds'
+          $dll = Join-Path $dir 'DedicatedServer64/Sandbox.Game.dll'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path $dll) { break }
+          }
+          if (-not (Test-Path $dll)) { throw "download failed" }
+          Copy-Item (Join-Path $dir 'DedicatedServer64/*.dll') deps/DedicatedServer64/
+          exit 0
+      - name: Decompile
+        run: |
+          $ErrorActionPreference = 'Continue'
+          dotnet tool install -g ilspycmd
+          $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
+          New-Item -ItemType Directory -Force research | Out-Null
+          $d = "deps/DedicatedServer64"
+          $want = @('MyProjectorBase','MySlimBlock','MyComponentStack','MySurvivalBuildComponent','MyBuildComponentBase','MyButtonPanel','MyShipWelder','MyCubeBuilder','IMyButtonPanel','IMySlimBlock','MyCubeGrid')
+          foreach ($dllName in @('Sandbox.Game','SpaceEngineers.Game','Sandbox.Common','VRage.Game')) {
+            $types = ilspycmd -l ci "$d/$dllName.dll" 2>&1
+            $types | Out-File -Encoding utf8 "research/types-$dllName.txt"
+            foreach ($line in $types) {
+              $full = ($line -split '\s+')[-1]
+              $short = ($full -split '\.')[-1]
+              if ($want -contains $short) {
+                ilspycmd -t $full "$d/$dllName.dll" 2>&1 | Out-File -Encoding utf8 "research/$full.cs"
+              }
+            }
+          }
+          Get-ChildItem research | Select-Object Name, Length
+          exit 0
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      - name: Push results
+        run: |
+          cd repo
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan instant-projector-research-out
+          git rm -rq --cached .
+          Get-ChildItem -Force | Where-Object { $_.Name -ne '.git' } | Remove-Item -Recurse -Force
+          Copy-Item -Recurse ../research/* .
+          git add -A
+          git commit -qm "research output"
+          git push -f origin instant-projector-research-out
