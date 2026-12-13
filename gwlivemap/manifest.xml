@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PluginManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Name>GwLiveMap</Name>
+  <Guid>8e41b2c7-5d0a-4f63-b1e9-27c4a9d6f310</Guid>
+  <Repository></Repository>
+  <Version>v0.1.0</Version>
+</PluginManifest>
