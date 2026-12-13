@@ -1,0 +1,3 @@
+Materials found: 101
+Exporter: Void ExportModelData(System.String, System.Collections.Generic.Dictionary`2[System.String,System.Object], Boolean) params filename,tagData,exportGeometry
+OK GWTestBox                               4 verts      2 tris 1 parts  havok      0 B  size {X:2 Y:2 Z:0}  1 KB
