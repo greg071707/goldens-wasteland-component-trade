@@ -3,6 +3,7 @@ using System.Reflection;
 using NLog;
 using Sandbox.Game.Entities;
 using Torch.API;
+using Torch.API.Managers;
 using Torch.Managers;
 using VRage.Game.ModAPI;
 using VRageMath;

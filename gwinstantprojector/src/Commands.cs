@@ -33,7 +33,7 @@ namespace GwInstantProjector
                 {
                     var p = fat as MyProjectorBase;
                     if (p == null || p.Closed || !PrinterPlugin.MayUse(p, Me)) continue;
-                    if (!string.IsNullOrEmpty(name) && PrinterPlugin.Name(p).IndexOf(name, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    if (!string.IsNullOrEmpty(name) && PrinterPlugin.PName(p).IndexOf(name, StringComparison.OrdinalIgnoreCase) < 0) continue;
                     if (mustBeRunning ? !P.Jobs.Any(j => j.Projector == p) : p.ProjectedGrid == null) continue;
                     var d = Vector3D.DistanceSquared(p.WorldMatrix.Translation, pos);
                     if (d > range * range || d >= bestD) continue;

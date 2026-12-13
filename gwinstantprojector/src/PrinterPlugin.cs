@@ -120,26 +120,26 @@ namespace GwInstantProjector
             if (!cfg.Enabled) return "Printing is switched off on this server.";
             if (p == null) return "No projector found.";
             if (_jobs.ContainsKey(p.EntityId)) return Status(p);
-            if (!MayUse(p, identityId)) return "You don't have access to '" + Name(p) + "'.";
-            if (!p.AllowWelding) return "'" + Name(p) + "' can't build (console/hologram projectors only show).";
-            if (!p.Enabled || !p.IsWorking) return "'" + Name(p) + "' is off or has no power.";
-            if (p.ProjectedGrid == null) return "'" + Name(p) + "' has no blueprint loaded.";
+            if (!MayUse(p, identityId)) return "You don't have access to '" + PName(p) + "'.";
+            if (!p.AllowWelding) return "'" + PName(p) + "' can't build (console/hologram projectors only show).";
+            if (!p.Enabled || !p.IsWorking) return "'" + PName(p) + "' is off or has no power.";
+            if (p.ProjectedGrid == null) return "'" + PName(p) + "' has no blueprint loaded.";
             if (_jobs.Count >= cfg.MaxJobs) return "The server is already running " + _jobs.Count + " prints. Try again in a bit.";
             if (_jobs.Values.Count(j => j.StartedBy == identityId) >= cfg.MaxJobsPerPlayer) return "You already have " + cfg.MaxJobsPerPlayer + " prints running.";
 
             var job = new PrintJob(p, identityId, cfg);
             _jobs[p.EntityId] = job;
-            Log.Info("Print started on '" + Name(p) + "' (" + p.EntityId + ") by identity " + identityId);
+            Log.Info("Print started on '" + PName(p) + "' (" + p.EntityId + ") by identity " + identityId);
             var multi = cfg.UseMultigridProjector && MgpBridge.Available && MgpBridge.SubgridCount(p.EntityId) > 1;
-            return "Printing '" + Name(p) + "'" + (multi ? " (multigrid, " + MgpBridge.SubgridCount(p.EntityId) + " grids)" : "") +
+            return "Printing '" + PName(p) + "'" + (multi ? " (multigrid, " + MgpBridge.SubgridCount(p.EntityId) + " grids)" : "") +
                    ". Components come from the grid's cargo. Press 'Stop weld' or type !weld stop to stop.";
         }
 
         public string Stop(MyProjectorBase p, long identityId, bool admin)
         {
             PrintJob job;
-            if (p == null || !_jobs.TryGetValue(p.EntityId, out job)) return "'" + Name(p) + "' is not printing.";
-            if (!admin && !MayUse(p, identityId)) return "You don't have access to '" + Name(p) + "'.";
+            if (p == null || !_jobs.TryGetValue(p.EntityId, out job)) return "'" + PName(p) + "' is not printing.";
+            if (!admin && !MayUse(p, identityId)) return "You don't have access to '" + PName(p) + "'.";
             _jobs.Remove(p.EntityId);
             Log.Info("Print stopped on '" + job.ProjectorName + "' by identity " + identityId + ": " + job.Describe());
             return "Stopped printing " + job.Describe() + ".";
@@ -148,7 +148,7 @@ namespace GwInstantProjector
         public string Status(MyProjectorBase p)
         {
             PrintJob job;
-            if (p == null || !_jobs.TryGetValue(p.EntityId, out job)) return "'" + Name(p) + "' is not printing.";
+            if (p == null || !_jobs.TryGetValue(p.EntityId, out job)) return "'" + PName(p) + "' is not printing.";
             return "Printing " + job.Describe() + ".";
         }
 
@@ -161,7 +161,7 @@ namespace GwInstantProjector
 
         public IEnumerable<PrintJob> Jobs { get { return _jobs.Values; } }
 
-        public static string Name(MyProjectorBase p)
+        public static string PName(MyProjectorBase p)
         {
             return p == null ? "?" : (p.CustomName?.ToString() ?? p.DisplayNameText);
         }
@@ -186,7 +186,7 @@ namespace GwInstantProjector
                 {
                     var p = fat as MyProjectorBase;
                     if (p == null || p.Closed) continue;
-                    if (!string.IsNullOrEmpty(nameFilter) && Name(p).IndexOf(nameFilter, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    if (!string.IsNullOrEmpty(nameFilter) && PName(p).IndexOf(nameFilter, StringComparison.OrdinalIgnoreCase) < 0) continue;
                     list.Add(p);
                 }
             }
