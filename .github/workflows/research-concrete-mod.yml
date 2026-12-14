@@ -1,0 +1,42 @@
+name: Concrete mod research
+
+on:
+  push:
+    branches: [concrete-mod-research]
+
+permissions:
+  contents: write
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MODIO_API_KEY: ${{ secrets.MODIO_API_KEY }}
+      MODIO_API_BASE: ${{ vars.MODIO_API_BASE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - name: Download Golden's Building Blocks Mod
+        run: |
+          mkdir -p out
+          node research/get-mod.mjs 6572679 out/gw-blocks.zip
+          mkdir -p ex && cd ex && unzip -q ../out/gw-blocks.zip
+          cd .. && (cd ex && find . -type f -printf '%s %p\n' | sort -k2) > out/files.txt
+          mkdir -p out/data && (cd ex && find . -type f \( -iname '*.sbc' -o -iname '*.cs' -o -iname '*.txt' -o -iname '*.xml' \) -exec cp --parents {} ../out/data/ \;)
+          ls -la out
+      - name: Push results
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          cp -r out /tmp/out
+          git checkout --orphan concrete-mod-research-out
+          git rm -rq --cached .
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r /tmp/out/* .
+          git add -A
+          git commit -qm "concrete mod research output"
+          git push -f origin concrete-mod-research-out
