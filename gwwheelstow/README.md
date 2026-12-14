@@ -113,10 +113,16 @@ killed like a crash, and everything is checked again after the restart. A third 
 Concealment plugin (1.4.2.24, downloaded from torchapi.com) with its distance at 3000 m: hidden vehicles
 are stowed, hidden again, shown and restored, and the removal procedure works while everything is hidden.
 
-Last result (v0.3.0, run 47929718246): all 261 checks passed (61 + 88 + 112). Counted by the test: wheels
+Phase 1 also parks small-grid and large-grid rovers on flat ground and on slopes of 11 to 19 degrees
+(facing downhill and across the slope), plus one that is never stowed for comparison: no wheel is ever
+reported as blocked, every wheel reattaches, and every rover is at rest 10 s after release. This found a
+real bug fixed in 0.3.1: wheels re-added while the parking brake was on were not braked, so a large rover
+facing downhill crept away; the plugin now switches the brake off and on again when it lets a vehicle go.
+
+Last result (v0.3.1, run 49208936144): all 319 checks passed (119 + 88 + 112). Counted by the test: wheels
 back at most 2 per tick and 15 in any one second, wheels off at most 12 in any one second, hidden groups
-shown at most 4 in any one second; held vehicles moved 0.000 m; no wheel failed to attach, no vehicle
-jumped or slid after release, no loose wheel left next to any vehicle.
+shown at most 4 in any one second; held vehicles moved 0.000 m; no wheel failed to attach; the worst
+settle after release was 0.44 m (large rover facing down an 11 degree slope), then it stayed put.
 
 ## Removing the plugin
 
