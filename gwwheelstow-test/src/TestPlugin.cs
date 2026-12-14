@@ -1102,6 +1102,13 @@ namespace GwWheelStowTest
                 Check(Moved(v) < 0.6, tag + ": sits where it was (" + Moved(v).ToString("0.00") + " m)");
                 Check(Speed(v) < 0.5, tag + ": not rolling away (" + Speed(v).ToString("0.00") + " m/s)");
             }
+            // Ten more seconds: every rover has come to rest where it was put back (not creeping downhill).
+            var settle = ok.ToDictionary(v => v, v => Pos(v));
+            yield return 600;
+            foreach (var v in ok)
+                Check(Speed(v) < 0.05 && Vector3D.Distance(Pos(v), settle[v]) < 0.3 && Moved(v) < 0.8,
+                      "S " + v.Name + ": at rest 10 s later (" + Speed(v).ToString("0.000") + " m/s, " + Vector3D.Distance(Pos(v), settle[v]).ToString("0.00") +
+                      " m more, " + Moved(v).ToString("0.00") + " m from where it was parked)");
             Check(P.Stats.Obstructed == obstructed0, "S no wheel on a slope was reported as blocked (" + (P.Stats.Obstructed - obstructed0) + ")");
             Check(P.Stats.AttachFailures == attach0, "S no wheel failed to attach (" + (P.Stats.AttachFailures - attach0) + ")");
             Check(P.Stats.LaunchWarnings == launch0, "S no rover jumped or slid after release (" + (P.Stats.LaunchWarnings - launch0) + ")");
