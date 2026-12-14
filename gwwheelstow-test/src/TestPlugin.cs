@@ -468,6 +468,9 @@ namespace GwWheelStowTest
                 c.Pos = Pos(c);
             }
 
+            // S: slopes and small grids.
+            foreach (var w in SlopeTest(_vehicles.Select(v => v.Pos).ToList())) yield return w;
+
             // T6: stow everything, save, then crash the server. Phase 2 checks what comes back.
             _watch.Clear();
             P.Config.AutoStow = true;
@@ -993,6 +996,123 @@ namespace GwWheelStowTest
             if (_vehicles.Count == 0) _spawnError = "nothing could be spawned";
         }
 
+        // A spot on the planet whose ground is a plane tilted between minDeg and maxDeg (checked over 24 m
+        // around it, every point within 0.6 m of that plane). Returns false if none is found.
+        private static bool FindSlope(MyPlanet planet, Random rnd, double minDeg, double maxDeg, List<Vector3D> avoid,
+                                      out Vector3D spot, out Vector3D normal, out Vector3D downhill, out double deg)
+        {
+            spot = normal = downhill = Vector3D.Zero; deg = 0;
+            var center = planet.PositionComp.GetPosition();
+            for (int k = 0; k < 400; k++)
+            {
+                var dir = Vector3D.Normalize(new Vector3D(rnd.NextDouble() * 2 - 1, rnd.NextDouble() * 2 - 1, rnd.NextDouble() * 2 - 1));
+                var p0 = Surface(planet, center + dir * planet.AverageRadius * 1.2);
+                if (avoid.Any(a => Vector3D.Distance(a, p0) < 200)) continue;
+                var u = Vector3D.Normalize(p0 - center);
+                var t = Vector3D.Normalize(Vector3D.Cross(u, Math.Abs(u.Y) < 0.9 ? Vector3D.Up : Vector3D.Right));
+                var sd = Vector3D.Cross(u, t);
+                var a1 = Surface(planet, p0 + t * 10) - Surface(planet, p0 - t * 10);
+                var b1 = Surface(planet, p0 + sd * 10) - Surface(planet, p0 - sd * 10);
+                var n = Vector3D.Normalize(Vector3D.Cross(a1, b1));
+                if (Vector3D.Dot(n, u) < 0) n = -n;
+                double d = Math.Acos(Math.Min(1, Vector3D.Dot(n, u))) * 180 / Math.PI;
+                if (d < minDeg || d > maxDeg) continue;
+                bool flat = true;
+                for (int i = -2; i <= 2 && flat; i++)
+                    for (int j = -2; j <= 2 && flat; j++)
+                    {
+                        var q = Surface(planet, p0 + t * i * 6 + sd * j * 6);
+                        if (Math.Abs(Vector3D.Dot(q - p0, n)) > 0.6) flat = false;
+                    }
+                if (!flat) continue;
+                spot = p0; normal = n; deg = d;
+                var g = -u;
+                downhill = Vector3D.Normalize(g - n * Vector3D.Dot(g, n));
+                return true;
+            }
+            return false;
+        }
+
+        // S: small-grid and large-grid rovers parked on slopes, facing downhill and across the slope: stowed and
+        // put back with the admin commands. Nothing may report "something is in the wheel's place", every wheel
+        // must go back attached and the rover must stay where it was. They are removed again afterwards.
+        private IEnumerable<int> SlopeTest(List<Vector3D> avoid)
+        {
+            var planet = MyEntities.GetEntities().OfType<MyPlanet>().OrderByDescending(p => p.AverageRadius).FirstOrDefault();
+            if (planet == null) { Fail("S no planet"); yield break; }
+            var rnd = new Random(777);
+            var slope = new List<Vehicle>();
+            var cases = new[]
+            {
+                new { Size = MyCubeSize.Small, Across = false, Min = 0.0, Max = 3.0, Name = "small rover flat" },
+                new { Size = MyCubeSize.Small, Across = false, Min = 10.0, Max = 16.0, Name = "small rover downhill" },
+                new { Size = MyCubeSize.Small, Across = true, Min = 10.0, Max = 16.0, Name = "small rover across slope" },
+                new { Size = MyCubeSize.Small, Across = true, Min = 16.0, Max = 24.0, Name = "small rover steep across" },
+                new { Size = MyCubeSize.Large, Across = false, Min = 10.0, Max = 16.0, Name = "large rover downhill" },
+                new { Size = MyCubeSize.Large, Across = true, Min = 10.0, Max = 16.0, Name = "large rover across slope" },
+                new { Size = MyCubeSize.Large, Across = true, Min = 16.0, Max = 24.0, Name = "large rover steep across" },
+            };
+            var degs = new Dictionary<Vehicle, double>();
+            foreach (var c in cases)
+            {
+                Vector3D spot, n, down; double deg;
+                if (!FindSlope(planet, rnd, c.Min, c.Max, avoid, out spot, out n, out down, out deg))
+                {
+                    Log.Warn("GWTEST S no " + c.Min + "-" + c.Max + " degree spot found for " + c.Name);
+                    continue;
+                }
+                avoid.Add(spot);
+                var fwd = c.Across ? Vector3D.Normalize(Vector3D.Cross(n, down)) : down;
+                Vehicle v = null;
+                try { v = SpawnRover(spot, n, fwd, c.Name, c.Size); }
+                catch (Exception e) { Log.Warn("GWTEST S could not spawn " + c.Name + ": " + e); }
+                if (v != null) { slope.Add(v); degs[v] = deg; }
+                yield return 5;
+            }
+            Check(slope.Count(v => G(v.Anchor).GridSizeEnum == MyCubeSize.Small) >= 3, "S small-grid rovers spawned (" + slope.Count(v => G(v.Anchor).GridSizeEnum == MyCubeSize.Small) + ")");
+            Check(slope.Count(v => degs[v] >= 10) >= 4, "S rovers spawned on slopes of 10 degrees or more (" + slope.Count(v => degs[v] >= 10) + ")");
+
+            for (int i = 0; i < 90; i++) { yield return 60; if (i >= 8 && slope.All(Still)) break; }
+            yield return 120;
+            var ok = new List<Vehicle>();
+            foreach (var v in slope)
+            {
+                v.Settled = Still(v); v.Susp = Attached(v); v.Ground = OnGround(v); v.Pos = Pos(v);
+                Log.Info("GWTEST S " + v.Name + ": slope " + degs[v].ToString("0.0") + " degrees, " + G(v.Anchor).GridSizeEnum + " grid, still " + v.Settled +
+                         ", wheels attached " + v.Susp + ", on the ground " + v.Ground);
+                if (v.Settled && v.Susp == 4 && v.Ground >= 3) ok.Add(v);
+            }
+            Check(ok.Count(v => G(v.Anchor).GridSizeEnum == MyCubeSize.Small && degs[v] >= 10) >= 2, "S at least 2 small rovers parked still on a slope (" + ok.Count(v => G(v.Anchor).GridSizeEnum == MyCubeSize.Small && degs[v] >= 10) + ")");
+            Check(ok.Count(v => G(v.Anchor).GridSizeEnum == MyCubeSize.Large && degs[v] >= 10) >= 2, "S at least 2 large rovers parked still on a slope (" + ok.Count(v => G(v.Anchor).GridSizeEnum == MyCubeSize.Large && degs[v] >= 10) + ")");
+
+            int obstructed0 = P.Stats.Obstructed, attach0 = P.Stats.AttachFailures, launch0 = P.Stats.LaunchWarnings;
+            foreach (var v in ok)
+            {
+                string tag = "S " + v.Name + " (" + degs[v].ToString("0") + " degrees)";
+                Log.Info("GWTEST " + tag + " " + P.StowNear(v.Pos, 3));
+                yield return 30;
+                Check(Held(v) && WheelGrids(v) == 0, tag + ": held with its wheels off (" + WheelGrids(v) + " wheels left)");
+                yield return 120;
+                Check(Moved(v) < 0.05, tag + ": did not move while held (" + Moved(v).ToString("0.000") + " m)");
+                P.OnGameThread(() => P.RestoreNear(v.Pos, 10));
+                for (int i = 0; i < 40 && Held(v); i++) yield return 30;
+                Check(!Held(v), tag + ": released after restorehere - " + Problems());
+                yield return 240;
+                Check(Attached(v) == v.Susp, tag + ": every wheel back and attached (" + Attached(v) + " of " + v.Susp + ")");
+                Check(Moved(v) < 0.6, tag + ": sits where it was (" + Moved(v).ToString("0.00") + " m)");
+                Check(Speed(v) < 0.5, tag + ": not rolling away (" + Speed(v).ToString("0.00") + " m/s)");
+            }
+            Check(P.Stats.Obstructed == obstructed0, "S no wheel on a slope was reported as blocked (" + (P.Stats.Obstructed - obstructed0) + ")");
+            Check(P.Stats.AttachFailures == attach0, "S no wheel failed to attach (" + (P.Stats.AttachFailures - attach0) + ")");
+            Check(P.Stats.LaunchWarnings == launch0, "S no rover jumped or slid after release (" + (P.Stats.LaunchWarnings - launch0) + ")");
+            Check(P.StowedCount == 0 && P.HeldCount == 0, "S nothing left stowed or held (" + P.StowedCount + " wheels, " + P.HeldCount + " grids)");
+
+            // Removed so the rest of the test (save, crash, restart) is unchanged.
+            foreach (var v in slope)
+                foreach (var g in Group(v)) g.Close();
+            yield return 60;
+        }
+
         private static MyCubeBlockDefinition FindBlock(Func<MyCubeBlockDefinition, bool> pick, Func<MyCubeBlockDefinition, int> rank)
         {
             MyCubeBlockDefinition best = null;
@@ -1019,14 +1139,16 @@ namespace GwWheelStowTest
             return ob;
         }
 
-        // A simple large-grid rover: 3 x 5 armour body, a battery, four suspensions whose wheels the game adds itself.
-        private Vehicle SpawnRover(Vector3D surface, Vector3D up, Vector3D fwd, string name)
+        // A simple rover: 3 x 5 armour body, a battery, four suspensions whose wheels the game adds itself.
+        // Large grid by default; small grid on request.
+        private Vehicle SpawnRover(Vector3D surface, Vector3D up, Vector3D fwd, string name, MyCubeSize size = MyCubeSize.Large)
         {
-            var armor = MyDefinitionManager.Static.GetCubeBlockDefinition(new MyDefinitionId(typeof(MyObjectBuilder_CubeBlock), "LargeBlockArmorBlock"));
-            var susp = FindBlock(d => d is MyMotorSuspensionDefinition && d.CubeSize == MyCubeSize.Large && d.Size == Vector3I.One && !d.Id.SubtypeName.ToLowerInvariant().Contains("mirror"),
-                                 d => d.Id.SubtypeName == "Suspension3x3" ? 0 : d.Id.SubtypeName.Contains("3x3") ? 1 : 2);
-            var battery = FindBlock(d => d is MyBatteryBlockDefinition && d.CubeSize == MyCubeSize.Large && d.Size == Vector3I.One,
-                                    d => d.Id.SubtypeName == "LargeBlockBatteryBlock" ? 0 : 1);
+            bool small = size == MyCubeSize.Small;
+            var armor = MyDefinitionManager.Static.GetCubeBlockDefinition(new MyDefinitionId(typeof(MyObjectBuilder_CubeBlock), small ? "SmallBlockArmorBlock" : "LargeBlockArmorBlock"));
+            var susp = FindBlock(d => d is MyMotorSuspensionDefinition && d.CubeSize == size && d.Size == Vector3I.One && !d.Id.SubtypeName.ToLowerInvariant().Contains("mirror"),
+                                 d => d.Id.SubtypeName == (small ? "SmallSuspension3x3" : "Suspension3x3") ? 0 : d.Id.SubtypeName.Contains("3x3") ? 1 : 2);
+            var battery = FindBlock(d => d is MyBatteryBlockDefinition && d.CubeSize == size && d.Size == Vector3I.One,
+                                    d => d.Id.SubtypeName == (small ? "SmallBlockSmallBatteryBlock" : "LargeBlockBatteryBlock") ? 0 : 1);
             if (armor == null || susp == null)
             {
                 Log.Warn("GWTEST rover parts not found (armour " + (armor != null) + ", suspension " + (susp != null) + ")");
@@ -1035,11 +1157,11 @@ namespace GwWheelStowTest
             var grid = new MyObjectBuilder_CubeGrid
             {
                 EntityId = 1,
-                GridSizeEnum = MyCubeSize.Large,
+                GridSizeEnum = size,
                 IsStatic = false,
                 Handbrake = true,
                 PersistentFlags = MyPersistentEntityFlags2.InScene | MyPersistentEntityFlags2.CastShadows,
-                PositionAndOrientation = new MyPositionAndOrientation(MatrixD.CreateWorld(surface + up * 5.25, fwd, up)),
+                PositionAndOrientation = new MyPositionAndOrientation(MatrixD.CreateWorld(surface + up * (small ? 1.9 : 5.25), fwd, up)),
                 DisplayName = "GWTEST " + name
             };
             for (int x = -1; x <= 1; x++)
@@ -1065,7 +1187,7 @@ namespace GwWheelStowTest
                 string why;
                 if (AddWheel(s, out why)) wheels++; else err = why;
             }
-            Log.Info("GWTEST rover " + name + ": " + wheels + " of 4 wheels added (" + susp.Id.SubtypeName + ", battery " + (battery?.Id.SubtypeName ?? "none") + ")" + (err != null ? " - " + err : ""));
+            Log.Info("GWTEST rover " + name + " (" + size + " grid): " + wheels + " of 4 wheels added (" + susp.Id.SubtypeName + ", battery " + (battery?.Id.SubtypeName ?? "none") + ")" + (err != null ? " - " + err : ""));
             return new Vehicle { Name = name, Anchor = e.EntityId };
         }
 
