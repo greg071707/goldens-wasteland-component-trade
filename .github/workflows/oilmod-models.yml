@@ -59,7 +59,7 @@ jobs:
 
       - name: Design models (geometry text files)
         run: |
-          pip install -q pillow numpy
+          pip install -q pillow numpy scipy
           python oilmod/models-src/design.py gwm-out
           Copy-Item oilmod/models-src/probe-models.txt gwm-out/
           if ($LASTEXITCODE -ne 0) { throw "design failed" }
