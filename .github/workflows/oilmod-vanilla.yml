@@ -69,6 +69,12 @@ jobs:
           ilspycmd -p -o sgproj $dll 2>&1 | Out-Null
           Get-ChildItem -Recurse sgproj -Filter *.cs | Select-String -Pattern 'UpgradeValues' | ForEach-Object { $_.Path.Substring((Resolve-Path sgproj).Path.Length) + ':' + $_.LineNumber + ': ' + $_.Line.Trim() } | Out-File "$o/upgrade-usages.txt"
           foreach ($t in @('Sandbox.Game.Entities.Blocks.MyFueledPowerProducer','Sandbox.Game.Entities.Cube.MyUpgradeModule','Sandbox.Game.Entities.Blocks.MyGasFueledPowerProducer','Sandbox.Game.Entities.MyFueledPowerProducer','Sandbox.Game.Entities.MyGasFueledPowerProducer')) { ilspycmd -t $t $dll | Out-File (Join-Path $o ($t.Split('.')[-1] + '.cs')) }
+          foreach ($d in @('SpaceEngineers.Game.dll','Sandbox.Game.dll')) {
+            $full = "se_ds/DedicatedServer64/$d"
+            $names = ilspycmd -l c $full | Select-String 'HydrogenEngine|GasFueledPowerProducer' | ForEach-Object { ($_.Line -split '\s+')[-1] }
+            $names | Out-File -Append "$o/engine-types.txt"
+            foreach ($n in $names) { try { ilspycmd -t $n $full | Out-File (Join-Path $o ('E_' + $n.Split('.')[-1] + '.cs')) } catch {} }
+          }
           Get-ChildItem $o | Select-Object Name, Length
           exit 0
       - name: Commit
