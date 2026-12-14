@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PluginManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Name>GwConcreteConvert</Name>
+  <Guid>096e9844-2ad6-4861-882f-82c603ff75df</Guid>
+  <Repository></Repository>
+  <Version>v1.0.0</Version>
+</PluginManifest>
