@@ -1,1 +1,6 @@
 Materials found: 101
+Exporter: Void ExportModelData(System.String, System.Collections.Generic.Dictionary`2[System.String,System.Object], Boolean) params filename,tagData,exportGeometry
+OK GWFarm_GWAutoFarm                   15000 verts   5000 tris 10 parts  havok      0 B  size {X:2.5 Y:2.48 Z:2.5}  512 KB
+OK GWFarm_GWAutoFarm_C1                 3276 verts   1092 tris 7 parts  havok      0 B  size {X:2.5 Y:0.851 Z:2.5}  128 KB
+OK GWFarm_GWAutoFarm_C2                 9972 verts   3324 tris 8 parts  havok      0 B  size {X:2.5 Y:2.22 Z:2.5}  512 KB
+OK GWFarm_GWAutoFarm_C3                16248 verts   5416 tris 10 parts  havok      0 B  size {X:2.5 Y:2.48 Z:2.5}  512 KB
