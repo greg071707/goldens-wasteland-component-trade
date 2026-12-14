@@ -1,0 +1,32 @@
+\Sandbox.Game.Entities\MyCubeBlock.cs:233: private Dictionary<string, float> m_upgradeValues;
+\Sandbox.Game.Entities\MyCubeBlock.cs:355: public Dictionary<string, float> UpgradeValues
+\Sandbox.Game.Entities\MyCubeBlock.cs:359: if (m_upgradeValues == null)
+\Sandbox.Game.Entities\MyCubeBlock.cs:361: m_upgradeValues = new Dictionary<string, float>();
+\Sandbox.Game.Entities\MyCubeBlock.cs:363: return m_upgradeValues;
+\Sandbox.Game.Entities\MyCubeBlock.cs:389: uint Sandbox.ModAPI.Ingame.IMyUpgradableBlock.UpgradeCount => (uint)UpgradeValues.Count;
+\Sandbox.Game.Entities\MyCubeBlock.cs:423: public event Action OnUpgradeValuesChanged;
+\Sandbox.Game.Entities\MyCubeBlock.cs:1756: if (UpgradeValues.TryGetValue(name, out var value))
+\Sandbox.Game.Entities\MyCubeBlock.cs:1765: UpgradeValues.Add(name, defaultValue);
+\Sandbox.Game.Entities\MyCubeBlock.cs:1769: public void CommitUpgradeValues()
+\Sandbox.Game.Entities\MyCubeBlock.cs:1771: OnUpgradeValuesChanged?.Invoke();
+\Sandbox.Game.Entities\MyCubeBlock.cs:2103: foreach (KeyValuePair<string, float> upgradeValue in UpgradeValues)
+\Sandbox.Game.Entities\MyCubeBlock.cs:2112: foreach (KeyValuePair<string, float> upgradeValue in UpgradeValues)
+\Sandbox.Game.Entities.Cube\MyAssembler.cs:479: UpgradeValues.Add("Productivity", 0f);
+\Sandbox.Game.Entities.Cube\MyAssembler.cs:480: UpgradeValues.Add("PowerEfficiency", 1f);
+\Sandbox.Game.Entities.Cube\MyAssembler.cs:529: OnUpgradeValuesChanged += () =>
+\Sandbox.Game.Entities.Cube\MyAssembler.cs:584: detailedInfo.Append(((UpgradeValues["Productivity"] + m_assemblerDef.AssemblySpeed) * 100f).ToString("F0"));
+\Sandbox.Game.Entities.Cube\MyAssembler.cs:587: detailedInfo.Append((UpgradeValues["PowerEfficiency"] * 100f).ToString("F0"));
+\Sandbox.Game.Entities.Cube\MyAssembler.cs:670: float num5 = ((MyAssemblerDefinition)BlockDefinition).AssemblySpeed + UpgradeValues["Productivity"];
+\Sandbox.Game.Entities.Cube\MyAssembler.cs:743: float num = MySession.Static.AssemblerSpeedMultiplier * (((MyAssemblerDefinition)BlockDefinition).AssemblySpeed + UpgradeValues["Productivity"]);
+\Sandbox.Game.Entities.Cube\MyAssembler.cs:1009: return (float)Math.Round(currentBlueprint.BaseProductionTimeInSeconds * 1000f / (assemblerSpeedMultiplier * (assemblySpeed + UpgradeValues["Productivity"])));
+\Sandbox.Game.Entities.Cube\MyAssembler.cs:1425: return base.GetOperationalPowerConsumption() * (1f + UpgradeValues["Productivity"]) * (1f / UpgradeValues["PowerEfficiency"]);
+\Sandbox.Game.Entities.Cube\MyRefinery.cs:73: UpgradeValues.Add("Productivity", 0f);
+\Sandbox.Game.Entities.Cube\MyRefinery.cs:74: UpgradeValues.Add("Effectiveness", 1f);
+\Sandbox.Game.Entities.Cube\MyRefinery.cs:75: UpgradeValues.Add("PowerEfficiency", 1f);
+\Sandbox.Game.Entities.Cube\MyRefinery.cs:92: OnUpgradeValuesChanged += () =>
+\Sandbox.Game.Entities.Cube\MyRefinery.cs:273: detailedInfo.Append(((UpgradeValues["Productivity"] + m_refineryDef.RefineSpeed) * 100f).ToString("F0"));
+\Sandbox.Game.Entities.Cube\MyRefinery.cs:276: detailedInfo.Append((UpgradeValues["Effectiveness"] * m_refineryDef.MaterialEfficiency * 100f).ToString("F0"));
+\Sandbox.Game.Entities.Cube\MyRefinery.cs:279: detailedInfo.Append((UpgradeValues["PowerEfficiency"] * 100f).ToString("F0"));
+\Sandbox.Game.Entities.Cube\MyRefinery.cs:317: MyFixedPoint myFixedPoint = (MyFixedPoint)((float)timeDelta * (m_refineryDef.RefineSpeed + UpgradeValues["Productivity"]) * MySession.Static.RefinerySpeedMultiplier / (value.Blueprint.BaseProductionTimeInSeconds * 1000f));
+\Sandbox.Game.Entities.Cube\MyRefinery.cs:392: float num2 = (float)item2.Amount * m_refineryDef.MaterialEfficiency * UpgradeValues["Effectiveness"];
+\Sandbox.Game.Entities.Cube\MyRefinery.cs:402: return base.GetOperationalPowerConsumption() * (1f + UpgradeValues["Productivity"]) * (1f / UpgradeValues["PowerEfficiency"]);
