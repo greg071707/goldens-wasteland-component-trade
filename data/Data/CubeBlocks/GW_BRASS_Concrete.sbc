@@ -1,0 +1,3659 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Definitions><CubeBlocks><Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_CornerRampID_1x2</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Corner 1x2</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_Corner.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Ramp_Corner_1x2.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="7" />
+        <Component Subtype="GW_Concrete" Count="2" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.0" StartY="0.0" EndX="1.0" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.0" StartY="0.5" EndX="0.5" EndY="1.0" />
+				<MountPoint Side="Left" StartX="0.0" StartY="0.0" EndX="2.0" EndY="0.5" />
+				<MountPoint Side="Left" StartX="1.0" StartY="0.5" EndX="2.0" EndY="1.0" />
+				<MountPoint Side="Bottom" StartX="0.0" StartY="0.0" EndX="0.5" EndY="2.0" />
+				<MountPoint Side="Bottom" StartX="0.5" StartY="1.0" EndX="1.0" EndY="2.0" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x2_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x2_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x2_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_CornerRampID_1x2</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>6</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_CornerRampID_1x3</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Corner 1x3</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_Corner.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Ramp_Corner_1x3.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="10" />
+        <Component Subtype="GW_Concrete" Count="3" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.0" StartY="0.0" EndX="1.0" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.0" StartY="0.5" EndX="0.5" EndY="1.0" />
+				<MountPoint Side="Left" StartX="0.0" StartY="0.0" EndX="3.0" EndY="0.5" />
+				<MountPoint Side="Left" StartX="1.5" StartY="0.5" EndX="3.0" EndY="1.0" />
+				<MountPoint Side="Bottom" StartX="0.0" StartY="0.0" EndX="0.5" EndY="3.0" />
+				<MountPoint Side="Bottom" StartX="0.5" StartY="1.5" EndX="1.0" EndY="3.0" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x3_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x3_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x3_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_CornerRampID_1x3</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>8</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_CornerRampID_1x4</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Corner 1x4</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_Corner.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Ramp_Corner_1x4.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="14" />
+        <Component Subtype="GW_Concrete" Count="4" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="4" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="4" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x4_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x4_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x4_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_CornerRampID_1x4</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>11</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_CornerRampID_1x5</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Corner 1x5</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_Corner.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Ramp_Corner_1x5.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="18" />
+        <Component Subtype="GW_Concrete" Count="4" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="5" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="5" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x5_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x5_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x5_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_CornerRampID_1x5</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>14</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_CornerRampID_1x6</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Corner 1x6</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_Corner.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Ramp_Corner_1x6.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="21" />
+        <Component Subtype="GW_Concrete" Count="5" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="6" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="6" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x6_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x6_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x6_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_CornerRampID_1x6</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>17</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_CornerRampID_1x7</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Corner 1x7</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_Corner.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Ramp_Corner_1x7.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="24" />
+        <Component Subtype="GW_Concrete" Count="6" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="7" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="7" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x7_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x7_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x7_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_CornerRampID_1x7</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>20</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_CornerRampID_1x8</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Corner 1x8</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_Corner.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Ramp_Corner_1x8.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="28" />
+        <Component Subtype="GW_Concrete" Count="7" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="8" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="8" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x8_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x8_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_Corner_1x8_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_CornerRampID_1x8</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>22</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_DualrampID_1x2_Left</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Dual Slope Corner 1x2 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Dualramp_Left.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_DualRamp_1x2_left.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="10" />
+        <Component Subtype="GW_Concrete" Count="2" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="2.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="2.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x2_left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x2_left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x2_left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_DualrampID_1x2_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_DualrampID_1x2_Right</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>8</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_DualrampID_1x2_Right</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Dual Slope Corner 1x2 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Dualramp_Right.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_DualRamp_1x2_right.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="10" />
+        <Component Subtype="GW_Concrete" Count="2" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="2.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="2.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x2_right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x2_right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x2_right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_DualrampID_1x2_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_DualrampID_1x2_Left</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>8</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_DualrampID_1x3_Left</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Dual Slope Corner 1x3 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Dualramp_Left.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_DualRamp_1x3_left.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="18" />
+        <Component Subtype="GW_Concrete" Count="4" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="3.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="3.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x3_left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x3_left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x3_left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_DualrampID_1x3_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_DualrampID_1x3_Right</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>14</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_DualrampID_1x3_Right</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Dual Slope Corner 1x3 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Dualramp_Right.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_DualRamp_1x3_right.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="18" />
+        <Component Subtype="GW_Concrete" Count="4" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="3.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="3.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x3_right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x3_right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x3_right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_DualrampID_1x3_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_DualrampID_1x3_Left</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>14</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_DualrampID_1x4_Left</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Dual Slope Corner 1x4 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Dualramp_Left.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_DualRamp_1x4_left.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="20" />
+        <Component Subtype="GW_Concrete" Count="5" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="4.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="4.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x4_left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x4_left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x4_left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_DualrampID_1x4_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_DualrampID_1x4_Right</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>16</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_DualrampID_1x4_Right</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Dual Slope Corner 1x4 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Dualramp_Right.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_DualRamp_1x4_right.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="20" />
+        <Component Subtype="GW_Concrete" Count="5" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="4.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="4.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x4_right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x4_right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x4_right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_DualrampID_1x4_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_DualrampID_1x4_Left</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>16</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_DualrampID_1x5_Left</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Dual Slope Corner 1x5 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Dualramp_Left.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_DualRamp_1x5_left.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="25" />
+        <Component Subtype="GW_Concrete" Count="6" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="5.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="5.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x5_left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x5_left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x5_left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_DualrampID_1x5_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_DualrampID_1x5_Right</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>20</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_DualrampID_1x5_Right</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Dual Slope Corner 1x5 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Dualramp_Right.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_DualRamp_1x5_right.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="25" />
+        <Component Subtype="GW_Concrete" Count="6" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="5.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="5.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x5_right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x5_right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x5_right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_DualrampID_1x5_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_DualrampID_1x5_Left</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>20</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_DualrampID_1x6_Left</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Dual Slope Corner 1x6 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Dualramp_Left.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_DualRamp_1x6_left.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="30" />
+        <Component Subtype="GW_Concrete" Count="8" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="6.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="6.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x6_left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x6_left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x6_left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_DualrampID_1x6_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_DualrampID_1x6_Right</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>24</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_DualrampID_1x6_Right</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Dual Slope Corner 1x6 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Dualramp_Right.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_DualRamp_1x6_right.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="30" />
+        <Component Subtype="GW_Concrete" Count="8" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="6.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="6.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x6_right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x6_right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x6_right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_DualrampID_1x6_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_DualrampID_1x6_Left</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>24</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_DualrampID_1x7_Left</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Dual Slope Corner 1x7 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Dualramp_Left.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_DualRamp_1x7_left.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="35" />
+        <Component Subtype="GW_Concrete" Count="9" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="7.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="7.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x7_left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x7_left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x7_left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_DualrampID_1x7_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_DualrampID_1x7_Right</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>28</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_DualrampID_1x7_Right</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Dual Slope Corner 1x7 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Dualramp_Right.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_DualRamp_1x7_right.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="35" />
+        <Component Subtype="GW_Concrete" Count="9" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="7.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="7.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x7_right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x7_right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x7_right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_DualrampID_1x7_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_DualrampID_1x7_Left</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>28</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_DualrampID_1x8_Left</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Dual Slope Corner 1x8 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Dualramp_Left.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_DualRamp_1x8_left.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="40" />
+        <Component Subtype="GW_Concrete" Count="10" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="8.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="8.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x8_left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x8_left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x8_left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_DualrampID_1x8_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_DualrampID_1x8_Right</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>32</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_DualrampID_1x8_Right</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Dual Slope Corner 1x8 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Dualramp_Right.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_DualRamp_1x8_right.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="40" />
+        <Component Subtype="GW_Concrete" Count="10" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="8.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="8.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x8_right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x8_right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_DualRamp_1x8_right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_DualrampID_1x8_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_DualrampID_1x8_Left</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>32</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_BlockExtenderID_1x2</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Block 1x2</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_FullBlock.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\FullBlock_1x2_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="40" />
+        <Component Subtype="GW_Concrete" Count="10" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x2_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x2_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x2_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_BlockExtenderID_1x2</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>32</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_BlockExtenderID_1x3</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Block 1x3</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_FullBlock.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\FullBlock_1x3_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="55" />
+        <Component Subtype="GW_Concrete" Count="14" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x3_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x3_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x3_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_BlockExtenderID_1x3</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>44</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_BlockExtenderID_1x4</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Block 1x4</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_FullBlock.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\FullBlock_1x4_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="80" />
+        <Component Subtype="GW_Concrete" Count="20" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x4_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x4_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x4_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_BlockExtenderID_1x4</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>64</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_BlockExtenderID_1x5</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Block 1x5</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_FullBlock.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\FullBlock_1x5_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="100" />
+        <Component Subtype="GW_Concrete" Count="25" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x5_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x5_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x5_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_BlockExtenderID_1x5</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>80</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_BlockExtenderID_1x6</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Block 1x6</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_FullBlock.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\FullBlock_1x6_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="120" />
+        <Component Subtype="GW_Concrete" Count="30" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x6_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x6_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x6_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_BlockExtenderID_1x6</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>96</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_BlockExtenderID_1x7</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Block 1x7</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_FullBlock.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\FullBlock_1x7_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="140" />
+        <Component Subtype="GW_Concrete" Count="35" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x7_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x7_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x7_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_BlockExtenderID_1x7</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>112</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_BlockExtenderID_1x8</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Block 1x8</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_FullBlock.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\FullBlock_1x8_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="160" />
+        <Component Subtype="GW_Concrete" Count="40" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x8_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x8_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\FullBlock_1x8_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_BlockExtenderID_1x8</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>128</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalfblockExtenderID_1x2</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Halfblock 1x2</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_HalfBlock.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\HalfBlock_1x2_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="20" />
+        <Component Subtype="GW_Concrete" Count="5" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.5" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="2.00" EndY="0.5" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="2.00" EndY="0.5" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="2.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x2_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x2_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x2_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalfblockExtenderID_1x2</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>16</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalfblockExtenderID_1x3</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Halfblock 1x3</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_HalfBlock.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\HalfBlock_1x3_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="30" />
+        <Component Subtype="GW_Concrete" Count="8" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.5" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="3.00" EndY="0.5" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="3.00" EndY="0.5" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="3.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x3_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x3_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x3_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalfblockExtenderID_1x3</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>24</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalfblockExtenderID_1x4</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Halfblock 1x4</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_HalfBlock.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\HalfBlock_1x4_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="40" />
+        <Component Subtype="GW_Concrete" Count="10" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.50" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.50" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="4.00" EndY="0.50" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="4.00" EndY="0.50" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="4.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x4_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x4_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x4_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalfblockExtenderID_1x4</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>32</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalfblockExtenderID_1x5</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Halfblock 1x5</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_HalfBlock.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\HalfBlock_1x5_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="50" />
+        <Component Subtype="GW_Concrete" Count="12" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.50" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.50" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="5.00" EndY="0.50" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="5.00" EndY="0.50" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="5.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x5_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x5_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x5_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalfblockExtenderID_1x5</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>40</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalfblockExtenderID_1x6</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Halfblock 1x6</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_HalfBlock.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\HalfBlock_1x6_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="60" />
+        <Component Subtype="GW_Concrete" Count="15" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.50" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.50" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="6.00" EndY="0.50" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="6.00" EndY="0.50" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="6.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x6_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x6_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x6_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalfblockExtenderID_1x6</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>48</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalfblockExtenderID_1x7</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Halfblock 1x7</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_HalfBlock.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\HalfBlock_1x7_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="70" />
+        <Component Subtype="GW_Concrete" Count="18" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.50" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.50" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="7.00" EndY="0.50" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="7.00" EndY="0.50" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="7.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x7_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x7_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x7_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalfblockExtenderID_1x7</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>56</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalfblockExtenderID_1x8</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Halfblock 1x8</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_HalfBlock.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\HalfBlock_1x8_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="80" />
+        <Component Subtype="GW_Concrete" Count="20" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.50" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.50" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="8.00" EndY="0.50" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="8.00" EndY="0.50" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="8.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x8_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x8_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\HalfBlock_1x8_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalfblockExtenderID_1x8</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>64</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalframpID_1x2_Left</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Half Slope 1x2 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Halframp_Left.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Halframp_1x2_Left.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="10" />
+        <Component Subtype="GW_Concrete" Count="2" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="2.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="2.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x2_Left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x2_Left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x2_Left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalframpID_1x2_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_HalframpID_1x2_Right</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>8</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalframpID_1x2_Right</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Half Slope 1x2 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Halframp_Right.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Halframp_1x2_Right.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="10" />
+        <Component Subtype="GW_Concrete" Count="2" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="2.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="2.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x2_Right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x2_Right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x2_Right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalframpID_1x2_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_HalframpID_1x2_Left</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>8</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalframpID_1x3_Left</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Half Slope 1x3 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Halframp_Left.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Halframp_1x3_Left.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="18" />
+        <Component Subtype="GW_Concrete" Count="4" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="3.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="3.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x3_Left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x3_Left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x3_Left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalframpID_1x3_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_HalframpID_1x3_Right</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>14</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalframpID_1x3_Right</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Half Slope 1x3 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Halframp_Right.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Halframp_1x3_Right.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="18" />
+        <Component Subtype="GW_Concrete" Count="4" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="3.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="3.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x3_Right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x3_Right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x3_Right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalframpID_1x3_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_HalframpID_1x3_Left</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>14</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalframpID_1x4_Left</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Half Slope 1x4 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Halframp_Left.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Halframp_1x4_Left.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="20" />
+        <Component Subtype="GW_Concrete" Count="5" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="4.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="4.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x4_Left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x4_Left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x4_Left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalframpID_1x4_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_HalframpID_1x4_Right</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>16</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalframpID_1x4_Right</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Half Slope 1x4 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Halframp_Right.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Halframp_1x4_Right.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="20" />
+        <Component Subtype="GW_Concrete" Count="5" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="4.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="4.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x4_Right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x4_Right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x4_Right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalframpID_1x4_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_HalframpID_1x4_Left</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>16</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalframpID_1x5_Left</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Half Slope 1x5 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Halframp_Left.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Halframp_1x5_Left.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="25" />
+        <Component Subtype="GW_Concrete" Count="6" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="5.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="5.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x5_Left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x5_Left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x5_Left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalframpID_1x5_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_HalframpID_1x5_Right</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>20</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalframpID_1x5_Right</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Half Slope 1x5 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Halframp_Right.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Halframp_1x5_Right.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="25" />
+        <Component Subtype="GW_Concrete" Count="6" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="5.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="5.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x5_Right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x5_Right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x5_Right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalframpID_1x5_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_HalframpID_1x5_Left</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>20</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalframpID_1x6_Left</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Half Slope 1x6 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Halframp_Left.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Halframp_1x6_Left.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="30" />
+        <Component Subtype="GW_Concrete" Count="8" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="6.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="6.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x6_Left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x6_Left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x6_Left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalframpID_1x6_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_HalframpID_1x6_Right</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>24</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalframpID_1x6_Right</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Half Slope 1x6 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Halframp_Right.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Halframp_1x6_Right.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="30" />
+        <Component Subtype="GW_Concrete" Count="8" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="6.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="6.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x6_Right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x6_Right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x6_Right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalframpID_1x6_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_HalframpID_1x6_Left</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>24</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalframpID_1x7_Left</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Half Slope 1x7 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Halframp_Left.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Halframp_1x7_Left.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="35" />
+        <Component Subtype="GW_Concrete" Count="9" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="7.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="7.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x7_Left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x7_Left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x7_Left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalframpID_1x7_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_HalframpID_1x7_Right</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>28</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalframpID_1x7_Right</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Half Slope 1x7 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Halframp_Right.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Halframp_1x7_Right.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="35" />
+        <Component Subtype="GW_Concrete" Count="9" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="7.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="7.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x7_Right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x7_Right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x7_Right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalframpID_1x7_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_HalframpID_1x7_Left</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>28</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalframpID_1x8_Left</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Half Slope 1x8 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Halframp_Left.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Halframp_1x8_Left.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="40" />
+        <Component Subtype="GW_Concrete" Count="10" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="8.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="8.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x8_Left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x8_Left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x8_Left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalframpID_1x8_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_HalframpID_1x8_Right</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>32</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_HalframpID_1x8_Right</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Half Slope 1x8 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Halframp_Right.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Halframp_1x8_Right.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="40" />
+        <Component Subtype="GW_Concrete" Count="10" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="8.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="8.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x8_Right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x8_Right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Halframp_1x8_Right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_HalframpID_1x8_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_Concrete_HalframpID_1x8_Left</MirroringBlock>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>32</BuildTimeSeconds>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_InvCornerRampID_1x2</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Inverted Corner 1x2</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_InvCorner.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Ramp_InvCorner_1x2.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="35" />
+        <Component Subtype="GW_Concrete" Count="9" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Front" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="2" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="2" EndY="1" />
+				<MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="2" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="2" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x2_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x2_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x2_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_InvCornerRampID_1x2</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>28</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_InvCornerRampID_1x3</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Inverted Corner 1x3</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_InvCorner.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Ramp_InvCorner_1x3.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="52" />
+        <Component Subtype="GW_Concrete" Count="13" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Front" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="3" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="3" EndY="1" />
+				<MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="3" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="3" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x3_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x3_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x3_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_InvCornerRampID_1x3</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>42</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_InvCornerRampID_1x4</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Inverted Corner 1x4</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_InvCorner.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Ramp_InvCorner_1x4.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="70" />
+        <Component Subtype="GW_Concrete" Count="18" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Front" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="4" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="4" EndY="1" />
+				<MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="4" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="4" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x4_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x4_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x4_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_InvCornerRampID_1x4</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>56</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_InvCornerRampID_1x5</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Inverted Corner 1x5</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_InvCorner.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Ramp_InvCorner_1x5.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="78" />
+        <Component Subtype="GW_Concrete" Count="19" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Front" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="5" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="5" EndY="1" />
+				<MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="5" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="5" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x5_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x5_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x5_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_InvCornerRampID_1x5</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>62</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_InvCornerRampID_1x6</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Inverted Corner 1x6</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_InvCorner.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Ramp_InvCorner_1x6.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="105" />
+        <Component Subtype="GW_Concrete" Count="26" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Front" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="6" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="6" EndY="1" />
+				<MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="6" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="6" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x6_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x6_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x6_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_InvCornerRampID_1x6</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>84</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_InvCornerRampID_1x7</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Inverted Corner 1x7</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_InvCorner.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Ramp_InvCorner_1x7.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="122" />
+        <Component Subtype="GW_Concrete" Count="31" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Front" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="7" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="7" EndY="1" />
+				<MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="7" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="7" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x7_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x7_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x7_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_InvCornerRampID_1x7</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>98</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_InvCornerRampID_1x8</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Inverted Corner 1x8</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_InvCorner.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\LG_Ramp_InvCorner_1x8.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="140" />
+        <Component Subtype="GW_Concrete" Count="35" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Front" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="8" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="8" EndY="1" />
+				<MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="8" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="8" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x8_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x8_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\LG_Ramp_InvCorner_1x8_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_InvCornerRampID_1x8</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>112</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_PanelThinID_1x2</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Panel (Half) 2x2</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_PanelWideThin.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="2" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\PanelThin_2x2_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="40" />
+        <Component Subtype="GW_Concrete" Count="10" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="2.00" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="2.00" EndY="0.5" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="2.00" EndY="0.5" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="2.00" EndY="0.5" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="2.00" EndY="2.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_2x2_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_2x2_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_2x2_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_PanelThinID_1x2</BlockPairName>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>32</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_PanelThinID_1x3</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Panel (Half) 3x3</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_PanelWideThin.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="3" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\PanelThin_3x3_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="90" />
+        <Component Subtype="GW_Concrete" Count="22" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="3.00" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="3.00" EndY="0.5" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="3.00" EndY="0.5" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="3.00" EndY="0.5" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="3.00" EndY="3.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_3x3_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_3x3_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_3x3_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_PanelThinID_1x3</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>72</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_PanelThinID_1x4</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Panel (Half) 4x4</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_PanelWideThin.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="4" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\PanelThin_4x4_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="160" />
+        <Component Subtype="GW_Concrete" Count="40" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="4.00" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="4.00" EndY="0.5" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="4.00" EndY="0.5" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="4.00" EndY="0.5" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="4.00" EndY="4.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_4x4_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_4x4_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_4x4_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_PanelThinID_1x4</BlockPairName>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>128</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_PanelThinID_1x5</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Panel (Half) 5x5</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_PanelWideThin.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="5" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\PanelThin_5x5_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="250" />
+        <Component Subtype="GW_Concrete" Count="62" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="5.00" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="5.00" EndY="0.5" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="5.00" EndY="0.5" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="5.00" EndY="0.5" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="5.00" EndY="5.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_5x5_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_5x5_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_5x5_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_PanelThinID_1x5</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>200</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_PanelThinID_1x6</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Panel (Half) 6x6</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_PanelWideThin.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="6" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\PanelThin_6x6_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="360" />
+        <Component Subtype="GW_Concrete" Count="90" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="6.00" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="6.00" EndY="0.5" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="6.00" EndY="0.5" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="6.00" EndY="0.5" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="6.00" EndY="5.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_6x6_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_6x6_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_6x6_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_PanelThinID_1x6</BlockPairName>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>288</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_PanelThinID_1x7</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Panel (Half) 7x7</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_PanelWideThin.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="7" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\PanelThin_7x7_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="490" />
+        <Component Subtype="GW_Concrete" Count="122" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="7.00" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="7.00" EndY="0.5" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="7.00" EndY="0.5" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="7.00" EndY="0.5" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="7.00" EndY="5.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_7x7_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_7x7_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_7x7_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_PanelThinID_1x7</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>392</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_PanelThinID_1x8</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Panel (Half) 8x8</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_PanelWideThin.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="8" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\PanelThin_8x8_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="640" />
+        <Component Subtype="GW_Concrete" Count="160" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="8.00" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="8.00" EndY="0.5" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="8.00" EndY="0.5" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="8.00" EndY="0.5" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="8.00" EndY="5.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_8x8_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_8x8_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThin_8x8_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_PanelThinID_1x8</BlockPairName>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>512</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_PanelThickID_1x2</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Panel (Thick) 2x2</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_PanelWideThick.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="2" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Center x="1" y="0" z="1" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\PanelThick_2x2_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="80" />
+        <Component Subtype="GW_Concrete" Count="20" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_2x2_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_2x2_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_2x2_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_PanelThickID_1x2</BlockPairName>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>64</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_PanelThickID_1x3</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Panel (Thick) 3x3</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_PanelWideThick.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="3" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\PanelThick_3x3_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="180" />
+        <Component Subtype="GW_Concrete" Count="45" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_3x3_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_3x3_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_3x3_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_PanelThickID_1x3</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>144</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_PanelThickID_1x4</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Panel (Thick) 4x4</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_PanelWideThick.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="4" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\PanelThick_4x4_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="320" />
+        <Component Subtype="GW_Concrete" Count="80" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_4x4_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_4x4_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_4x4_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_PanelThickID_1x4</BlockPairName>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>256</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_PanelThickID_1x5</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Panel (Thick) 5x5</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_PanelWideThick.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="5" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\PanelThick_5x5_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="500" />
+        <Component Subtype="GW_Concrete" Count="125" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_5x5_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_5x5_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_5x5_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_PanelThickID_1x5</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>400</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_PanelThickID_1x6</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Panel (Thick) 6x6</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_PanelWideThick.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="6" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\PanelThick_6x6_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="720" />
+        <Component Subtype="GW_Concrete" Count="180" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_6x6_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_6x6_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_6x6_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_PanelThickID_1x6</BlockPairName>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>576</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_PanelThickID_1x7</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Panel (Thick) 7x7</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_PanelWideThick.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="7" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\PanelThick_7x7_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="980" />
+        <Component Subtype="GW_Concrete" Count="245" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_7x7_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_7x7_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_7x7_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_PanelThickID_1x7</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>784</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_PanelThickID_1x8</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Panel (Thick) 8x8</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_PanelWideThick.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="8" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\PanelThick_8x8_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="1280" />
+        <Component Subtype="GW_Concrete" Count="320" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_8x8_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_8x8_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\PanelThick_8x8_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_PanelThickID_1x8</BlockPairName>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>1024</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_RampID_1x2</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Slope 1x2</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_Slope.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\Ramp_1x2_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="20" />
+        <Component Subtype="GW_Concrete" Count="5" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="0.66" EndY="0.2" />
+				<MountPoint Side="Left" StartX="0.66" StartY="0" EndX="1.33" EndY="0.55" />
+				<MountPoint Side="Left" StartX="1.33" StartY="0" EndX="2" EndY="0.9" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="0.66" EndY="0.9" />
+				<MountPoint Side="Right" StartX="0.66" StartY="0" EndX="1.33" EndY="0.55" />
+				<MountPoint Side="Right" StartX="1.33" StartY="0" EndX="2" EndY="0.2" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="2" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x2_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x2_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x2_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_RampID_1x2</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>16</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_RampID_1x3</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Slope 1x3</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_Slope.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\Ramp_1x3_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="30" />
+        <Component Subtype="GW_Concrete" Count="8" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="3" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="3" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="3" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x3_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x3_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x3_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_RampID_1x3</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>24</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_RampID_1x4</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Slope 1x4</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_Slope.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\Ramp_1x4_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="40" />
+        <Component Subtype="GW_Concrete" Count="10" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="4" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="4" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="4" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x4_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x4_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x4_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_RampID_1x4</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>32</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_RampID_1x5</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Slope 1x5</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_Slope.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\Ramp_1x5_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="50" />
+        <Component Subtype="GW_Concrete" Count="12" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="5" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="5" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="5" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x5_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x5_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x5_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_RampID_1x5</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>40</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_RampID_1x6</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Slope 1x6</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_Slope.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\Ramp_1x6_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="60" />
+        <Component Subtype="GW_Concrete" Count="15" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="6" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="6" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="6" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x6_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x6_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x6_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_RampID_1x6</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>48</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_RampID_1x7</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Slope 1x7</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_Slope.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\Ramp_1x7_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="70" />
+        <Component Subtype="GW_Concrete" Count="18" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="7" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="7" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="7" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x7_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x7_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x7_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_RampID_1x7</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>56</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_RampID_1x8</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Extended Slope 1x8</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_Slope.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\Ramp_1x8_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="80" />
+        <Component Subtype="GW_Concrete" Count="20" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="8" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="8" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="8" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x8_Large_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x8_Large_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\Ramp_1x8_Large_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_RampID_1x8</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>64</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_SlopeID_1x2</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Slope 1x2</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Slope.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\Slope_1x2_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="20" />
+        <Component Subtype="GW_Concrete" Count="5" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="2.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="2.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x2_Large_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x2_Large_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x2_Large_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_SlopeID_1x2</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>16</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_SlopeID_1x3</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Slope 1x3</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Slope.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\Slope_1x3_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="30" />
+        <Component Subtype="GW_Concrete" Count="8" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="3.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="3.00" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x3_Large_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x3_Large_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x3_Large_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_SlopeID_1x3</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>24</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_SlopeID_1x4</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Slope 1x4</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Slope.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\Slope_1x4_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="40" />
+        <Component Subtype="GW_Concrete" Count="10" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="4.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="4.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x4_Large_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x4_Large_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x4_Large_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_SlopeID_1x4</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>32</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_SlopeID_1x5</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Slope 1x5</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Slope.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\Slope_1x5_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="50" />
+        <Component Subtype="GW_Concrete" Count="12" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="5.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="5.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x5_Large_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x5_Large_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x5_Large_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_SlopeID_1x5</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>40</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_SlopeID_1x6</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Slope 1x6</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Slope.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\Slope_1x6_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="60" />
+        <Component Subtype="GW_Concrete" Count="15" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="6.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="6.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x6_Large_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x6_Large_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x6_Large_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_SlopeID_1x6</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>48</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_SlopeID_1x7</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Slope 1x7</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Slope.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\Slope_1x7_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="70" />
+        <Component Subtype="GW_Concrete" Count="18" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="7.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="7.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x7_Large_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x7_Large_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x7_Large_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_SlopeID_1x7</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>56</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_Concrete_SlopeID_1x8</SubtypeId>
+			</Id>
+			<DisplayName>Concrete Slope 1x8</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Slope.png</Icon>
+			<Description>Concrete blocks are cheap and durable, but very heavy.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Large</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Large\GW_BRASS\Concrete\Slope_1x8_Large.mwm</Model>
+			<Components>
+        <Component Subtype="GW_Concrete" Count="80" />
+        <Component Subtype="GW_Concrete" Count="20" />
+      </Components>
+			<CriticalComponent Subtype="GW_Concrete" Index="0" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="8.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="8.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x8_Large_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x8_Large_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\GW_BRASS\Construction\Slope_1x8_Large_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_Concrete_SlopeID_1x8</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Light</EdgeType>
+			<BuildTimeSeconds>64</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.00001</DeformationRatio>
+      <DisassembleRatio>2.5</DisassembleRatio>
+      <PhysicalMaterial>Rock</PhysicalMaterial>
+      <DLC>ScrapRace</DLC>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+  </CubeBlocks></Definitions>

@@ -1,0 +1,1493 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <BlockVariantGroups>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_Concrete" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_LG_Concrete_Block.png</Icon>
+      <DisplayName>Concrete Block</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_LG_Concrete_Block" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_LG_Concrete_Slope" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_LG_Concrete_Corner" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_LG_Concrete_Corner_Inv" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_LG_Concrete_Half_Block" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_LG_Concrete_Half_Block_Slope" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_ReinforcedConcrete" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_LG_ReinforcedConcrete_Block.png</Icon>
+      <DisplayName>Reinforced Concrete Block</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_LG_ReinforcedConcrete_Block" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_LG_ReinforcedConcrete_Slope" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_LG_ReinforcedConcrete_Corner" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_LG_ReinforcedConcrete_Corner_Inv" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_LG_ReinforcedConcrete_Half_Block" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_LG_ReinforcedConcrete_Half_Block_Slope" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_Condensed_ReinforcedConcrete" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_LG_Condensed_ReinforcedConcrete_Block.png</Icon>
+      <DisplayName>Condensed Reinforced Concrete Block</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_LG_Condensed_ReinforcedConcrete_Block" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_LG_Condensed_ReinforcedConcrete_Slope" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_LG_Condensed_ReinforcedConcrete_Corner" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_LG_Condensed_ReinforcedConcrete_Corner_Inv" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_LG_Condensed_ReinforcedConcrete_Half_Block" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_LG_Condensed_ReinforcedConcrete_Half_Block_Slope" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_Condensed_ArmorHeavyCubeGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\heavy_armor_cube.dds</Icon>
+      <DisplayName>Condensed Heavy Armor Blocks</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeHeavyBlockArmorBlock" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeHeavyBlockArmorSlope" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeHeavyBlockArmorCorner" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeHeavyBlockArmorCornerInv" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorCornerSquare" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorCornerSquareInverted" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_Condensed_ArmorHeavyRoundGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\HeavyRoundArmorSlope.dds</Icon>
+      <DisplayName>Condensed Heavy Armor Round</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeHeavyBlockArmorRoundSlope" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeHeavyBlockArmorRoundCorner" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeHeavyBlockArmorRoundCornerInv" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_Condensed_ArmorHeavyRampGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\HeavySlope2x1x1Base.dds</Icon>
+      <DisplayName>Condensed Heavy Armor Ramps</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeHeavyBlockArmorSlope2Base" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeHeavyBlockArmorSlope2Tip" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeHeavyHalfArmorBlock" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeHeavyHalfSlopeArmorBlock" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorHalfSlopeCorner" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorHalfCorner" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorHalfSlopedCorner" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_Condensed_ArmorHeavyRampCornerGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\HeavyCorner2x1x1Base.dds</Icon>
+      <DisplayName>Condensed Heavy Armor Ramp Corners</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeHeavyBlockArmorCorner2Base" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeHeavyBlockArmorCorner2Tip" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeHeavyBlockArmorInvCorner2Base" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeHeavyBlockArmorInvCorner2Tip" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorHalfSlopeCornerInverted" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorHalfSlopeInverted" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_Condensed_ArmorHeavySlopedCorners" />
+      <Icon>Textures\GUI\Icons\Cubes\HeavySlopedCornerTip.dds</Icon>
+      <DisplayName>Condensed Heavy Armor Sloped Corners</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorSlopedCornerTip" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorRaisedSlopedCorner" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorSquareSlopedCornerTip" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorSquareSlopedCornerBase" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorSquareSlopedCornerTipInv" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorSlopedCornerBase" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorSlopedCorner" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorHalfSlopedCornerBase" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_Condensed_ArmorHeavyTransitionBlocks" />
+      <Icon>Textures\GUI\Icons\Cubes\HeavySlopeTransitionBase.dds</Icon>
+      <DisplayName>Condensed Heavy Armor Transitions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorSlopeTransitionBase" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorSlopeTransition" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorSlopeTransitionTip" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorSlopeTransitionBaseMirrored" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorSlopeTransitionMirrored" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeBlockHeavyArmorSlopeTransitionTipMirrored" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_Condensed_HeavyArmorPanelsGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\HeavyArmorPanel.dds</Icon>
+      <DisplayName>Condensed Heavy Armor Panels</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeArmorPanelHeavy" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeArmorSlopedPanelHeavy" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeArmorSlopedSidePanelHeavy" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeArmor2x1SlopedPanelHeavy" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeArmor2x1SlopedPanelTipHeavy" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeArmor2x1SlopedSideBasePanelHeavy" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeArmor2x1SlopedSideTipPanelHeavy" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeArmor2x1SlopedSideBasePanelHeavyInv" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeArmor2x1SlopedSideTipPanelHeavyInv" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeArmorHalfSlopedPanelHeavy" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeArmor2x1HalfSlopedPanelHeavyRight" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeArmor2x1HalfSlopedTipPanelHeavyRight" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeArmor2x1HalfSlopedPanelHeavyLeft" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeArmor2x1HalfSlopedTipPanelHeavyLeft" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeRoundArmorPanelHeavy" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeRoundArmorPanelCornerHeavy" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeRoundArmorPanelFaceHeavy" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeRoundArmorPanelInvertedCornerHeavy" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeArmorHalfCenterPanelHeavy" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeArmorHalfPanelHeavy" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeArmorQuarterPanelHeavy" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_CondensedArmor_LargeArmorCenterPanelHeavy" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Concrete_CornerGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_Corner.png</Icon>
+      <DisplayName>Concrete Corner Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_CornerRampID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_CornerRampID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_CornerRampID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_CornerRampID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_CornerRampID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_CornerRampID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_CornerRampID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Concrete_DualrampLeftGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Dualramp_Left.png</Icon>
+      <DisplayName>Concrete Dualramp Left Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_DualrampID_1x2_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_DualrampID_1x3_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_DualrampID_1x4_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_DualrampID_1x5_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_DualrampID_1x6_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_DualrampID_1x7_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_DualrampID_1x8_Left" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Concrete_DualrampRightGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Dualramp_Right.png</Icon>
+      <DisplayName>Concrete Dualramp Right Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_DualrampID_1x2_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_DualrampID_1x3_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_DualrampID_1x4_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_DualrampID_1x5_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_DualrampID_1x6_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_DualrampID_1x7_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_DualrampID_1x8_Right" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Concrete_FullBlockGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_FullBlock.png</Icon>
+      <DisplayName>Concrete Block Strips</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_BlockExtenderID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_BlockExtenderID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_BlockExtenderID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_BlockExtenderID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_BlockExtenderID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_BlockExtenderID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_BlockExtenderID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Concrete_HalfBlockGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_HalfBlock.png</Icon>
+      <DisplayName>Concrete Half Block Strips</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalfblockExtenderID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalfblockExtenderID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalfblockExtenderID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalfblockExtenderID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalfblockExtenderID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalfblockExtenderID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalfblockExtenderID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Concrete_HalframpLeftGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Halframp_Left.png</Icon>
+      <DisplayName>Concrete Halframp Extensions Left</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalframpID_1x2_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalframpID_1x3_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalframpID_1x4_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalframpID_1x5_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalframpID_1x6_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalframpID_1x7_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalframpID_1x8_Left" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Concrete_HalframpRightGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Halframp_Right.png</Icon>
+      <DisplayName>Concrete Halframp Extensions Right</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalframpID_1x2_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalframpID_1x3_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalframpID_1x4_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalframpID_1x5_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalframpID_1x6_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalframpID_1x7_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_HalframpID_1x8_Right" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Concrete_InvCornerGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_InvCorner.png</Icon>
+      <DisplayName>Concrete Inverted Corner Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_InvCornerRampID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_InvCornerRampID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_InvCornerRampID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_InvCornerRampID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_InvCornerRampID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_InvCornerRampID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_InvCornerRampID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Concrete_PanelThinGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_PanelWideThin.png</Icon>
+      <DisplayName>Concrete Panels Thin</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_PanelThinID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_PanelThinID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_PanelThinID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_PanelThinID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_PanelThinID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_PanelThinID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_PanelThinID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Concrete_PanelThickGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_PanelWideThick.png</Icon>
+      <DisplayName>Concrete Panels Thick</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_PanelThickID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_PanelThickID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_PanelThickID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_PanelThickID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_PanelThickID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_PanelThickID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_PanelThickID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Concrete_RampGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Ramp_Slope.png</Icon>
+      <DisplayName>Concrete Slope Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_RampID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_RampID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_RampID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_RampID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_RampID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_RampID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_RampID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Concrete_RampSlopeGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Concrete_Slope.png</Icon>
+      <DisplayName>Concrete Ramp Slopes</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_SlopeID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_SlopeID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_SlopeID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_SlopeID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_SlopeID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_SlopeID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Concrete_SlopeID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Reinforced_CornerGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Reinforced_Ramp_Corner.png</Icon>
+      <DisplayName>Reinforced Concrete Corner Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_CornerRampID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_CornerRampID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_CornerRampID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_CornerRampID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_CornerRampID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_CornerRampID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_CornerRampID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Reinforced_DualrampLeftGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Reinforced_Dualramp_Left.png</Icon>
+      <DisplayName>Reinforced Concrete Dualramp Left Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_DualrampID_1x2_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_DualrampID_1x3_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_DualrampID_1x4_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_DualrampID_1x5_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_DualrampID_1x6_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_DualrampID_1x7_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_DualrampID_1x8_Left" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Reinforced_DualrampRightGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Reinforced_Dualramp_Right.png</Icon>
+      <DisplayName>Reinforced Concrete Dualramp Right Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_DualrampID_1x2_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_DualrampID_1x3_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_DualrampID_1x4_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_DualrampID_1x5_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_DualrampID_1x6_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_DualrampID_1x7_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_DualrampID_1x8_Right" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Reinforced_FullBlockGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Reinforced_Ramp_FullBlock.png</Icon>
+      <DisplayName>Reinforced Concrete Block Strips</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_BlockExtenderID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_BlockExtenderID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_BlockExtenderID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_BlockExtenderID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_BlockExtenderID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_BlockExtenderID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_BlockExtenderID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Reinforced_HalfBlockGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Reinforced_Ramp_HalfBlock.png</Icon>
+      <DisplayName>Reinforced Concrete Half Block Strips</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalfblockExtenderID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalfblockExtenderID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalfblockExtenderID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalfblockExtenderID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalfblockExtenderID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalfblockExtenderID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalfblockExtenderID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Reinforced_HalframpLeftGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Reinforced_Halframp_Left.png</Icon>
+      <DisplayName>Reinforced Concrete Halframp Extensions Left</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalframpID_1x2_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalframpID_1x3_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalframpID_1x4_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalframpID_1x5_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalframpID_1x6_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalframpID_1x7_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalframpID_1x8_Left" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Reinforced_HalframpRightGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Reinforced_Halframp_Right.png</Icon>
+      <DisplayName>Reinforced Concrete Halframp Extensions Right</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalframpID_1x2_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalframpID_1x3_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalframpID_1x4_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalframpID_1x5_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalframpID_1x6_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalframpID_1x7_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_HalframpID_1x8_Right" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Reinforced_InvCornerGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Reinforced_Ramp_InvCorner.png</Icon>
+      <DisplayName>Reinforced Concrete Inverted Corner Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_InvCornerRampID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_InvCornerRampID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_InvCornerRampID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_InvCornerRampID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_InvCornerRampID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_InvCornerRampID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_InvCornerRampID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Reinforced_PanelThinGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Reinforced_Ramp_PanelWideThin.png</Icon>
+      <DisplayName>Reinforced Concrete Panels Thin</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_PanelThinID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_PanelThinID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_PanelThinID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_PanelThinID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_PanelThinID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_PanelThinID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_PanelThinID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Reinforced_PanelThickGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Reinforced_Ramp_PanelWideThick.png</Icon>
+      <DisplayName>Reinforced Concrete Panels Thick</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_PanelThickID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_PanelThickID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_PanelThickID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_PanelThickID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_PanelThickID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_PanelThickID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_PanelThickID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Reinforced_RampGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Reinforced_Ramp_Slope.png</Icon>
+      <DisplayName>Reinforced Concrete Slope Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_RampID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_RampID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_RampID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_RampID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_RampID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_RampID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_RampID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Reinforced_RampSlopeGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Reinforced_Slope.png</Icon>
+      <DisplayName>Reinforced Concrete Ramp Slopes</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_SlopeID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_SlopeID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_SlopeID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_SlopeID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_SlopeID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_SlopeID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Reinforced_SlopeID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Condensed_CornerGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Condensed_Ramp_Corner.png</Icon>
+      <DisplayName>Condensed Reinforced Concrete Corner Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_CornerRampID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_CornerRampID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_CornerRampID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_CornerRampID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_CornerRampID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_CornerRampID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_CornerRampID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Condensed_DualrampLeftGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Condensed_Dualramp_Left.png</Icon>
+      <DisplayName>Condensed Reinforced Concrete Dualramp Left Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_DualrampID_1x2_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_DualrampID_1x3_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_DualrampID_1x4_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_DualrampID_1x5_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_DualrampID_1x6_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_DualrampID_1x7_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_DualrampID_1x8_Left" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Condensed_DualrampRightGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Condensed_Dualramp_Right.png</Icon>
+      <DisplayName>Condensed Reinforced Concrete Dualramp Right Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_DualrampID_1x2_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_DualrampID_1x3_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_DualrampID_1x4_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_DualrampID_1x5_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_DualrampID_1x6_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_DualrampID_1x7_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_DualrampID_1x8_Right" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Condensed_FullBlockGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Condensed_Ramp_FullBlock.png</Icon>
+      <DisplayName>Condensed Reinforced Concrete Block Strips</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_BlockExtenderID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_BlockExtenderID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_BlockExtenderID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_BlockExtenderID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_BlockExtenderID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_BlockExtenderID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_BlockExtenderID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Condensed_HalfBlockGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Condensed_Ramp_HalfBlock.png</Icon>
+      <DisplayName>Condensed Reinforced Concrete Half Block Strips</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalfblockExtenderID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalfblockExtenderID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalfblockExtenderID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalfblockExtenderID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalfblockExtenderID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalfblockExtenderID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalfblockExtenderID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Condensed_HalframpLeftGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Condensed_Halframp_Left.png</Icon>
+      <DisplayName>Condensed Reinforced Concrete Halframp Extensions Left</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalframpID_1x2_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalframpID_1x3_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalframpID_1x4_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalframpID_1x5_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalframpID_1x6_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalframpID_1x7_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalframpID_1x8_Left" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Condensed_HalframpRightGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Condensed_Halframp_Right.png</Icon>
+      <DisplayName>Condensed Reinforced Concrete Halframp Extensions Right</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalframpID_1x2_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalframpID_1x3_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalframpID_1x4_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalframpID_1x5_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalframpID_1x6_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalframpID_1x7_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_HalframpID_1x8_Right" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Condensed_InvCornerGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Condensed_Ramp_InvCorner.png</Icon>
+      <DisplayName>Condensed Reinforced Concrete Inverted Corner Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_InvCornerRampID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_InvCornerRampID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_InvCornerRampID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_InvCornerRampID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_InvCornerRampID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_InvCornerRampID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_InvCornerRampID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Condensed_PanelThinGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Condensed_Ramp_PanelWideThin.png</Icon>
+      <DisplayName>Condensed Reinforced Concrete Panels Thin</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_PanelThinID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_PanelThinID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_PanelThinID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_PanelThinID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_PanelThinID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_PanelThinID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_PanelThinID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Condensed_PanelThickGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Condensed_Ramp_PanelWideThick.png</Icon>
+      <DisplayName>Condensed Reinforced Concrete Panels Thick</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_PanelThickID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_PanelThickID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_PanelThickID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_PanelThickID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_PanelThickID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_PanelThickID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_PanelThickID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Condensed_RampGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Condensed_Ramp_Slope.png</Icon>
+      <DisplayName>Condensed Reinforced Concrete Slope Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_RampID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_RampID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_RampID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_RampID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_RampID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_RampID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_RampID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Condensed_RampSlopeGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\GW_Condensed_Slope.png</Icon>
+      <DisplayName>Condensed Reinforced Concrete Ramp Slopes</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_SlopeID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_SlopeID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_SlopeID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_SlopeID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_SlopeID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_SlopeID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Condensed_SlopeID_1x8" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_HeavyArmor_CornerGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_Corner.png</Icon>
+      <DisplayName>Condensed Heavy Armor Corner Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_CornerRampID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_CornerRampID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_CornerRampID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_CornerRampID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_CornerRampID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_CornerRampID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_CornerRampID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_CornerRampID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_CornerRampID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_CornerRampID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_CornerRampID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_CornerRampID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_CornerRampID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_CornerRampID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_HeavyArmor_DualrampLeftGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Dualramp_Left.png</Icon>
+      <DisplayName>Condensed Heavy Armor Dualramp Left Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x2_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x2_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x3_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x3_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x4_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x4_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x5_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x5_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x6_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x6_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x7_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x7_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x8_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x8_Left_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_HeavyArmor_DualrampRightGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Dualramp_Right.png</Icon>
+      <DisplayName>Condensed Heavy Armor Dualramp Right Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x2_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x2_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x3_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x3_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x4_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x4_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x5_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x5_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x6_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x6_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x7_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x7_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x8_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_DualrampID_1x8_Right_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_HeavyArmor_FullBlockGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_FullBlock.png</Icon>
+      <DisplayName>Condensed Heavy Armor Block Strips</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_BlockExtenderID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_BlockExtenderID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_BlockExtenderID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_BlockExtenderID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_BlockExtenderID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_BlockExtenderID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_BlockExtenderID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_BlockExtenderID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_BlockExtenderID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_BlockExtenderID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_BlockExtenderID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_BlockExtenderID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_BlockExtenderID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_BlockExtenderID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_HeavyArmor_HalfBlockGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_HalfBlock.png</Icon>
+      <DisplayName>Condensed Heavy Armor Half Block Strips</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalfblockExtenderID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalfblockExtenderID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalfblockExtenderID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalfblockExtenderID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalfblockExtenderID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalfblockExtenderID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalfblockExtenderID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalfblockExtenderID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalfblockExtenderID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalfblockExtenderID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalfblockExtenderID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalfblockExtenderID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalfblockExtenderID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalfblockExtenderID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_HeavyArmor_HalframpLeftGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Halframp_Left.png</Icon>
+      <DisplayName>Condensed Heavy Armor Halframp Extensions Left</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x2_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x2_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x3_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x3_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x4_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x4_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x5_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x5_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x6_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x6_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x7_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x7_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x8_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x8_Left_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_HeavyArmor_HalframpRightGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Halframp_Right.png</Icon>
+      <DisplayName>Condensed Heavy Armor Halframp Extensions Right</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x2_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x2_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x3_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x3_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x4_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x4_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x5_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x5_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x6_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x6_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x7_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x7_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x8_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_HalframpID_1x8_Right_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_HeavyArmor_InvCornerGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_InvCorner.png</Icon>
+      <DisplayName>Condensed Heavy Armor Inverted Corner Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_InvCornerRampID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_InvCornerRampID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_InvCornerRampID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_InvCornerRampID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_InvCornerRampID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_InvCornerRampID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_InvCornerRampID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_InvCornerRampID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_InvCornerRampID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_InvCornerRampID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_InvCornerRampID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_InvCornerRampID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_InvCornerRampID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_InvCornerRampID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_HeavyArmor_PanelThinGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_PanelWideThin.png</Icon>
+      <DisplayName>Condensed Heavy Armor Panels Thin</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThinID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThinID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThinID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThinID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThinID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThinID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThinID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThinID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThinID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThinID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThinID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThinID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThinID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThinID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_HeavyArmor_PanelThickGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_PanelWideThick.png</Icon>
+      <DisplayName>Condensed Heavy Armor Panels Thick</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThickID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThickID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThickID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThickID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThickID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThickID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThickID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThickID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThickID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThickID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThickID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThickID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThickID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_PanelThickID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_HeavyArmor_RampGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_Slope.png</Icon>
+      <DisplayName>Condensed Heavy Armor Slope Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_RampID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_RampID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_RampID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_RampID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_RampID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_RampID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_RampID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_RampID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_RampID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_RampID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_RampID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_RampID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_RampID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_RampID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_HeavyArmor_RampSlopeGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Slope.png</Icon>
+      <DisplayName>Condensed Heavy Armor Ramp Slopes</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_SlopeID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_SlopeID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_SlopeID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_SlopeID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_SlopeID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_SlopeID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_SlopeID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_SlopeID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_SlopeID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_SlopeID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_SlopeID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_SlopeID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_SlopeID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_HeavyArmor_SlopeID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Light_CornerGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Light_Ramp_Corner.png</Icon>
+      <DisplayName>Light Armor Corner Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_CornerRampID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_CornerRampID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_CornerRampID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_CornerRampID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_CornerRampID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_CornerRampID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_CornerRampID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_CornerRampID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_CornerRampID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_CornerRampID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_CornerRampID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_CornerRampID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_CornerRampID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_CornerRampID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Light_DualrampLeftGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Light_Dualramp_Left.png</Icon>
+      <DisplayName>Light Armor Dualramp Left Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x2_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x2_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x3_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x3_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x4_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x4_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x5_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x5_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x6_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x6_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x7_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x7_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x8_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x8_Left_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Light_DualrampRightGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Light_Dualramp_Right.png</Icon>
+      <DisplayName>Light Armor Dualramp Right Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x2_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x2_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x3_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x3_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x4_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x4_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x5_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x5_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x6_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x6_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x7_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x7_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x8_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_DualrampID_1x8_Right_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Light_FullBlockGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Light_Ramp_FullBlock.png</Icon>
+      <DisplayName>Light Armor Block Strips</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_BlockExtenderID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_BlockExtenderID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_BlockExtenderID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_BlockExtenderID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_BlockExtenderID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_BlockExtenderID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_BlockExtenderID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_BlockExtenderID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_BlockExtenderID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_BlockExtenderID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_BlockExtenderID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_BlockExtenderID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_BlockExtenderID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_BlockExtenderID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Light_HalfBlockGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Light_Ramp_HalfBlock.png</Icon>
+      <DisplayName>Light Armor Half Block Strips</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalfblockExtenderID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalfblockExtenderID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalfblockExtenderID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalfblockExtenderID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalfblockExtenderID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalfblockExtenderID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalfblockExtenderID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalfblockExtenderID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalfblockExtenderID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalfblockExtenderID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalfblockExtenderID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalfblockExtenderID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalfblockExtenderID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalfblockExtenderID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Light_HalframpLeftGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Light_Halframp_Left.png</Icon>
+      <DisplayName>Light Armor Halframp Extensions Left</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x2_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x2_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x3_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x3_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x4_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x4_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x5_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x5_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x6_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x6_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x7_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x7_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x8_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x8_Left_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Light_HalframpRightGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Light_Halframp_Right.png</Icon>
+      <DisplayName>Light Armor Halframp Extensions Right</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x2_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x2_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x3_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x3_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x4_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x4_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x5_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x5_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x6_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x6_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x7_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x7_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x8_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_HalframpID_1x8_Right_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Light_InvCornerGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Light_Ramp_InvCorner.png</Icon>
+      <DisplayName>Light Armor Inverted Corner Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_InvCornerRampID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_InvCornerRampID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_InvCornerRampID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_InvCornerRampID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_InvCornerRampID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_InvCornerRampID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_InvCornerRampID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_InvCornerRampID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_InvCornerRampID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_InvCornerRampID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_InvCornerRampID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_InvCornerRampID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_InvCornerRampID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_InvCornerRampID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Light_PanelThinGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Light_Ramp_PanelWideThin.png</Icon>
+      <DisplayName>Light Armor Panels Thin</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThinID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThinID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThinID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThinID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThinID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThinID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThinID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThinID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThinID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThinID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThinID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThinID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThinID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThinID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Light_PanelThickGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Light_Ramp_PanelWideThick.png</Icon>
+      <DisplayName>Light Armor Panels Thick</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThickID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThickID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThickID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThickID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThickID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThickID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThickID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThickID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThickID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThickID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThickID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThickID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThickID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_PanelThickID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Light_RampGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Light_Ramp_Slope.png</Icon>
+      <DisplayName>Light Armor Slope Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_RampID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_RampID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_RampID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_RampID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_RampID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_RampID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_RampID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_RampID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_RampID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_RampID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_RampID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_RampID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_RampID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_RampID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Light_RampSlopeGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Light_Slope.png</Icon>
+      <DisplayName>Light Armor Ramp Slopes</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_SlopeID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_SlopeID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_SlopeID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_SlopeID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_SlopeID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_SlopeID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_SlopeID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_SlopeID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_SlopeID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_SlopeID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_SlopeID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_SlopeID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_SlopeID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Light_SlopeID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Heavy_CornerGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Heavy_Ramp_Corner.png</Icon>
+      <DisplayName>Heavy Armor Corner Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_CornerRampID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_CornerRampID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_CornerRampID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_CornerRampID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_CornerRampID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_CornerRampID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_CornerRampID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_CornerRampID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_CornerRampID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_CornerRampID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_CornerRampID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_CornerRampID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_CornerRampID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_CornerRampID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Heavy_DualrampLeftGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Heavy_Dualramp_Left.png</Icon>
+      <DisplayName>Heavy Armor Dualramp Left Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x2_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x2_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x3_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x3_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x4_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x4_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x5_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x5_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x6_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x6_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x7_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x7_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x8_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x8_Left_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Heavy_DualrampRightGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Heavy_Dualramp_Right.png</Icon>
+      <DisplayName>Heavy Armor Dualramp Right Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x2_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x2_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x3_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x3_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x4_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x4_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x5_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x5_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x6_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x6_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x7_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x7_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x8_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_DualrampID_1x8_Right_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Heavy_FullBlockGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Heavy_Ramp_FullBlock.png</Icon>
+      <DisplayName>Heavy Armor Block Strips</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_BlockExtenderID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_BlockExtenderID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_BlockExtenderID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_BlockExtenderID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_BlockExtenderID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_BlockExtenderID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_BlockExtenderID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_BlockExtenderID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_BlockExtenderID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_BlockExtenderID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_BlockExtenderID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_BlockExtenderID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_BlockExtenderID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_BlockExtenderID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Heavy_HalfBlockGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Heavy_Ramp_HalfBlock.png</Icon>
+      <DisplayName>Heavy Armor Half Block Strips</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalfblockExtenderID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalfblockExtenderID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalfblockExtenderID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalfblockExtenderID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalfblockExtenderID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalfblockExtenderID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalfblockExtenderID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalfblockExtenderID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalfblockExtenderID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalfblockExtenderID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalfblockExtenderID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalfblockExtenderID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalfblockExtenderID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalfblockExtenderID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Heavy_HalframpLeftGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Heavy_Halframp_Left.png</Icon>
+      <DisplayName>Heavy Armor Halframp Extensions Left</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x2_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x2_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x3_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x3_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x4_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x4_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x5_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x5_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x6_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x6_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x7_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x7_Left_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x8_Left" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x8_Left_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Heavy_HalframpRightGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Heavy_Halframp_Right.png</Icon>
+      <DisplayName>Heavy Armor Halframp Extensions Right</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x2_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x2_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x3_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x3_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x4_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x4_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x5_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x5_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x6_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x6_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x7_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x7_Right_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x8_Right" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_HalframpID_1x8_Right_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Heavy_InvCornerGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Heavy_Ramp_InvCorner.png</Icon>
+      <DisplayName>Heavy Armor Inverted Corner Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_InvCornerRampID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_InvCornerRampID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_InvCornerRampID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_InvCornerRampID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_InvCornerRampID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_InvCornerRampID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_InvCornerRampID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_InvCornerRampID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_InvCornerRampID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_InvCornerRampID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_InvCornerRampID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_InvCornerRampID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_InvCornerRampID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_InvCornerRampID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Heavy_PanelThinGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Heavy_Ramp_PanelWideThin.png</Icon>
+      <DisplayName>Heavy Armor Panels Thin</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThinID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThinID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThinID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThinID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThinID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThinID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThinID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThinID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThinID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThinID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThinID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThinID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThinID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThinID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Heavy_PanelThickGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Heavy_Ramp_PanelWideThick.png</Icon>
+      <DisplayName>Heavy Armor Panels Thick</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThickID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThickID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThickID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThickID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThickID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThickID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThickID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThickID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThickID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThickID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThickID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThickID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThickID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_PanelThickID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Heavy_RampGroupExtended" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Heavy_Ramp_Slope.png</Icon>
+      <DisplayName>Heavy Armor Slope Extensions</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_RampID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_RampID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_RampID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_RampID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_RampID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_RampID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_RampID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_RampID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_RampID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_RampID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_RampID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_RampID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_RampID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_RampID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_Group_BR_Heavy_RampSlopeGroup" />
+      <Icon>Textures\GUI\Icons\Cubes\GW_BRASS\Heavy_Slope.png</Icon>
+      <DisplayName>Heavy Armor Ramp Slopes</DisplayName>
+      <Description>Golden's Concrete and BRASS</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_SlopeID_1x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_SlopeID_1x2_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_SlopeID_1x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_SlopeID_1x3_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_SlopeID_1x4" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_SlopeID_1x4_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_SlopeID_1x5" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_SlopeID_1x5_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_SlopeID_1x6" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_SlopeID_1x6_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_SlopeID_1x7" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_SlopeID_1x7_S" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_SlopeID_1x8" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="GW_BR_Heavy_SlopeID_1x8_S" />
+      </Blocks>
+    </BlockVariantGroup>
+  </BlockVariantGroups>
+</Definitions>

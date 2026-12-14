@@ -1,0 +1,36 @@
+{
+  "name": "Golden's Building Blocks Mod",
+  "tags": [
+    {
+      "name": "Mod",
+      "name_localized": "Mod",
+      "date_added": 0
+    },
+    {
+      "name": "Large_Grid",
+      "name_localized": "Large_Grid",
+      "date_added": 0
+    },
+    {
+      "name": "Safe",
+      "name_localized": "Safe",
+      "date_added": 0
+    },
+    {
+      "name": "Block",
+      "name_localized": "Block",
+      "date_added": 0
+    },
+    {
+      "name": "NoScripts",
+      "name_localized": "NoScripts",
+      "date_added": 0
+    }
+  ],
+  "modfile": {
+    "version": null,
+    "filename": "goldensconcretebrass_mod_v4-4t8m.zip",
+    "filesize": 7002733,
+    "date": 1796432653
+  }
+}

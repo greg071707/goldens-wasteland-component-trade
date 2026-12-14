@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Blueprints>
+    <Blueprint>
+      <Id><TypeId>BlueprintDefinition</TypeId><SubtypeId>GW_Concrete</SubtypeId></Id>
+      <DisplayName>Concrete</DisplayName>
+      <Icon>Textures\GUI\Icons\component\GW_Concrete.png</Icon>
+      <Prerequisites><Item Amount="20" TypeId="Ingot" SubtypeId="Stone" /></Prerequisites>
+      <Result Amount="1" TypeId="Component" SubtypeId="GW_Concrete" />
+      <BaseProductionTimeInSeconds>2.5</BaseProductionTimeInSeconds>
+    </Blueprint>
+  </Blueprints>
+</Definitions>

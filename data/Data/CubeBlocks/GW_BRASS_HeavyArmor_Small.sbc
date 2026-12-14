@@ -1,0 +1,3659 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Definitions><CubeBlocks><Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_CornerRampID_1x2_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Corner 1x2</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_Corner.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Ramp_Corner_1x2.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="1" />
+        <Component Subtype="MetalGrid" Count="1" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.0" StartY="0.0" EndX="1.0" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.0" StartY="0.5" EndX="0.5" EndY="1.0" />
+				<MountPoint Side="Left" StartX="0.0" StartY="0.0" EndX="2.0" EndY="0.5" />
+				<MountPoint Side="Left" StartX="1.0" StartY="0.5" EndX="2.0" EndY="1.0" />
+				<MountPoint Side="Bottom" StartX="0.0" StartY="0.0" EndX="0.5" EndY="2.0" />
+				<MountPoint Side="Bottom" StartX="0.5" StartY="1.0" EndX="1.0" EndY="2.0" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x2_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x2_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x2_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_CornerRampID_1x2</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>1</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_CornerRampID_1x3_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Corner 1x3</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_Corner.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Ramp_Corner_1x3.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="2" />
+        <Component Subtype="MetalGrid" Count="1" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.0" StartY="0.0" EndX="1.0" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.0" StartY="0.5" EndX="0.5" EndY="1.0" />
+				<MountPoint Side="Left" StartX="0.0" StartY="0.0" EndX="3.0" EndY="0.5" />
+				<MountPoint Side="Left" StartX="1.5" StartY="0.5" EndX="3.0" EndY="1.0" />
+				<MountPoint Side="Bottom" StartX="0.0" StartY="0.0" EndX="0.5" EndY="3.0" />
+				<MountPoint Side="Bottom" StartX="0.5" StartY="1.5" EndX="1.0" EndY="3.0" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x3_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x3_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x3_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_CornerRampID_1x3</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>2</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_CornerRampID_1x4_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Corner 1x4</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_Corner.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Ramp_Corner_1x4.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="2" />
+        <Component Subtype="MetalGrid" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="4" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="4" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x4_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x4_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x4_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_CornerRampID_1x4</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>3</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_CornerRampID_1x5_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Corner 1x5</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_Corner.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Ramp_Corner_1x5.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="3" />
+        <Component Subtype="MetalGrid" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="5" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="5" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x5_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x5_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x5_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_CornerRampID_1x5</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>4</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_CornerRampID_1x6_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Corner 1x6</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_Corner.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Ramp_Corner_1x6.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="4" />
+        <Component Subtype="MetalGrid" Count="3" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="6" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="6" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x6_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x6_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x6_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_CornerRampID_1x6</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>4</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_CornerRampID_1x7_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Corner 1x7</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_Corner.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Ramp_Corner_1x7.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="5" />
+        <Component Subtype="MetalGrid" Count="3" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="7" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="7" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x7_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x7_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x7_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_CornerRampID_1x7</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>5</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_CornerRampID_1x8_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Corner 1x8</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_Corner.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Ramp_Corner_1x8.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="6" />
+        <Component Subtype="MetalGrid" Count="3" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="8" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="8" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x8_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x8_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_Corner_1x8_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_CornerRampID_1x8</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>6</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_DualrampID_1x2_Left_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Dual Slope Corner 1x2 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Dualramp_Left.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_DualRamp_1x2_left.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="2" />
+        <Component Subtype="MetalGrid" Count="1" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="2.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="2.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x2_left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x2_left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x2_left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_DualrampID_1x2_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_DualrampID_1x2_Right_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>2</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_DualrampID_1x2_Right_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Dual Slope Corner 1x2 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Dualramp_Right.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_DualRamp_1x2_right.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="2" />
+        <Component Subtype="MetalGrid" Count="1" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="2.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="2.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x2_right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x2_right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x2_right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_DualrampID_1x2_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_DualrampID_1x2_Left_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>2</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_DualrampID_1x3_Left_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Dual Slope Corner 1x3 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Dualramp_Left.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_DualRamp_1x3_left.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="3" />
+        <Component Subtype="MetalGrid" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="3.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="3.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x3_left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x3_left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x3_left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_DualrampID_1x3_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_DualrampID_1x3_Right_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>4</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_DualrampID_1x3_Right_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Dual Slope Corner 1x3 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Dualramp_Right.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_DualRamp_1x3_right.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="3" />
+        <Component Subtype="MetalGrid" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="3.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="3.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x3_right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x3_right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x3_right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_DualrampID_1x3_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_DualrampID_1x3_Left_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>4</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_DualrampID_1x4_Left_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Dual Slope Corner 1x4 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Dualramp_Left.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_DualRamp_1x4_left.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="4" />
+        <Component Subtype="MetalGrid" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="4.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="4.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x4_left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x4_left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x4_left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_DualrampID_1x4_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_DualrampID_1x4_Right_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>4</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_DualrampID_1x4_Right_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Dual Slope Corner 1x4 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Dualramp_Right.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_DualRamp_1x4_right.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="4" />
+        <Component Subtype="MetalGrid" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="4.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="4.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x4_right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x4_right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x4_right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_DualrampID_1x4_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_DualrampID_1x4_Left_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>4</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_DualrampID_1x5_Left_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Dual Slope Corner 1x5 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Dualramp_Left.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_DualRamp_1x5_left.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="5" />
+        <Component Subtype="MetalGrid" Count="3" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="5.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="5.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x5_left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x5_left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x5_left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_DualrampID_1x5_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_DualrampID_1x5_Right_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>5</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_DualrampID_1x5_Right_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Dual Slope Corner 1x5 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Dualramp_Right.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_DualRamp_1x5_right.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="5" />
+        <Component Subtype="MetalGrid" Count="3" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="5.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="5.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x5_right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x5_right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x5_right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_DualrampID_1x5_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_DualrampID_1x5_Left_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>5</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_DualrampID_1x6_Left_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Dual Slope Corner 1x6 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Dualramp_Left.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_DualRamp_1x6_left.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="6" />
+        <Component Subtype="MetalGrid" Count="4" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="6.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="6.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x6_left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x6_left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x6_left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_DualrampID_1x6_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_DualrampID_1x6_Right_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>6</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_DualrampID_1x6_Right_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Dual Slope Corner 1x6 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Dualramp_Right.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_DualRamp_1x6_right.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="6" />
+        <Component Subtype="MetalGrid" Count="4" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="6.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="6.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x6_right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x6_right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x6_right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_DualrampID_1x6_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_DualrampID_1x6_Left_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>6</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_DualrampID_1x7_Left_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Dual Slope Corner 1x7 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Dualramp_Left.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_DualRamp_1x7_left.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="8" />
+        <Component Subtype="MetalGrid" Count="4" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="7.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="7.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x7_left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x7_left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x7_left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_DualrampID_1x7_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_DualrampID_1x7_Right_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>7</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_DualrampID_1x7_Right_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Dual Slope Corner 1x7 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Dualramp_Right.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_DualRamp_1x7_right.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="8" />
+        <Component Subtype="MetalGrid" Count="4" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="7.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="7.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x7_right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x7_right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x7_right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_DualrampID_1x7_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_DualrampID_1x7_Left_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>7</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_DualrampID_1x8_Left_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Dual Slope Corner 1x8 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Dualramp_Left.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_DualRamp_1x8_left.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="9" />
+        <Component Subtype="MetalGrid" Count="5" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="8.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="8.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x8_left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x8_left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x8_left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_DualrampID_1x8_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_DualrampID_1x8_Right_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>8</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_DualrampID_1x8_Right_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Dual Slope Corner 1x8 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Dualramp_Right.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_DualRamp_1x8_right.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="9" />
+        <Component Subtype="MetalGrid" Count="5" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="8.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="8.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x8_right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x8_right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_DualRamp_1x8_right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_DualrampID_1x8_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_DualrampID_1x8_Left_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>8</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_BlockExtenderID_1x2_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Block 1x2</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_FullBlock.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\FullBlock_1x2_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="9" />
+        <Component Subtype="MetalGrid" Count="5" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x2_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x2_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x2_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_BlockExtenderID_1x2</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>8</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_BlockExtenderID_1x3_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Block 1x3</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_FullBlock.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\FullBlock_1x3_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="13" />
+        <Component Subtype="MetalGrid" Count="7" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x3_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x3_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x3_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_BlockExtenderID_1x3</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>11</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_BlockExtenderID_1x4_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Block 1x4</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_FullBlock.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\FullBlock_1x4_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="18" />
+        <Component Subtype="MetalGrid" Count="10" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x4_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x4_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x4_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_BlockExtenderID_1x4</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>16</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_BlockExtenderID_1x5_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Block 1x5</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_FullBlock.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\FullBlock_1x5_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="22" />
+        <Component Subtype="MetalGrid" Count="12" />
+        <Component Subtype="SteelPlate" Count="3" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x5_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x5_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x5_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_BlockExtenderID_1x5</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>20</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_BlockExtenderID_1x6_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Block 1x6</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_FullBlock.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\FullBlock_1x6_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="27" />
+        <Component Subtype="MetalGrid" Count="14" />
+        <Component Subtype="SteelPlate" Count="3" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x6_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x6_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x6_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_BlockExtenderID_1x6</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>24</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_BlockExtenderID_1x7_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Block 1x7</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_FullBlock.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\FullBlock_1x7_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="31" />
+        <Component Subtype="MetalGrid" Count="17" />
+        <Component Subtype="SteelPlate" Count="4" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x7_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x7_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x7_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_BlockExtenderID_1x7</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>28</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_BlockExtenderID_1x8_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Block 1x8</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_FullBlock.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\FullBlock_1x8_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="36" />
+        <Component Subtype="MetalGrid" Count="19" />
+        <Component Subtype="SteelPlate" Count="4" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x8_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x8_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\FullBlock_1x8_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_BlockExtenderID_1x8</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>32</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalfblockExtenderID_1x2_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Halfblock 1x2</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_HalfBlock.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\HalfBlock_1x2_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="4" />
+        <Component Subtype="MetalGrid" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.5" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="2.00" EndY="0.5" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="2.00" EndY="0.5" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="2.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x2_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x2_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x2_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalfblockExtenderID_1x2</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>4</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalfblockExtenderID_1x3_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Halfblock 1x3</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_HalfBlock.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\HalfBlock_1x3_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="6" />
+        <Component Subtype="MetalGrid" Count="4" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.5" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="3.00" EndY="0.5" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="3.00" EndY="0.5" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="3.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x3_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x3_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x3_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalfblockExtenderID_1x3</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>6</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalfblockExtenderID_1x4_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Halfblock 1x4</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_HalfBlock.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\HalfBlock_1x4_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="9" />
+        <Component Subtype="MetalGrid" Count="5" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.50" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.50" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="4.00" EndY="0.50" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="4.00" EndY="0.50" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="4.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x4_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x4_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x4_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalfblockExtenderID_1x4</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>8</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalfblockExtenderID_1x5_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Halfblock 1x5</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_HalfBlock.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\HalfBlock_1x5_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="12" />
+        <Component Subtype="MetalGrid" Count="6" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.50" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.50" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="5.00" EndY="0.50" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="5.00" EndY="0.50" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="5.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x5_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x5_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x5_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalfblockExtenderID_1x5</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>10</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalfblockExtenderID_1x6_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Halfblock 1x6</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_HalfBlock.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\HalfBlock_1x6_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="13" />
+        <Component Subtype="MetalGrid" Count="7" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.50" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.50" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="6.00" EndY="0.50" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="6.00" EndY="0.50" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="6.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x6_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x6_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x6_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalfblockExtenderID_1x6</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>12</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalfblockExtenderID_1x7_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Halfblock 1x7</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_HalfBlock.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\HalfBlock_1x7_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="15" />
+        <Component Subtype="MetalGrid" Count="8" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.50" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.50" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="7.00" EndY="0.50" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="7.00" EndY="0.50" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="7.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x7_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x7_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x7_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalfblockExtenderID_1x7</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>14</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalfblockExtenderID_1x8_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Halfblock 1x8</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_HalfBlock.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\HalfBlock_1x8_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="18" />
+        <Component Subtype="MetalGrid" Count="10" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.50" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="0.50" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="8.00" EndY="0.50" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="8.00" EndY="0.50" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="8.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x8_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x8_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\HalfBlock_1x8_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalfblockExtenderID_1x8</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>16</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalframpID_1x2_Left_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Half Slope 1x2 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Halframp_Left.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Halframp_1x2_Left.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="2" />
+        <Component Subtype="MetalGrid" Count="1" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="2.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="2.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x2_Left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x2_Left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x2_Left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalframpID_1x2_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_HalframpID_1x2_Right_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>2</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalframpID_1x2_Right_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Half Slope 1x2 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Halframp_Right.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Halframp_1x2_Right.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="2" />
+        <Component Subtype="MetalGrid" Count="1" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="2.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="2.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x2_Right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x2_Right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x2_Right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalframpID_1x2_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_HalframpID_1x2_Left_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>2</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalframpID_1x3_Left_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Half Slope 1x3 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Halframp_Left.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Halframp_1x3_Left.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="3" />
+        <Component Subtype="MetalGrid" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="3.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="3.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x3_Left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x3_Left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x3_Left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalframpID_1x3_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_HalframpID_1x3_Right_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>4</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalframpID_1x3_Right_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Half Slope 1x3 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Halframp_Right.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Halframp_1x3_Right.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="3" />
+        <Component Subtype="MetalGrid" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="3.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="3.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x3_Right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x3_Right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x3_Right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalframpID_1x3_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_HalframpID_1x3_Left_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>4</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalframpID_1x4_Left_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Half Slope 1x4 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Halframp_Left.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Halframp_1x4_Left.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="4" />
+        <Component Subtype="MetalGrid" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="4.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="4.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x4_Left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x4_Left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x4_Left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalframpID_1x4_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_HalframpID_1x4_Right_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>4</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalframpID_1x4_Right_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Half Slope 1x4 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Halframp_Right.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Halframp_1x4_Right.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="4" />
+        <Component Subtype="MetalGrid" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="4.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="4.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x4_Right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x4_Right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x4_Right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalframpID_1x4_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_HalframpID_1x4_Left_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>4</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalframpID_1x5_Left_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Half Slope 1x5 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Halframp_Left.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Halframp_1x5_Left.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="5" />
+        <Component Subtype="MetalGrid" Count="3" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="5.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="5.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x5_Left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x5_Left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x5_Left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalframpID_1x5_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_HalframpID_1x5_Right_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>5</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalframpID_1x5_Right_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Half Slope 1x5 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Halframp_Right.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Halframp_1x5_Right.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="5" />
+        <Component Subtype="MetalGrid" Count="3" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="5.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="5.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x5_Right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x5_Right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x5_Right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalframpID_1x5_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_HalframpID_1x5_Left_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>5</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalframpID_1x6_Left_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Half Slope 1x6 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Halframp_Left.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Halframp_1x6_Left.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="6" />
+        <Component Subtype="MetalGrid" Count="4" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="6.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="6.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x6_Left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x6_Left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x6_Left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalframpID_1x6_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_HalframpID_1x6_Right_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>6</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalframpID_1x6_Right_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Half Slope 1x6 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Halframp_Right.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Halframp_1x6_Right.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="6" />
+        <Component Subtype="MetalGrid" Count="4" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="6.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="6.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x6_Right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x6_Right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x6_Right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalframpID_1x6_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_HalframpID_1x6_Left_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>6</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalframpID_1x7_Left_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Half Slope 1x7 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Halframp_Left.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Halframp_1x7_Left.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="8" />
+        <Component Subtype="MetalGrid" Count="4" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="7.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="7.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x7_Left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x7_Left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x7_Left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalframpID_1x7_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_HalframpID_1x7_Right_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>7</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalframpID_1x7_Right_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Half Slope 1x7 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Halframp_Right.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Halframp_1x7_Right.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="8" />
+        <Component Subtype="MetalGrid" Count="4" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="7.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="7.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x7_Right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x7_Right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x7_Right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalframpID_1x7_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_HalframpID_1x7_Left_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>7</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalframpID_1x8_Left_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Half Slope 1x8 Left</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Halframp_Left.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Halframp_1x8_Left.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="9" />
+        <Component Subtype="MetalGrid" Count="5" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="8.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="8.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x8_Left_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x8_Left_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x8_Left_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalframpID_1x8_Left</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_HalframpID_1x8_Right_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>8</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_HalframpID_1x8_Right_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Half Slope 1x8 Right</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Halframp_Right.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Halframp_1x8_Right.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="9" />
+        <Component Subtype="MetalGrid" Count="5" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="0.50" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.50" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="8.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.50" StartY="0.00" EndX="1.00" EndY="8.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x8_Right_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.67" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x8_Right_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Halframp_1x8_Right_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_HalframpID_1x8_Right</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<MirroringBlock>GW_BR_HeavyArmor_HalframpID_1x8_Left_S</MirroringBlock>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>8</BuildTimeSeconds>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_InvCornerRampID_1x2_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Inverted Corner 1x2</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_InvCorner.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Ramp_InvCorner_1x2.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="8" />
+        <Component Subtype="MetalGrid" Count="4" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Front" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="2" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="2" EndY="1" />
+				<MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="2" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="2" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x2_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x2_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x2_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_InvCornerRampID_1x2</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>7</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_InvCornerRampID_1x3_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Inverted Corner 1x3</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_InvCorner.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Ramp_InvCorner_1x3.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="12" />
+        <Component Subtype="MetalGrid" Count="6" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Front" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="3" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="3" EndY="1" />
+				<MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="3" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="3" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x3_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x3_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x3_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_InvCornerRampID_1x3</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>10</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_InvCornerRampID_1x4_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Inverted Corner 1x4</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_InvCorner.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Ramp_InvCorner_1x4.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="15" />
+        <Component Subtype="MetalGrid" Count="8" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Front" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="4" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="4" EndY="1" />
+				<MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="4" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="4" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x4_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x4_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x4_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_InvCornerRampID_1x4</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>14</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_InvCornerRampID_1x5_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Inverted Corner 1x5</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_InvCorner.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Ramp_InvCorner_1x5.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="17" />
+        <Component Subtype="MetalGrid" Count="9" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Front" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="5" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="5" EndY="1" />
+				<MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="5" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="5" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x5_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x5_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x5_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_InvCornerRampID_1x5</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>16</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_InvCornerRampID_1x6_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Inverted Corner 1x6</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_InvCorner.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Ramp_InvCorner_1x6.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="23" />
+        <Component Subtype="MetalGrid" Count="13" />
+        <Component Subtype="SteelPlate" Count="3" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Front" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="6" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="6" EndY="1" />
+				<MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="6" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="6" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x6_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x6_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x6_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_InvCornerRampID_1x6</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>21</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_InvCornerRampID_1x7_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Inverted Corner 1x7</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_InvCorner.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Ramp_InvCorner_1x7.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="28" />
+        <Component Subtype="MetalGrid" Count="15" />
+        <Component Subtype="SteelPlate" Count="3" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Front" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="7" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="7" EndY="1" />
+				<MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="7" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="7" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x7_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x7_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x7_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_InvCornerRampID_1x7</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>24</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_InvCornerRampID_1x8_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Inverted Corner 1x8</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_InvCorner.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\SG_Ramp_InvCorner_1x8.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="31" />
+        <Component Subtype="MetalGrid" Count="17" />
+        <Component Subtype="SteelPlate" Count="4" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Front" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="8" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="8" EndY="1" />
+				<MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="8" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="8" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x8_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x8_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\SG_Ramp_InvCorner_1x8_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_InvCornerRampID_1x8</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>28</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_PanelThinID_1x2_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Panel (Half) 2x2</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_PanelWideThin.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="2" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\PanelThin_2x2_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="9" />
+        <Component Subtype="MetalGrid" Count="5" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="2.00" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="2.00" EndY="0.5" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="2.00" EndY="0.5" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="2.00" EndY="0.5" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="2.00" EndY="2.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_2x2_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_2x2_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_2x2_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_PanelThinID_1x2</BlockPairName>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>8</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_PanelThinID_1x3_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Panel (Half) 3x3</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_PanelWideThin.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="3" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\PanelThin_3x3_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="21" />
+        <Component Subtype="MetalGrid" Count="11" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="3.00" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="3.00" EndY="0.5" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="3.00" EndY="0.5" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="3.00" EndY="0.5" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="3.00" EndY="3.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_3x3_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_3x3_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_3x3_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_PanelThinID_1x3</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>18</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_PanelThinID_1x4_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Panel (Half) 4x4</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_PanelWideThin.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="4" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\PanelThin_4x4_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="36" />
+        <Component Subtype="MetalGrid" Count="19" />
+        <Component Subtype="SteelPlate" Count="4" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="4.00" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="4.00" EndY="0.5" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="4.00" EndY="0.5" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="4.00" EndY="0.5" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="4.00" EndY="4.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_4x4_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_4x4_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_4x4_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_PanelThinID_1x4</BlockPairName>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>32</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_PanelThinID_1x5_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Panel (Half) 5x5</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_PanelWideThin.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="5" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\PanelThin_5x5_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="57" />
+        <Component Subtype="MetalGrid" Count="30" />
+        <Component Subtype="SteelPlate" Count="6" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="5.00" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="5.00" EndY="0.5" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="5.00" EndY="0.5" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="5.00" EndY="0.5" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="5.00" EndY="5.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_5x5_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_5x5_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_5x5_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_PanelThinID_1x5</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>50</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_PanelThinID_1x6_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Panel (Half) 6x6</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_PanelWideThin.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="6" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\PanelThin_6x6_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="81" />
+        <Component Subtype="MetalGrid" Count="43" />
+        <Component Subtype="SteelPlate" Count="9" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="6.00" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="6.00" EndY="0.5" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="6.00" EndY="0.5" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="6.00" EndY="0.5" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="6.00" EndY="5.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_6x6_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_6x6_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_6x6_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_PanelThinID_1x6</BlockPairName>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>72</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_PanelThinID_1x7_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Panel (Half) 7x7</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_PanelWideThin.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="7" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\PanelThin_7x7_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="111" />
+        <Component Subtype="MetalGrid" Count="59" />
+        <Component Subtype="SteelPlate" Count="12" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="7.00" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="7.00" EndY="0.5" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="7.00" EndY="0.5" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="7.00" EndY="0.5" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="7.00" EndY="5.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_7x7_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_7x7_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_7x7_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_PanelThinID_1x7</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>98</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_PanelThinID_1x8_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Panel (Half) 8x8</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_PanelWideThin.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="8" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\PanelThin_8x8_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="144" />
+        <Component Subtype="MetalGrid" Count="77" />
+        <Component Subtype="SteelPlate" Count="16" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="8.00" EndY="0.5" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="8.00" EndY="0.5" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="8.00" EndY="0.5" />
+				<MountPoint Side="Right" StartX="0.00" StartY="0.00" EndX="8.00" EndY="0.5" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="8.00" EndY="5.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_8x8_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_8x8_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThin_8x8_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_PanelThinID_1x8</BlockPairName>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>128</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_PanelThickID_1x2_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Panel (Thick) 2x2</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_PanelWideThick.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="2" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Center x="1" y="0" z="1" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\PanelThick_2x2_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="18" />
+        <Component Subtype="MetalGrid" Count="10" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_2x2_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_2x2_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_2x2_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_PanelThickID_1x2</BlockPairName>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>16</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_PanelThickID_1x3_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Panel (Thick) 3x3</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_PanelWideThick.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="3" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\PanelThick_3x3_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="40" />
+        <Component Subtype="MetalGrid" Count="22" />
+        <Component Subtype="SteelPlate" Count="5" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_3x3_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_3x3_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_3x3_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_PanelThickID_1x3</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>36</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_PanelThickID_1x4_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Panel (Thick) 4x4</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_PanelWideThick.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="4" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\PanelThick_4x4_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="72" />
+        <Component Subtype="MetalGrid" Count="38" />
+        <Component Subtype="SteelPlate" Count="8" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_4x4_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_4x4_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_4x4_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_PanelThickID_1x4</BlockPairName>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>64</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_PanelThickID_1x5_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Panel (Thick) 5x5</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_PanelWideThick.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="5" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\PanelThick_5x5_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="112" />
+        <Component Subtype="MetalGrid" Count="60" />
+        <Component Subtype="SteelPlate" Count="13" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_5x5_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_5x5_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_5x5_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_PanelThickID_1x5</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>100</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_PanelThickID_1x6_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Panel (Thick) 6x6</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_PanelWideThick.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="6" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\PanelThick_6x6_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="162" />
+        <Component Subtype="MetalGrid" Count="86" />
+        <Component Subtype="SteelPlate" Count="18" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_6x6_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_6x6_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_6x6_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_PanelThickID_1x6</BlockPairName>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>144</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_PanelThickID_1x7_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Panel (Thick) 7x7</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_PanelWideThick.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="7" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\PanelThick_7x7_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="220" />
+        <Component Subtype="MetalGrid" Count="118" />
+        <Component Subtype="SteelPlate" Count="25" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_7x7_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_7x7_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_7x7_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_PanelThickID_1x7</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>196</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_PanelThickID_1x8_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Panel (Thick) 8x8</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_PanelWideThick.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="8" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\PanelThick_8x8_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="288" />
+        <Component Subtype="MetalGrid" Count="154" />
+        <Component Subtype="SteelPlate" Count="32" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_8x8_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_8x8_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\PanelThick_8x8_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_PanelThickID_1x8</BlockPairName>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>256</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_RampID_1x2_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Slope 1x2</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_Slope.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\Ramp_1x2_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="4" />
+        <Component Subtype="MetalGrid" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="0.66" EndY="0.2" />
+				<MountPoint Side="Left" StartX="0.66" StartY="0" EndX="1.33" EndY="0.55" />
+				<MountPoint Side="Left" StartX="1.33" StartY="0" EndX="2" EndY="0.9" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="0.66" EndY="0.9" />
+				<MountPoint Side="Right" StartX="0.66" StartY="0" EndX="1.33" EndY="0.55" />
+				<MountPoint Side="Right" StartX="1.33" StartY="0" EndX="2" EndY="0.2" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="2" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x2_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x2_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x2_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_RampID_1x2</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>4</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_RampID_1x3_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Slope 1x3</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_Slope.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\Ramp_1x3_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="6" />
+        <Component Subtype="MetalGrid" Count="4" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="3" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="3" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="3" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x3_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x3_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x3_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_RampID_1x3</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>6</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_RampID_1x4_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Slope 1x4</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_Slope.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\Ramp_1x4_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="9" />
+        <Component Subtype="MetalGrid" Count="5" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="4" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="4" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="4" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x4_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x4_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x4_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_RampID_1x4</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>8</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_RampID_1x5_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Slope 1x5</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_Slope.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\Ramp_1x5_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="12" />
+        <Component Subtype="MetalGrid" Count="6" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="5" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="5" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="5" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x5_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x5_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x5_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_RampID_1x5</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>10</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_RampID_1x6_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Slope 1x6</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_Slope.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\Ramp_1x6_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="13" />
+        <Component Subtype="MetalGrid" Count="7" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="6" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="6" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="6" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x6_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x6_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x6_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_RampID_1x6</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>12</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_RampID_1x7_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Slope 1x7</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_Slope.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\Ramp_1x7_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="15" />
+        <Component Subtype="MetalGrid" Count="8" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="7" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="7" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="7" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x7_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x7_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x7_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_RampID_1x7</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>14</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_RampID_1x8_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Extended Slope 1x8</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Ramp_Slope.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\Ramp_1x8_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="18" />
+        <Component Subtype="MetalGrid" Count="10" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+				<MountPoint Side="Left" StartX="0" StartY="0" EndX="8" EndY="1" />
+				<MountPoint Side="Right" StartX="0" StartY="0" EndX="8" EndY="1" />
+				<MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="8" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x8_Small_Constr1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x8_Small_Constr2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\Ramp_1x8_Small_Constr3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_RampID_1x8</BlockPairName>
+			<MirroringY>Z</MirroringY>
+			<MirroringZ>Y</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>16</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_SlopeID_1x2_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Slope 1x2</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Slope.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="2" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\Slope_1x2_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="4" />
+        <Component Subtype="MetalGrid" Count="2" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="2.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="2.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x2_Small_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x2_Small_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x2_Small_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_SlopeID_1x2</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>4</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_SlopeID_1x3_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Slope 1x3</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Slope.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="3" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\Slope_1x3_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="6" />
+        <Component Subtype="MetalGrid" Count="4" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="3.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="3.00" Default="true" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x3_Small_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x3_Small_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x3_Small_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_SlopeID_1x3</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>6</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_SlopeID_1x4_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Slope 1x4</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Slope.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="4" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\Slope_1x4_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="9" />
+        <Component Subtype="MetalGrid" Count="5" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="4.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="4.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x4_Small_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x4_Small_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x4_Small_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_SlopeID_1x4</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>8</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_SlopeID_1x5_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Slope 1x5</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Slope.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="5" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\Slope_1x5_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="12" />
+        <Component Subtype="MetalGrid" Count="6" />
+        <Component Subtype="SteelPlate" Count="1" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="5.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="5.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x5_Small_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x5_Small_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x5_Small_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_SlopeID_1x5</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>10</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_SlopeID_1x6_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Slope 1x6</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Slope.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="6" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\Slope_1x6_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="13" />
+        <Component Subtype="MetalGrid" Count="7" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="6.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="6.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x6_Small_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x6_Small_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x6_Small_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_SlopeID_1x6</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>12</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_SlopeID_1x7_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Slope 1x7</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Slope.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="7" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\Slope_1x7_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="15" />
+        <Component Subtype="MetalGrid" Count="8" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="7.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="7.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x7_Small_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x7_Small_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x7_Small_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_SlopeID_1x7</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>14</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+		<Definition>
+			<Id>
+				<TypeId>CubeBlock</TypeId>
+				<SubtypeId>GW_BR_HeavyArmor_SlopeID_1x8_S</SubtypeId>
+			</Id>
+			<DisplayName>Condensed Heavy Armor Slope 1x8</DisplayName>
+			<Icon>Textures\GUI\Icons\Cubes\GW_BRASS\HeavyArmor_Slope.png</Icon>
+			<Description>Condensed heavy armor packs extra metal grid reinforcement into the same footprint, making it tougher than standard heavy armor.</Description>
+			<GuiVisible>true</GuiVisible>
+			<CubeSize>Small</CubeSize>
+			<BlockTopology>TriangleMesh</BlockTopology>
+			<Size x="1" y="1" z="8" />
+			<ModelOffset x="0" y="0" z="0" />
+			<Model>Models\Cubes\Small\GW_BRASS\HeavyArmor\Slope_1x8_Small.mwm</Model>
+			<Components>
+        <Component Subtype="SteelPlate" Count="18" />
+        <Component Subtype="MetalGrid" Count="10" />
+        <Component Subtype="SteelPlate" Count="2" />
+      </Components>
+			<CriticalComponent Subtype="SteelPlate" Index="1" />
+			<MountPoints>
+				<MountPoint Side="Front" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Back" StartX="0.00" StartY="0.00" EndX="1.00" EndY="1.00" />
+				<MountPoint Side="Left" StartX="0.00" StartY="0.00" EndX="8.00" EndY="1.00" />
+				<MountPoint Side="Bottom" StartX="0.00" StartY="0.00" EndX="1.00" EndY="8.00" />
+			</MountPoints>
+			<BuildProgressModels>
+				<Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x8_Small_BS1.mwm" />
+				<Model BuildPercentUpperBound="0.66" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x8_Small_BS2.mwm" />
+				<Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\GW_BRASS\Construction\Slope_1x8_Small_BS3.mwm" />
+			</BuildProgressModels>
+			<BlockPairName>GW_BR_HeavyArmor_SlopeID_1x8</BlockPairName>
+			<MirroringX>MinusHalfZ</MirroringX>
+			<MirroringY>HalfZ</MirroringY>
+			<MirroringZ>XHalfZ</MirroringZ>
+			<EdgeType>Heavy</EdgeType>
+			<BuildTimeSeconds>16</BuildTimeSeconds>
+			<IsAirTight>true</IsAirTight>
+			<GeneralDamageMultiplier>0.5</GeneralDamageMultiplier>
+			<PCU>1</PCU>
+		  <DeformationRatio>0.4</DeformationRatio>
+      <DisassembleRatio>3</DisassembleRatio>
+      <PCUConsole>1</PCUConsole>
+    </Definition>
+
+  </CubeBlocks></Definitions>
