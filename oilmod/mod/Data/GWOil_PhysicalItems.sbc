@@ -49,7 +49,7 @@
         </PhysicalItem>
         <PhysicalItem>
             <Id>
-                <TypeId>Ingot</TypeId>
+                <TypeId>Ore</TypeId>
                 <SubtypeId>GWFuelOil</SubtypeId>
             </Id>
             <DisplayName>Fuel Oil</DisplayName>
@@ -61,8 +61,8 @@
             </Size>
             <Mass>1</Mass>
             <Volume>0.2</Volume>
-            <Model>Models\Ingots\iron_ingot.mwm</Model>
-            <PhysicalMaterial>Metal</PhysicalMaterial>
+            <Model>Models\Components\Sphere.mwm</Model>
+            <PhysicalMaterial>Stone</PhysicalMaterial>
             <MinimumOfferAmount>1000</MinimumOfferAmount>
             <MaximumOfferAmount>10000</MaximumOfferAmount>
             <MinimumOrderAmount>1000</MinimumOrderAmount>

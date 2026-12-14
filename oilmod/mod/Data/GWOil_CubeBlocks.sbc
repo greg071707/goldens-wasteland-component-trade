@@ -1090,449 +1090,247 @@
                 <string>Propulsion</string>
             </TargetingGroups>
         </Definition>
-        <Definition xsi:type="MyObjectBuilder_ReactorDefinition">
+        <Definition xsi:type="MyObjectBuilder_OxygenGeneratorDefinition">
             <Id>
-                <TypeId>Reactor</TypeId>
-                <SubtypeId>GWOilPowerPlantLargeLarge</SubtypeId>
+                <TypeId>OxygenGenerator</TypeId>
+                <SubtypeId>GWMarineEngineLarge</SubtypeId>
             </Id>
-            <DisplayName>Large Oil Power Plant</DisplayName>
-            <Icon>Textures\GUI\Icons\GWOil_GWOilPowerPlantLargeLarge.dds</Icon>
-            <Description>Burns Fuel Oil for the same power as the matching reactor. 1 kg of Fuel Oil makes 0.25 MWh (uranium makes 1 MWh), so it needs a steady supply from an Oil Distillation Tower.</Description>
+            <DisplayName>Marine Diesel Engine</DisplayName>
+            <Icon>Textures\GUI\Icons\GWOil_GWMarineEngineLarge.dds</Icon>
+            <Description>Two-stroke marine diesel engine, the heart of an oil power plant. Burns Fuel Oil (pulled over conveyors, ports at the front: bottom and both sides) and turns its output shaft at the back. Connect a Shaft Generator straight onto the shaft flange, or run Drive Shafts to it. Fuel: 0.333 kg of Fuel Oil per second at full load.</Description>
             <Public>true</Public>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
-            <Size x="3" y="3" z="3" />
+            <Size x="3" y="4" z="6" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\GWOil_GWOilPowerPlantLargeLarge.mwm</Model>
+            <Model>Models\GWOil_GWMarineEngineLarge.mwm</Model>
+            <PreciseMode>true</PreciseMode>
             <Components>
-                <Component Subtype="SteelPlate" Count="800" />
-                <Component Subtype="Construction" Count="70" />
-                <Component Subtype="MetalGrid" Count="40" />
-                <Component Subtype="LargeTube" Count="40" />
-                <Component Subtype="GWPlastic" Count="50" />
-                <Component Subtype="LargeTube" Count="100" />
-                <Component Subtype="Motor" Count="50" />
-                <Component Subtype="SteelPlate" Count="200" />
-                <Component Subtype="Motor" Count="20" />
-                <Component Subtype="Computer" Count="75" />
-                <Component Subtype="SteelPlate" Count="200" />
+                <Component Subtype="SteelPlate" Count="400" />
+                <Component Subtype="Construction" Count="120" />
+                <Component Subtype="LargeTube" Count="60" />
+                <Component Subtype="MetalGrid" Count="80" />
+                <Component Subtype="Motor" Count="60" />
+                <Component Subtype="SmallTube" Count="80" />
+                <Component Subtype="GWPlastic" Count="40" />
+                <Component Subtype="Computer" Count="20" />
+                <Component Subtype="SteelPlate" Count="100" />
             </Components>
             <CriticalComponent Subtype="Computer" Index="0" />
-            <MountPoints>
-                <MountPoint Side="Right" StartX="1" StartY="1" EndX="2" EndY="2" />
-                <MountPoint Side="Left" StartX="1" StartY="1" EndX="2" EndY="2" />
-                <MountPoint Side="Top" StartX="1" StartY="1" EndX="2" EndY="2" />
-                <MountPoint Side="Bottom" StartX="1" StartY="1" EndX="2" EndY="2" Default="true" />
-                <MountPoint Side="Front" StartX="1" StartY="1" EndX="2" EndY="2" />
-                <MountPoint Side="Back" StartX="1" StartY="1" EndX="2" EndY="2" />
-            </MountPoints>
+            <IsAirTight>false</IsAirTight>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWOilPowerPlantLargeLarge_C1.mwm" />
-                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWOilPowerPlantLargeLarge_C2.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWOilPowerPlantLargeLarge_C3.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWMarineEngineLarge_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWMarineEngineLarge_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWMarineEngineLarge_C3.mwm" />
             </BuildProgressModels>
-            <BlockPairName>GWOilPowerPlantLarge</BlockPairName>
-            <MirroringY>Z</MirroringY>
-            <MirroringZ>Y</MirroringZ>
+            <BlockPairName>GWMarineEngine</BlockPairName>
             <EdgeType>Light</EdgeType>
-            <BuildTimeSeconds>100</BuildTimeSeconds>
+            <BuildTimeSeconds>22</BuildTimeSeconds>
             <ResourceSourceGroup>Reactors</ResourceSourceGroup>
-            <MaxPowerOutput>300</MaxPowerOutput>
+            <ResourceSinkGroup>Factory</ResourceSinkGroup>
+            <IceConsumptionPerSecond>0.33333</IceConsumptionPerSecond>
+            <InventoryMaxVolume>4</InventoryMaxVolume>
             <InventorySize>
                 <X>2</X>
                 <Y>2</Y>
                 <Z>2</Z>
             </InventorySize>
 
-            <!-- 
-                Values are volume fill ratio, means how much fuel reactor pulls from conveyor system to the inventory.
-                If volume fill ratio is bellow minimum, reactor starts pulling fuel up to maximum value.
-                Warning: Changing these values will affect performance.
-            -->
-            <InventoryFillFactorMin>0.001</InventoryFillFactorMin>
-            <InventoryFillFactorMax>0.002</InventoryFillFactorMax>
+            <InventoryFillFactorMin>0.3</InventoryFillFactorMin>
+            <InventoryFillFactorMax>0.6</InventoryFillFactorMax>
 
-            <!-- 
-                This is how much of fuel is pulled from conveyor system in one tick.
-                It's in minutes, means that it will pull X minutes of fuel in one tick.
-                Warning: Changing this value will affect performance.
-            -->
-            <FuelPullAmountFromConveyorInMinutes>10.0</FuelPullAmountFromConveyorInMinutes>
+            <FuelPullAmountFromConveyorInMinutes>2.2</FuelPullAmountFromConveyorInMinutes>
 
-            <FuelInfos>
-                <FuelInfo>
+            <StandbyPowerConsumption>0.001</StandbyPowerConsumption>
+            <OperationalPowerConsumption>0.1</OperationalPowerConsumption>
+            <ProducedGases>
+                <GasInfo>
                     <Id>
-                        <TypeId>Ingot</TypeId>
-                        <SubtypeId>GWFuelOil</SubtypeId>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
                     </Id>
-                    <Ratio>1</Ratio>
-                </FuelInfo>
-                <FuelInfo>
-                    <Id>
-                        <TypeId>Ingot</TypeId>
-                        <SubtypeId>GWNaphtha</SubtypeId>
-                    </Id>
-                    <Ratio>1.25</Ratio>
-                </FuelInfo>
-                <FuelInfo>
-                    <Id>
-                        <TypeId>Ingot</TypeId>
-                        <SubtypeId>GWBitumen</SubtypeId>
-                    </Id>
-                    <Ratio>2.5</Ratio>
-                </FuelInfo>
-            </FuelInfos>
-            <FuelProductionToCapacityMultiplier>900</FuelProductionToCapacityMultiplier>
-            <PrimarySound>ShipLrgNuclearLrg</PrimarySound>
-            <DamageEffectName>Damage_Reactor_Damaged</DamageEffectName>
-            <DamagedSound>ParticleReactor</DamagedSound>
-            <EmissiveColorPreset>Default</EmissiveColorPreset>
-            <DestroyEffect>Explosion_Warhead_30</DestroyEffect>
-            <DestroySound>WepLrgWarheadExpl</DestroySound>
-            <PCU>25</PCU>
-            <IsAirTight>false</IsAirTight>
+                    <IceToGasRatio>900</IceToGasRatio>
+                </GasInfo>
+            </ProducedGases>
+            <BlueprintClasses>
+                <Class>GWEngineFuel</Class>
+            </BlueprintClasses>
+            <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <GenerateSound>BlockOxyGenProcess</GenerateSound>
+            <IdleSound>BlockOxyGenIdle</IdleSound>
+            <EmissiveColorPreset>Extended</EmissiveColorPreset>
+            <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+            <PCU>50</PCU>
             <TieredUpdateTimes>
-                <unsignedInt>900</unsignedInt>
-                <unsignedInt>1800</unsignedInt>
-                <unsignedInt>3600</unsignedInt>
+                <unsignedInt>300</unsignedInt>
+                <unsignedInt>600</unsignedInt>
+                <unsignedInt>1200</unsignedInt>
             </TieredUpdateTimes>
-            <TargetingGroups>
-                <string>PowerSystems</string>
-            </TargetingGroups>
         </Definition>
-        <Definition xsi:type="MyObjectBuilder_ReactorDefinition">
+        <Definition xsi:type="MyObjectBuilder_OxygenGeneratorDefinition">
             <Id>
-                <TypeId>Reactor</TypeId>
-                <SubtypeId>GWOilPowerPlantLargeSmall</SubtypeId>
+                <TypeId>OxygenGenerator</TypeId>
+                <SubtypeId>GWMarineEngineSmall</SubtypeId>
             </Id>
-            <DisplayName>Oil Power Plant</DisplayName>
-            <Icon>Textures\GUI\Icons\GWOil_GWOilPowerPlantLargeSmall.dds</Icon>
-            <Description>Burns Fuel Oil for the same power as the matching reactor. 1 kg of Fuel Oil makes 0.25 MWh (uranium makes 1 MWh), so it needs a steady supply from an Oil Distillation Tower.</Description>
+            <DisplayName>Marine Diesel Engine</DisplayName>
+            <Icon>Textures\GUI\Icons\GWOil_GWMarineEngineSmall.dds</Icon>
+            <Description>Two-stroke marine diesel engine, the heart of an oil power plant. Burns Fuel Oil (pulled over conveyors, ports at the front: bottom and both sides) and turns its output shaft at the back. Connect a Shaft Generator straight onto the shaft flange, or run Drive Shafts to it. Fuel: 0.0167 kg of Fuel Oil per second at full load.</Description>
             <Public>true</Public>
-            <CubeSize>Large</CubeSize>
+            <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
-            <Size x="1" y="1" z="1" />
+            <Size x="3" y="4" z="6" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\GWOil_GWOilPowerPlantLargeSmall.mwm</Model>
+            <Model>Models\GWOil_GWMarineEngineSmall.mwm</Model>
+            <SilenceableByShipSoundSystem>true</SilenceableByShipSoundSystem>
+            <PreciseMode>true</PreciseMode>
             <Components>
-                <Component Subtype="SteelPlate" Count="50" />
-                <Component Subtype="Construction" Count="40" />
-                <Component Subtype="MetalGrid" Count="4" />
-                <Component Subtype="LargeTube" Count="8" />
-                <Component Subtype="LargeTube" Count="5" />
-                <Component Subtype="Motor" Count="2" />
-                <Component Subtype="SteelPlate" Count="10" />
-                <Component Subtype="Motor" Count="6" />
-                <Component Subtype="Computer" Count="25" />
                 <Component Subtype="SteelPlate" Count="30" />
+                <Component Subtype="Construction" Count="20" />
+                <Component Subtype="LargeTube" Count="6" />
+                <Component Subtype="MetalGrid" Count="6" />
+                <Component Subtype="Motor" Count="8" />
+                <Component Subtype="SmallTube" Count="10" />
+                <Component Subtype="GWPlastic" Count="4" />
+                <Component Subtype="Computer" Count="4" />
+                <Component Subtype="SteelPlate" Count="10" />
             </Components>
             <CriticalComponent Subtype="Computer" Index="0" />
-            <MountPoints>
-                <MountPoint Side="Top" StartX="0.15" StartY="0.15" EndX="0.85" EndY="0.85" />
-                <MountPoint Side="Back" StartX="0.15" StartY="0.15" EndX="0.85" EndY="0.85" />
-                <MountPoint Side="Right" StartX="0.3" StartY="0.3" EndX="0.7" EndY="0.7" />
-                <MountPoint Side="Left" StartX="0.3" StartY="0.3" EndX="0.7" EndY="0.7" />
-                <MountPoint Side="Bottom" StartX="0.3" StartY="0.3" EndX="0.7" EndY="0.7" Default="true" />
-                <MountPoint Side="Front" StartX="0.3" StartY="0.3" EndX="0.7" EndY="0.7" />
-            </MountPoints>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWOilPowerPlantLargeSmall_C1.mwm" />
-                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWOilPowerPlantLargeSmall_C2.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWOilPowerPlantLargeSmall_C3.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWMarineEngineSmall_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWMarineEngineSmall_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWMarineEngineSmall_C3.mwm" />
             </BuildProgressModels>
-            <BlockPairName>GWOilPowerPlantSmall</BlockPairName>
-            <MirroringY>Z</MirroringY>
-            <MirroringZ>Y</MirroringZ>
+            <Center x="1" y="1" z="0" />
+            <BuildTimeSeconds>14</BuildTimeSeconds>
             <EdgeType>Light</EdgeType>
-            <BuildTimeSeconds>40</BuildTimeSeconds>
-
             <ResourceSourceGroup>Reactors</ResourceSourceGroup>
-            <MaxPowerOutput>15</MaxPowerOutput>
-
-            <InventorySize>
-                <X>1</X>
-                <Y>1</Y>
-                <Z>1</Z>
-            </InventorySize>
-
-            <!-- 
-                Values are volume fill ratio, means how much fuel reactor pulls from conveyor system to the inventory.
-                If volume fill ratio is bellow minimum, reactor starts pulling fuel up to maximum value.
-                Warning: Changing these values will affect performance.
-            -->
-            <InventoryFillFactorMin>0.0005</InventoryFillFactorMin>
-            <InventoryFillFactorMax>0.001</InventoryFillFactorMax>
-
-            <!-- 
-                This is how much of fuel is pulled from conveyor system in one tick.
-                It's in minutes, means that it will pull X minutes of fuel in one tick.
-                Warning: Changing this value will affect performance.
-            -->
-            <FuelPullAmountFromConveyorInMinutes>10.0</FuelPullAmountFromConveyorInMinutes>
-
-            <FuelInfos>
-                <FuelInfo>
-                    <Id>
-                        <TypeId>Ingot</TypeId>
-                        <SubtypeId>GWFuelOil</SubtypeId>
-                    </Id>
-                    <Ratio>1</Ratio>
-                </FuelInfo>
-                <FuelInfo>
-                    <Id>
-                        <TypeId>Ingot</TypeId>
-                        <SubtypeId>GWNaphtha</SubtypeId>
-                    </Id>
-                    <Ratio>1.25</Ratio>
-                </FuelInfo>
-                <FuelInfo>
-                    <Id>
-                        <TypeId>Ingot</TypeId>
-                        <SubtypeId>GWBitumen</SubtypeId>
-                    </Id>
-                    <Ratio>2.5</Ratio>
-                </FuelInfo>
-            </FuelInfos>
-            <FuelProductionToCapacityMultiplier>900</FuelProductionToCapacityMultiplier>
-
-            <PrimarySound>ShipLrgNuclearSm</PrimarySound>
-            <DamageEffectName>Damage_Reactor_Damaged</DamageEffectName>
-            <DamagedSound>ParticleReactor</DamagedSound>
-            <EmissiveColorPreset>Default</EmissiveColorPreset>
-            <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
-            <DestroySound>WepSmallWarheadExpl</DestroySound>
-            <PCU>25</PCU>
-            <IsAirTight>false</IsAirTight>
-            <TieredUpdateTimes>
-                <unsignedInt>900</unsignedInt>
-                <unsignedInt>1800</unsignedInt>
-                <unsignedInt>3600</unsignedInt>
-            </TieredUpdateTimes>
-            <TargetingGroups>
-                <string>PowerSystems</string>
-            </TargetingGroups>
-        </Definition>
-        <Definition xsi:type="MyObjectBuilder_ReactorDefinition">
-            <Id>
-                <TypeId>Reactor</TypeId>
-                <SubtypeId>GWOilPowerPlantSmallLarge</SubtypeId>
-            </Id>
-            <DisplayName>Large Oil Power Plant</DisplayName>
-            <Icon>Textures\GUI\Icons\GWOil_GWOilPowerPlantSmallLarge.dds</Icon>
-            <Description>Burns Fuel Oil for the same power as the matching reactor. 1 kg of Fuel Oil makes 0.25 MWh (uranium makes 1 MWh), so it needs a steady supply from an Oil Distillation Tower.</Description>
-            <Public>true</Public>
-            <CubeSize>Small</CubeSize>
-            <BlockTopology>TriangleMesh</BlockTopology>
-            <Size x="3" y="3" z="3" />
-            <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\GWOil_GWOilPowerPlantSmallLarge.mwm</Model>
+            <ResourceSinkGroup>Factory</ResourceSinkGroup>
+            <IceConsumptionPerSecond>0.01667</IceConsumptionPerSecond>
+            <InventoryMaxVolume>1</InventoryMaxVolume>
             <SilenceableByShipSoundSystem>true</SilenceableByShipSoundSystem>
-            <Components>
-                <Component Subtype="SteelPlate" Count="40" />
-                <Component Subtype="Construction" Count="9" />
-                <Component Subtype="MetalGrid" Count="9" />
-                <Component Subtype="LargeTube" Count="3" />
-                <Component Subtype="LargeTube" Count="4" />
-                <Component Subtype="Motor" Count="2" />
-                <Component Subtype="SteelPlate" Count="9" />
-                <Component Subtype="Motor" Count="5" />
-                <Component Subtype="Computer" Count="25" />
-                <Component Subtype="SteelPlate" Count="20" />
-            </Components>
-            <CriticalComponent Subtype="Computer" Index="0" />
-            <MountPoints>
-                <MountPoint Side="Right" StartX="1" StartY="1" EndX="2" EndY="2" />
-                <MountPoint Side="Left" StartX="1" StartY="1" EndX="2" EndY="2" />
-                <MountPoint Side="Top" StartX="1" StartY="1" EndX="2" EndY="2" />
-                <MountPoint Side="Bottom" StartX="1" StartY="1" EndX="2" EndY="2" Default="true" />
-                <MountPoint Side="Front" StartX="1" StartY="1" EndX="2" EndY="2" />
-                <MountPoint Side="Back" StartX="1" StartY="1" EndX="2" EndY="2" />
-            </MountPoints>
-            <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWOilPowerPlantSmallLarge_C1.mwm" />
-                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWOilPowerPlantSmallLarge_C2.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWOilPowerPlantSmallLarge_C3.mwm" />
-            </BuildProgressModels>
-            <BlockPairName>GWOilPowerPlantLarge</BlockPairName>
-            <MirroringY>Z</MirroringY>
-            <MirroringZ>Y</MirroringZ>
-            <BuildTimeSeconds>30</BuildTimeSeconds>
-            <EdgeType>Light</EdgeType>
-
-            <ResourceSourceGroup>Reactors</ResourceSourceGroup>
-            <MaxPowerOutput>14.75</MaxPowerOutput>
-
             <InventorySize>
-                <X>1</X>
-                <Y>1</Y>
-                <Z>1</Z>
+                <X>2</X>
+                <Y>2</Y>
+                <Z>2</Z>
             </InventorySize>
 
-            <!-- 
-                Values are volume fill ratio, means how much fuel reactor pulls from conveyor system to the inventory.
-                If volume fill ratio is bellow minimum, reactor starts pulling fuel up to maximum value.
-                Warning: Changing these values will affect performance.
-            -->
-            <InventoryFillFactorMin>0.0005</InventoryFillFactorMin>
-            <InventoryFillFactorMax>0.001</InventoryFillFactorMax>
+            <InventoryFillFactorMin>0.3</InventoryFillFactorMin>
+            <InventoryFillFactorMax>0.6</InventoryFillFactorMax>
 
-            <!-- 
-                This is how much of fuel is pulled from conveyor system in one tick.
-                It's in minutes, means that it will pull X minutes of fuel in one tick.
-                Warning: Changing this value will affect performance.
-            -->
-            <FuelPullAmountFromConveyorInMinutes>10.0</FuelPullAmountFromConveyorInMinutes>
+            <FuelPullAmountFromConveyorInMinutes>2.75</FuelPullAmountFromConveyorInMinutes>
 
-            <FuelInfos>
-                <FuelInfo>
+            <StandbyPowerConsumption>0.001</StandbyPowerConsumption>
+            <OperationalPowerConsumption>0.005</OperationalPowerConsumption>
+            <ProducedGases>
+                <GasInfo>
                     <Id>
-                        <TypeId>Ingot</TypeId>
-                        <SubtypeId>GWFuelOil</SubtypeId>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
                     </Id>
-                    <Ratio>1</Ratio>
-                </FuelInfo>
-                <FuelInfo>
-                    <Id>
-                        <TypeId>Ingot</TypeId>
-                        <SubtypeId>GWNaphtha</SubtypeId>
-                    </Id>
-                    <Ratio>1.25</Ratio>
-                </FuelInfo>
-                <FuelInfo>
-                    <Id>
-                        <TypeId>Ingot</TypeId>
-                        <SubtypeId>GWBitumen</SubtypeId>
-                    </Id>
-                    <Ratio>2.5</Ratio>
-                </FuelInfo>
-            </FuelInfos>
-            <FuelProductionToCapacityMultiplier>900</FuelProductionToCapacityMultiplier>
-            <PrimarySound>ShipSmNuclearLrg</PrimarySound>
-            <DamageEffectName>Damage_Reactor_Damaged</DamageEffectName>
-            <DamagedSound>ParticleReactor</DamagedSound>
-            <EmissiveColorPreset>Default</EmissiveColorPreset>
-            <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
-            <DestroySound>WepSmallWarheadExpl</DestroySound>
-            <PCU>25</PCU>
-            <TieredUpdateTimes>
-                <unsignedInt>900</unsignedInt>
-                <unsignedInt>1800</unsignedInt>
-                <unsignedInt>3600</unsignedInt>
-            </TieredUpdateTimes>
-            <TargetingGroups>
-                <string>PowerSystems</string>
-            </TargetingGroups>
-        </Definition>
-        <Definition xsi:type="MyObjectBuilder_ReactorDefinition">
-            <Id>
-                <TypeId>Reactor</TypeId>
-                <SubtypeId>GWOilPowerPlantSmallSmall</SubtypeId>
-            </Id>
-            <DisplayName>Oil Power Plant</DisplayName>
-            <Icon>Textures\GUI\Icons\GWOil_GWOilPowerPlantSmallSmall.dds</Icon>
-            <Description>Burns Fuel Oil for the same power as the matching reactor. 1 kg of Fuel Oil makes 0.25 MWh (uranium makes 1 MWh), so it needs a steady supply from an Oil Distillation Tower.</Description>
-            <Public>true</Public>
-            <CubeSize>Small</CubeSize>
-            <BlockTopology>TriangleMesh</BlockTopology>
-            <Size x="1" y="1" z="1" />
-            <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\GWOil_GWOilPowerPlantSmallSmall.mwm</Model>
-            <SilenceableByShipSoundSystem>true</SilenceableByShipSoundSystem>
-            <Components>
-                <Component Subtype="SteelPlate" Count="1" />
-                <Component Subtype="Construction" Count="10" />
-                <Component Subtype="MetalGrid" Count="2" />
-                <Component Subtype="LargeTube" Count="1" />
-                <Component Subtype="LargeTube" Count="2" />
-                <Component Subtype="Motor" Count="2" />
-                <Component Subtype="SteelPlate" Count="2" />
-                <Component Subtype="Motor" Count="1" />
-                <Component Subtype="Computer" Count="10" />
-                <Component Subtype="SteelPlate" Count="2" />
-            </Components>
-            <CriticalComponent Subtype="Computer" Index="0" />
-            <MountPoints>
-                <MountPoint Side="Right" StartX="0" StartY="0" EndX="1" EndY="1" />
-                <MountPoint Side="Left" StartX="0" StartY="0" EndX="1" EndY="1" />
-                <MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="1" />
-                <MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="1" Default="true" />
-                <MountPoint Side="Front" StartX="0" StartY="0" EndX="1" EndY="1" />
-                <MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
-            </MountPoints>
-            <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWOilPowerPlantSmallSmall_C1.mwm" />
-                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWOilPowerPlantSmallSmall_C2.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWOilPowerPlantSmallSmall_C3.mwm" />
-            </BuildProgressModels>
-            <BlockPairName>GWOilPowerPlantSmall</BlockPairName>
-            <MirroringY>Z</MirroringY>
-            <MirroringZ>Y</MirroringZ>
-            <EdgeType>Light</EdgeType>
-            <BuildTimeSeconds>20</BuildTimeSeconds>
-
-            <ResourceSourceGroup>Reactors</ResourceSourceGroup>
-            <MaxPowerOutput>0.5</MaxPowerOutput>
-
-            <InventorySize>
-                <X>0.5</X>
-                <Y>0.5</Y>
-                <Z>0.5</Z>
-            </InventorySize>
-
-
-            <!-- 
-                Values are volume fill ratio, means how much fuel reactor pulls from conveyor system to the inventory.
-                If volume fill ratio is bellow minimum, reactor starts pulling fuel up to maximum value.
-                Warning: Changing these values will affect performance.
-            -->
-            <InventoryFillFactorMin>0.0002</InventoryFillFactorMin>
-            <InventoryFillFactorMax>0.0004</InventoryFillFactorMax>
-
-            <!-- 
-                This is how much of fuel is pulled from conveyor system in one tick.
-                It's in minutes, means that it will pull X minutes of fuel in one tick.
-                Warning: Changing this value will affect performance.
-            -->
-            <FuelPullAmountFromConveyorInMinutes>10.0</FuelPullAmountFromConveyorInMinutes>
-
-            <FuelInfos>
-                <FuelInfo>
-                    <Id>
-                        <TypeId>Ingot</TypeId>
-                        <SubtypeId>GWFuelOil</SubtypeId>
-                    </Id>
-                    <Ratio>1</Ratio>
-                </FuelInfo>
-                <FuelInfo>
-                    <Id>
-                        <TypeId>Ingot</TypeId>
-                        <SubtypeId>GWNaphtha</SubtypeId>
-                    </Id>
-                    <Ratio>1.25</Ratio>
-                </FuelInfo>
-                <FuelInfo>
-                    <Id>
-                        <TypeId>Ingot</TypeId>
-                        <SubtypeId>GWBitumen</SubtypeId>
-                    </Id>
-                    <Ratio>2.5</Ratio>
-                </FuelInfo>
-            </FuelInfos>
-            <FuelProductionToCapacityMultiplier>900</FuelProductionToCapacityMultiplier>
-
-            <PrimarySound>ShipSmNuclearSm</PrimarySound>
-            <DamageEffectName>Damage_Reactor_Damaged</DamageEffectName>
-            <DamagedSound>ParticleReactor</DamagedSound>
-            <EmissiveColorPreset>Default</EmissiveColorPreset>
+                    <IceToGasRatio>900</IceToGasRatio>
+                </GasInfo>
+            </ProducedGases>
+            <BlueprintClasses>
+                <Class>GWEngineFuel</Class>
+            </BlueprintClasses>
+            <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <BlockPairName>GWMarineEngine</BlockPairName>
+            <GenerateSound>BlockOxyGenProcess</GenerateSound>
+            <IdleSound>BlockOxyGenIdle</IdleSound>
+            <DestroyEffect>Explosion_Missile</DestroyEffect>
+            <DestroySound>WepSmallMissileExpl</DestroySound>
+            <EmissiveColorPreset>Extended</EmissiveColorPreset>
             <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
             <DestroySound>WepSmallWarheadExpl</DestroySound>
-            <PCU>25</PCU>
-            <IsAirTight>false</IsAirTight>
+            <PCU>50</PCU>
             <TieredUpdateTimes>
-                <unsignedInt>900</unsignedInt>
-                <unsignedInt>1800</unsignedInt>
-                <unsignedInt>3600</unsignedInt>
+                <unsignedInt>300</unsignedInt>
+                <unsignedInt>600</unsignedInt>
+                <unsignedInt>1200</unsignedInt>
             </TieredUpdateTimes>
+        </Definition>
+        <Definition xsi:type="MyObjectBuilder_HydrogenEngineDefinition">
+            <Id>
+                <TypeId>HydrogenEngine</TypeId>
+                <SubtypeId>GWShaftGeneratorLarge</SubtypeId>
+            </Id>
+            <DisplayName>Shaft Generator</DisplayName>
+            <Description>Shaft-driven generator. Put it on the Marine Diesel Engine's shaft flange (same floor level) or at the end of a Drive Shaft line. Gives 300 MW at full load, the same as a large reactor.</Description>
+            <Public>true</Public>
+            <Icon>Textures\GUI\Icons\GWOil_GWShaftGeneratorLarge.dds</Icon>
+            <CubeSize>Large</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="3" y="3" z="4" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\GWOil_GWShaftGeneratorLarge.mwm</Model>
+            <Components>
+                <Component Subtype="SteelPlate" Count="200" />
+                <Component Subtype="Construction" Count="80" />
+                <Component Subtype="LargeTube" Count="20" />
+                <Component Subtype="Motor" Count="40" />
+                <Component Subtype="Superconductor" Count="40" />
+                <Component Subtype="GWPlastic" Count="20" />
+                <Component Subtype="Computer" Count="30" />
+                <Component Subtype="PowerCell" Count="4" />
+                <Component Subtype="SteelPlate" Count="60" />
+            </Components>
+            <CriticalComponent Subtype="PowerCell" Index="0" />
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWShaftGeneratorLarge_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWShaftGeneratorLarge_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWShaftGeneratorLarge_C3.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>GWShaftGenerator</BlockPairName>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>60</BuildTimeSeconds>
+            <ResourceSinkGroup>Generators</ResourceSinkGroup>
+            <ResourceSourceGroup>Reactors</ResourceSourceGroup>
+            <MaxPowerOutput>300</MaxPowerOutput>
+            <FuelCapacity>3000</FuelCapacity>
+            <EmissiveColorPreset>Extended</EmissiveColorPreset>
+            <IsAirTight>false</IsAirTight>
+            <InventorySize>
+                <X>1</X>
+                <Y>1</Y>
+                <Z>1</Z>
+            </InventorySize>
+            <FuelInfos>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
+                    </Id>
+                </FuelInfo>
+            </FuelInfos>
+            <FuelProductionToCapacityMultiplier>1</FuelProductionToCapacityMultiplier>
+            <PrimarySound>ArcBlockHydrogenEngine</PrimarySound>
+
+            <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <DestroyEffect>Explosion_Warhead_02</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+
+            <AnimationSpeed>5</AnimationSpeed>
+            <PistonAnimationMin>-0.15</PistonAnimationMin>
+            <PistonAnimationMax>0.01</PistonAnimationMax>
+            <PistonAnimationOffsets>
+                <float>0.5</float>
+                <float>0.0</float>
+                <float>0.0</float>
+                <float>0.0</float>
+                <float>0.5</float>
+                <float>0.0</float>
+                <float>0.5</float>
+                <float>0.5</float>
+                <float>0.0</float>
+                <float>0.5</float>
+            </PistonAnimationOffsets>
+            <AnimationSpinUpSpeed>5</AnimationSpinUpSpeed>
+            <AnimationSpinDownSpeed>5</AnimationSpinDownSpeed>
+            <PCU>25</PCU>
             <TargetingGroups>
                 <string>PowerSystems</string>
             </TargetingGroups>
@@ -1540,10 +1338,232 @@
         <Definition xsi:type="MyObjectBuilder_HydrogenEngineDefinition">
             <Id>
                 <TypeId>HydrogenEngine</TypeId>
+                <SubtypeId>GWShaftGeneratorSmall</SubtypeId>
+            </Id>
+            <DisplayName>Shaft Generator</DisplayName>
+            <Description>Shaft-driven generator. Put it on the Marine Diesel Engine's shaft flange (same floor level) or at the end of a Drive Shaft line. Gives 15 MW at full load, the same as a large reactor.</Description>
+            <Public>true</Public>
+            <Icon>Textures\GUI\Icons\GWOil_GWShaftGeneratorSmall.dds</Icon>
+            <CubeSize>Small</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="3" y="3" z="4" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\GWOil_GWShaftGeneratorSmall.mwm</Model>
+            <Components>
+                <Component Subtype="SteelPlate" Count="20" />
+                <Component Subtype="Construction" Count="10" />
+                <Component Subtype="LargeTube" Count="3" />
+                <Component Subtype="Motor" Count="6" />
+                <Component Subtype="Superconductor" Count="4" />
+                <Component Subtype="GWPlastic" Count="3" />
+                <Component Subtype="Computer" Count="6" />
+                <Component Subtype="PowerCell" Count="1" />
+                <Component Subtype="SteelPlate" Count="6" />
+            </Components>
+            <CriticalComponent Subtype="PowerCell" Index="0" />
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWShaftGeneratorSmall_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWShaftGeneratorSmall_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWShaftGeneratorSmall_C3.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>GWShaftGenerator</BlockPairName>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>40</BuildTimeSeconds>
+            <ResourceSinkGroup>Generators</ResourceSinkGroup>
+            <ResourceSourceGroup>Reactors</ResourceSourceGroup>
+            <MaxPowerOutput>15</MaxPowerOutput>
+            <FuelCapacity>150</FuelCapacity>
+            <IsAirTight>false</IsAirTight>
+            <InventorySize>
+                <X>1</X>
+                <Y>1</Y>
+                <Z>1</Z>
+            </InventorySize>
+            <FuelInfos>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
+                    </Id>
+                </FuelInfo>
+            </FuelInfos>
+            <FuelProductionToCapacityMultiplier>1</FuelProductionToCapacityMultiplier>
+            <PrimarySound>ArcBlockHydrogenEngine</PrimarySound>
+
+            <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+
+            <AnimationSpeed>20</AnimationSpeed>
+            <AnimationSpinUpSpeed>5</AnimationSpinUpSpeed>
+            <AnimationSpinDownSpeed>5</AnimationSpinDownSpeed>
+            <PCU>25</PCU>
+            <TargetingGroups>
+                <string>PowerSystems</string>
+            </TargetingGroups>
+        </Definition>
+        <Definition>
+            <Id>
+                <TypeId>ConveyorConnector</TypeId>
+                <SubtypeId>GWDriveShaftLarge</SubtypeId>
+            </Id>
+            <DisplayName>Drive Shaft</DisplayName>
+            <Icon>Textures\GUI\Icons\GWOil_GWDriveShaftLarge.dds</Icon>
+            <Description>Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power like a conveyor.</Description>
+            <Public>true</Public>
+            <CubeSize>Large</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="1" y="1" z="1" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\GWOil_GWDriveShaftLarge.mwm</Model>
+            <Components>
+                <Component Subtype="SteelPlate" Count="6" />
+                <Component Subtype="Construction" Count="10" />
+                <Component Subtype="LargeTube" Count="2" />
+                <Component Subtype="Motor" Count="2" />
+                <Component Subtype="SteelPlate" Count="2" />
+            </Components>
+            <CriticalComponent Subtype="Motor" Index="0" />
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDriveShaftLarge_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDriveShaftLarge_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWDriveShaftLarge_C3.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>GWDriveShaft</BlockPairName>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>7</BuildTimeSeconds>
+            <EmissiveColorPreset>Default</EmissiveColorPreset>
+            <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
+            <DamagedSound>ParticleHeavyMech</DamagedSound>
+            <DestroyEffect>BlockDestroyed_Large</DestroyEffect>
+            <DestroySound>PoofExplosionCat3</DestroySound>
+            <PCU>10</PCU>
+            <IsAirTight>false</IsAirTight>
+        </Definition>
+        <Definition>
+            <Id>
+                <TypeId>ConveyorConnector</TypeId>
+                <SubtypeId>GWDriveShaftLarge3</SubtypeId>
+            </Id>
+            <DisplayName>Drive Shaft (3 long)</DisplayName>
+            <Icon>Textures\GUI\Icons\GWOil_GWDriveShaftLarge3.dds</Icon>
+            <Description>Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power like a conveyor.</Description>
+            <Public>true</Public>
+            <CubeSize>Large</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="1" y="1" z="3" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\GWOil_GWDriveShaftLarge3.mwm</Model>
+            <Components>
+                <Component Subtype="SteelPlate" Count="16" />
+                <Component Subtype="Construction" Count="24" />
+                <Component Subtype="LargeTube" Count="6" />
+                <Component Subtype="Motor" Count="4" />
+                <Component Subtype="SteelPlate" Count="4" />
+            </Components>
+            <CriticalComponent Subtype="Motor" Index="0" />
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDriveShaftLarge3_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDriveShaftLarge3_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWDriveShaftLarge3_C3.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>GWDriveShaft3</BlockPairName>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>7</BuildTimeSeconds>
+            <EmissiveColorPreset>Default</EmissiveColorPreset>
+            <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
+            <DamagedSound>ParticleHeavyMech</DamagedSound>
+            <DestroyEffect>BlockDestroyed_Large</DestroyEffect>
+            <DestroySound>PoofExplosionCat3</DestroySound>
+            <PCU>10</PCU>
+            <IsAirTight>false</IsAirTight>
+        </Definition>
+        <Definition>
+            <Id>
+                <TypeId>ConveyorConnector</TypeId>
+                <SubtypeId>GWDriveShaftSmall</SubtypeId>
+            </Id>
+            <DisplayName>Drive Shaft</DisplayName>
+            <Icon>Textures\GUI\Icons\GWOil_GWDriveShaftSmall.dds</Icon>
+            <Description>Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power like a conveyor.</Description>
+            <Public>true</Public>
+            <CubeSize>Small</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="1" y="1" z="1" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\GWOil_GWDriveShaftSmall.mwm</Model>
+            <Components>
+                <Component Subtype="SteelPlate" Count="1" />
+                <Component Subtype="Construction" Count="2" />
+                <Component Subtype="SmallTube" Count="2" />
+                <Component Subtype="Motor" Count="1" />
+                <Component Subtype="SteelPlate" Count="1" />
+            </Components>
+            <CriticalComponent Subtype="Construction" Index="0" />
+            <CriticalComponent Subtype="Construction" Index="0" />
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDriveShaftSmall_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDriveShaftSmall_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWDriveShaftSmall_C3.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>GWDriveShaft</BlockPairName>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>3</BuildTimeSeconds>
+            <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
+            <DamagedSound>ParticleHeavyMech</DamagedSound>
+            <EmissiveColorPreset>Default</EmissiveColorPreset>
+            <DestroyEffect>BlockDestroyed_Small</DestroyEffect>
+            <DestroySound>PoofExplosionCat1</DestroySound>
+            <PCU>10</PCU>
+            <IsAirTight>false</IsAirTight>
+        </Definition>
+        <Definition>
+            <Id>
+                <TypeId>ConveyorConnector</TypeId>
+                <SubtypeId>GWDriveShaftSmall3</SubtypeId>
+            </Id>
+            <DisplayName>Drive Shaft (3 long)</DisplayName>
+            <Icon>Textures\GUI\Icons\GWOil_GWDriveShaftSmall3.dds</Icon>
+            <Description>Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power like a conveyor.</Description>
+            <Public>true</Public>
+            <CubeSize>Small</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="1" y="1" z="3" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\GWOil_GWDriveShaftSmall3.mwm</Model>
+            <Components>
+                <Component Subtype="SteelPlate" Count="2" />
+                <Component Subtype="Construction" Count="4" />
+                <Component Subtype="SmallTube" Count="4" />
+                <Component Subtype="Motor" Count="1" />
+                <Component Subtype="SteelPlate" Count="1" />
+            </Components>
+            <CriticalComponent Subtype="Construction" Index="0" />
+            <CriticalComponent Subtype="Construction" Index="0" />
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDriveShaftSmall3_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDriveShaftSmall3_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWDriveShaftSmall3_C3.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>GWDriveShaft3</BlockPairName>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>3</BuildTimeSeconds>
+            <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
+            <DamagedSound>ParticleHeavyMech</DamagedSound>
+            <EmissiveColorPreset>Default</EmissiveColorPreset>
+            <DestroyEffect>BlockDestroyed_Small</DestroyEffect>
+            <DestroySound>PoofExplosionCat1</DestroySound>
+            <PCU>10</PCU>
+            <IsAirTight>false</IsAirTight>
+        </Definition>
+        <Definition xsi:type="MyObjectBuilder_HydrogenEngineDefinition">
+            <Id>
+                <TypeId>HydrogenEngine</TypeId>
                 <SubtypeId>GWDieselGeneratorLarge</SubtypeId>
             </Id>
             <DisplayName>Diesel Generator</DisplayName>
-            <Description>Burns Diesel from Diesel Tanks for power. Twice the output of a hydrogen engine. Good backup power next to an Oil Power Plant.</Description>
+            <Description>Burns Diesel from Diesel Tanks for power. Twice the output of a hydrogen engine. Good backup power next to a Marine Diesel Engine.</Description>
             <Public>true</Public>
             <Icon>Textures\GUI\Icons\GWOil_GWDieselGeneratorLarge.dds</Icon>
             <CubeSize>Large</CubeSize>
@@ -1633,7 +1653,7 @@
                 <SubtypeId>GWDieselGeneratorSmall</SubtypeId>
             </Id>
             <DisplayName>Diesel Generator</DisplayName>
-            <Description>Burns Diesel from Diesel Tanks for power. Twice the output of a hydrogen engine. Good backup power next to an Oil Power Plant.</Description>
+            <Description>Burns Diesel from Diesel Tanks for power. Twice the output of a hydrogen engine. Good backup power next to a Marine Diesel Engine.</Description>
             <Public>true</Public>
             <Icon>Textures\GUI\Icons\GWOil_GWDieselGeneratorSmall.dds</Icon>
             <CubeSize>Small</CubeSize>

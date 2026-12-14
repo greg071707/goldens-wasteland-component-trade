@@ -8,8 +8,8 @@ Chain:
   Crude Oil (ore, mined like ice)
     -> Oil Distillation Tower / Oil Field Still (refinery type)
          -> Refined Diesel (ore type, so pumps pull it over conveyors)
-         -> Fuel Oil (ingot)       -> Oil Power Plant (reactor type)
-         -> Bitumen (ingot)        -> future asphalt / road blocks
+         -> Fuel Oil (ore type)    -> Marine Diesel Engine (gas generator type) -> shaft power -> Shaft Generator
+         -> Bitumen (ingot)        -> coked back into Refined Diesel + Fuel Oil + gravel in the tower
          -> Naphtha (ingot)        -> Plastic (component, assembler)
     Refined Diesel -> Diesel Pump (gas generator type) -> Diesel (gas)
          -> Diesel Tank, Diesel Thrusters (like hydrogen thrusters), Diesel Generator (like hydrogen engine)
@@ -25,23 +25,25 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 VAN = os.path.join(HERE, "..", "vanilla")
 MOD = os.path.join(HERE, "..", "mod")
-VERSION = "0.2"
+VERSION = "0.3"
 ICONS_3D = os.path.join(HERE, "..", "models-src", "icons")   # renders made by models-src/design.py --icons
 
 CUBES = "".join(open(f, encoding="utf-8-sig").read() for f in sorted(glob.glob(os.path.join(VAN, "CubeBlocks", "*.sbc"))))
 
 # ---- balance (see README for the maths) -------------------------------------------------------------------------
 DIESEL_ENERGY = 0.0047        # MWh per litre of Diesel gas (hydrogen is 0.001556, so 3x denser)
-FUEL_OIL_MULT = 900           # reactor FuelProductionToCapacityMultiplier: 1 kg Fuel Oil = 900/3600 = 0.25 MWh (uranium 1 MWh)
-NAPHTHA_RATIO = 1.25         # power plant burns 1.25 kg Naphtha for what 1 kg Fuel Oil gives (0.2 MWh/kg)
-BITUMEN_RATIO = 2.5          # and 2.5 kg Bitumen (0.1 MWh/kg): heavy residue, a poor but usable fuel
+SHAFT_L_PER_KG = 900          # Marine Diesel Engine: 1 kg Fuel Oil -> 900 L "shaft power" = 900 MW-seconds = 0.25 MWh (uranium 1 MWh)
+GEN_MW = {"Large": 300, "Small": 15}   # Shaft Generator output, same as the large reactor on each grid
+# The Shaft Generator (hydrogen engine type) uses MaxPowerOutput / FuelProductionToCapacityMultiplier litres per second
+# (decompiled MyGasFueledPowerProducer.UpdateCapacity). With the multiplier at 1, 1 L of shaft power = 1 MW for 1 s.
+COKING = [("Ore", "GWRefinedDiesel", 3), ("Ore", "GWFuelOil", 4), ("Ingot", "Stone", 2)]   # per 10 kg Bitumen
 JET_POWER = 6.0 / 16.8       # Diesel Jet Engine: same MW-to-fuel maths as thrusters, far less fuel than vanilla atmo power
 JET_FORCE = 1.25             # and 25% more push than the vanilla atmospheric thruster
 CRACKER_YIELD = 1.15         # Catalytic Cracker: +15% output per kg in a refinery (Effectiveness), costs more power
 PUMP_RATIO = 50               # litres of Diesel gas per kg of Refined Diesel
 DISTILL = [                   # per 100 kg Crude Oil
     ("Ore", "GWRefinedDiesel", 35),
-    ("Ingot", "GWFuelOil", 30),
+    ("Ore", "GWFuelOil", 30),
     ("Ingot", "GWBitumen", 15),
     ("Ingot", "GWNaphtha", 10),
 ]
@@ -200,53 +202,93 @@ for src, sub, name in [("LargeBlockLargeHydrogenThrust", "GWDieselThrustLargeLar
     make(src, sub, name, "Burns Diesel from Diesel Tanks. Same push as a hydrogen thruster, works in atmosphere and space, and uses a third of the litres (Diesel is 3x denser).",
          "GWDieselThrust", "GWDieselThrust" + sub[-5:], "GWDieselThrusters", edits=[thrust, thrust_comps])
 
-# ---- Oil Power Plant (reactor type, burns Fuel Oil) ---------------------------------------------------------------------
-def plant(d):
-    d = tag(d, "FuelInfos", """
-                <FuelInfo>
-                    <Id>
-                        <TypeId>Ingot</TypeId>
-                        <SubtypeId>GWFuelOil</SubtypeId>
-                    </Id>
-                    <Ratio>1</Ratio>
-                </FuelInfo>
-                <FuelInfo>
-                    <Id>
-                        <TypeId>Ingot</TypeId>
-                        <SubtypeId>GWNaphtha</SubtypeId>
-                    </Id>
-                    <Ratio>%g</Ratio>
-                </FuelInfo>
-                <FuelInfo>
-                    <Id>
-                        <TypeId>Ingot</TypeId>
-                        <SubtypeId>GWBitumen</SubtypeId>
-                    </Id>
-                    <Ratio>%g</Ratio>
-                </FuelInfo>
-            """ % (NAPHTHA_RATIO, BITUMEN_RATIO))
-    d = tag(d, "FuelProductionToCapacityMultiplier", str(FUEL_OIL_MULT), add_after="FuelInfos")
-    d = remove(d, "InventoryConstraintIcon")
-    # no Reactor Components (no radioactive core); a boiler and turbine instead: tubes, motors, plates
-    comps = []
-    for s, c in re.findall(r'<Component Subtype="(\w+)" Count="(\d+)" />', d):
-        c = int(c)
-        if s == "Reactor":
-            comps += [("LargeTube", max(2, c // 20)), ("Motor", max(2, c // 40)), ("SteelPlate", max(2, c // 10))]
-        elif s == "Superconductor":
-            comps.append(("GWPlastic", max(1, c // 2)))
-        else:
-            comps.append((s, c))
-    d = components(d, comps)
-    return d
+# ---- Marine Diesel Engine + Shaft Generator + Drive Shafts ---------------------------------------------------------------
+# The engine is a gas generator: it burns Fuel Oil (pulled over conveyors) and puts out "shaft power" (a gas) through
+# its shaft port. The generator is a hydrogen-engine type that turns shaft power into electricity. Drive Shafts are
+# conveyor tubes, so the shaft power can run through them, or the generator can sit straight on the engine's shaft port.
+def resize(x, y, z):
+    def f(d):
+        d = re.sub(r'<Size x="\d+" y="\d+" z="\d+"\s*/>', '<Size x="%d" y="%d" z="%d" />' % (x, y, z), d, count=1)
+        d = re.sub(r'<ModelOffset [^>]*/>', '<ModelOffset x="0" y="0" z="0" />', d, count=1)
+        d = remove(d, "MountPoints")          # no list = every face mounts
+        d = remove(d, "Center")
+        d = remove(d, "AutorotateMode")
+        d = re.sub(r"\s*<Mirroring(Block|X|Y|Z)>[^<]*</Mirroring(Block|X|Y|Z)>", "", d)
+        d = re.sub(r"<IsAirTight>true</IsAirTight>", "<IsAirTight>false</IsAirTight>", d)
+        return d
+    return f
 
 
-for src, sub, name in [("LargeBlockLargeGenerator", "GWOilPowerPlantLargeLarge", "Large Oil Power Plant"),
-                       ("LargeBlockSmallGenerator", "GWOilPowerPlantLargeSmall", "Oil Power Plant"),
-                       ("SmallBlockLargeGenerator", "GWOilPowerPlantSmallLarge", "Large Oil Power Plant"),
-                       ("SmallBlockSmallGenerator", "GWOilPowerPlantSmallSmall", "Oil Power Plant")]:
-    make(src, sub, name, "Burns Fuel Oil for the same power as the matching reactor. 1 kg of Fuel Oil makes 0.25 MWh (uranium makes 1 MWh), so it needs a steady supply from an Oil Distillation Tower.",
-         "GWOilPowerPlant", "GWOilPowerPlant" + sub[-5:], "GWOilPowerPlants", edits=[plant])
+def marine_engine(grid):
+    def f(d):
+        d = tag(d, "ProducedGases", """
+                <GasInfo>
+                    <Id>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
+                    </Id>
+                    <IceToGasRatio>%d</IceToGasRatio>
+                </GasInfo>
+            """ % SHAFT_L_PER_KG)
+        d = tag(d, "BlueprintClasses", "\n                <Class>GWEngineFuel</Class>\n            ")
+        d = remove(d, "IgnoredBlueprintClassesIcons")
+        d = tag(d, "IceConsumptionPerSecond", "%.5f" % (GEN_MW[grid] / SHAFT_L_PER_KG))
+        d = tag(d, "OperationalPowerConsumption", "%g" % (0.1 if grid == "Large" else 0.005))
+        d = tag(d, "IdlePowerConsumption", "0.001", add_after="OperationalPowerConsumption") if "<IdlePowerConsumption>" in d else d
+        return d
+    return f
+
+
+def shaft_generator(grid):
+    def f(d):
+        d = tag(d, "FuelInfos", """
+                <FuelInfo>
+                    <Id>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
+                    </Id>
+                </FuelInfo>
+            """)
+        d = tag(d, "MaxPowerOutput", "%g" % GEN_MW[grid])
+        d = tag(d, "FuelProductionToCapacityMultiplier", "1")
+        d = tag(d, "FuelCapacity", "%d" % (GEN_MW[grid] * 10))     # 10 s of full load in the flywheel/buffer
+        return d
+    return f
+
+
+ENGINE_DESC = ("Two-stroke marine diesel engine, the heart of an oil power plant. Burns Fuel Oil (pulled over conveyors, ports at the front: "
+               "bottom and both sides) and turns its output shaft at the back. Connect a Shaft Generator straight onto the shaft flange, "
+               "or run Drive Shafts to it. Fuel: %g kg of Fuel Oil per second at full load.")
+GEN_DESC = ("Shaft-driven generator. Put it on the Marine Diesel Engine's shaft flange (same floor level) or at the end of a Drive Shaft line. "
+            "Gives %g MW at full load, the same as a large reactor.")
+make("", "GWMarineEngineLarge", "Marine Diesel Engine", ENGINE_DESC % round(GEN_MW["Large"] / SHAFT_L_PER_KG, 3),
+     "GWMarineEngine", "GWMarineEngine", "GWMarineEngines", src_type="OxygenGenerator",
+     edits=[marine_engine("Large"), resize(3, 4, 6)],
+     comps=[("SteelPlate", 400), ("Construction", 120), ("LargeTube", 60), ("MetalGrid", 80), ("Motor", 60), ("SmallTube", 80),
+            ("GWPlastic", 40), ("Computer", 20), ("SteelPlate", 100)])
+make("OxygenGeneratorSmall", "GWMarineEngineSmall", "Marine Diesel Engine", ENGINE_DESC % round(GEN_MW["Small"] / SHAFT_L_PER_KG, 4),
+     "GWMarineEngine", "GWMarineEngine", "GWMarineEngines",
+     edits=[marine_engine("Small"), resize(3, 4, 6)],
+     comps=[("SteelPlate", 30), ("Construction", 20), ("LargeTube", 6), ("MetalGrid", 6), ("Motor", 8), ("SmallTube", 10),
+            ("GWPlastic", 4), ("Computer", 4), ("SteelPlate", 10)])
+make("LargeHydrogenEngine", "GWShaftGeneratorLarge", "Shaft Generator", GEN_DESC % GEN_MW["Large"],
+     "GWShaftGenerator", "GWShaftGenerator", "GWShaftGenerators",
+     edits=[shaft_generator("Large"), resize(3, 3, 4)],
+     comps=[("SteelPlate", 200), ("Construction", 80), ("LargeTube", 20), ("Motor", 40), ("Superconductor", 40),
+            ("GWPlastic", 20), ("Computer", 30), ("PowerCell", 4), ("SteelPlate", 60)])
+make("SmallHydrogenEngine", "GWShaftGeneratorSmall", "Shaft Generator", GEN_DESC % GEN_MW["Small"],
+     "GWShaftGenerator", "GWShaftGenerator", "GWShaftGenerators",
+     edits=[shaft_generator("Small"), resize(3, 3, 4)],
+     comps=[("SteelPlate", 20), ("Construction", 10), ("LargeTube", 3), ("Motor", 6), ("Superconductor", 4),
+            ("GWPlastic", 3), ("Computer", 6), ("PowerCell", 1), ("SteelPlate", 6)])
+SHAFT_DESC = "Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power like a conveyor."
+for src, sub, name, z, comps in [
+        ("ConveyorTube", "GWDriveShaftLarge", "Drive Shaft", 1, [("SteelPlate", 6), ("Construction", 10), ("LargeTube", 2), ("Motor", 2), ("SteelPlate", 2)]),
+        ("ConveyorTube", "GWDriveShaftLarge3", "Drive Shaft (3 long)", 3, [("SteelPlate", 16), ("Construction", 24), ("LargeTube", 6), ("Motor", 4), ("SteelPlate", 4)]),
+        ("ConveyorTubeSmall", "GWDriveShaftSmall", "Drive Shaft", 1, [("SteelPlate", 1), ("Construction", 2), ("SmallTube", 2), ("Motor", 1), ("SteelPlate", 1)]),
+        ("ConveyorTubeSmall", "GWDriveShaftSmall3", "Drive Shaft (3 long)", 3, [("SteelPlate", 2), ("Construction", 4), ("SmallTube", 4), ("Motor", 1), ("SteelPlate", 1)])]:
+    make(src, sub, name, SHAFT_DESC, "GWDriveShaft", "GWDriveShaft" + ("3" if z == 3 else ""), "GWDriveShafts",
+         src_type="ConveyorConnector", edits=[resize(1, 1, z)], comps=comps)
 
 # ---- Diesel Generator (hydrogen engine type, burns Diesel) -------------------------------------------------------------
 def engine(d):
@@ -263,7 +305,7 @@ def engine(d):
 
 
 for src, sub in [("LargeHydrogenEngine", "GWDieselGeneratorLarge"), ("SmallHydrogenEngine", "GWDieselGeneratorSmall")]:
-    make(src, sub, "Diesel Generator", "Burns Diesel from Diesel Tanks for power. Twice the output of a hydrogen engine. Good backup power next to an Oil Power Plant.",
+    make(src, sub, "Diesel Generator", "Burns Diesel from Diesel Tanks for power. Twice the output of a hydrogen engine. Good backup power next to a Marine Diesel Engine.",
          "GWDieselGenerator", "GWDieselGenerator", "GWDieselGenerators", edits=[engine],
          comps=None)
 
@@ -347,7 +389,7 @@ ITEMS = {
     # sub: (type, name, icon, mass, volume, model, symbol, material)
     "CrudeOil": ("Ore", "Crude Oil", "GWCrudeOil", 1, 0.37, "Models\\Components\\Sphere.mwm", "Oil", "Stone"),
     "GWRefinedDiesel": ("Ore", "Refined Diesel", "GWRefinedDiesel", 1, 0.25, "Models\\Components\\Sphere.mwm", "Dsl", "Stone"),
-    "GWFuelOil": ("Ingot", "Fuel Oil", "GWFuelOil", 1, 0.2, "Models\\Ingots\\iron_ingot.mwm", "FO", "Metal"),
+    "GWFuelOil": ("Ore", "Fuel Oil", "GWFuelOil", 1, 0.2, "Models\\Components\\Sphere.mwm", "FO", "Stone"),
     "GWBitumen": ("Ingot", "Bitumen", "GWBitumen", 1, 0.1, "Models\\Ingots\\iron_ingot.mwm", "Bit", "Metal"),
     "GWNaphtha": ("Ingot", "Naphtha", "GWNaphtha", 1, 0.25, "Models\\Ingots\\iron_ingot.mwm", "Nap", "Metal"),
 }
@@ -451,10 +493,22 @@ write("GWOil_GasProperties.sbc", """    <GasProperties>
             <EnergyDensity>%g</EnergyDensity>
             <CanPlayerOffer>false</CanPlayerOffer>
         </Gas>
+        <Gas>
+            <Id>
+                <TypeId>MyObjectBuilder_GasProperties</TypeId>
+                <SubtypeId>GWShaftPower</SubtypeId>
+            </Id>
+            <DisplayName>Shaft Power</DisplayName>
+            <Icon>Textures\\GUI\\Icons\\GWShaftPower.dds</Icon>
+            <!-- 1 L = 1 MW for one second -->
+            <EnergyDensity>%.7f</EnergyDensity>
+            <CanPlayerOffer>false</CanPlayerOffer>
+        </Gas>
     </GasProperties>
-""" % DIESEL_ENERGY)
+""" % (DIESEL_ENERGY, 1 / 3600))
 
 res = "\n".join('                <Item Amount="%g" TypeId="%s" SubtypeId="%s" />' % (a, t, s) for t, s, a in DISTILL)
+coke = "\n".join('                <Item Amount="%g" TypeId="%s" SubtypeId="%s" />' % (a, t, s) for t, s, a in COKING)
 write("GWOil_Blueprints.sbc", """    <Blueprints>
         <Blueprint>
             <Id>
@@ -481,6 +535,34 @@ write("GWOil_Blueprints.sbc", """    <Blueprints>
             <Icon>Textures\\GUI\\Icons\\GWDiesel.dds</Icon>
             <Prerequisites>
                 <Item Amount="1" TypeId="Ore" SubtypeId="GWRefinedDiesel" />
+            </Prerequisites>
+            <Result Amount="0.9" TypeId="Ingot" SubtypeId="Stone" />
+            <BaseProductionTimeInSeconds>0.1</BaseProductionTimeInSeconds>
+        </Blueprint>
+        <Blueprint>
+            <Id>
+                <TypeId>BlueprintDefinition</TypeId>
+                <SubtypeId>GWBitumenCoking</SubtypeId>
+            </Id>
+            <DisplayName>Bitumen coking</DisplayName>
+            <Icon>Textures\\GUI\\Icons\\GWBitumen.dds</Icon>
+            <Prerequisites>
+                <Item Amount="10" TypeId="Ingot" SubtypeId="GWBitumen" />
+            </Prerequisites>
+            <Results>
+%s
+            </Results>
+            <BaseProductionTimeInSeconds>3</BaseProductionTimeInSeconds>
+        </Blueprint>
+        <Blueprint>
+            <Id>
+                <TypeId>BlueprintDefinition</TypeId>
+                <SubtypeId>GWFuelOilToShaft</SubtypeId>
+            </Id>
+            <DisplayName>Fuel Oil</DisplayName>
+            <Icon>Textures\\GUI\\Icons\\GWFuelOil.dds</Icon>
+            <Prerequisites>
+                <Item Amount="1" TypeId="Ore" SubtypeId="GWFuelOil" />
             </Prerequisites>
             <Result Amount="0.9" TypeId="Ingot" SubtypeId="Stone" />
             <BaseProductionTimeInSeconds>0.1</BaseProductionTimeInSeconds>
@@ -528,7 +610,7 @@ write("GWOil_Blueprints.sbc", """    <Blueprints>
             <BaseProductionTimeInSeconds>0.1</BaseProductionTimeInSeconds>
         </Blueprint>
     </Blueprints>
-""" % res)
+""" % (res, coke))
 
 write("GWOil_BlueprintClasses.sbc", """    <BlueprintClasses>
         <Class>
@@ -560,6 +642,19 @@ write("GWOil_BlueprintClasses.sbc", """    <BlueprintClasses>
         <Class>
             <Id>
                 <TypeId>BlueprintClassDefinition</TypeId>
+                <SubtypeId>GWEngineFuel</SubtypeId>
+            </Id>
+            <DisplayName>Fuel Oil</DisplayName>
+            <Description>Fuel Oil</Description>
+            <Icon>Textures\\GUI\\Icons\\GWFuelOil.dds</Icon>
+            <HighlightIcon>Textures\\GUI\\Icons\\GWFuelOil.dds</HighlightIcon>
+            <FocusIcon>Textures\\GUI\\Icons\\GWFuelOil.dds</FocusIcon>
+            <InputConstraintIcon>Textures\\GUI\\Icons\\filter_ore.dds</InputConstraintIcon>
+            <InputConstraintDescription>Fuel Oil</InputConstraintDescription>
+        </Class>
+        <Class>
+            <Id>
+                <TypeId>BlueprintClassDefinition</TypeId>
                 <SubtypeId>GWDieselCans</SubtypeId>
             </Id>
             <DisplayName>Diesel Jerry Cans</DisplayName>
@@ -572,6 +667,8 @@ write("GWOil_BlueprintClasses.sbc", """    <BlueprintClasses>
     </BlueprintClasses>
     <BlueprintClassEntries>
         <Entry Class="GWOilDistilling" BlueprintSubtypeId="GWCrudeOilDistilling" />
+        <Entry Class="GWOilDistilling" BlueprintSubtypeId="GWBitumenCoking" />
+        <Entry Class="GWEngineFuel" BlueprintSubtypeId="GWFuelOilToShaft" />
         <Entry Class="GWDieselFuel" BlueprintSubtypeId="GWRefinedDieselToGas" />
         <Entry Class="Components" BlueprintSubtypeId="GWPlasticComponent" />
         <Entry Class="GWDieselCans" BlueprintSubtypeId="GWDieselCanRefill" />
@@ -628,7 +725,9 @@ GROUP_NAMES = {
     "GWDieselPumps": ("Diesel Pumps", "GWDieselPump"),
     "GWDieselTanks": ("Diesel Tanks", "GWDieselTank"),
     "GWDieselThrusters": ("Diesel Thrusters", "GWDieselThrust"),
-    "GWOilPowerPlants": ("Oil Power Plants", "GWOilPowerPlant"),
+    "GWMarineEngines": ("Marine Diesel Engines", "GWMarineEngine"),
+    "GWShaftGenerators": ("Shaft Generators", "GWShaftGenerator"),
+    "GWDriveShafts": ("Drive Shafts", "GWDriveShaft"),
     "GWDieselGenerators": ("Diesel Generators", "GWDieselGenerator"),
     "GWCatalyticCrackers": ("Catalytic Cracker", "GWCatalyticCracker"),
     "GWDieselJets": ("Diesel Jet Engines", "GWDieselJet"),
@@ -811,6 +910,7 @@ save(ic_ingot((30, 28, 26, 255)), "GWBitumen")
 save(ic_ingot((215, 200, 120, 255)), "GWNaphtha")
 save(ic_plastic(), "GWPlastic")
 save(ic_gas(), "GWDiesel")
+save(ic_gas(), "GWShaftPower")
 # block + jerry can icons: 3D renders of the models (SE style), converted to DDS
 for png in sorted(glob.glob(os.path.join(ICONS_3D, "*.png"))):
     Image.open(png).convert("RGBA").save(os.path.join(ICON_DIR, "GWOil_" + os.path.basename(png)[:-4] + ".dds"))
@@ -821,7 +921,7 @@ if missing:
 # thumbnail + metadata
 th = Image.new("RGB", (512, 512), (28, 22, 18))
 d = ImageDraw.Draw(th)
-for i, n in enumerate(["GWOil_GWOilDistillationTower", "GWOil_GWOilPowerPlantLargeLarge", "GWOil_GWDieselThrustLargeLarge", "GWOil_GWDieselJetLargeLarge"]):
+for i, n in enumerate(["GWOil_GWOilDistillationTower", "GWOil_GWMarineEngineLarge", "GWOil_GWDieselThrustLargeLarge", "GWOil_GWDieselJetLargeLarge"]):
     ic = Image.open(os.path.join(ICON_DIR, n + ".dds")).resize((200, 200))
     th.paste(ic, (40 + (i % 2) * 232, 30 + (i // 2) * 210), ic)
 try:

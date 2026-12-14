@@ -22,10 +22,14 @@
                 <string>Thrust/GWDieselThrustLargeSmall</string>
                 <string>Thrust/GWDieselThrustSmallLarge</string>
                 <string>Thrust/GWDieselThrustSmallSmall</string>
-                <string>Reactor/GWOilPowerPlantLargeLarge</string>
-                <string>Reactor/GWOilPowerPlantLargeSmall</string>
-                <string>Reactor/GWOilPowerPlantSmallLarge</string>
-                <string>Reactor/GWOilPowerPlantSmallSmall</string>
+                <string>OxygenGenerator/GWMarineEngineLarge</string>
+                <string>OxygenGenerator/GWMarineEngineSmall</string>
+                <string>HydrogenEngine/GWShaftGeneratorLarge</string>
+                <string>HydrogenEngine/GWShaftGeneratorSmall</string>
+                <string>ConveyorConnector/GWDriveShaftLarge</string>
+                <string>ConveyorConnector/GWDriveShaftLarge3</string>
+                <string>ConveyorConnector/GWDriveShaftSmall</string>
+                <string>ConveyorConnector/GWDriveShaftSmall3</string>
                 <string>HydrogenEngine/GWDieselGeneratorLarge</string>
                 <string>HydrogenEngine/GWDieselGeneratorSmall</string>
                 <string>UpgradeModule/GWCatalyticCracker</string>
@@ -82,15 +86,35 @@
             </Blocks>
         </BlockVariantGroup>
         <BlockVariantGroup>
-            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWOilPowerPlants" />
-            <Icon>Textures\GUI\Icons\GWOil_GWOilPowerPlantLargeLarge.dds</Icon>
-            <DisplayName>Oil Power Plants</DisplayName>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWMarineEngines" />
+            <Icon>Textures\GUI\Icons\GWOil_GWMarineEngineLarge.dds</Icon>
+            <DisplayName>Marine Diesel Engines</DisplayName>
             <Description>GW Oil Industry</Description>
             <Blocks>
-                <Block Type="MyObjectBuilder_Reactor" Subtype="GWOilPowerPlantLargeLarge" />
-                <Block Type="MyObjectBuilder_Reactor" Subtype="GWOilPowerPlantLargeSmall" />
-                <Block Type="MyObjectBuilder_Reactor" Subtype="GWOilPowerPlantSmallLarge" />
-                <Block Type="MyObjectBuilder_Reactor" Subtype="GWOilPowerPlantSmallSmall" />
+                <Block Type="MyObjectBuilder_OxygenGenerator" Subtype="GWMarineEngineLarge" />
+                <Block Type="MyObjectBuilder_OxygenGenerator" Subtype="GWMarineEngineSmall" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWShaftGenerators" />
+            <Icon>Textures\GUI\Icons\GWOil_GWShaftGeneratorLarge.dds</Icon>
+            <DisplayName>Shaft Generators</DisplayName>
+            <Description>GW Oil Industry</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_HydrogenEngine" Subtype="GWShaftGeneratorLarge" />
+                <Block Type="MyObjectBuilder_HydrogenEngine" Subtype="GWShaftGeneratorSmall" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWDriveShafts" />
+            <Icon>Textures\GUI\Icons\GWOil_GWDriveShaftLarge.dds</Icon>
+            <DisplayName>Drive Shafts</DisplayName>
+            <Description>GW Oil Industry</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_ConveyorConnector" Subtype="GWDriveShaftLarge" />
+                <Block Type="MyObjectBuilder_ConveyorConnector" Subtype="GWDriveShaftLarge3" />
+                <Block Type="MyObjectBuilder_ConveyorConnector" Subtype="GWDriveShaftSmall" />
+                <Block Type="MyObjectBuilder_ConveyorConnector" Subtype="GWDriveShaftSmall3" />
             </Blocks>
         </BlockVariantGroup>
         <BlockVariantGroup>

@@ -13,7 +13,7 @@
             </Prerequisites>
             <Results>
                 <Item Amount="35" TypeId="Ore" SubtypeId="GWRefinedDiesel" />
-                <Item Amount="30" TypeId="Ingot" SubtypeId="GWFuelOil" />
+                <Item Amount="30" TypeId="Ore" SubtypeId="GWFuelOil" />
                 <Item Amount="15" TypeId="Ingot" SubtypeId="GWBitumen" />
                 <Item Amount="10" TypeId="Ingot" SubtypeId="GWNaphtha" />
             </Results>
@@ -29,6 +29,36 @@
             <Icon>Textures\GUI\Icons\GWDiesel.dds</Icon>
             <Prerequisites>
                 <Item Amount="1" TypeId="Ore" SubtypeId="GWRefinedDiesel" />
+            </Prerequisites>
+            <Result Amount="0.9" TypeId="Ingot" SubtypeId="Stone" />
+            <BaseProductionTimeInSeconds>0.1</BaseProductionTimeInSeconds>
+        </Blueprint>
+        <Blueprint>
+            <Id>
+                <TypeId>BlueprintDefinition</TypeId>
+                <SubtypeId>GWBitumenCoking</SubtypeId>
+            </Id>
+            <DisplayName>Bitumen coking</DisplayName>
+            <Icon>Textures\GUI\Icons\GWBitumen.dds</Icon>
+            <Prerequisites>
+                <Item Amount="10" TypeId="Ingot" SubtypeId="GWBitumen" />
+            </Prerequisites>
+            <Results>
+                <Item Amount="3" TypeId="Ore" SubtypeId="GWRefinedDiesel" />
+                <Item Amount="4" TypeId="Ore" SubtypeId="GWFuelOil" />
+                <Item Amount="2" TypeId="Ingot" SubtypeId="Stone" />
+            </Results>
+            <BaseProductionTimeInSeconds>3</BaseProductionTimeInSeconds>
+        </Blueprint>
+        <Blueprint>
+            <Id>
+                <TypeId>BlueprintDefinition</TypeId>
+                <SubtypeId>GWFuelOilToShaft</SubtypeId>
+            </Id>
+            <DisplayName>Fuel Oil</DisplayName>
+            <Icon>Textures\GUI\Icons\GWFuelOil.dds</Icon>
+            <Prerequisites>
+                <Item Amount="1" TypeId="Ore" SubtypeId="GWFuelOil" />
             </Prerequisites>
             <Result Amount="0.9" TypeId="Ingot" SubtypeId="Stone" />
             <BaseProductionTimeInSeconds>0.1</BaseProductionTimeInSeconds>

@@ -23,3 +23,5 @@ Models\Cubes\small\AtmosphericThrusterLarge.mwm
 Models\Cubes\small\AtmosphericThrusterSmall.mwm
 Models\Cubes\large\UpgradeEffectiveness.mwm
 Models\Cubes\small\Wheel1x1.mwm
+Models\Cubes\Large\ConveyorTube.mwm
+Models\Cubes\Small\ConveyorTube.mwm
