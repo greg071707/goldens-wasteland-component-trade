@@ -114,7 +114,7 @@ namespace GwArmor.Game
             {
                 var owners = main.BigOwners;
                 if (owners == null || owners.Count == 0) return "'" + main.DisplayName + "' has no owner. Take ownership first.";
-                if (!owners.Any(o => IsOwnerSide(o, player.IdentityId, Cfg.FactionMayConvert)))
+                if (!owners.Where(o => o != 0).All(o => IsOwnerSide(o, player.IdentityId, Cfg.FactionMayConvert)))  // every main owner, so a hacked block can't unlock an enemy base
                     return Cfg.FactionMayConvert ? "Only the owner of '" + main.DisplayName + "' or their faction can change its armor." : "Only the owner of '" + main.DisplayName + "' can change its armor.";
             }
 
