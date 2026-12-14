@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <BlueprintClasses>
+        <Class>
+            <Id>
+                <TypeId>BlueprintClassDefinition</TypeId>
+                <SubtypeId>GWAutoFarmCrops</SubtypeId>
+            </Id>
+            <DisplayName>Crops</DisplayName>
+            <Description>Crops the Auto Farm plants and harvests</Description>
+            <Icon>Textures\GUI\Icons\buttons\Garden.dds</Icon>
+            <HighlightIcon>Textures\GUI\Icons\buttons\Garden.dds</HighlightIcon>
+            <FocusIcon>Textures\GUI\Icons\buttons\GardenFocus.dds</FocusIcon>
+        </Class>
+    </BlueprintClasses>
+    <BlueprintClassEntries>
+        <Entry Class="GWAutoFarmCrops" BlueprintSubtypeId="GWAutoFarm_10_Mushrooms" />
+        <Entry Class="GWAutoFarmCrops" BlueprintSubtypeId="GWAutoFarm_20_Vegetables" />
+        <Entry Class="GWAutoFarmCrops" BlueprintSubtypeId="GWAutoFarm_30_Grain" />
+        <Entry Class="GWAutoFarmCrops" BlueprintSubtypeId="GWAutoFarm_40_Fruit" />
+    </BlueprintClassEntries>
+</Definitions>

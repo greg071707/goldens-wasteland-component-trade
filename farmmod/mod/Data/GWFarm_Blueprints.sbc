@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <Blueprints>
+        <Blueprint>
+            <Id>
+                <TypeId>BlueprintDefinition</TypeId>
+                <SubtypeId>GWAutoFarm_10_Mushrooms</SubtypeId>
+            </Id>
+            <DisplayName>Grow Mushrooms</DisplayName>
+            <Icon>Textures\GUI\Icons\Items\FoodContainer_Mushroom.dds</Icon>
+            <Prerequisites>
+                <Item Amount="1" TypeId="SeedItem" SubtypeId="Mushrooms" />
+                <Item Amount="9" TypeId="Ore" SubtypeId="Ice" />
+            </Prerequisites>
+            <Results>
+                <Item Amount="2" TypeId="ConsumableItem" SubtypeId="Mushrooms" />
+            </Results>
+            <BaseProductionTimeInSeconds>1080</BaseProductionTimeInSeconds>
+        </Blueprint>
+        <Blueprint>
+            <Id>
+                <TypeId>BlueprintDefinition</TypeId>
+                <SubtypeId>GWAutoFarm_20_Vegetables</SubtypeId>
+            </Id>
+            <DisplayName>Grow Vegetables</DisplayName>
+            <Icon>Textures\GUI\Icons\Items\FoodContainer_Vegetable.dds</Icon>
+            <Prerequisites>
+                <Item Amount="1" TypeId="SeedItem" SubtypeId="Vegetables" />
+                <Item Amount="15" TypeId="Ore" SubtypeId="Ice" />
+            </Prerequisites>
+            <Results>
+                <Item Amount="2" TypeId="ConsumableItem" SubtypeId="Vegetables" />
+            </Results>
+            <BaseProductionTimeInSeconds>1800</BaseProductionTimeInSeconds>
+        </Blueprint>
+        <Blueprint>
+            <Id>
+                <TypeId>BlueprintDefinition</TypeId>
+                <SubtypeId>GWAutoFarm_30_Grain</SubtypeId>
+            </Id>
+            <DisplayName>Grow Grain</DisplayName>
+            <Icon>Textures\GUI\Icons\Items\FoodContainer_Grain.dds</Icon>
+            <Prerequisites>
+                <Item Amount="1" TypeId="SeedItem" SubtypeId="Grain" />
+                <Item Amount="22.5" TypeId="Ore" SubtypeId="Ice" />
+            </Prerequisites>
+            <Results>
+                <Item Amount="2" TypeId="PhysicalObject" SubtypeId="Grain" />
+            </Results>
+            <BaseProductionTimeInSeconds>2700</BaseProductionTimeInSeconds>
+        </Blueprint>
+        <Blueprint>
+            <Id>
+                <TypeId>BlueprintDefinition</TypeId>
+                <SubtypeId>GWAutoFarm_40_Fruit</SubtypeId>
+            </Id>
+            <DisplayName>Grow Fruit</DisplayName>
+            <Icon>Textures\GUI\Icons\Items\FoodContainer_Fruit.dds</Icon>
+            <Prerequisites>
+                <Item Amount="1" TypeId="SeedItem" SubtypeId="Fruit" />
+                <Item Amount="26.25" TypeId="Ore" SubtypeId="Ice" />
+            </Prerequisites>
+            <Results>
+                <Item Amount="2" TypeId="ConsumableItem" SubtypeId="Fruit" />
+            </Results>
+            <BaseProductionTimeInSeconds>3150</BaseProductionTimeInSeconds>
+        </Blueprint>
+    </Blueprints>
+</Definitions>
