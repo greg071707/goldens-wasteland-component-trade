@@ -66,6 +66,9 @@ jobs:
             ilspycmd -t $t $ob | Out-File (Join-Path $o ($t.Split('.')[-1] + '.cs'))
           }
           ilspycmd -l c $ob | Select-String 'FueledPower|ReactorDef|GasTankDef|OxygenGenerator' | Out-File "$o/ob-types.txt"
+          ilspycmd -p -o sgproj $dll 2>&1 | Out-Null
+          Get-ChildItem -Recurse sgproj -Filter *.cs | Select-String -Pattern 'UpgradeValues' | ForEach-Object { $_.Path.Substring((Resolve-Path sgproj).Path.Length) + ':' + $_.LineNumber + ': ' + $_.Line.Trim() } | Out-File "$o/upgrade-usages.txt"
+          foreach ($t in @('Sandbox.Game.Entities.Blocks.MyFueledPowerProducer','Sandbox.Game.Entities.Cube.MyUpgradeModule')) { ilspycmd -t $t $dll | Out-File (Join-Path $o ($t.Split('.')[-1] + '.cs')) }
           Get-ChildItem $o | Select-Object Name, Length
           exit 0
       - name: Commit
