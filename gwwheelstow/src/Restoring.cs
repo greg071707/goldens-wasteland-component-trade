@@ -391,6 +391,11 @@ namespace GwWheelStow
                     if (g.IsStatic) MyMultiplayer.RaiseEvent(g, x => x.OnConvertToDynamic);
                     if (g.IsStatic) { _held[g.EntityId] = h; stuck++; }     // the game refused: keep holding it
                 }
+                // The game's parking brake does not hold wheels attached while it was already on: a vehicle
+                // parked facing downhill crept away after its wheels went back. Switching it off and on again
+                // makes it hold every wheel (tested on the test server).
+                foreach (var g in grids)
+                    if (!Geometry.IsWheelGrid(g)) Geometry.ReapplyHandbrake(g);
                 _lastReleaseTick = _tick;
                 MarkDirty();
                 EndJob(job, null);

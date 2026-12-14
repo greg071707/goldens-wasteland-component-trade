@@ -17,6 +17,31 @@ namespace GwWheelStow
     // Physics and geometry checks used before a wheel comes off and before a vehicle is let go again.
     public static class Geometry
     {
+        private static PropertyInfo _wheelSystemProp, _handBrakeProp;
+        private static bool _handBrakeLogged;
+
+        // If the grid's parking brake is on, switches it off and on again in the same tick so the game's wheel
+        // system brakes every wheel attached since (the vehicle never rolls in between: nothing simulates).
+        public static void ReapplyHandbrake(MyCubeGrid g)
+        {
+            if (g == null || g.Closed || g.GridSystems == null) return;
+            try
+            {
+                if (_wheelSystemProp == null) _wheelSystemProp = g.GridSystems.GetType().GetProperty("WheelSystem", BindingFlags.Public | BindingFlags.Instance);
+                var ws = _wheelSystemProp?.GetValue(g.GridSystems);
+                if (ws == null) return;
+                if (_handBrakeProp == null) _handBrakeProp = ws.GetType().GetProperty("HandBrake", BindingFlags.Public | BindingFlags.Instance);
+                if (_handBrakeProp == null || !_handBrakeProp.CanWrite) return;
+                if (!(bool)_handBrakeProp.GetValue(ws)) return;
+                _handBrakeProp.SetValue(ws, false);
+                _handBrakeProp.SetValue(ws, true);
+            }
+            catch (Exception e)
+            {
+                if (!_handBrakeLogged) { _handBrakeLogged = true; NLog.LogManager.GetLogger("GwWheelStow").Warn(e, "GwWheelStow: could not re-apply a parking brake."); }
+            }
+        }
+
         public const int GroundNone = 0, GroundVoxel = 1, GroundStation = 2, GroundMoving = -1;
 
         // A one-block grid holding only a wheel.
