@@ -136,7 +136,8 @@ namespace OilModelMaker
                 try
                 {
                     string source;
-                    var mesh = Read(f, out source);
+                    var extra = new Dictionary<string, Matrix>();
+                    var mesh = Read(f, out source, extra);
                     Dictionary<string, MyModelDummy> d = null;
                     if (source != "-")
                     {
@@ -152,6 +153,11 @@ namespace OilModelMaker
                             dummyCache[source] = d;
                         }
                     }
+                    if (extra.Count > 0)
+                    {
+                        d = d == null ? new Dictionary<string, MyModelDummy>() : new Dictionary<string, MyModelDummy>(d);
+                        foreach (var kv in extra) d[kv.Key] = NewDummy(kv.Key, kv.Value);
+                    }
                     foreach (var m in mesh.Parts.Keys)
                         if (!Materials.ContainsKey(m)) throw new Exception("unknown material " + m);
                     Write(name, mesh, d);
@@ -160,7 +166,26 @@ namespace OilModelMaker
             }
         }
 
-        static Mesh Read(string path, out string source)
+        static MyModelDummy NewDummy(string name, Matrix m)
+        {
+            var dm = new MyModelDummy();
+            foreach (var fi in typeof(MyModelDummy).GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
+            {
+                if (fi.FieldType == typeof(Matrix)) fi.SetValue(dm, m);
+                else if (fi.FieldType == typeof(string) && fi.Name.IndexOf("Name", StringComparison.OrdinalIgnoreCase) >= 0) fi.SetValue(dm, name);
+                else if (fi.FieldType == typeof(Dictionary<string, object>)) fi.SetValue(dm, new Dictionary<string, object>());
+            }
+            foreach (var pi in typeof(MyModelDummy).GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (!pi.CanWrite) continue;
+                if (pi.PropertyType == typeof(Matrix)) pi.SetValue(dm, m);
+                else if (pi.PropertyType == typeof(string) && pi.Name.IndexOf("Name", StringComparison.OrdinalIgnoreCase) >= 0) pi.SetValue(dm, name);
+                else if (pi.PropertyType == typeof(Dictionary<string, object>) && pi.GetValue(dm) == null) pi.SetValue(dm, new Dictionary<string, object>());
+            }
+            return dm;
+        }
+
+        static Mesh Read(string path, out string source, Dictionary<string, Matrix> extra)
         {
             var mesh = new Mesh();
             source = "-";
@@ -173,6 +198,12 @@ namespace OilModelMaker
                 switch (p[0])
                 {
                     case "SOURCE": source = l.Substring(7).Trim(); break;
+                    case "DUMMY":
+                        {
+                            var v = p.Skip(2).Select(x => float.Parse(x, Inv)).ToArray();
+                            extra[p[1]] = new Matrix(v[0], v[1], v[2], 0, v[3], v[4], v[5], 0, v[6], v[7], v[8], 0, v[9], v[10], v[11], 1);
+                        }
+                        break;
                     case "M":
                         if (!mesh.Parts.TryGetValue(p[1], out part)) { part = new List<int>(); mesh.Parts[p[1]] = part; }
                         break;
