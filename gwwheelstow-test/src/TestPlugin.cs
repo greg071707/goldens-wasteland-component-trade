@@ -1141,6 +1141,46 @@ namespace GwWheelStowTest
                 Check(Speed(v) < 0.05 && Vector3D.Distance(Pos(v), settle[v]) < 0.3 && Moved(v) < 0.8,
                       "S " + v.Name + ": at rest 10 s later (" + Speed(v).ToString("0.000") + " m/s, " + Vector3D.Distance(Pos(v), settle[v]).ToString("0.00") +
                       " m more, " + Moved(v).ToString("0.00") + " m from where it was parked)");
+            // Diagnosis: for a rover still creeping, does it stop by itself, or after the handbrake or the
+            // suspensions' brakes are switched off and on again?
+            foreach (var v in ok.Where(x => Speed(x) > 0.01).ToList())
+            {
+                var p0 = Pos(v);
+                yield return 1800;
+                Log.Info("GWTEST S diag " + v.Name + ": after 30 s more " + Speed(v).ToString("0.000") + " m/s, " + Vector3D.Distance(Pos(v), p0).ToString("0.00") + " m more");
+                if (Speed(v) < 0.01) continue;
+                foreach (var g in Group(v))
+                {
+                    try
+                    {
+                        var ws = g.GridSystems.GetType().GetProperty("WheelSystem")?.GetValue(g.GridSystems);
+                        var hp = ws?.GetType().GetProperty("HandBrake");
+                        Log.Info("GWTEST S diag handbrake settable " + (hp != null && hp.CanWrite));
+                        if (hp != null && hp.CanWrite) { hp.SetValue(ws, false); hp.SetValue(ws, true); }
+                    }
+                    catch (Exception e) { Log.Info("GWTEST S diag handbrake toggle failed: " + e.Message); }
+                }
+                p0 = Pos(v);
+                yield return 600;
+                Log.Info("GWTEST S diag " + v.Name + ": 10 s after handbrake off/on " + Speed(v).ToString("0.000") + " m/s, " + Vector3D.Distance(Pos(v), p0).ToString("0.00") + " m more");
+                if (Speed(v) < 0.01) continue;
+                foreach (var g in Group(v))
+                    foreach (var su in g.GetFatBlocks().OfType<IMyMotorSuspension>()) su.Brake = false;
+                yield return 2;
+                foreach (var g in Group(v))
+                    foreach (var su in g.GetFatBlocks().OfType<IMyMotorSuspension>()) su.Brake = true;
+                p0 = Pos(v);
+                yield return 600;
+                Log.Info("GWTEST S diag " + v.Name + ": 10 s after suspension brakes off/on " + Speed(v).ToString("0.000") + " m/s, " + Vector3D.Distance(Pos(v), p0).ToString("0.00") + " m more");
+                foreach (var g in Group(v))
+                    foreach (var w in g.GetFatBlocks().OfType<IMyMotorSuspension>().Where(x => x.Top != null))
+                    {
+                        var wg = (MyCubeGrid)w.Top.CubeGrid;
+                        Log.Info("GWTEST S diag wheel " + w.CustomName + ": wheel spin " + (wg.Physics == null ? "?" : wg.Physics.AngularVelocity.Length().ToString("0.000")) +
+                                 " rad/s, wheel speed " + (wg.Physics == null ? "?" : wg.Physics.LinearVelocity.Length().ToString("0.000")) + " m/s");
+                    }
+            }
+
             Check(P.Stats.Obstructed == obstructed0, "S no wheel on a slope was reported as blocked (" + (P.Stats.Obstructed - obstructed0) + ")");
             Check(P.Stats.AttachFailures == attach0, "S no wheel failed to attach (" + (P.Stats.AttachFailures - attach0) + ")");
             Check(P.Stats.LaunchWarnings == launch0, "S no rover jumped or slid after release (" + (P.Stats.LaunchWarnings - launch0) + ")");
