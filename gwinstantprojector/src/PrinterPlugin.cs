@@ -95,7 +95,12 @@ namespace GwInstantProjector
             foreach (var kv in _jobs)
             {
                 var job = kv.Value;
-                try { job.Tick(ref actions); }
+                if (job.Projector != null && !job.Finished)
+                {
+                    var why = Blocked(job.Projector, job.StartedBy);
+                    if (why != null) job.Stop(why);
+                }
+                if (!job.Finished) try { job.Tick(ref actions); }
                 catch (Exception e) { Log.Error(e, "Print job crashed"); job.Stop("an error (see server log)"); }
                 if (job.Finished) (done ?? (done = new List<long>())).Add(kv.Key);
             }
@@ -121,6 +126,8 @@ namespace GwInstantProjector
             if (p == null) return "No projector found.";
             if (_jobs.ContainsKey(p.EntityId)) return Status(p);
             if (!MayUse(p, identityId)) return "You don't have access to '" + PName(p) + "'.";
+            var block = Blocked(p, identityId);
+            if (block != null) return block;
             if (!p.AllowWelding) return "'" + PName(p) + "' can't build (console/hologram projectors only show).";
             if (!p.Enabled || !p.IsWorking) return "'" + PName(p) + "' is off or has no power.";
             if (p.ProjectedGrid == null) return "'" + PName(p) + "' has no blueprint loaded.";
@@ -164,6 +171,37 @@ namespace GwInstantProjector
         public static string PName(MyProjectorBase p)
         {
             return p == null ? "?" : (p.CustomName?.ToString() ?? p.DisplayNameText);
+        }
+
+        // Anti-cheese: never print onto a grid that offline protection or the PvP lockdown has locked,
+        // and never onto someone else's grid through a hacked or unowned projector (the grid's owners
+        // must all be the player or their faction).
+        public static string Blocked(MyProjectorBase p, long identityId)
+        {
+            var g = p.CubeGrid;
+            if (g == null) return "the projector is gone";
+            foreach (var n in ProjectorsGroup(g))
+            {
+                if (!n.Editable || !n.DestructibleBlocks) return "'" + n.DisplayName + "' is protected right now, so nothing can be built on it";
+                if (identityId == 0) continue;
+                var owners = n.BigOwners;
+                if (owners == null) continue;
+                foreach (var o in owners)
+                {
+                    if (o == 0 || o == identityId) continue;
+                    var f = MySession.Static.Factions.TryGetPlayerFaction(o);
+                    if (f == null || !f.IsMember(identityId)) return "'" + n.DisplayName + "' belongs to someone else, so you can't print onto it";
+                }
+            }
+            return null;
+        }
+
+        private static List<MyCubeGrid> ProjectorsGroup(MyCubeGrid g)
+        {
+            var list = new List<MyCubeGrid> { g };
+            var grp = MyCubeGridGroups.Static.Mechanical.GetGroup(g);
+            if (grp != null) foreach (var node in grp.Nodes) if (node.NodeData != null && !list.Contains(node.NodeData)) list.Add(node.NodeData);
+            return list;
         }
 
         public static bool MayUse(MyCubeBlock block, long identityId)
