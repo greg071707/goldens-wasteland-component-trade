@@ -57,7 +57,7 @@ namespace GoldensWasteland.OldConcrete
 
         void OnEntityAdd(IMyEntity e)
         {
-            if (e is IMyCubeGrid) lock (_added) _added.Add(e);
+            if (e is IMyCubeGrid) _added.Add(e); // entities are added on the game thread
         }
 
         void Track(IMyCubeGrid grid)
@@ -81,11 +81,8 @@ namespace GoldensWasteland.OldConcrete
             if (++_tick % CheckEveryTicks != 0) return;
             try
             {
-                lock (_added)
-                {
-                    foreach (var e in _added) Track(e as IMyCubeGrid);
-                    _added.Clear();
-                }
+                foreach (var e in _added) Track(e as IMyCubeGrid);
+                _added.Clear();
                 for (int i = _projectors.Count - 1; i >= 0; i--)
                 {
                     var p = _projectors[i];
