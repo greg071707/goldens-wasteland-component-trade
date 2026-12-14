@@ -1,0 +1,6 @@
+# vanilla models whose dummies and bounding boxes we look at
+Models\Cubes\Large\FarmPlot.mwm
+Models\Cubes\Large\FoodProcessor.mwm
+Models\Cubes\large\BasicAssembler.mwm
+Models\Cubes\large\HydrogenTank.mwm
+Models\Cubes\small\Wheel1x1.mwm
