@@ -18,6 +18,7 @@ using Torch.API;
 using Torch.API.Managers;
 using VRage;
 using VRage.Game;
+using VRage.Game.Entity;
 using VRage.ModAPI;
 using VRage.ObjectBuilders;
 using VRageMath;
@@ -1033,6 +1034,32 @@ namespace GwWheelStowTest
             return false;
         }
 
+        // Brake and suspension state of a vehicle, for the log (public members, read by reflection where needed).
+        private static string BrakeInfo(Vehicle v)
+        {
+            var parts = new List<string>();
+            foreach (var g in Group(v))
+            {
+                if (Geometry.IsWheelGrid(g)) continue;
+                object hb = "?";
+                try
+                {
+                    var ws = g.GridSystems.GetType().GetProperty("WheelSystem")?.GetValue(g.GridSystems);
+                    hb = ws?.GetType().GetProperty("HandBrake")?.GetValue(ws) ?? "none";
+                }
+                catch (Exception e) { hb = "err " + e.Message; }
+                parts.Add("grid static " + g.IsStatic + " handbrake " + hb);
+                foreach (var s in g.GetFatBlocks().OfType<IMyMotorSuspension>())
+                {
+                    var top = s.Top as MyEntity;
+                    parts.Add("susp on " + s.Enabled + " working " + s.IsWorking + " brake " + s.Brake + " friction " + s.Friction.ToString("0") + " strength " + s.Strength.ToString("0") +
+                              " height " + s.Height.ToString("0.00") + " power " + s.Power.ToString("0") + " prop " + s.PropulsionOverride.ToString("0.00") +
+                              " top " + (top == null ? "none" : (top.Physics == null ? "nophys" : "speed " + top.Physics.AngularVelocity.Length().ToString("0.000"))));
+                }
+            }
+            return string.Join("; ", parts);
+        }
+
         // S: small-grid and large-grid rovers parked on slopes, facing downhill and across the slope: stowed and
         // put back with the admin commands. Nothing may report "something is in the wheel's place", every wheel
         // must go back attached and the rover must stay where it was. They are removed again afterwards.
@@ -1049,6 +1076,7 @@ namespace GwWheelStowTest
                 new { Size = MyCubeSize.Small, Across = true, Min = 10.0, Max = 16.0, Name = "small rover across slope" },
                 new { Size = MyCubeSize.Small, Across = true, Min = 16.0, Max = 24.0, Name = "small rover steep across" },
                 new { Size = MyCubeSize.Large, Across = false, Min = 10.0, Max = 16.0, Name = "large rover downhill" },
+                new { Size = MyCubeSize.Large, Across = false, Min = 10.0, Max = 16.0, Name = "large rover downhill never stowed" },
                 new { Size = MyCubeSize.Large, Across = true, Min = 10.0, Max = 16.0, Name = "large rover across slope" },
                 new { Size = MyCubeSize.Large, Across = true, Min = 16.0, Max = 24.0, Name = "large rover steep across" },
             };
@@ -1086,8 +1114,10 @@ namespace GwWheelStowTest
             Check(ok.Count(v => G(v.Anchor).GridSizeEnum == MyCubeSize.Large && degs[v] >= 10) >= 2, "S at least 2 large rovers parked still on a slope (" + ok.Count(v => G(v.Anchor).GridSizeEnum == MyCubeSize.Large && degs[v] >= 10) + ")");
 
             int obstructed0 = P.Stats.Obstructed, attach0 = P.Stats.AttachFailures, launch0 = P.Stats.LaunchWarnings;
+            foreach (var v in ok) Log.Info("GWTEST S brakes before " + v.Name + ": " + BrakeInfo(v));
             foreach (var v in ok)
             {
+                if (v.Name.Contains("never stowed")) continue;
                 string tag = "S " + v.Name + " (" + degs[v].ToString("0") + " degrees)";
                 Log.Info("GWTEST " + tag + " " + P.StowNear(v.Pos, 3));
                 yield return 30;
@@ -1098,6 +1128,7 @@ namespace GwWheelStowTest
                 for (int i = 0; i < 40 && Held(v); i++) yield return 30;
                 Check(!Held(v), tag + ": released after restorehere - " + Problems());
                 yield return 240;
+                Log.Info("GWTEST S brakes after " + v.Name + ": " + BrakeInfo(v));
                 Check(Attached(v) == v.Susp, tag + ": every wheel back and attached (" + Attached(v) + " of " + v.Susp + ")");
                 Check(Moved(v) < 0.6, tag + ": sits where it was (" + Moved(v).ToString("0.00") + " m)");
                 Check(Speed(v) < 0.5, tag + ": not rolling away (" + Speed(v).ToString("0.00") + " m/s)");
@@ -1105,6 +1136,7 @@ namespace GwWheelStowTest
             // Ten more seconds: every rover has come to rest where it was put back (not creeping downhill).
             var settle = ok.ToDictionary(v => v, v => Pos(v));
             yield return 600;
+            foreach (var v in ok) Log.Info("GWTEST S brakes 10 s later " + v.Name + ": " + BrakeInfo(v));
             foreach (var v in ok)
                 Check(Speed(v) < 0.05 && Vector3D.Distance(Pos(v), settle[v]) < 0.3 && Moved(v) < 0.8,
                       "S " + v.Name + ": at rest 10 s later (" + Speed(v).ToString("0.000") + " m/s, " + Vector3D.Distance(Pos(v), settle[v]).ToString("0.00") +
