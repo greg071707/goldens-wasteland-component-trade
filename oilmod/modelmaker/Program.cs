@@ -166,23 +166,24 @@ namespace OilModelMaker
             }
         }
 
+        static MyModelDummy template;
+
+        // A new dummy = a copy of a real vanilla port dummy (so every field the exporter writes is filled), with our matrix.
         static MyModelDummy NewDummy(string name, Matrix m)
         {
-            var dm = new MyModelDummy();
+            if (template == null)
+            {
+                var t = Load(@"Models\Cubes\large\HydrogenTank.mwm");
+                foreach (var kv in (Dictionary<string, MyModelDummy>)t[MyImporterConstants.TAG_DUMMIES])
+                    if (kv.Key.StartsWith("detector_conveyor", StringComparison.OrdinalIgnoreCase)) { template = kv.Value; break; }
+            }
+            var clone = (MyModelDummy)typeof(object).GetMethod("MemberwiseClone", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(template, null);
             foreach (var fi in typeof(MyModelDummy).GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
             {
-                if (fi.FieldType == typeof(Matrix)) fi.SetValue(dm, m);
-                else if (fi.FieldType == typeof(string) && fi.Name.IndexOf("Name", StringComparison.OrdinalIgnoreCase) >= 0) fi.SetValue(dm, name);
-                else if (fi.FieldType == typeof(Dictionary<string, object>)) fi.SetValue(dm, new Dictionary<string, object>());
+                if (fi.FieldType == typeof(Matrix)) fi.SetValue(clone, m);
+                else if (fi.FieldType == typeof(string) && fi.Name.IndexOf("Name", StringComparison.OrdinalIgnoreCase) >= 0) fi.SetValue(clone, name);
             }
-            foreach (var pi in typeof(MyModelDummy).GetProperties(BindingFlags.Public | BindingFlags.Instance))
-            {
-                if (!pi.CanWrite) continue;
-                if (pi.PropertyType == typeof(Matrix)) pi.SetValue(dm, m);
-                else if (pi.PropertyType == typeof(string) && pi.Name.IndexOf("Name", StringComparison.OrdinalIgnoreCase) >= 0) pi.SetValue(dm, name);
-                else if (pi.PropertyType == typeof(Dictionary<string, object>) && pi.GetValue(dm) == null) pi.SetValue(dm, new Dictionary<string, object>());
-            }
-            return dm;
+            return clone;
         }
 
         static Mesh Read(string path, out string source, Dictionary<string, Matrix> extra)
