@@ -1,8 +1,8 @@
-name: Instant projector research
+name: Concrete convert research
 
 on:
   push:
-    branches: [instant-projector-research]
+    branches: [concrete-convert-research]
 
 permissions:
   contents: write
@@ -46,8 +46,8 @@ jobs:
           $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
           New-Item -ItemType Directory -Force research | Out-Null
           $d = "deps/DedicatedServer64"
-          $want = @('MySpaceBuildComponent','MyObjectBuilder_CubeBlock','MyObjectBuilder_CubeGrid','MyObjectBuilder_MechanicalConnectionBlock','MyVisualScriptLogicProvider','MyMechanicalConnectionBlockBase','MyAttachableTopBlockBase','MyComponentCombiner','MyEntityExtensions','MyGridConveyorSystem')
-          foreach ($dllName in @('Sandbox.Game','SpaceEngineers.Game','Sandbox.Common','VRage.Game','SpaceEngineers.ObjectBuilders','VRage.Game.ObjectBuilders')) {
+          $want = @('MyProjectorBase','MyCubeGrid','MyGridClipboard','MyProjectorClipboard','MyReplicationServer','MyPasteGridParameters','MyMultiBlockClipboard','MyEntities','MyCubeGridGroups','MyEventContext','MyGridClipboardAdvanced')
+          foreach ($dllName in @('Sandbox.Game','SpaceEngineers.Game','VRage','VRage.Network','VRage.Game')) {
             $types = ilspycmd -l ci "$d/$dllName.dll" 2>&1
             $types | Out-File -Encoding utf8 "research/types-$dllName.txt"
             foreach ($line in $types) {
@@ -68,10 +68,10 @@ jobs:
           cd repo
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git checkout --orphan instant-projector-research-out
+          git checkout --orphan concrete-convert-research-out
           git rm -rq --cached .
           Get-ChildItem -Force | Where-Object { $_.Name -ne '.git' } | Remove-Item -Recurse -Force
           Copy-Item -Recurse ../research/* .
           git add -A
           git commit -qm "research output"
-          git push -f origin instant-projector-research-out
+          git push -f origin concrete-convert-research-out
