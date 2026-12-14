@@ -1,0 +1,115 @@
+name: Farm mod - vanilla data and models
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [farm-mod]
+    paths:
+      - 'farmmod/models-src/**'
+      - 'farmmod/vanilla/request.txt'
+      - '.github/workflows/farmmod-build.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: farmmod-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Space Engineers Dedicated Server
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path (Join-Path $dir 'Content/Models/Cubes')) { break }
+          }
+          exit 0
+
+      - name: Copy vanilla farming definitions
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $d = 'se_ds/Content/Data'
+          $o = 'farmmod/vanilla'
+          New-Item -ItemType Directory -Force $o | Out-Null
+          Get-ChildItem -Recurse $d -Filter *.sbc | Select-String -List -Pattern 'FarmPlot|Irrigation|SeedItem|OxygenFarm' | ForEach-Object { $_.Path.Substring((Resolve-Path $d).Path.Length) } | Out-File "$o/farm-sbc-list.txt"
+          foreach ($pat in @('EntityComponents*.sbc','EntityContainers*.sbc','*Farm*.sbc','*Irrigation*.sbc')) {
+            Get-ChildItem -Recurse $d -Filter $pat | ForEach-Object { Copy-Item $_.FullName (Join-Path $o $_.Name) -Force }
+          }
+          Get-ChildItem -Recurse "$d/CubeBlocks" -Filter *.sbc | Where-Object { Select-String -Path $_.FullName -Quiet -Pattern 'FarmPlot|Irrigation' } | ForEach-Object { Copy-Item $_.FullName (Join-Path $o ('Cubes_' + $_.Name)) -Force }
+          Get-ChildItem -Recurse 'se_ds/Content/Models/Cubes' -Filter *.mwm | Where-Object { $_.Name -match 'Farm|Irrigat|Assembler|FoodProc|Plant' } | ForEach-Object { $_.FullName.Substring((Resolve-Path 'se_ds/Content').Path.Length) } | Out-File "$o/model-list.txt"
+          Get-ChildItem -Recurse 'se_ds/Content/Textures/GUI/Icons' -Filter *.dds | Where-Object { $_.Name -match 'Seed|Grain|Fruit|Mushroom|Vegetable|Farm|Spore' } | ForEach-Object { $_.FullName.Substring((Resolve-Path 'se_ds/Content').Path.Length) } | Out-File "$o/icon-list.txt"
+          exit 0
+
+      - name: Decompile assembler and farm plot code
+        run: |
+          $ErrorActionPreference = 'Continue'
+          dotnet tool install -g ilspycmd 2>&1 | Out-Null
+          $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
+          $o = 'farmmod/vanilla/decomp'
+          New-Item -ItemType Directory -Force $o | Out-Null
+          foreach ($dll in @('Sandbox.Game.dll','SpaceEngineers.Game.dll')) {
+            $full = "se_ds/DedicatedServer64/$dll"
+            $names = ilspycmd -l c $full | Select-String 'MyAssembler$|MyProductionBlock$|FarmPlot|Irrigation|MyBlueprintDefinitionBase$|MyAssemblerDefinition$' | ForEach-Object { ($_.Line -split '\s+')[-1] }
+            $names | Out-File -Append "$o/types.txt"
+            foreach ($n in $names) { try { ilspycmd -t $n $full | Out-File (Join-Path $o ($n.Split('.')[-1] + '.cs')) } catch {} }
+          }
+          Get-ChildItem $o | Select-Object Name, Length
+          exit 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Design models
+        run: |
+          pip install -q pillow numpy scipy
+          New-Item -ItemType Directory -Force gwm-out | Out-Null
+          if (Test-Path farmmod/models-src/design.py) {
+            python farmmod/models-src/design.py gwm-out
+            if ($LASTEXITCODE -ne 0) { throw "design failed" }
+          }
+          Copy-Item farmmod/models-src/probe-models.txt gwm-out/
+
+      - name: Write .mwm models with the game's exporter
+        run: |
+          New-Item -ItemType Directory -Force deps/DedicatedServer64 | Out-Null
+          Copy-Item se_ds/DedicatedServer64/*.dll deps/DedicatedServer64/
+          dotnet build oilmod/modelmaker/OilModelMaker.csproj -c Release -o mm-out "-p:SEBin=$PWD/deps/DedicatedServer64"
+          if ($LASTEXITCODE -ne 0) { throw "build failed" }
+          Copy-Item deps/DedicatedServer64/*.dll mm-out/ -Force -ErrorAction SilentlyContinue
+          $ErrorActionPreference = 'Continue'
+          New-Item -ItemType Directory -Force farmmod/mod/Models, farmmod/models-probe | Out-Null
+          ./mm-out/OilModelMaker.exe "$PWD/se_ds/DedicatedServer64" "$PWD/se_ds/Content" "$PWD/gwm-out" "$PWD/farmmod/mod/Models" "$PWD/farmmod/models-probe" 2>&1 | Tee-Object farmmod/models-probe/models-log.txt
+          if ($LASTEXITCODE -ne 0) { throw "model maker failed ($LASTEXITCODE)" }
+
+      - name: Save results
+        if: always()
+        run: |
+          git config user.name "farmmod-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          $tmp = Join-Path $env:RUNNER_TEMP 'farm'
+          New-Item -ItemType Directory -Force $tmp | Out-Null
+          Copy-Item -Recurse -Force farmmod/vanilla, farmmod/mod/Models, farmmod/models-probe $tmp -ErrorAction SilentlyContinue
+          git fetch -q origin farm-mod
+          git reset -q --hard origin/farm-mod
+          New-Item -ItemType Directory -Force farmmod/mod | Out-Null
+          Copy-Item -Recurse -Force (Join-Path $tmp 'vanilla') farmmod/ -ErrorAction SilentlyContinue
+          Copy-Item -Recurse -Force (Join-Path $tmp 'Models') farmmod/mod/ -ErrorAction SilentlyContinue
+          Copy-Item -Recurse -Force (Join-Path $tmp 'models-probe') farmmod/ -ErrorAction SilentlyContinue
+          git add farmmod/vanilla farmmod/mod/Models farmmod/models-probe
+          git commit -m "Farm mod: vanilla data + models [skip ci]"
+          git push origin HEAD:farm-mod
+          exit 0
