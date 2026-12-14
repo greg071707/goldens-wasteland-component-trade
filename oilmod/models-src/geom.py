@@ -38,6 +38,7 @@ class Mesh:
     def __init__(self):
         self.parts = {}          # material -> [positions(list of 3), normals, tris]
         self.uv_scale = 0.5
+        self.dummies = []        # (name, row1, row2, row3, translation) written as DUMMY lines
 
     # ---- low level
     def _part(self, mat):
@@ -143,6 +144,33 @@ class Mesh:
 
     def cyl(self, side, cap, base, axis, r, length, seg=24, smooth=True):
         return self.frustum(side, cap, cap, base, axis, r, r, length, seg, smooth)
+
+    def hull(self, mat, pts):
+        """Convex hull of points with flat outward normals."""
+        from scipy.spatial import ConvexHull
+        P = np.asarray(pts, float)
+        h = ConvexHull(P)
+        c = P.mean(0)
+        for a, b, d in h.simplices:
+            A, B, D = P[a], P[b], P[d]
+            if np.dot(np.cross(B - A, D - A), A - c) < 0:
+                B, D = D, B
+            self.tri(mat, A, B, D)
+        return self
+
+    def bevel_box(self, mat, mn, mx, b):
+        """Axis-aligned box with chamfered edges and corners (b = chamfer size)."""
+        mn, mx = np.asarray(mn, float), np.asarray(mx, float)
+        b = min(b, float(np.min(mx - mn)) * 0.45)
+        pts = []
+        for i in range(8):
+            c = np.array([mx[k] if i >> k & 1 else mn[k] for k in range(3)])
+            inward = np.array([-1.0 if i >> k & 1 else 1.0 for k in range(3)])
+            for k in range(3):
+                q = c + inward * b
+                q[k] = c[k]
+                pts.append(q)
+        return self.hull(mat, pts)
 
     def tube(self, mat, base, axis, r_out, r_in, length, seg=24):
         """Hollow tube with ring ends."""
@@ -323,6 +351,8 @@ class Mesh:
 def write_gwm(mesh, path, source="-", uv_scale=0.5):
     """Write the text format read by oilmod/modelmaker. Every face is written double-sided."""
     lines = ["SOURCE " + source]
+    for name, r1, r2, r3, t in getattr(mesh, "dummies", []):
+        lines.append("DUMMY " + name + " " + " ".join("%.5f" % v for v in list(r1) + list(r2) + list(r3) + list(t)))
     vi = 0
     for mat, (P, N, T) in mesh.parts.items():
         lines.append("M " + mat)

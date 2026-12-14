@@ -30,6 +30,19 @@
         <Class>
             <Id>
                 <TypeId>BlueprintClassDefinition</TypeId>
+                <SubtypeId>GWEngineFuel</SubtypeId>
+            </Id>
+            <DisplayName>Fuel Oil</DisplayName>
+            <Description>Fuel Oil</Description>
+            <Icon>Textures\GUI\Icons\GWFuelOil.dds</Icon>
+            <HighlightIcon>Textures\GUI\Icons\GWFuelOil.dds</HighlightIcon>
+            <FocusIcon>Textures\GUI\Icons\GWFuelOil.dds</FocusIcon>
+            <InputConstraintIcon>Textures\GUI\Icons\filter_ore.dds</InputConstraintIcon>
+            <InputConstraintDescription>Fuel Oil</InputConstraintDescription>
+        </Class>
+        <Class>
+            <Id>
+                <TypeId>BlueprintClassDefinition</TypeId>
                 <SubtypeId>GWDieselCans</SubtypeId>
             </Id>
             <DisplayName>Diesel Jerry Cans</DisplayName>
@@ -42,6 +55,8 @@
     </BlueprintClasses>
     <BlueprintClassEntries>
         <Entry Class="GWOilDistilling" BlueprintSubtypeId="GWCrudeOilDistilling" />
+        <Entry Class="GWOilDistilling" BlueprintSubtypeId="GWBitumenCoking" />
+        <Entry Class="GWEngineFuel" BlueprintSubtypeId="GWFuelOilToShaft" />
         <Entry Class="GWDieselFuel" BlueprintSubtypeId="GWRefinedDieselToGas" />
         <Entry Class="Components" BlueprintSubtypeId="GWPlasticComponent" />
         <Entry Class="GWDieselCans" BlueprintSubtypeId="GWDieselCanRefill" />

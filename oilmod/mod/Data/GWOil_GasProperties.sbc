@@ -12,5 +12,16 @@
             <EnergyDensity>0.0047</EnergyDensity>
             <CanPlayerOffer>false</CanPlayerOffer>
         </Gas>
+        <Gas>
+            <Id>
+                <TypeId>MyObjectBuilder_GasProperties</TypeId>
+                <SubtypeId>GWShaftPower</SubtypeId>
+            </Id>
+            <DisplayName>Shaft Power</DisplayName>
+            <Icon>Textures\GUI\Icons\GWShaftPower.dds</Icon>
+            <!-- 1 L = 1 MW for one second -->
+            <EnergyDensity>0.0002778</EnergyDensity>
+            <CanPlayerOffer>false</CanPlayerOffer>
+        </Gas>
     </GasProperties>
 </Definitions>
