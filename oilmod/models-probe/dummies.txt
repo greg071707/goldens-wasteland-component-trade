@@ -245,3 +245,11 @@ MODEL Models\Cubes\large\UpgradeEffectiveness.mwm bbox -1.34657 -1.25 -2.5 1.314
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=34
 MODEL Models\Cubes\small\Wheel1x1.mwm bbox -0.25354 -0.2497 -0.25355 0.25349 0.24944 0.25349
   MATERIALS PaintedMetal_Colorable, PaintedMetalScratched_Colorable, PaintedMetal_VeryDark, PaintedMetalScratched_VeryDark, SmallTiresMotion, Decals, PanelingColorable
+MODEL Models\Cubes\Large\ConveyorTube.mwm bbox -0.68042 -1.25 -0.68042 0.68042 1.25 0.68042
+  DUMMY detector_conveyorline_001 M 0.66183 0 0 0 0 0.66183 0 -0.66183 0 0 -1.24389 0 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=5
+  DUMMY detector_conveyorline_002 M 0.66183 0 0 0 0 0.66183 0 -0.66183 0 0 1.2379 0 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=6
+MODEL Models\Cubes\Small\ConveyorTube.mwm bbox -0.18937 -0.18937 -0.25023 0.18937 0.18937 0.25005
+  DUMMY detector_conveyorline_small_002 M 0.275 0 0 0 0.275 0 0 0 0.11034 0 0 -0.24829 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=753
+  DUMMY detector_conveyorline_small_001 M 0.275 0 0 0 0.275 0 0 0 0.10875 0 0 0.24829 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=752
