@@ -12,43 +12,19 @@ OK GWOil_GWDieselGeneratorSmall        14160 verts   4720 tris 7 parts  havok   
 OK GWOil_GWDieselGeneratorSmall_C1      2736 verts    912 tris 5 parts  havok      0 B  size {X:1.475 Y:0.4492 Z:0.995}  128 KB
 OK GWOil_GWDieselGeneratorSmall_C2      9372 verts   3124 tris 7 parts  havok      0 B  size {X:1.475 Y:0.7873 Z:0.995}  512 KB
 OK GWOil_GWDieselGeneratorSmall_C3     15540 verts   5180 tris 8 parts  havok      0 B  size {X:1.475 Y:0.978 Z:0.995}  512 KB
-  export flag True: Exception has been thrown by the target of an invocation.
-  export flag False: Exception has been thrown by the target of an invocation.
-FAILED GWOil_GWDieselJetLargeLarge: System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation. ---> System.NullReferenceException: Object reference not set to an instance of an object.
-   at VRageRender.Import.MyModelExporter.ExportData(String tagName, Dictionary`2 dict)
-   at VRageRender.Import.MyModelExporter.ExportModelData(String filename, Dictionary`2 tagData, Boolean exportGeometry)
-   --- End of inner exception stack trace ---
-   at OilModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 dummies) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\oilmod\modelmaker\Program.cs:line 278
+OK GWOil_GWDieselJetLargeLarge         14736 verts   4912 tris 7 parts  havok      0 B  size {X:7.5526 Y:7.5526 Z:12.4062}  512 KB
 OK GWOil_GWDieselJetLargeLarge_C1       5310 verts   1770 tris 7 parts  havok      0 B  size {X:7.5526 Y:3.81 Z:12.4062}  256 KB
 OK GWOil_GWDieselJetLargeLarge_C2       9354 verts   3118 tris 7 parts  havok      0 B  size {X:7.5526 Y:7.2834 Z:12.4062}  512 KB
 OK GWOil_GWDieselJetLargeLarge_C3      15408 verts   5136 tris 7 parts  havok      0 B  size {X:7.5526 Y:7.5225 Z:12.4062}  512 KB
-  export flag True: Exception has been thrown by the target of an invocation.
-  export flag False: Exception has been thrown by the target of an invocation.
-FAILED GWOil_GWDieselJetLargeSmall: System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation. ---> System.NullReferenceException: Object reference not set to an instance of an object.
-   at VRageRender.Import.MyModelExporter.ExportData(String tagName, Dictionary`2 dict)
-   at VRageRender.Import.MyModelExporter.ExportModelData(String filename, Dictionary`2 tagData, Boolean exportGeometry)
-   --- End of inner exception stack trace ---
-   at OilModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 dummies) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\oilmod\modelmaker\Program.cs:line 278
+OK GWOil_GWDieselJetLargeSmall         14736 verts   4912 tris 7 parts  havok      0 B  size {X:2.5174 Y:2.5175 Z:7.4438}  512 KB
 OK GWOil_GWDieselJetLargeSmall_C1       5310 verts   1770 tris 7 parts  havok      0 B  size {X:2.5174 Y:1.27 Z:7.4438}  256 KB
 OK GWOil_GWDieselJetLargeSmall_C2       9234 verts   3078 tris 7 parts  havok      0 B  size {X:2.5174 Y:2.3941 Z:7.4438}  512 KB
 OK GWOil_GWDieselJetLargeSmall_C3      15432 verts   5144 tris 7 parts  havok      0 B  size {X:2.5174 Y:2.5075 Z:7.4438}  512 KB
-  export flag True: Exception has been thrown by the target of an invocation.
-  export flag False: Exception has been thrown by the target of an invocation.
-FAILED GWOil_GWDieselJetSmallLarge: System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation. ---> System.NullReferenceException: Object reference not set to an instance of an object.
-   at VRageRender.Import.MyModelExporter.ExportData(String tagName, Dictionary`2 dict)
-   at VRageRender.Import.MyModelExporter.ExportModelData(String filename, Dictionary`2 tagData, Boolean exportGeometry)
-   --- End of inner exception stack trace ---
-   at OilModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 dummies) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\oilmod\modelmaker\Program.cs:line 278
+OK GWOil_GWDieselJetSmallLarge         14736 verts   4912 tris 7 parts  havok      0 B  size {X:1.5105 Y:1.5105 Z:2.4812}  512 KB
 OK GWOil_GWDieselJetSmallLarge_C1       5310 verts   1770 tris 7 parts  havok      0 B  size {X:1.5105 Y:0.762 Z:2.4812}  256 KB
 OK GWOil_GWDieselJetSmallLarge_C2       9282 verts   3094 tris 7 parts  havok      0 B  size {X:1.5105 Y:1.4567 Z:2.4812}  512 KB
 OK GWOil_GWDieselJetSmallLarge_C3      15408 verts   5136 tris 7 parts  havok      0 B  size {X:1.5105 Y:1.5045 Z:2.4812}  512 KB
-  export flag True: Exception has been thrown by the target of an invocation.
-  export flag False: Exception has been thrown by the target of an invocation.
-FAILED GWOil_GWDieselJetSmallSmall: System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation. ---> System.NullReferenceException: Object reference not set to an instance of an object.
-   at VRageRender.Import.MyModelExporter.ExportData(String tagName, Dictionary`2 dict)
-   at VRageRender.Import.MyModelExporter.ExportModelData(String filename, Dictionary`2 tagData, Boolean exportGeometry)
-   --- End of inner exception stack trace ---
-   at OilModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 dummies) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\oilmod\modelmaker\Program.cs:line 278
+OK GWOil_GWDieselJetSmallSmall          8832 verts   2944 tris 5 parts  havok      0 B  size {X:0.5035 Y:0.5035 Z:1.4888}  512 KB
 OK GWOil_GWDieselJetSmallSmall_C1       3162 verts   1054 tris 6 parts  havok      0 B  size {X:0.5035 Y:0.254 Z:1.4888}  128 KB
 OK GWOil_GWDieselJetSmallSmall_C2       5778 verts   1926 tris 6 parts  havok      0 B  size {X:0.5035 Y:0.4788 Z:1.4888}  256 KB
 OK GWOil_GWDieselJetSmallSmall_C3       9744 verts   3248 tris 6 parts  havok      0 B  size {X:0.5035 Y:0.5015 Z:1.4888}  512 KB
@@ -92,64 +68,28 @@ OK GWOil_GWDieselThrustSmallSmall      15000 verts   5000 tris 5 parts  havok   
 OK GWOil_GWDieselThrustSmallSmall_C1    4812 verts   1604 tris 5 parts  havok      0 B  size {X:0.495 Y:0.254 Z:0.503}  256 KB
 OK GWOil_GWDieselThrustSmallSmall_C2    9162 verts   3054 tris 5 parts  havok      0 B  size {X:0.495 Y:0.4861 Z:0.5249}  512 KB
 OK GWOil_GWDieselThrustSmallSmall_C3   16032 verts   5344 tris 5 parts  havok      0 B  size {X:0.495 Y:0.5015 Z:0.5249}  512 KB
-  export flag True: Exception has been thrown by the target of an invocation.
-  export flag False: Exception has been thrown by the target of an invocation.
-FAILED GWOil_GWDriveShaftLarge: System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation. ---> System.NullReferenceException: Object reference not set to an instance of an object.
-   at VRageRender.Import.MyModelExporter.ExportData(String tagName, Dictionary`2 dict)
-   at VRageRender.Import.MyModelExporter.ExportModelData(String filename, Dictionary`2 tagData, Boolean exportGeometry)
-   --- End of inner exception stack trace ---
-   at OilModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 dummies) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\oilmod\modelmaker\Program.cs:line 278
+OK GWOil_GWDriveShaftLarge              7056 verts   2352 tris 5 parts  havok      0 B  size {X:2.2 Y:2.2 Z:2.592}  256 KB
 OK GWOil_GWDriveShaftLarge_C1           1920 verts    640 tris 5 parts  havok      0 B  size {X:2.475 Y:0.86 Z:2.592}  64 KB
 OK GWOil_GWDriveShaftLarge_C2           4608 verts   1536 tris 5 parts  havok      0 B  size {X:2.475 Y:1.4225 Z:2.592}  256 KB
 OK GWOil_GWDriveShaftLarge_C3           8400 verts   2800 tris 5 parts  havok      0 B  size {X:2.475 Y:2.445 Z:2.592}  512 KB
-  export flag True: Exception has been thrown by the target of an invocation.
-  export flag False: Exception has been thrown by the target of an invocation.
-FAILED GWOil_GWDriveShaftLarge3: System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation. ---> System.NullReferenceException: Object reference not set to an instance of an object.
-   at VRageRender.Import.MyModelExporter.ExportData(String tagName, Dictionary`2 dict)
-   at VRageRender.Import.MyModelExporter.ExportModelData(String filename, Dictionary`2 tagData, Boolean exportGeometry)
-   --- End of inner exception stack trace ---
-   at OilModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 dummies) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\oilmod\modelmaker\Program.cs:line 278
+OK GWOil_GWDriveShaftLarge3             9192 verts   3064 tris 5 parts  havok      0 B  size {X:2.2 Y:2.2 Z:7.592}  512 KB
 OK GWOil_GWDriveShaftLarge3_C1          2232 verts    744 tris 5 parts  havok      0 B  size {X:2.475 Y:0.86 Z:7.592}  128 KB
 OK GWOil_GWDriveShaftLarge3_C2          5592 verts   1864 tris 5 parts  havok      0 B  size {X:2.475 Y:1.4225 Z:7.592}  256 KB
 OK GWOil_GWDriveShaftLarge3_C3         10536 verts   3512 tris 5 parts  havok      0 B  size {X:2.475 Y:2.445 Z:7.592}  512 KB
-  export flag True: Exception has been thrown by the target of an invocation.
-  export flag False: Exception has been thrown by the target of an invocation.
-FAILED GWOil_GWDriveShaftSmall: System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation. ---> System.NullReferenceException: Object reference not set to an instance of an object.
-   at VRageRender.Import.MyModelExporter.ExportData(String tagName, Dictionary`2 dict)
-   at VRageRender.Import.MyModelExporter.ExportModelData(String filename, Dictionary`2 tagData, Boolean exportGeometry)
-   --- End of inner exception stack trace ---
-   at OilModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 dummies) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\oilmod\modelmaker\Program.cs:line 278
+OK GWOil_GWDriveShaftSmall              7056 verts   2352 tris 5 parts  havok      0 B  size {X:0.44 Y:0.44 Z:0.5184}  256 KB
 OK GWOil_GWDriveShaftSmall_C1           1632 verts    544 tris 5 parts  havok      0 B  size {X:0.495 Y:0.172 Z:0.5184}  64 KB
 OK GWOil_GWDriveShaftSmall_C2           4320 verts   1440 tris 5 parts  havok      0 B  size {X:0.495 Y:0.2845 Z:0.5184}  256 KB
 OK GWOil_GWDriveShaftSmall_C3           8112 verts   2704 tris 5 parts  havok      0 B  size {X:0.495 Y:0.489 Z:0.5184}  256 KB
-  export flag True: Exception has been thrown by the target of an invocation.
-  export flag False: Exception has been thrown by the target of an invocation.
-FAILED GWOil_GWDriveShaftSmall3: System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation. ---> System.NullReferenceException: Object reference not set to an instance of an object.
-   at VRageRender.Import.MyModelExporter.ExportData(String tagName, Dictionary`2 dict)
-   at VRageRender.Import.MyModelExporter.ExportModelData(String filename, Dictionary`2 tagData, Boolean exportGeometry)
-   --- End of inner exception stack trace ---
-   at OilModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 dummies) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\oilmod\modelmaker\Program.cs:line 278
+OK GWOil_GWDriveShaftSmall3             9192 verts   3064 tris 5 parts  havok      0 B  size {X:0.44 Y:0.44 Z:1.5184}  512 KB
 OK GWOil_GWDriveShaftSmall3_C1          1944 verts    648 tris 5 parts  havok      0 B  size {X:0.495 Y:0.172 Z:1.5184}  64 KB
 OK GWOil_GWDriveShaftSmall3_C2          5304 verts   1768 tris 5 parts  havok      0 B  size {X:0.495 Y:0.2845 Z:1.5184}  256 KB
 OK GWOil_GWDriveShaftSmall3_C3         10248 verts   3416 tris 5 parts  havok      0 B  size {X:0.495 Y:0.489 Z:1.5184}  512 KB
 OK GWOil_GWJerryCan                      936 verts    312 tris 2 parts  havok      0 B  size {X:0.35 Y:0.494 Z:0.173}  32 KB
-  export flag True: Exception has been thrown by the target of an invocation.
-  export flag False: Exception has been thrown by the target of an invocation.
-FAILED GWOil_GWMarineEngineLarge: System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation. ---> System.NullReferenceException: Object reference not set to an instance of an object.
-   at VRageRender.Import.MyModelExporter.ExportData(String tagName, Dictionary`2 dict)
-   at VRageRender.Import.MyModelExporter.ExportModelData(String filename, Dictionary`2 tagData, Boolean exportGeometry)
-   --- End of inner exception stack trace ---
-   at OilModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 dummies) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\oilmod\modelmaker\Program.cs:line 278
+OK GWOil_GWMarineEngineLarge           75024 verts  25008 tris 9 parts  havok      0 B  size {X:7.5 Y:9.8 Z:15.0019}  4096 KB
 OK GWOil_GWMarineEngineLarge_C1        10296 verts   3432 tris 6 parts  havok      0 B  size {X:7.5 Y:5.71 Z:14.7175}  512 KB
 OK GWOil_GWMarineEngineLarge_C2        25260 verts   8420 tris 7 parts  havok      0 B  size {X:7.5 Y:7.16 Z:14.97}  1024 KB
 OK GWOil_GWMarineEngineLarge_C3        74736 verts  24912 tris 9 parts  havok      0 B  size {X:7.5 Y:9.860001 Z:15.0019}  4096 KB
-  export flag True: Exception has been thrown by the target of an invocation.
-  export flag False: Exception has been thrown by the target of an invocation.
-FAILED GWOil_GWMarineEngineSmall: System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation. ---> System.NullReferenceException: Object reference not set to an instance of an object.
-   at VRageRender.Import.MyModelExporter.ExportData(String tagName, Dictionary`2 dict)
-   at VRageRender.Import.MyModelExporter.ExportModelData(String filename, Dictionary`2 tagData, Boolean exportGeometry)
-   --- End of inner exception stack trace ---
-   at OilModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 dummies) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\oilmod\modelmaker\Program.cs:line 278
+OK GWOil_GWMarineEngineSmall           75024 verts  25008 tris 9 parts  havok      0 B  size {X:1.5 Y:1.96 Z:3.0004}  4096 KB
 OK GWOil_GWMarineEngineSmall_C1        10296 verts   3432 tris 6 parts  havok      0 B  size {X:1.5 Y:1.142 Z:2.9435}  512 KB
 OK GWOil_GWMarineEngineSmall_C2        25260 verts   8420 tris 7 parts  havok      0 B  size {X:1.5 Y:1.432 Z:2.994}  1024 KB
 OK GWOil_GWMarineEngineSmall_C3        74736 verts  24912 tris 9 parts  havok      0 B  size {X:1.5 Y:1.972 Z:3.0004}  4096 KB
@@ -161,23 +101,11 @@ OK GWOil_GWOilFieldStill               14184 verts   4728 tris 8 parts  havok   
 OK GWOil_GWOilFieldStill_C1             3864 verts   1288 tris 6 parts  havok      0 B  size {X:2.475 Y:1.8143 Z:2.5275}  128 KB
 OK GWOil_GWOilFieldStill_C2             9024 verts   3008 tris 9 parts  havok      0 B  size {X:2.475 Y:4.97 Z:2.5275}  512 KB
 OK GWOil_GWOilFieldStill_C3            15456 verts   5152 tris 9 parts  havok      0 B  size {X:2.475 Y:4.97 Z:2.5275}  512 KB
-  export flag True: Exception has been thrown by the target of an invocation.
-  export flag False: Exception has been thrown by the target of an invocation.
-FAILED GWOil_GWShaftGeneratorLarge: System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation. ---> System.NullReferenceException: Object reference not set to an instance of an object.
-   at VRageRender.Import.MyModelExporter.ExportData(String tagName, Dictionary`2 dict)
-   at VRageRender.Import.MyModelExporter.ExportModelData(String filename, Dictionary`2 tagData, Boolean exportGeometry)
-   --- End of inner exception stack trace ---
-   at OilModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 dummies) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\oilmod\modelmaker\Program.cs:line 278
+OK GWOil_GWShaftGeneratorLarge         23472 verts   7824 tris 8 parts  havok      0 B  size {X:6.64 Y:7.45 Z:10.088}  1024 KB
 OK GWOil_GWShaftGeneratorLarge_C1       5196 verts   1732 tris 4 parts  havok      0 B  size {X:7.425 Y:4.33 Z:9.85}  256 KB
 OK GWOil_GWShaftGeneratorLarge_C2      15060 verts   5020 tris 7 parts  havok      0 B  size {X:7.425 Y:6.86 Z:10.088}  512 KB
 OK GWOil_GWShaftGeneratorLarge_C3      24828 verts   8276 tris 8 parts  havok      0 B  size {X:7.425 Y:7.41 Z:10.088}  1024 KB
-  export flag True: Exception has been thrown by the target of an invocation.
-  export flag False: Exception has been thrown by the target of an invocation.
-FAILED GWOil_GWShaftGeneratorSmall: System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation. ---> System.NullReferenceException: Object reference not set to an instance of an object.
-   at VRageRender.Import.MyModelExporter.ExportData(String tagName, Dictionary`2 dict)
-   at VRageRender.Import.MyModelExporter.ExportModelData(String filename, Dictionary`2 tagData, Boolean exportGeometry)
-   --- End of inner exception stack trace ---
-   at OilModelMaker.Program.Write(String name, Mesh mesh, Dictionary`2 dummies) in D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\oilmod\modelmaker\Program.cs:line 278
+OK GWOil_GWShaftGeneratorSmall         23472 verts   7824 tris 8 parts  havok      0 B  size {X:1.328 Y:1.49 Z:2.0176}  1024 KB
 OK GWOil_GWShaftGeneratorSmall_C1       5196 verts   1732 tris 4 parts  havok      0 B  size {X:1.485 Y:0.8660001 Z:1.97}  256 KB
 OK GWOil_GWShaftGeneratorSmall_C2      15060 verts   5020 tris 7 parts  havok      0 B  size {X:1.485 Y:1.372 Z:2.0176}  512 KB
 OK GWOil_GWShaftGeneratorSmall_C3      24828 verts   8276 tris 8 parts  havok      0 B  size {X:1.485 Y:1.482 Z:2.0176}  1024 KB
