@@ -1,0 +1,58 @@
+\Audio.sbc
+\BlockCategories.sbc
+\BlockTags.sbc
+\BlockVariantGroups.sbc
+\BlueprintClasses.sbc
+\Blueprints_Food.sbc
+\ContainerTypes.sbc
+\ContractTypes_Economy.sbc
+\EntityComponents.sbc
+\EntityContainers.sbc
+\FactionTypes.sbc
+\GoodBot.sbc
+\PhysicalItems_Food.sbc
+\RadialMenu.sbc
+\ResearchBlocks.sbc
+\ResearchGroups.sbc
+\CubeBlocks\BlockPositions.sbc
+\CubeBlocks\CubeBlocks_ApexSurvivalPack.sbc
+\CubeBlocks\CubeBlocks_Production.sbc
+\Prefabs\Economy\Missions\Repair\Repair_Lab.sbc
+\Prefabs\Economy\Missions\Repair\Repair_Observatory.sbc
+\Prefabs\Economy\Missions\Repair\Repair_OxygenFarm.sbc
+\Prefabs\Economy\Missions\Repair\Repair_OxygenModule.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Planetary_AbandonedFarm.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Planetary_SmallHomestead.sbc
+\Prefabs\Economy\Missions\Salvage\Salvage_Space_Agripost.sbc
+\Prefabs\Economy\Sales\Eco_Ship_AmbassadorExplorer.sbc
+\Prefabs\LegacyContent\Encounter Citadel Station.sbc
+\Prefabs\LegacyContent\Encounter Droneyard.sbc
+\Prefabs\LegacyContent\Encounter Hermit Station.sbc
+\Prefabs\LegacyContent\Encounter Industrial Ship A.sbc
+\Prefabs\LegacyContent\Encounter Industrial Ship B.sbc
+\Prefabs\LegacyContent\Encounter Minefield.sbc
+\Prefabs\LegacyContent\Encounter Minelayer.sbc
+\Prefabs\LegacyContent\Encounter MushStation A.sbc
+\Prefabs\LegacyContent\Encounter MushStation B.sbc
+\Prefabs\LegacyContent\Encounter Pilgrim A.sbc
+\Prefabs\LegacyContent\Encounter Pilgrim B.sbc
+\Prefabs\LegacyContent\Encounter Pirate Raider.sbc
+\Prefabs\LegacyContent\Encounter Prometheus A.sbc
+\Prefabs\LegacyContent\Encounter Prometheus B.sbc
+\Prefabs\LegacyContent\Encounter Red A.sbc
+\Prefabs\LegacyContent\Encounter Red B.sbc
+\Prefabs\LegacyContent\Encounter RoidStation.sbc
+\Prefabs\LegacyContent\Encounter Safehouse station.sbc
+\Prefabs\LegacyContent\Encounter Section-F.sbc
+\Prefabs\LegacyContent\IMDC_Cerberus_Destroyer_Mk.3.sbc
+\Prefabs\LegacyContent\The Pilgrims Curiosity.sbc
+\Prefabs\LegacyContent\Economy\Sales\Red Cruiser.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_MiningStation_1.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_OrbitalStation_4.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_SpaceStation_4.sbc
+\Prefabs\LegacyContent\Economy\Stations\Economy_SpaceStation_5.sbc
+\Prefabs\PlanetaryEncounters\P30_AbandonedFarmstead.sbc
+\Prefabs\RandomEncounters\RE04_SafehouseStation.sbc
+\Prefabs\RandomEncounters\RE17_FracturedStation.sbc
+\Prefabs\RandomEncounters\RE22_Modules_B.sbc
+\Prefabs\RandomEncounters\RE22_Modules_C.sbc

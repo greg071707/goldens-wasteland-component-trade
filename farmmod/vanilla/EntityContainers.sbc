@@ -1,0 +1,2392 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <EntityContainers>
+        <!-- 
+
+    CHANGES 1.210
+        Now supports blocks with <SubtypeId></SubtypeId>
+        Use <SubtypeId>*</SubtypeId> to apply Container to all blocks with <TypeId>
+
+    Usage:
+    
+    You define a components container with it's Id - TypeId and SubtypeId.
+    TypeId - currently the object builder type of the Entity which is owning the container. This should be changed when Entities are containers.
+    SubtypeId - use only, if you need different components for this subtype
+    
+            
+    EXAMPLE:
+    
+    <Container>
+      <Id>
+        <TypeId>MyObjectBuilder_CubeBlock</TypeId>
+        <SubtypeId>*</SubtypeId>
+      </Id>
+      <DefaultComponents>
+        <Component>MyObjectBuilder_PositionComponent</Component>
+        <Component>MyObjectBuilder_RenderDebugComponent</Component>    
+      </DefaultComponents>
+    </Container> 
+    
+    or without "<SubtypeId>"
+    
+    <Container>
+      <Id>
+        <TypeId>MyObjectBuilder_CubeBlock</TypeId>
+      </Id>
+      <DefaultComponents>
+        <Component>MyObjectBuilder_PositionComponent</Component>
+        <Component>MyObjectBuilder_RenderDebugComponent</Component>    
+      </DefaultComponents>
+    </Container> 
+    
+    Are equal and will define default components for Entities with type MyObjectBuilder_CubeBlock.
+    
+    To find blocks with empty or missing <SubtypeId></SubtypeId> use: 
+    <Container>
+      <Id>
+        <TypeId>MyObjectBuilder_CubeBlock</TypeId>        
+        <SubtypeId></SubtypeId>        
+      </Id>
+      <DefaultComponents>
+        <Component>MyObjectBuilder_PositionComponent</Component>
+        <Component>MyObjectBuilder_RenderDebugComponent</Component>    
+      </DefaultComponents>
+    </Container> 
+    
+    When the container is created and going to Deserialize it's data,
+    it will first check if there exists definition for it's type, if not it will just deseriliaze, otherwise it will create default components. 
+    If there is definition for component it will call Init(MyComponentDefinitionBase definition) on component. First is looked for definition of the component with the
+    same SubtypeId as has the container definition, then it search for definition without SubtypeId.
+    
+    See EntityComponents.sbc for component definitions.
+
+
+    Mods can optionally create a MyStorageComponent on entities automatically. This avoids having to create them in code.
+    EXAMPLE:
+
+    <EntityContainers>
+      <Container>
+        <Id>
+          <TypeId>MyObjectBuilder_Reactor</TypeId>
+          <SubtypeId>Custom_Block_Name</SubtypeId>
+        </Id>
+        <DefaultComponents>
+          <Component BuilderType="MyObjectBuilder_ModStorageComponent" ForceCreate="true"/>
+        </DefaultComponents>
+      </Container>
+    </EntityContainers>
+
+    NOTE: 
+    When entity types are changed to be GameLogic components in container, these definitions may remain same and the TypeId can be used to create component of that type.
+    
+    -->
+
+        <Container>
+            <Id>
+                <TypeId>MyObjectBuilder_CubeBlock</TypeId>
+                <SubtypeId>*</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_ModStorageComponent" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>MyObjectBuilder_Character</TypeId>
+                <SubtypeId>Default_Astronaut</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_CharacterStatComponent" SubtypeId="Default_Astronaut" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AssetModifierComponent" SubtypeId="Default_Astronaut" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EmpCharacterComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_CharacterDiscoveryComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_TargetFocusComponent" SubtypeId="Character" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_TargetLockingComponent" SubtypeId="Character" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_SurvivalBuffsProgression" SubtypeId="Character" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_MaxHealthBuff" SubtypeId="Default" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_WeldingSpeedBuff" SubtypeId="Default" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_GrindingSpeedBuff" SubtypeId="Default" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_MovementSpeedBuff" SubtypeId="Default" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_OxygenConsumptionRateBuff" SubtypeId="Default" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_CharacterLadderComponent" SubtypeId="Default" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_CharacterAimAssistComponent" SubtypeId="Default" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>MyObjectBuilder_Character</TypeId>
+                <SubtypeId>Default_Astronaut_Female</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_CharacterStatComponent" SubtypeId="Default_Astronaut_Female" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AssetModifierComponent" SubtypeId="Default_Astronaut_Female" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EmpCharacterComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_CharacterDiscoveryComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_TargetFocusComponent" SubtypeId="Character" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_TargetLockingComponent" SubtypeId="Character" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_SurvivalBuffsProgression" SubtypeId="Character" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_MaxHealthBuff" SubtypeId="Default" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_WeldingSpeedBuff" SubtypeId="Default" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_GrindingSpeedBuff" SubtypeId="Default" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_MovementSpeedBuff" SubtypeId="Default" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_OxygenConsumptionRateBuff" SubtypeId="Default" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_CharacterLadderComponent" SubtypeId="Default" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_CharacterAimAssistComponent" SubtypeId="Default" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>MyObjectBuilder_Character</TypeId>
+                <SubtypeId>Engineer_suit_no_helmet</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_CharacterStatComponent" SubtypeId="Default_Astronaut" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_CharacterDiscoveryComponent" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>MyObjectBuilder_Character</TypeId>
+                <SubtypeId>Space_spider</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_CharacterStatComponent" SubtypeId="Space_spider" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>MyObjectBuilder_Character</TypeId>
+                <SubtypeId>Space_spider_black</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_CharacterStatComponent" SubtypeId="Space_spider" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>MyObjectBuilder_Character</TypeId>
+                <SubtypeId>Space_spider_brown</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_CharacterStatComponent" SubtypeId="Space_spider" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>MyObjectBuilder_Character</TypeId>
+                <SubtypeId>Space_spider_green</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_CharacterStatComponent" SubtypeId="Space_spider" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>MyObjectBuilder_Character</TypeId>
+                <SubtypeId>Space_Wolf</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_CharacterStatComponent" SubtypeId="Space_Wolf" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>InventoryBagEntity</TypeId>
+                <SubtypeId>AstronautBackpack</SubtypeId>
+            </Id>
+            <Flags>Default NeedsDraw Sync</Flags>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_TimerComponent"/>
+                <!--Inventory component is set from broken (dead) entity, so this initialized inventory will be replaced.-->
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+                <Component BuilderType="MyObjectBuilder_UseObjectsComponent"/>
+                <Component BuilderType="MyObjectBuilder_ModelComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_PhysicsBodyComponent" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainerInventoryBagEntity</TypeId>
+                <SubtypeId>CargoBag</SubtypeId>
+            </Id>
+            <Flags>Default NeedsDraw Sync</Flags>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_TimerComponent"/>
+                <!--Inventory component is set from broken (dead) entity, so this initialized inventory will be replaced.-->
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+                <Component BuilderType="MyObjectBuilder_UseObjectsComponent"/>
+                <Component BuilderType="MyObjectBuilder_ModelComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_PhysicsBodyComponent" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainerInventoryBagEntity</TypeId>
+                <SubtypeId>CargoBagSmall</SubtypeId>
+            </Id>
+            <Flags>Default NeedsDraw Sync</Flags>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_TimerComponent"/>
+                <!--Inventory component is set from broken (dead) entity, so this initialized inventory will be replaced.-->
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+                <Component BuilderType="MyObjectBuilder_UseObjectsComponent"/>
+                <Component BuilderType="MyObjectBuilder_ModelComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_PhysicsBodyComponent" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Parachutes -->
+        <Container>
+            <Id>
+                <TypeId>Parachute</TypeId>
+                <SubtypeId>LgParachute</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="ItemFilterLargeParachute" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Parachute</TypeId>
+                <SubtypeId>SmParachute</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="ItemFilterSmallParachute" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Grinders -->
+        <Container>
+            <Id>
+                <TypeId>ShipGrinder</TypeId>
+                <SubtypeId>LargeShipGrinder</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="ComponentFilterGrinderLarge" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>ShipGrinder</TypeId>
+                <SubtypeId>SmallShipGrinder</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="ComponentFilterGrinderSmall" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>ShipGrinder</TypeId>
+                <SubtypeId>LargeShipGrinderReskin</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="ComponentFilterGrinderLarge" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>ShipGrinder</TypeId>
+                <SubtypeId>SmallShipGrinderReskin</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="ComponentFilterGrinderSmall" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Welders -->
+        <Container>
+            <Id>
+                <TypeId>ShipWelder</TypeId>
+                <SubtypeId>LargeShipWelder</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="ComponentFilterWelderLarge" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>ShipWelder</TypeId>
+                <SubtypeId>SmallShipWelder</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="ComponentFilterWelderSmall" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>ShipWelder</TypeId>
+                <SubtypeId>LargeShipWelderReskin</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="ComponentFilterWelderLarge" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>ShipWelder</TypeId>
+                <SubtypeId>SmallShipWelderReskin</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="ComponentFilterWelderSmall" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Interior Turret -->
+        <Container>
+            <Id>
+                <TypeId>InteriorTurret</TypeId>
+                <SubtypeId>LargeInteriorTurret</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterInteriorTurret" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Flare Launchers -->
+        <Container>
+            <Id>
+                <TypeId>SmallMissileLauncher</TypeId>
+                <SubtypeId>SmallFlareLauncher</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallFireworks" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>SmallMissileLauncher</TypeId>
+                <SubtypeId>LargeFlareLauncher</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterLargeFireworks" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>SmallMissileLauncher</TypeId>
+                <SubtypeId>SmallInsetFlareLauncher</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallFireworks" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>SmallMissileLauncher</TypeId>
+                <SubtypeId>LargeInsetFlareLauncher</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterLargeFireworks" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+
+        <!-- Gatling Guns -->
+        <Container>
+            <Id>
+                <TypeId>SmallGatlingGun</TypeId>
+                <SubtypeId></SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallGatlingGun" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>SmallGatlingGun</TypeId>
+                <SubtypeId>SmallGatlingGunWarfare2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallGatlingGun" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Autocannons -->
+        <Container>
+            <Id>
+                <TypeId>SmallGatlingGun</TypeId>
+                <SubtypeId>SmallBlockAutocannon</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallAutocannon" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>SmallGatlingGun</TypeId>
+                <SubtypeId>SmallBlockAutocannonType2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallAutocannon" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Assault Cannon -->
+        <Container>
+            <Id>
+                <TypeId>SmallMissileLauncherReload</TypeId>
+                <SubtypeId>SmallBlockMediumCalibreGun</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallAssaultCannonGun" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>SmallMissileLauncherReload</TypeId>
+                <SubtypeId>SmallBlockMediumCalibreGunType2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallAssaultCannonGun" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Artillery -->
+        <Container>
+            <Id>
+                <TypeId>SmallMissileLauncher</TypeId>
+                <SubtypeId>LargeBlockLargeCalibreGun</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterLargeArtilleryGun" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>SmallMissileLauncher</TypeId>
+                <SubtypeId>LargeBlockLargeCalibreGunType2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterLargeArtilleryGun" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Railguns -->
+        <Container>
+            <Id>
+                <TypeId>SmallMissileLauncherReload</TypeId>
+                <SubtypeId>SmallRailgun</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_EntityCapacitorComponent" SubtypeId="SmallRailgun" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallRailgun" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>SmallMissileLauncherReload</TypeId>
+                <SubtypeId>LargeRailgun</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_EntityCapacitorComponent" SubtypeId="LargeRailgun" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterLargeRailgun" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Rocket Launchers -->
+        <Container>
+            <Id>
+                <TypeId>SmallMissileLauncher</TypeId>
+                <SubtypeId></SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallRocketLauncher" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>SmallMissileLauncher</TypeId>
+                <SubtypeId>SmallMissileLauncherWarfare2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallRocketLauncher" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>SmallMissileLauncherReload</TypeId>
+                <SubtypeId>SmallRocketLauncherReload</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallRocketLauncher" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>SmallMissileLauncher</TypeId>
+                <SubtypeId>LargeMissileLauncher</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterLargeRocketLauncher" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>SmallMissileLauncher</TypeId>
+                <SubtypeId>LargeBlockTorpedoLauncher</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                  <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterLargeTorpedoLauncher" ForceCreate="true"/>
+                  <Component BuilderType="MyObjectBuilder_VisualAmmoComponent" ForceCreate="true"/>
+                  <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="LargeBlockTorpedoLauncher" ForceCreate="true"/>
+                  <Component BuilderType="MyObjectBuilder_MissileLauncherHatchComponent" SubtypeId="LargeBlockTorpedoLauncher" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>SmallMissileLauncher</TypeId>
+                <SubtypeId>SmallBlockTorpedoLauncher</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallTorpedoLauncher" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_VisualAmmoComponent" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Gatling Turrets -->
+        <Container>
+            <Id>
+                <TypeId>LargeGatlingTurret</TypeId>
+                <SubtypeId>SmallGatlingTurret</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallGatlingTurret" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>LargeGatlingTurret</TypeId>
+                <SubtypeId></SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterLargeGatlingTurret" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>LargeGatlingTurret</TypeId>
+                <SubtypeId>SmallGatlingTurretReskin</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallGatlingTurret" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>LargeGatlingTurret</TypeId>
+                <SubtypeId>LargeGatlingTurretReskin</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterLargeGatlingTurret" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Autocannon Turret -->
+        <Container>
+            <Id>
+                <TypeId>LargeGatlingTurret</TypeId>
+                <SubtypeId>AutoCannonTurret</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallAutocannon" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+        
+        <Container>
+            <Id>
+                <TypeId>LargeGatlingTurret</TypeId>
+                <SubtypeId>AutoCannonTurretType2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallAutocannon" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Rocket Turrets -->
+        <Container>
+            <Id>
+                <TypeId>LargeMissileTurret</TypeId>
+                <SubtypeId>SmallMissileTurret</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallRocketTurret" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>LargeMissileTurret</TypeId>
+                <SubtypeId></SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterLargeRocketTurret" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>LargeMissileTurret</TypeId>
+                <SubtypeId>SmallMissileTurretReskin</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallRocketTurret" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>LargeMissileTurret</TypeId>
+                <SubtypeId>LargeMissileTurretReskin</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterLargeRocketTurret" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Assault Turrets -->
+        <Container>
+            <Id>
+                <TypeId>LargeMissileTurret</TypeId>
+                <SubtypeId>SmallBlockMediumCalibreTurret</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallMediumCalibreTurret" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>LargeMissileTurret</TypeId>
+                <SubtypeId>LargeBlockMediumCalibreTurret</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterLargeMediumCalibreTurret" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>LargeMissileTurret</TypeId>
+                <SubtypeId>SmallBlockMediumCalibreTurretType2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterSmallMediumCalibreTurret" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>LargeMissileTurret</TypeId>
+                <SubtypeId>LargeBlockMediumCalibreTurretType2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterLargeMediumCalibreTurret" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Artillery Turrets -->
+        <Container>
+            <Id>
+                <TypeId>LargeMissileTurret</TypeId>
+                <SubtypeId>LargeCalibreTurret</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterLargeCalibreTurret" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+        
+        <Container>
+            <Id>
+                <TypeId>LargeMissileTurret</TypeId>
+                <SubtypeId>LargeCalibreTurretType2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AmmoFilterLargeCalibreTurret" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Cargo and Storage -->
+        <Container>
+            <Id>
+                <TypeId>CargoContainer</TypeId>
+                <SubtypeId>SmallBlockSmallContainer</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainer</TypeId>
+                <SubtypeId>SmallBlockMediumContainer</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainer</TypeId>
+                <SubtypeId>SmallBlockLargeContainer</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainer</TypeId>
+                <SubtypeId>LargeBlockCargoTerminal</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainer</TypeId>
+                <SubtypeId>LargeBlockCargoTerminalHalf</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainer</TypeId>
+                <SubtypeId>SmallBlockModularContainer</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainer</TypeId>
+                <SubtypeId>LargeBlockSmallContainer</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainer</TypeId>
+                <SubtypeId>LargeBlockLargeContainer</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainer</TypeId>
+                <SubtypeId>LargeBlockLargeIndustrialContainer</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainer</TypeId>
+                <SubtypeId>LargeBlockBulkContainerA</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainer</TypeId>
+                <SubtypeId>LargeBlockBulkContainerB</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainer</TypeId>
+                <SubtypeId>LargeBlockBulkContainerC</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>ShipConnector</TypeId>
+                <SubtypeId>LargeBlockStructural_PlatformConnector</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainer</TypeId>
+                <SubtypeId>LargeBlockLockers</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>InteriorLight</TypeId>
+                <SubtypeId>CorridorNarrowStowage</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainer</TypeId>
+                <SubtypeId>LargeBlockLockerRoomCorner</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainer</TypeId>
+                <SubtypeId>LargeBlockLockerRoom</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainer</TypeId>
+                <SubtypeId>LargeBlockInsetBookshelf</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>InteriorLight</TypeId>
+                <SubtypeId>LargeBlockInsetKitchen</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainer</TypeId>
+                <SubtypeId>LargeBlockWeaponRack</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainer</TypeId>
+                <SubtypeId>SmallBlockWeaponRack</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>TerminalBlock</TypeId>
+                <SubtypeId>SmallBlockFirstAidCabinet</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="SmallBlockFirstAidCabinet" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="SmallBlockFirstAidCabinet" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Cockpit</TypeId>
+                <SubtypeId>LargeBlockJumpSeat</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="JumpSeat" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Cockpit</TypeId>
+                <SubtypeId>LargeBlockJumpSeatR</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="JumpSeat" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Cockpit</TypeId>
+                <SubtypeId>LargeBlockJumpSeatL</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="JumpSeat" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Cockpit</TypeId>
+                <SubtypeId>SmallBlockJumpSeat</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="JumpSeat" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>TerminalBlock</TypeId>
+                <SubtypeId>SmallBlockKitchenOven</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="SmallBlockKitchenOven" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>TerminalBlock</TypeId>
+                <SubtypeId>SmallBlockKitchenMicrowave</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="SmallBlockKitchenMicrowave" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>TerminalBlock</TypeId>
+                <SubtypeId>SmallBlockKitchenFridge</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="SmallBlockKitchenFridge" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="SmallBlockKitchenFridge" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>SafeZoneBlock</TypeId>
+                <SubtypeId>SafeZoneBlock</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="SafeZoneBlock" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>StoreBlock</TypeId>
+                <SubtypeId>StoreBlock</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="StoreBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_BlockPowerCheckComponent" SubtypeId="ElectricityPoweredBlock" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>StoreBlock</TypeId>
+                <SubtypeId>AtmBlock</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_BlockPowerCheckComponent" SubtypeId="ElectricityPoweredBlock" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>VendingMachine</TypeId>
+                <SubtypeId>VendingMachine</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="VendingMachine" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_BlockPowerCheckComponent" SubtypeId="ElectricityPoweredBlock" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>VendingMachine</TypeId>
+                <SubtypeId>FoodDispenser</SubtypeId>
+            </Id>
+            <DefaultComponents>                
+                <Component BuilderType="MyObjectBuilder_BlockPowerCheckComponent" SubtypeId="ElectricityPoweredBlock" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>ContractBlock</TypeId>
+                <SubtypeId>ContractBlock</SubtypeId>
+            </Id>
+            <DefaultComponents>                
+                <Component BuilderType="MyObjectBuilder_BlockPowerCheckComponent" SubtypeId="ElectricityPoweredBlock" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CryoChamber</TypeId>
+                <SubtypeId>LargeBlockBed</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="LargeBlockBed" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CryoChamber</TypeId>
+                <SubtypeId>LargeBlockBedFree</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="LargeBlockBed" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>Freight1</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="Freight1" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>Freight1Small</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="Freight1" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>Freight2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="Freight2" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>Freight2Small</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="Freight2" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>Freight3</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="Freight3" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>LargeStorageBin1</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="LargeStorageBin1" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>SmallStorageBin1</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="LargeStorageBin1" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>LargeStorageBin2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="LargeStorageBin2" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>LargeStorageBin3</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="LargeStorageBin3" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>DeadBody01</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="DeadBody01" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>DeadBody02</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="DeadBody02" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>DeadBody03</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="DeadBody03" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>DeadBody04</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="DeadBody04" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>DeadBody05</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="DeadBody05" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>DeadBody06</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="DeadBody06" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Cockpit</TypeId>
+                <SubtypeId>SpeederCockpit</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Cockpit</TypeId>
+                <SubtypeId>SpeederCockpitCompact</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Cockpit</TypeId>
+                <SubtypeId>LargeBlockCaptainDesk</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>EventControllerBlock</TypeId>
+                <SubtypeId>*</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_EventCargoFilledEntityComponent" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventBlockIntegrity" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventGasTankFilled" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventStoredPower" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventPistonPosition" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventCockpitOccupied" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventConnectorConnected" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventLandingGearLocked" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventDoorOpened" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventBlockAddedRemoved" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventPowerOutput" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventAngleChanged" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventSurfaceHeight" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventBlockOnOff" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventRotorHingeAttachedDetached" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventMerged" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventThrustPercentage" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventGridSpeedChanged" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventMagneticLockReady" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventConnectorReadyToLock" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventNaturalGravityChanged" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventDistanceToLockedTarget" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EventMissileLocked" SubtypeId="EventControllerBlockComponent" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>BasicMissionBlock</TypeId>
+                <SubtypeId>LargeBasicMission</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_BasicMissionFollowHome" SubtypeId="BasicMissionBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_BasicMissionFollowPlayer" SubtypeId="BasicMissionBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_BasicMissionAutopilot" SubtypeId="BasicMissionBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AiBlockComponent" SubtypeId="BasicMissionBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AiBlockPowerComponent" SubtypeId="LargeBasicMission" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>BasicMissionBlock</TypeId>
+                <SubtypeId>SmallBasicMission</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_BasicMissionFollowHome" SubtypeId="BasicMissionBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_BasicMissionFollowPlayer" SubtypeId="BasicMissionBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_BasicMissionAutopilot" SubtypeId="BasicMissionBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AiBlockComponent" SubtypeId="BasicMissionBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AiBlockPowerComponent" SubtypeId="SmallBasicMission" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>PathRecorderBlock</TypeId>
+                <SubtypeId>LargePathRecorderBlock</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_PathRecorderComponent" ForceCreate="true" SubtypeId="LargePathRecorderBlock"/>
+                <Component BuilderType="MyObjectBuilder_AiBlockComponent" SubtypeId="LargePathRecorderBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AiBlockPowerComponent" SubtypeId="LargePathRecorderBlock" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>PathRecorderBlock</TypeId>
+                <SubtypeId>SmallPathRecorderBlock</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_PathRecorderComponent" ForceCreate="true" SubtypeId="SmallPathRecorderBlock"/>
+                <Component BuilderType="MyObjectBuilder_AiBlockComponent" SubtypeId="SmallPathRecorderBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AiBlockPowerComponent" SubtypeId="SmallPathRecorderBlock" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>FlightMovementBlock</TypeId>
+                <SubtypeId>LargeFlightMovement</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_AutopilotComponent" SubtypeId="LargeFlightMovement" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AiBlockComponent" SubtypeId="LargeFlightMovement" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AiBlockPowerComponent" SubtypeId="LargeFlightMovement" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>FlightMovementBlock</TypeId>
+                <SubtypeId>SmallFlightMovement</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_AutopilotComponent" SubtypeId="SmallFlightMovement" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AiBlockComponent" SubtypeId="SmallFlightMovement" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AiBlockPowerComponent" SubtypeId="SmallFlightMovement" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>DefensiveCombatBlock</TypeId>
+                <SubtypeId>LargeDefensiveCombat</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_SearchEnemyComponent" SubtypeId="DefaultEnemySearch" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AiBlockComponent" SubtypeId="DefensiveCombat" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AiBlockPowerComponent" SubtypeId="DefensiveCombat" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_TargetLockingBlockComponent" SubtypeId="AIBlock" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>DefensiveCombatBlock</TypeId>
+                <SubtypeId>SmallDefensiveCombat</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_SearchEnemyComponent" SubtypeId="DefaultEnemySearch" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AiBlockComponent" SubtypeId="DefensiveCombat" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AiBlockPowerComponent" SubtypeId="DefensiveCombat" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_TargetLockingBlockComponent" SubtypeId="AIBlock" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>OffensiveCombatBlock</TypeId>
+                <SubtypeId>LargeOffensiveCombat</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_TargetLockingBlockComponent" SubtypeId="AIBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_SearchEnemyComponent" SubtypeId="DefaultEnemySearch" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_OffensiveCombatCircleOrbit" SubtypeId="OffensiveCombatBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_OffensiveCombatStayAtRange" SubtypeId="OffensiveCombatBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_OffensiveCombatHitAndRun" SubtypeId="OffensiveCombatBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_OffensiveCombatIntercept" SubtypeId="OffensiveCombatBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AiBlockComponent" SubtypeId="OffensiveCombat" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AiBlockPowerComponent" SubtypeId="OffensiveCombat" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>OffensiveCombatBlock</TypeId>
+                <SubtypeId>SmallOffensiveCombat</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_TargetLockingBlockComponent" SubtypeId="AIBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_SearchEnemyComponent" SubtypeId="DefaultEnemySearch" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_OffensiveCombatCircleOrbit" SubtypeId="OffensiveCombatBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_OffensiveCombatStayAtRange" SubtypeId="OffensiveCombatBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_OffensiveCombatHitAndRun" SubtypeId="OffensiveCombatBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_OffensiveCombatIntercept" SubtypeId="OffensiveCombatBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AiBlockComponent" SubtypeId="OffensiveCombat" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AiBlockPowerComponent" SubtypeId="OffensiveCombat" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>RemoteControl</TypeId>
+                <SubtypeId>LargeBlockRemoteControl</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_AutopilotComponent" SubtypeId="LargeBlockRemoteControl" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>RemoteControl</TypeId>
+                <SubtypeId>SmallBlockRemoteControl</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_AutopilotComponent" SubtypeId="SmallBlockRemoteControl" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>TurretControlBlock</TypeId>
+                <SubtypeId>LargeTurretControlBlock</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_SunTrackingComponent" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+        <Container>
+            <Id>
+                <TypeId>TurretControlBlock</TypeId>
+                <SubtypeId>SmallTurretControlBlock</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_SunTrackingComponent" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+        <Container>
+            <Id>
+                <TypeId>TerminalBlock</TypeId>
+                <SubtypeId>LargeBlockAccessPanel1</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="LargeBlockAccessPanel1" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+        <Container>
+            <Id>
+                <TypeId>TerminalBlock</TypeId>
+                <SubtypeId>LargeBlockAccessPanel2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="LargeBlockAccessPanel2" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+        <Container>
+            <Id>
+                <TypeId>ButtonPanel</TypeId>
+                <SubtypeId>LargeBlockAccessPanel3</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="LargeBlockAccessPanel3" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+        <Container>
+            <Id>
+                <TypeId>TerminalBlock</TypeId>
+                <SubtypeId>LargeBlockAccessPanel4</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="LargeBlockAccessPanel4_left" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="LargeBlockAccessPanel4_right" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+        <Container>
+            <Id>
+                <TypeId>TerminalBlock</TypeId>
+                <SubtypeId>SmallBlockAccessPanel1</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="SmallBlockAccessPanel1" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+        <Container>
+            <Id>
+                <TypeId>TerminalBlock</TypeId>
+                <SubtypeId>SmallBlockAccessPanel2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="SmallBlockAccessPanel2" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+        <Container>
+            <Id>
+                <TypeId>TerminalBlock</TypeId>
+                <SubtypeId>SmallBlockAccessPanel3</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="SmallBlockAccessPanel3" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+        <Container>
+            <Id>
+                <TypeId>TerminalBlock</TypeId>
+                <SubtypeId>SmallBlockAccessPanel4</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="SmallBlockAccessPanel4_left" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="SmallBlockAccessPanel4_right" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+		
+        <Container>
+            <Id>
+                <TypeId>TerminalBlock</TypeId>
+                <SubtypeId>LargeBlockServerRack2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="LargeBlockServerRack2DoorLeft" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="LargeBlockServerRack2DoorRight" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>HydrogenEngine</TypeId>
+                <SubtypeId>LargeHydrogenEngineReskin</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="HydrogenEngineReskin_SlidingDoorRight" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="HydrogenEngineReskin_SlidingDoorLeft" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="HydrogenEngineReskin_MainGear" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="HydrogenEngineReskin_SecondaryGear" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>HydrogenEngine</TypeId>
+                <SubtypeId>SmallHydrogenEngineReskin</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="HydrogenEngineReskin_Small_MainGear" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="HydrogenEngineReskin_Small_SecondaryGear" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Warhead</TypeId>
+                <SubtypeId>LargeWarheadType2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="LargeWarheadType2_SlidingDoorUp" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Warhead</TypeId>
+                <SubtypeId>SmallWarheadType2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="SmallWarheadType2_SwingingDoor" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>EmotionControllerBlock</TypeId>
+                <SubtypeId>EmotionControllerSmall</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_EmotionControllerComponent" SubtypeId="EmotionControllerSmall" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+        <Container>
+            <Id>
+                <TypeId>EmotionControllerBlock</TypeId>
+                <SubtypeId>EmotionControllerLarge</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_EmotionControllerComponent" SubtypeId="EmotionControllerLarge" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>TextPanel</TypeId>
+                <SubtypeId>*</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_LcdSurfaceComponent" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>TextPanel</TypeId>
+                <SubtypeId>HoloLCDLarge</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_LcdSurfaceComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>TextPanel</TypeId>
+                <SubtypeId>HoloLCDSmall</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_LcdSurfaceComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Gyro</TypeId>
+                <SubtypeId>LargeBlockPrototechGyro</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="GyroSubpartRotator1" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="GyroSubpartRotator2" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="GyroSubpartRotator3" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Gyro</TypeId>
+                <SubtypeId>SmallBlockPrototechGyro</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="SmallGyroSubpartRotator1" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="SmallGyroSubpartRotator2" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>InteriorLight</TypeId>
+                <SubtypeId>LargeBlockInsetAquarium</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_RandomMovementSubpartComponent" SubtypeId="SubpartRotator7" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RandomMovementSubpartComponent" SubtypeId="SubpartRotator3" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RandomMovementSubpartComponent" SubtypeId="SubpartRotator9" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="Bubbles001" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="Bubbles002" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="Bubbles003" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="Bubbles004" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="Bubbles005" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="Bubbles006" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="Bubbles007" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="Bubbles008" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="Bubbles009" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="Bubbles010" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="SubpartRotator2" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="SubpartRotator4" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="SubpartRotator5" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="SubpartRotator6" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="SubpartRotator8" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CryoChamber</TypeId>
+                <SubtypeId>LargeBlockHalfBed</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="LargeBlockHalfBed" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CryoChamber</TypeId>
+                <SubtypeId>LargeBlockHalfBedOffset</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="LargeBlockHalfBedOffset" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CryoChamber</TypeId>
+                <SubtypeId>LargeBlockInsetBed</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="LargeBlockInsetBed" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>TerminalBlock</TypeId>
+                <SubtypeId>LargeCrate</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="LargeCrate01" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="LargeCrate01_right" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="LargeCrate01_left" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>TerminalBlock</TypeId>
+                <SubtypeId>LargeFreezer</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="LargeFreezer" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="Large_Freezer_DoorRight" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_MaintenancePanelComponent" SubtypeId="Large_Freezer_DoorLeft" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>LargeBarrel</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="SingleBarrel" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>SmallBarrel</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="SingleBarrel" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>LargeBarrelThree</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="BarrelThree" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CubeBlock</TypeId>
+                <SubtypeId>LargeBarrelStack</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="BarrelStack" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>BroadcastController</TypeId>
+                <SubtypeId>*</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_ChatBroadcastEntityComponent" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>TransponderBlock</TypeId>
+                <SubtypeId>*</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_SignalChannelEntityComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_SignalSenderEntityComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_SignalReceiverEntityComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_SignalConnectivityCheckerEntityComponent" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Reactor</TypeId>
+                <SubtypeId>SmallBlockSmallGenerator</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_RadiationSourceEntityComponent" SubtypeId="SmallRadiationSource" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Reactor</TypeId>
+                <SubtypeId>SmallBlockLargeGenerator</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_RadiationSourceEntityComponent" SubtypeId="MediumRadiationSource" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Reactor</TypeId>
+                <SubtypeId>LargeBlockSmallGenerator</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_RadiationSourceEntityComponent" SubtypeId="MediumRadiationSource" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Reactor</TypeId>
+                <SubtypeId>LargeBlockLargeGenerator</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_RadiationSourceEntityComponent" SubtypeId="LargeRadiationSource" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Reactor</TypeId>
+                <SubtypeId>LargeBlockSmallGeneratorWarfare2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_RadiationSourceEntityComponent" SubtypeId="MediumRadiationSource" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Reactor</TypeId>
+                <SubtypeId>LargeBlockLargeGeneratorWarfare2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_RadiationSourceEntityComponent" SubtypeId="LargeRadiationSource" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Reactor</TypeId>
+                <SubtypeId>SmallBlockSmallGeneratorWarfare2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_RadiationSourceEntityComponent" SubtypeId="SmallRadiationSource" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Reactor</TypeId>
+                <SubtypeId>SmallBlockLargeGeneratorWarfare2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_RadiationSourceEntityComponent" SubtypeId="MediumRadiationSource" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Drill</TypeId>
+                <SubtypeId>LargeBlockPrototechDrill</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>OxygenGenerator</TypeId>
+                <SubtypeId>LargeBlockOxygenGeneratorLab</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabO2H2Bubbles1" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabO2H2Bubbles2" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabO2H2Bubbles3" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabO2H2BubblesTop1" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>OxygenGenerator</TypeId>
+                <SubtypeId>SmallBlockOxygenGeneratorLab</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="SmallLabO2H2Bubbles1" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="SmallLabO2H2Bubbles2" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="SmallLabO2H2BubblesTop1" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="SmallLabO2H2BubblesTop2" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CryoChamber</TypeId>
+                <SubtypeId>LargeBlockCryoLabVat</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabVatBubbles1" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabVatBubbles2" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabVatBubbles3" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabVatBubbles4" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabVatBubblesTop1" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>LCDPanelsBlock</TypeId>
+                <SubtypeId>LargeBlockBillboard</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_UseObjectsComponent" SubtypeId="LargeBlockBillboard" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AccessAnyoneCanUse" SubtypeId="LargeBlockBillboard" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>LCDPanelsBlock</TypeId>
+                <SubtypeId>LargeBlockBillboardRound</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_UseObjectsComponent" SubtypeId="LargeBlockBillboardRound" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AccessAnyoneCanUse" SubtypeId="LargeBlockBillboardRound" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>LCDPanelsBlock</TypeId>
+                <SubtypeId>LabEquipment1</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="LabEquipment1Turbine1" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="LabEquipment1Turbine2" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="LabEquipment1Turbine3" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="LabEquipment1Turbine4" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabEquipment1Bubbles1" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabEquipment1Bubbles2" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabEquipment1Bubbles3" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabEquipment1Bubbles4" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabEquipment1BubblesTop1" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabEquipment1BubblesTop2" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabEquipment1BubblesTop3" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabEquipment1BubblesTop4" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>InteriorLight</TypeId>
+                <SubtypeId>LabEquipment2</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabEquipment2Bubbles1" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabEquipment2Bubbles2" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabEquipment2Bubbles3" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabEquipment2Bubbles4" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabEquipment2Bubbles5" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabEquipment2BubblesTop1" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabEquipment2BubblesTop2" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabEquipment2BubblesTop3" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>LCDPanelsBlock</TypeId>
+                <SubtypeId>LabEquipment3</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="LabEquipment3Laser" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="LabEquipment3Spinner1" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="LabEquipment3Spinner2" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>FunctionalBlock</TypeId>
+                <SubtypeId>LargeBlockPrototechMicroEmitter</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_EmpEntityComponent" SubtypeId="LargeBlockPrototechMicroEmitter" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ResourceSinkComponent" SubtypeId="LargeBlockPrototechMicroEmitter" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EntityCapacitorComponent" SubtypeId="LargeBlockPrototechMicroEmitter" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="MicrowaveRing1" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="MicrowaveRing2" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="MicrowaveRing3" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AnimationSpeedComponent" SubtypeId="LargeMicroEmitterAnimationBooster" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>FunctionalBlock</TypeId>
+                <SubtypeId>SmallBlockPrototechMicroEmitter</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_EmpEntityComponent" SubtypeId="SmallBlockPrototechMicroEmitter" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ResourceSinkComponent" SubtypeId="SmallBlockPrototechMicroEmitter" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_EntityCapacitorComponent" SubtypeId="SmallBlockPrototechMicroEmitter" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="MicrowaveSmallRing1" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="MicrowaveSmallRing2" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AnimationSpeedComponent" SubtypeId="SmallMicroEmitterAnimationBooster" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>Cockpit</TypeId>
+                <SubtypeId>LargeBlockLabDeskSeat</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="LabDeskStorage" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainer</TypeId>
+                <SubtypeId>LargeBlockLabCornerDesk</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="LabDeskStorage" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>CargoContainer</TypeId>
+                <SubtypeId>LargeBlockLabCabinet</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="LargeBlockLabCabinet" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Forageable Items -->
+        <Container>
+            <Id>
+                <TypeId>MyObjectBuilder_ForageableDefinition</TypeId>
+                <SubtypeId>FruitPlant</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="ForageableItem" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_UseObjectsComponent" SubtypeId="ForageableItem" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RandomCargoEntityComponent" SubtypeId="FruitPlant" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>MyObjectBuilder_ForageableDefinition</TypeId>
+                <SubtypeId>GrainPlant</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="ForageableItem" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_UseObjectsComponent" SubtypeId="ForageableItem" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RandomCargoEntityComponent" SubtypeId="GrainPlant" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>MyObjectBuilder_ForageableDefinition</TypeId>
+                <SubtypeId>MushroomPlant</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="ForageableItem" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_UseObjectsComponent" SubtypeId="ForageableItem" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RandomCargoEntityComponent" SubtypeId="MushroomPlant" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>MyObjectBuilder_ForageableDefinition</TypeId>
+                <SubtypeId>VegetablePlant</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="ForageableItem" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_UseObjectsComponent" SubtypeId="ForageableItem" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RandomCargoEntityComponent" SubtypeId="VegetablePlant" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>FunctionalBlock</TypeId>
+                <SubtypeId>LargeBlockConduitDamaged</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="ConduitDamagedSparks1" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ResourceSinkComponent" SubtypeId="ConduitDamaged" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>FunctionalBlock</TypeId>
+                <SubtypeId>LargeBlockSeparationCharge</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_DestroyBlockComponent" SubtypeId="LargeDefault" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ConveyorEndpointComponent" SubtypeId="SeparationCharge" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>FunctionalBlock</TypeId>
+                <SubtypeId>SmallBlockSeparationCharge</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_DestroyBlockComponent" SubtypeId="SmallDefault" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ConveyorEndpointComponent" SubtypeId="SeparationCharge" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Algae Farm -->
+        <Container>
+            <Id>
+                <TypeId>FunctionalBlock</TypeId>
+                <SubtypeId>LargeBlockAlgaeFarm</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AlgaeFarm" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ItemProducerComponent" SubtypeId="NonConveyor" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_NewSolarGameLogicComponent" SubtypeId="AlgaeFarm" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ResourceSinkComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_SolarFoodGenerator" SubtypeId="Algae" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ConveyorEndpointComponent" SubtypeId="AlgaeFarm" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_SolarOccludableComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="AlgaeFarmBubbles1" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="AlgaeFarmBubblesTop1" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>FunctionalBlock</TypeId>
+                <SubtypeId>LargeBlockAlgaeFarmReskin</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="AlgaeFarm" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ItemProducerComponent" SubtypeId="NonConveyor" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_NewSolarGameLogicComponent" SubtypeId="AlgaeFarmReskin" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ResourceSinkComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_SolarFoodGenerator" SubtypeId="Algae" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ConveyorEndpointComponent" SubtypeId="AlgaeFarm" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_SolarOccludableComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="AlgaeFarmReskinBubbles1" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="AlgaeFarmReskinBubbles2" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="AlgaeFarmReskinBubblesTop1" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="AlgaeFarmReskinBubblesTop2" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Farm Plot -->
+        <Container>
+            <Id>
+                <TypeId>FunctionalBlock</TypeId>
+                <SubtypeId>LargeBlockFarmPlot</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_ResourceSinkComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ResourceSourceComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ResourceStorageComponent" SubtypeId="FarmPlot" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_LightingComponent" SubtypeId="FarmPlot" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_SubModelComponent" SubtypeId="FarmPlot" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_FarmPlotLogic" SubtypeId="Default" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ConveyorEndpointComponent" SubtypeId="FarmPlot" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Desert Terrarium -->
+        <Container>
+            <Id>
+                <TypeId>InteriorLight</TypeId>
+                <SubtypeId>LargeBlockInsetTerrariumDesert</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="Terrarium_Beetle" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="Terrarium_Moth" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="Terrarium_Gnats" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="Terrarium_Ant" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="Terrarium_AntsLine" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Forest Terrarium -->
+        <Container>
+            <Id>
+                <TypeId>InteriorLight</TypeId>
+                <SubtypeId>LargeBlockInsetTerrariumForest</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="Terrarium_Butterfly2" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="Terrarium_Butterfly3" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_ParticleEntityComponent" SubtypeId="Terrarium_Fireflies" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="Terrarium_Snail" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Inset Planter -->
+        <Container>
+            <Id>
+                <TypeId>InteriorLight</TypeId>
+                <SubtypeId>LargeInsetPlanter</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="InsetPlanterDrum" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Ore Detector Reskin -->
+        <Container>
+            <Id>
+                <TypeId>OreDetector</TypeId>
+                <SubtypeId>LargeOreDetectorReskin</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="OreDetectorReskinLarge" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>OreDetector</TypeId>
+                <SubtypeId>SmallOreDetectorReskin</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="OreDetectorReskinSmall" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Jump Drive Reskin -->
+        <Container>
+            <Id>
+                <TypeId>JumpDrive</TypeId>
+                <SubtypeId>LargeJumpDriveReskin</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="JumpDriveSubpartRotator1" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="JumpDriveSubpartRotator2" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AnimationSpeedComponent" SubtypeId="LargeJdAnimationBooster" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Safe Zone Reskin -->
+        <Container>
+            <Id>
+                <TypeId>SafeZoneBlock</TypeId>
+                <SubtypeId>SafeZoneBlockReskin</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_Inventory" SubtypeId="SafeZoneBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="SafeZoneSubpartRotator1" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="SafeZoneSubpartRotator2" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RotatingSubpartComponent" SubtypeId="SafeZoneSubpartRotator3" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <!-- Services Terminal -->
+        <Container>
+            <Id>
+                <TypeId>FunctionalBlock</TypeId>
+                <SubtypeId>ServicesTerminal</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_GridsStorageEntityComponent" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_BlockPowerCheckComponent" SubtypeId="ElectricityPoweredBlock" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_RepairServiceComponent" SubtypeId="ServicesTerminal" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_SalvageServiceComponent" SubtypeId="ServicesTerminal" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_AccessAnyoneCanUse" SubtypeId="ServicesTerminal" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+		
+		<!-- Prototech O2/H2 Generator -->
+        <Container>
+            <Id>
+                <TypeId>OxygenGenerator</TypeId>
+                <SubtypeId>LargeBlockPrototechOxygenGenerator</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_ReciprocatingSubpartComponent" SubtypeId="PrototechOxygenGeneratorPiston1" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+        
+        <!-- NPCs -->
+        <Container>
+            <Id>
+                <TypeId>MyObjectBuilder_Character</TypeId>
+                <SubtypeId>NPC_Astronaut</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_CharacterStatComponent" SubtypeId="NPC_Character" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_NpcAssetModifierComponent" SubtypeId="NPC_Character" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_CharacterAutopilotComponent" SubtypeId="Default" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+        <Container>
+            <Id>
+                <TypeId>MyObjectBuilder_Character</TypeId>
+                <SubtypeId>NPC_Astronaut_Female</SubtypeId>
+            </Id>
+            <DefaultComponents>
+                <Component BuilderType="MyObjectBuilder_CharacterStatComponent" SubtypeId="NPC_Character" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_NpcAssetModifierComponent" SubtypeId="NPC_Character" ForceCreate="true"/>
+                <Component BuilderType="MyObjectBuilder_CharacterAutopilotComponent" SubtypeId="Default" ForceCreate="true"/>
+            </DefaultComponents>
+        </Container>
+
+    </EntityContainers>
+</Definitions>

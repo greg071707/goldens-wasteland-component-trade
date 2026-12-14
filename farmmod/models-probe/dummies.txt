@@ -1,0 +1,44 @@
+MODEL Models\Cubes\Large\FarmPlot.mwm bbox -1.25071 -1.252 -1.25 1.25071 -0.3491 1.25
+  DUMMY LIGHT M -0.19181 0 0 0 0 -0.19181 0 -0.19181 0 0 -0.35 0 DATA UserProperties=;IsNull=False;DefaultAttributeIndex=0;InheritType=1
+  DUMMY detector_conveyorline_001 M -1.42889 0 0 0 0 -1.42889 0 -0.45306 0 0 -1.10407 0 DATA UserProperties=;IsNull=False;DefaultAttributeIndex=0;InheritType=1
+  DUMMY plant_01 M 1 0 0 0 1 0 0 0 1 0 -0.4603 0 DATA UserProperties=;IsNull=False;DefaultAttributeIndex=0;InheritType=1
+  DUMMY detector_farmplot_001 M 1.78835 0 0 0 0.1 0 0 0 2.38656 0 -0.4001 0 DATA UserProperties=;IsNull=False;highlight=detector_farmplot_section_001;detector_farmplot_section_002;DefaultAttributeIndex=0;InheritType=1
+MODEL Models\Cubes\Large\FoodProcessor.mwm bbox -1.26304 -1.26677 -1.25475 1.26256 1.26407 1.25475
+  DUMMY detector_conveyor_01 M 1.36084 0 0 0 0.34943 0 0 0 1.36382 0 1.18911 0 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_01;MaxHandle=1730
+  DUMMY detector_conveyor_02 M 0.42466 0 0 0 1.36084 0 0 0 1.36084 -1.19519 0 0 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_02;MaxHandle=1732
+  DUMMY detector_conveyor_03 M 1.36084 0 0 0 0.44818 0 0 0 1.36084 0 -1.20128 0 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_03;MaxHandle=1734
+  DUMMY detector_inventory_001 M 0.21825 0 0 0 0.10308 0 0 0 0.52338 1.0834 -0.35206 -0.73845 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_terminal_section_05;MaxHandle=1738
+  DUMMY detector_terminal_05 M 0.15952 -0.0921 0 0.06052 0.10483 0 0 0 0.13054 1.09794 -0.33845 0.44267 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_terminal_section_001;MaxHandle=1736
+  DUMMY detector_terminal_1099 M 0.20026 0 0 0 0.26419 0 0 0 0.28288 1.0827 -0.31198 0.73591 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_terminal_section_002;MaxHandle=5543
+MODEL Models\Cubes\large\BasicAssembler.mwm bbox -1.25 -1.25 -1.28582 1.25 1.25 1.26298
+  DUMMY detector_terminal_001 M 0.24964 0 0 0 0 -0.10645 0 0.52045 0 -0.84611 0 -1.25314 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_terminal_section_001;MaxHandle=19
+  DUMMY detector_conveyor_1 M 1.38989 0 0 0 0 -0.16615 0 1.3832 0 0 0 -1.20979 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_001;MaxHandle=20
+MODEL Models\Cubes\large\HydrogenTank.mwm bbox -3.85778 -3.786 -3.85778 3.85778 3.786 3.85778
+  DUMMY detector_conveyor_001 M 0 0 1.18616 -1.17313 0 0 0 -0.19345 0 0 3.75 0 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_005;MaxHandle=22
+  DUMMY detector_conveyor_002 M 0 0 1.18616 -1.17313 0 0 0 -0.19345 0 0 -3.75939 0 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_006;MaxHandle=23
+  DUMMY detector_conveyor_003 M 0 0 1.18616 0 -1.17313 0 0.19345 0 0 -3.75 0 0 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_004;MaxHandle=24
+  DUMMY detector_conveyor_004 M 0 0 1.18616 0 -1.17313 0 0.19345 0 0 3.74315 0 0 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_002;MaxHandle=25
+  DUMMY detector_conveyor_005 M -1.18616 0 0 0 -1.17313 0 0 0 0.19345 0 0 -3.75 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_001;MaxHandle=26
+  DUMMY detector_conveyor_006 M -1.18616 0 0 0 -1.17313 0 0 0 0.19345 0 0 3.75792 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_003;MaxHandle=27
+  DUMMY detector_terminal_001 M -0.15918 0.04265 0 0.0138 0.0515 0 0 0 -0.27065 -0.82508 3.76238 0 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=28;highlight=detector_terminal_section_005
+  DUMMY detector_terminal_002 M -0.15918 -0.04265 0 0.0138 -0.0515 0 0 0 0.27065 -0.82934 -3.7651 -0.00247 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=29;highlight=detector_terminal_section_006
+  DUMMY detector_terminal_003 M 0.04265 0 -0.15918 0.0515 0 0.0138 0 -0.27065 0 3.76278 0 -0.82775 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=30;highlight=detector_terminal_section_002
+  DUMMY detector_terminal_004 M -0.15918 0 -0.04265 0.0138 0 -0.0515 0 -0.27065 0 -0.8298 0 -3.75954 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=31;highlight=detector_terminal_section_001
+  DUMMY detector_terminal_005 M -0.04265 0 0.15918 -0.0515 0 -0.0138 0 -0.27065 0 -3.75589 0 0.82743 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=32;highlight=detector_terminal_section_004
+  DUMMY detector_terminal_006 M 0.15918 0 0.04265 -0.0138 0 0.0515 0 -0.27065 0 0.83194 0 3.75244 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=33;highlight=detector_terminal_section_003
+MODEL Models\Cubes\small\Wheel1x1.mwm bbox -0.25354 -0.2497 -0.25355 0.25349 0.24944 0.25349
+  MATERIALS PaintedMetal_Colorable, PaintedMetalScratched_Colorable, PaintedMetal_VeryDark, PaintedMetalScratched_VeryDark, SmallTiresMotion, Decals, PanelingColorable
