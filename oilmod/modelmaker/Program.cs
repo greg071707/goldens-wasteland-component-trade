@@ -162,7 +162,11 @@ namespace OilModelMaker
                         File.WriteAllText(Path.Combine(md, rel.Replace('\\', '_').Replace('/', '_').Replace(".mwm", ".gwm")), sb.ToString());
                         Console.WriteLine("mesh dump " + rel + " " + vi / 3 + " tris");
                     }
-                    catch (Exception e) { Console.WriteLine("mesh dump FAILED " + rel + ": " + e.Message); }
+                    catch (Exception e)
+                    {
+                        Console.WriteLine("mesh dump FAILED " + rel + ": " + e.Message);
+                        try { var t2 = Load(rel); Console.WriteLine("  tags: " + string.Join(", ", t2.Select(kv => kv.Key + "=" + (kv.Value == null ? "null" : kv.Value.GetType().Name + (kv.Value is Array ? "[" + ((Array)kv.Value).Length + "]" : ""))))); } catch { }
+                    }
                 }
             }
 
