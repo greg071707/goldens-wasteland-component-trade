@@ -10,6 +10,10 @@ Torch plugin. Fills in mining holes on the planet, and gives ore back only once 
 - Never touches ground within 15 m of a grid or a character (offline players too). A base built down in a hole stays as it is; that area is tried again next time.
 - Works at startup on purpose: Space Engineers does not send changed ground to players who are already connected, so doing it before anyone joins avoids invisible walls and holes. Players get the fresh ground when they join.
 
+## Caves (GwCaves)
+From v1.1.0 it reads `Instance/GwCaves.cells.json`, written by the GwCaves plugin, and never records, refills or
+ore-resets anything inside those caves. Without GwCaves installed nothing changes.
+
 ## Commands (admin)
 - `!refill status`: holes waiting, areas with ore pending, last and next ore reset.
 - `!refill now confirm`: fill holes immediately while running (players nearby must rejoin to see it).

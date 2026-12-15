@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using Newtonsoft.Json;
 using NLog;
 using Sandbox.Definitions;
 using Sandbox.Game.Entities;
@@ -37,6 +39,57 @@ namespace GwVoxelRefill
         private bool[] _isOre;
 
         public VoxelWorker(RefillPlugin p) { _p = p; }
+
+        // ---------- caves made by GwCaves ----------
+        // GwCaves writes Instance/GwCaves.cells.json: the 16 m cells its caves touch, per voxel map.
+        // Reverting those cells to the original planet would fill the caves in, so they are never
+        // recorded as holes and never refilled or ore-reset.
+        private class CaveCellsFile { public Dictionary<string, List<long>> Maps = new Dictionary<string, List<long>>(); }
+        private Dictionary<string, HashSet<long>> _caveCells = new Dictionary<string, HashSet<long>>();
+        private DateTime _caveFileTime = DateTime.MinValue;
+        private DateTime _caveNextCheck = DateTime.MinValue;
+
+        private string CaveFilePath { get { return Path.Combine(_p.StoragePath, "GwCaves.cells.json"); } }
+
+        // Re-reads the cave file when it changed. Cheap: looks at the file time at most every 2 s unless forced.
+        public void RefreshCaves(bool force)
+        {
+            var now = DateTime.UtcNow;
+            if (!force && now < _caveNextCheck) return;
+            _caveNextCheck = now.AddSeconds(2);
+            try
+            {
+                var path = CaveFilePath;
+                if (!File.Exists(path)) { _caveCells.Clear(); _caveFileTime = DateTime.MinValue; return; }
+                var t = File.GetLastWriteTimeUtc(path);
+                if (t == _caveFileTime) return;
+                var f = JsonConvert.DeserializeObject<CaveCellsFile>(File.ReadAllText(path));
+                var d = new Dictionary<string, HashSet<long>>();
+                if (f != null && f.Maps != null)
+                    foreach (var kv in f.Maps) d[kv.Key] = new HashSet<long>(kv.Value ?? new List<long>());
+                _caveCells = d;
+                _caveFileTime = t;
+                Log.Info("GwVoxelRefill: leaving " + d.Values.Sum(x => x.Count) + " cave cell(s) from GwCaves alone.");
+            }
+            catch (Exception e) { Log.Warn(e, "GwVoxelRefill could not read the GwCaves cave list."); }
+        }
+
+        private HashSet<long> CavesFor(MyVoxelBase map)
+        {
+            HashSet<long> s;
+            return _caveCells.TryGetValue(MapId(map), out s) ? s : null;
+        }
+
+        // Drops any recorded holes that are inside caves. Returns how many were dropped.
+        private int ForgetCaveCells(MyVoxelBase map, MapState state)
+        {
+            var caves = CavesFor(map);
+            if (caves == null || caves.Count == 0) return 0;
+            int n = 0;
+            foreach (var k in state.Holes.Keys.Where(caves.Contains).ToList()) { state.Holes.Remove(k); n++; }
+            n += state.OreCells.RemoveWhere(caves.Contains);
+            return n;
+        }
 
         public static long Key(int x, int y, int z)
         {
@@ -83,7 +136,8 @@ namespace GwVoxelRefill
             var storage = ((IMyVoxelBase)map).Storage;
             if (storage == null || _hooks.ContainsKey(map)) return;
             var state = StateFor(map);
-            MyVoxelBase.StorageChanged h = (vb, min, max, flags) => OnChanged(state, storage, min, max);
+            var id = MapId(map);
+            MyVoxelBase.StorageChanged h = (vb, min, max, flags) => OnChanged(id, state, storage, min, max);
             map.RangeChanged += h;
             _hooks[map] = () => map.RangeChanged -= h;
         }
@@ -98,11 +152,14 @@ namespace GwVoxelRefill
             MyEntities.OnEntityAdd -= OnEntityAdd;
         }
 
-        private void OnChanged(MapState state, IMyStorage storage, Vector3I min, Vector3I max)
+        private void OnChanged(string mapId, MapState state, IMyStorage storage, Vector3I min, Vector3I max)
         {
             if (_busy || !_p.Config.Enabled) return;
             try
             {
+                RefreshCaves(false);
+                HashSet<long> caves;
+                _caveCells.TryGetValue(mapId, out caves);
                 var a = Vector3I.Max(min, Vector3I.Zero) / Cell;
                 var b = Vector3I.Min(max, storage.Size - 1) / Cell;
                 var span = (b - a) + 1;
@@ -114,6 +171,7 @@ namespace GwVoxelRefill
                         for (int z = a.Z; z <= b.Z; z++)
                         {
                             var k = Key(x, y, z);
+                            if (caves != null && caves.Contains(k)) continue;
                             state.Holes[k] = now;
                             state.OreCells.Add(k);
                         }
@@ -184,6 +242,8 @@ namespace GwVoxelRefill
             var scratch = new List<MyEntity>();
             var current = new MyStorageData(MyStorageDataTypeFlags.ContentAndMaterial);
             var original = new MyStorageData(MyStorageDataTypeFlags.ContentAndMaterial);
+            RefreshCaves(true);
+            int caveSkipped = 0;
 
             _busy = true;
             try
@@ -193,6 +253,7 @@ namespace GwVoxelRefill
                     var storage = ((IMyVoxelBase)map).Storage;
                     if (storage == null) continue;
                     var state = StateFor(map);
+                    caveSkipped += ForgetCaveCells(map, state);
                     foreach (var kv in state.Holes.ToList())
                     {
                         if (kv.Value > cutoff) { waiting++; continue; }
@@ -215,7 +276,8 @@ namespace GwVoxelRefill
             finally { _busy = false; }
 
             return filled + " area(s) filled, " + blocked + " skipped (grid or player nearby), " +
-                   waiting + " still being dug (waiting)" + (failed > 0 ? ", " + failed + " failed" : "") + ".";
+                   waiting + " still being dug (waiting)" + (caveSkipped > 0 ? ", " + caveSkipped + " inside GwCaves caves left alone" : "") +
+                   (failed > 0 ? ", " + failed + " failed" : "") + ".";
         }
 
         private void FillCell(IMyStorage storage, Vector3I cell, MyStorageData current, MyStorageData original, byte fixedFill)
@@ -285,6 +347,7 @@ namespace GwVoxelRefill
         {
             int reset = 0, blocked = 0, failed = 0;
             var scratch = new List<MyEntity>();
+            RefreshCaves(true);
             _busy = true;
             try
             {
@@ -293,6 +356,7 @@ namespace GwVoxelRefill
                     var storage = ((IMyVoxelBase)map).Storage;
                     if (storage == null) continue;
                     var state = StateFor(map);
+                    ForgetCaveCells(map, state);
                     foreach (var k in state.OreCells.ToList())
                     {
                         var cell = Unkey(k);
