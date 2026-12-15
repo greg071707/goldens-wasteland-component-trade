@@ -223,7 +223,11 @@ namespace OilModelMaker
                 var d = new Dictionary<string, object>(); foreach (var kv in cd) d[kv.Key] = kv.Value;
                 clone.CustomData = d;
             }
-            else clone.CustomData = new Dictionary<string, object>(template.CustomData);
+            else
+            {
+                var d = new Dictionary<string, object>(); if (template.CustomData != null) foreach (var kv in template.CustomData) d[kv.Key] = kv.Value;
+                clone.CustomData = d;
+            }
             foreach (var fi in typeof(MyModelDummy).GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
             {
                 if (fi.FieldType == typeof(Matrix)) fi.SetValue(clone, m);
