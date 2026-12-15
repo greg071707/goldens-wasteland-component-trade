@@ -165,7 +165,8 @@ namespace OilModelMaker
                     catch (Exception e)
                     {
                         Console.WriteLine("mesh dump FAILED " + rel + ": " + e.Message);
-                        try { var t2 = Load(rel); Console.WriteLine("  tags: " + string.Join(", ", t2.Select(kv => kv.Key + "=" + (kv.Value == null ? "null" : kv.Value.GetType().Name + (kv.Value is Array ? "[" + ((Array)kv.Value).Length + "]" : ""))))); } catch { }
+                        try { var t2 = Load(rel); Console.WriteLine("  geometry asset: " + t2[MyImporterConstants.TAG_GEOMETRY_DATA_ASSET]);
+                              foreach (var a in typeof(MyModelImporter).Assembly.GetTypes().Where(x => x.Name.IndexOf("Geometry", StringComparison.OrdinalIgnoreCase) >= 0 || x.Name.IndexOf("MeshData", StringComparison.OrdinalIgnoreCase) >= 0)) Console.WriteLine("  type " + a.FullName + " : " + string.Join(",", a.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly).Select(m => m.Name))); Console.WriteLine("  tags: " + string.Join(", ", t2.Select(kv => kv.Key + "=" + (kv.Value == null ? "null" : kv.Value.GetType().Name + (kv.Value is Array ? "[" + ((Array)kv.Value).Length + "]" : ""))))); } catch { }
                     }
                 }
             }
