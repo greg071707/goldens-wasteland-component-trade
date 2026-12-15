@@ -1,0 +1,7 @@
+# vanilla models dumped whole into models-probe/meshes (reference only)
+Models\Cubes\Large\conveyor.mwm
+Models\Cubes\Small\conveyor.mwm
+Models\Cubes\Small\conveyorConverter.mwm
+Models\Cubes\Large\ConveyorSorter.mwm
+Models\Cubes\Large\HydrogenEngine.mwm
+Models\Cubes\Large\Refinery.mwm
