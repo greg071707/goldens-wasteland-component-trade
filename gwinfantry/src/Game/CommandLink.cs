@@ -529,6 +529,7 @@ namespace GwInfantry.Game
             List<MapOrder> todo;
             lock (m_lock) { todo = m_inbox.ToList(); m_inbox.Clear(); }
             if (todo.Count == 0) return;
+            m_next = DateTime.MinValue; // send the result straight away so the map shows it quickly
             var online = World.OnlinePlayers();
             foreach (var o in todo)
             {
