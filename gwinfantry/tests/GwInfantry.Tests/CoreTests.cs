@@ -683,3 +683,89 @@ namespace GwInfantry.Tests
         }
     }
 }
+
+namespace GwInfantry.Tests
+{
+    public class CommandRulesTests
+    {
+        static MapOrder Move() { return new MapOrder { Steam = "76561198000000001", Kind = "move", Ids = new List<string> { Guid.NewGuid().ToString("N") }, X = 1, Y = 2, Z = 3 }; }
+
+        [Fact]
+        public void Check_AcceptsWellFormedMove() { Assert.Null(CommandRules.Check(Move())); }
+
+        [Fact]
+        public void Check_RejectsUnknownKind() { var o = Move(); o.Kind = "nuke"; Assert.NotNull(CommandRules.Check(o)); }
+
+        [Fact]
+        public void Check_RejectsMissingPointAndBadIds()
+        {
+            var o = Move(); o.X = null; Assert.NotNull(CommandRules.Check(o));
+            o = Move(); o.Ids = new List<string> { "not-a-guid" }; Assert.NotNull(CommandRules.Check(o));
+            o = Move(); o.Ids.Clear(); Assert.NotNull(CommandRules.Check(o));
+            o = Move(); o.X = double.NaN; Assert.NotNull(CommandRules.Check(o));
+            o = Move(); o.Steam = "abc"; Assert.NotNull(CommandRules.Check(o));
+        }
+
+        [Fact]
+        public void Check_EmbarkNeedsGrid_AttackNeedsTarget()
+        {
+            var o = Move(); o.Kind = "embark"; o.X = o.Y = o.Z = null; Assert.NotNull(CommandRules.Check(o));
+            o.Grid = "123456"; Assert.Null(CommandRules.Check(o));
+            o = Move(); o.Kind = "attack"; o.X = null; Assert.NotNull(CommandRules.Check(o));
+            o.Target = "99"; Assert.Null(CommandRules.Check(o));
+            o = Move(); o.Kind = "attack"; o.Grid = "77"; Assert.Null(CommandRules.Check(o)); // block on a grid, with a point
+        }
+
+        [Fact]
+        public void Check_FocusNeedsNoSoldiers()
+        {
+            var o = new MapOrder { Steam = "5", Kind = "focus", X = 0, Y = 0, Z = 0 };
+            Assert.Null(CommandRules.Check(o));
+        }
+
+        [Fact]
+        public void LinkCodes_AreSixUnambiguousChars()
+        {
+            var rng = new Random(1);
+            for (int i = 0; i < 200; i++)
+            {
+                var c = CommandRules.NewLinkCode(rng);
+                Assert.True(CommandRules.LooksLikeCode(c), c);
+                Assert.DoesNotContain('O', c); Assert.DoesNotContain('0', c); Assert.DoesNotContain('I', c); Assert.DoesNotContain('1', c);
+            }
+            Assert.False(CommandRules.LooksLikeCode("ABC12"));
+        }
+
+        [Fact]
+        public void Pack_RoundTrips()
+        {
+            var blocks = new List<CommandRules.BlockCell>();
+            for (int i = -300; i < 300; i++)
+                blocks.Add(new CommandRules.BlockCell { MinX = (short)i, MinY = (short)(-i * 3), MinZ = 7, SizeX = 1, SizeY = 2, SizeZ = 3, Kind = CommandRules.BlockKind.Door });
+            var back = CommandRules.Unpack(CommandRules.Pack(blocks));
+            Assert.Equal(blocks.Count, back.Count);
+            for (int i = 0; i < blocks.Count; i++)
+            {
+                Assert.Equal(blocks[i].MinX, back[i].MinX); Assert.Equal(blocks[i].MinY, back[i].MinY); Assert.Equal(blocks[i].MinZ, back[i].MinZ);
+                Assert.Equal(blocks[i].SizeY, back[i].SizeY); Assert.Equal(blocks[i].Kind, back[i].Kind);
+            }
+        }
+
+        [Fact]
+        public void PackHeights_IsDecimetresInt16()
+        {
+            var b = Convert.FromBase64String(CommandRules.PackHeights(new List<double> { 1.26, -3.0, 99999 }));
+            Assert.Equal(6, b.Length);
+            Assert.Equal(13, (short)(b[0] | b[1] << 8));
+            Assert.Equal(-30, (short)(b[2] | b[3] << 8));
+            Assert.Equal(short.MaxValue, (short)(b[4] | b[5] << 8));
+        }
+
+        [Fact]
+        public void NewOrderKind_IsAppended()
+        {
+            Assert.Equal(8, (int)OrderKind.Recall);
+            Assert.Equal(9, (int)OrderKind.Embark);
+        }
+    }
+}

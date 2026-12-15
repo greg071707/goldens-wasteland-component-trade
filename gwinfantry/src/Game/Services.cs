@@ -438,6 +438,69 @@ namespace GwInfantry.Game
             return "Seated " + seated + (left > 0 ? ", " + left + " had no free seat." : ".");
         }
 
+        public enum EmbarkStep { Walk, Seated, Failed }
+
+        readonly Dictionary<Guid, long> m_seatClaim = new Dictionary<Guid, long>();
+        readonly Dictionary<Guid, DateTime> m_embarkSince = new Dictionary<Guid, DateTime>();
+
+        /// <summary>
+        /// Command map "embark": the soldier walks to the nearest free seat of the vehicle in its order and gets in
+        /// once within EmbarkSeatRange, or within 25 m after trying for 20 s (seats inside cabins are hard to path to).
+        /// Each soldier claims a seat so a squad spreads over the seats instead of queueing for one.
+        /// </summary>
+        public EmbarkStep StepEmbark(NpcRecord rec, MyCharacter ch, Vector3D me, out Vector3D seatPos)
+        {
+            seatPos = me;
+            var C = m_p.Config;
+            var grid = World.Entity<MyCubeGrid>(rec.Order.TargetEntityId);
+            if (grid == null || grid.Closed || grid.MarkedForClose)
+            {
+                World.Tell(rec.OwnerIdentityId, rec.Name, "That vehicle is gone. Holding here.");
+                Forget(rec.Id);
+                return EmbarkStep.Failed;
+            }
+            var now = DateTime.UtcNow;
+            DateTime since;
+            if (!m_embarkSince.TryGetValue(rec.Id, out since)) m_embarkSince[rec.Id] = since = now;
+            var taken = new HashSet<long>();
+            foreach (var kv in m_seatClaim)
+            {
+                if (kv.Key == rec.Id) continue;
+                var other = m_p.Registry.All.FirstOrDefault(r => r.Id == kv.Key);
+                if (other != null && other.State == NpcState.Active && other.Order.Kind == OrderKind.Embark) taken.Add(kv.Value);
+            }
+            long ownerId = rec.OwnerIdentityId;
+            MyCockpit best = null;
+            double bestD = double.MaxValue;
+            foreach (var c in grid.GetFatBlocks<MyCockpit>())
+            {
+                if (c.Pilot != null || !c.IsFunctional || c is Sandbox.Game.Entities.Blocks.MyCryoChamber || taken.Contains(c.EntityId)) continue;
+                if (!World.IsOwnerSide(ownerId, c.OwnerId == 0 ? ownerId : c.OwnerId)) continue;
+                double d = Vector3D.Distance(me, c.PositionComp.GetPosition());
+                if (d < bestD) { bestD = d; best = c; }
+            }
+            if (best == null)
+            {
+                World.Tell(rec.OwnerIdentityId, rec.Name, "No free seat left in " + grid.DisplayName + ". Holding here.");
+                Forget(rec.Id);
+                return EmbarkStep.Failed;
+            }
+            m_seatClaim[rec.Id] = best.EntityId;
+            seatPos = best.PositionComp.GetPosition();
+            bool close = bestD <= C.EmbarkSeatRange || (bestD <= 25 && (now - since).TotalSeconds > 20);
+            if (!close) return EmbarkStep.Walk;
+            if (Internals.Seat(best, ch))
+            {
+                Internals.Stop(ch);
+                rec.Order = new Order { Kind = OrderKind.Board };
+                Forget(rec.Id);
+                return EmbarkStep.Seated;
+            }
+            return EmbarkStep.Walk;
+        }
+
+        public void Forget(Guid id) { m_seatClaim.Remove(id); m_embarkSince.Remove(id); }
+
         public string Exit(IEnumerable<NpcRecord> npcs)
         {
             int n = 0;

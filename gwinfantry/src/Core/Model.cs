@@ -148,6 +148,33 @@ namespace GwInfantry.Core
         /// <summary>Extra rifle item ids (mods). Vanilla rifles are always allowed.</summary>
         public List<string> RifleItemIds = new List<string>();
 
+        // ---- Command map (top-down RTS control from the website). Off until CommandUrl and CommandKey are set. ----
+        /// <summary>The gw-command worker, e.g. https://gw-command.example.workers.dev (no trailing path).</summary>
+        public string CommandUrl = "";
+        /// <summary>Same value as the worker's GW_KEY secret.</summary>
+        public string CommandKey = "";
+        /// <summary>Command map page shown by !npc link.</summary>
+        public string CommandMapUrl = "https://greg071707.github.io/goldens-wasteland-hub/command/";
+        /// <summary>Seconds between updates while someone has the command map open (nothing is sent for players who don't).</summary>
+        public double CommandPushSeconds = 2;
+        /// <summary>Seconds between checks for new map viewers and orders while nobody is watching.</summary>
+        public double CommandIdleSeconds = 6;
+        /// <summary>Enemy and neutral players, NPCs and grids show on your map only within this many metres of you or one of your soldiers.</summary>
+        public double CommandSightRange = 400;
+        /// <summary>Your own and your faction's grids show on the map within this many metres of you or your soldiers (to board them).</summary>
+        public double CommandGridRange = 2500;
+        /// <summary>Most grids listed per player.</summary>
+        public int CommandMaxGrids = 60;
+        /// <summary>Grids with more blocks than this are drawn only partly on the map.</summary>
+        public int CommandMaxGridBlocks = 150000;
+        /// <summary>Farthest (metres from the soldier) the map can send a soldier in one order.</summary>
+        public double CommandMaxOrderDistance = 5000;
+        /// <summary>Embark: a soldier gets into a seat once it has walked this close to it.</summary>
+        public double EmbarkSeatRange = 6;
+        /// <summary>Terrain shown round the squad in the map's close-up view: samples per side and metres between them.</summary>
+        public int CommandTerrainSamples = 41;
+        public double CommandTerrainStep = 10;
+
         public static InfantryConfig LoadOrCreate(string path)
         {
             InfantryConfig c = null;
@@ -212,13 +239,16 @@ namespace GwInfantry.Core
 
     public enum NpcState { Active, Dead, AwaitingRespawnCommand, InCryo, Stored }
 
-    public enum OrderKind { Follow, Hold, Goto, Attack, Board, Exit, Weld, Dig, Recall }
+    /// <summary>New kinds go at the end: saved records store the number.</summary>
+    public enum OrderKind { Follow, Hold, Goto, Attack, Board, Exit, Weld, Dig, Recall, Embark }
 
     public class Order
     {
         public OrderKind Kind;
         public Pos Point;
         public long TargetEntityId;
+        /// <summary>Metres between soldiers sent to the same point; 0 = FormationSpacing. Tighter inside stations.</summary>
+        public double Spacing;
     }
 
     public class NpcRecord
