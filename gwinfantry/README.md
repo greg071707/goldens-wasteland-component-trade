@@ -42,6 +42,25 @@ Credits come from the normal in-game balance (the one shown in the terminal/ATM)
 - Each soldier runs **GwInfantryBehavior**: a copy of the game's CombatBehavior built at start-up with the Idle, Patrol and GreetNeutral branches removed, so the game's AI only fights and the plugin moves idle soldiers (`Internals.cs`). All non-mod-API calls are in `Internals.cs` and switch themselves off with a log line if a game update breaks them.
 - Plugin tick: once per second. Rules (limits, respawn timing, targets, gear picks, foxhole checks, upkeep) are in `src/Core` with unit tests: `dotnet test gwinfantry/tests/GwInfantry.Tests`.
 
+## Command map (RTS control from the website), new in 1.12.0
+
+Page: https://greg071707.github.io/goldens-wasteland-hub/command/ (hub repo `command/`, uses the live map's planet tiles and three.js).
+
+- Player types `!npc link` in game, gets a 6-letter code (private reply, works once, 10 minutes), types it on the page. The browser keeps a token for 30 days; `!npc unlink` signs every browser out.
+- Two views. **Close-up**: metres round the squad, the real ground (sampled from the planet by the plugin), your own and your faction's vehicles and stations drawn as their actual blocks (seats cyan, doors orange, med rooms green, weapons red, windows light blue), plus enemies and grids your soldiers can see (within `CommandSightRange`). **Cut-away** hides blocks above a height so you can look into a base floor by floor; **See through walls** makes blocks glassy. **Planet**: the whole planet with your squad on it; click the ground to move the close-up there.
+- Orders: click a soldier (shift for more, shift-drag to box select), then **right-click**: ground or a floor = move there (soldiers stand 1.5 m apart on a grid floor), your vehicle with free seats = board it, an enemy or enemy block = attack. Or the buttons: Move, Attack-move (move + hunt), Board, Get out (dismount round the vehicle), Attack, Hold, Follow me, Recall, Dig in, Weld, Hunt, Defensive. Keys M A B G T H F, Esc, Ctrl+A.
+- **Board** (new `Embark` order, also `!npc embark` aiming at a vehicle): soldiers walk to the nearest free seat that no squad mate has claimed and get in within `EmbarkSeatRange` (6 m), or within 25 m after trying for 20 s. Then they ride (normal `Board` state); **Get out** drops them round the vehicle wherever it has driven to.
+- Every map order goes through the same checks as chat: your soldiers only (or lent to you), faction needed, friends never attacked, neutrals only if they shot you, enemy grids only. Ground points are snapped to the real terrain. Max distance per order `CommandMaxOrderDistance` (5 km) from each soldier. Soldiers still only act while their owner is in the game and alive.
+- Results of each order show in the page's log (bottom right).
+
+How it talks: the plugin POSTs to the `gw-command` Cloudflare worker (`worker/gw-command.js`, D1 `gw-command`, tables in `worker/schema.sql`) every `CommandIdleSeconds` (6 s, tiny) and gets back who has the page open and any new orders; only for players with the page open does it build and send their squad picture, every `CommandPushSeconds` (2 s). Grid shapes (10 bytes a block, gzipped) are sent once and again only when the block count or bounds change, two grids per update. All HTTP is off the game thread; orders are applied on the game thread at the next 1 s tick.
+
+Settings (all new, defaults shown): `CommandUrl` "" and `CommandKey` "" (off until both set; key = the worker's `GW_KEY` secret), `CommandMapUrl`, `CommandPushSeconds` 2, `CommandIdleSeconds` 6, `CommandSightRange` 400, `CommandGridRange` 2500, `CommandMaxGrids` 60, `CommandMaxGridBlocks` 150000, `CommandMaxOrderDistance` 5000, `EmbarkSeatRange` 6, `CommandTerrainSamples` 41, `CommandTerrainStep` 10. Admin: `!npc admin web` shows link status.
+
+## Changes in 1.12.0
+- Command map link (above): `!npc link`, `!npc unlink`, `!npc embark`, `!npc admin web`; new order kind `Embark` (stored as 9, appended so old saves load); `Order.Spacing` for tighter spreads inside bases.
+- Includes 1.11.9 (bot save guard).
+
 ## Changes in 1.11.9
 
 - Fixes players being unable to join for about 90 s after a restart while soldiers were out (Dec 6, 14:49 and 15:17 server time: every world download failed with a NullReferenceException in MyBotMemory.GetObjectBuilder). A soldier loaded from the save names our behavior tree before the plugin installs it, so the game left it with no tree, and the plugin's check (tree name + saved tree memory) was fooled by the saved data.
