@@ -62,6 +62,7 @@ jobs:
           pip install -q pillow numpy scipy
           python oilmod/models-src/design.py gwm-out
           Copy-Item oilmod/models-src/probe-models.txt gwm-out/
+          Copy-Item oilmod/models-src/probe-meshes.txt gwm-out/
           if ($LASTEXITCODE -ne 0) { throw "design failed" }
 
       - name: Write .mwm models with the game's exporter
