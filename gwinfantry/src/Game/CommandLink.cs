@@ -53,6 +53,17 @@ namespace GwInfantry.Game
 
         class Terrain { public Vector3D Center; public DateTime At; public object Data; }
 
+        /// <summary>A terrain patch being sampled a slice at a time (at most ~2 ms of game time per update).</summary>
+        class TerrainJob
+        {
+            public Vector3D Focus, O, Up, East, North;
+            public MyPlanet Planet;
+            public int N, Next;
+            public double Step;
+            public List<double> H;
+        }
+        readonly Dictionary<ulong, TerrainJob> m_terrainJobs = new Dictionary<ulong, TerrainJob>();
+
         public bool On { get { return !string.IsNullOrWhiteSpace(C.CommandUrl) && !string.IsNullOrWhiteSpace(C.CommandKey); } }
 
         public int Watchers { get { lock (m_lock) return m_watch.Count; } }
@@ -87,15 +98,23 @@ namespace GwInfantry.Game
             HashSet<ulong> watch;
             lock (m_lock) watch = new HashSet<ulong>(m_watch);
             m_next = now.AddSeconds(Math.Max(1, watch.Count > 0 ? C.CommandPushSeconds : C.CommandIdleSeconds));
-            string json;
-            try { json = JsonConvert.SerializeObject(Build(watch)); }
+            Payload payload;
+            try { payload = Build(watch); }
             catch (Exception e) { Log.Error(e, "GwInfantry: command map snapshot failed"); return; }
-            Send(json);
+            Send(payload);
         }
 
         static long UnixMs(DateTime utc) { return (long)(utc - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds; }
 
-        object Build(HashSet<ulong> watch)
+        class Payload
+        {
+            public long t;
+            public List<object> links, players;
+            public List<string> revoke;
+            public List<GridShape> grids;
+        }
+
+        Payload Build(HashSet<ulong> watch)
         {
             List<object> links; List<string> revoke;
             lock (m_lock)
@@ -105,7 +124,7 @@ namespace GwInfantry.Game
             }
             m_pendingLinks = links; m_pendingRevoke = revoke;
             var players = new List<object>();
-            var grids = new List<object>();
+            var grids = new List<GridShape>();
             if (watch.Count > 0)
             {
                 var online = World.OnlinePlayers();
@@ -123,19 +142,33 @@ namespace GwInfantry.Game
                     if (budget == 0) break;
                     var key = ShapeKeyOf(g);
                     KeyValuePair<string, DateTime> sent;
-                    if (m_sentShape.TryGetValue(g.EntityId, out sent) && sent.Key == key && (DateTime.UtcNow - sent.Value).TotalMinutes < 30) continue;
-                    grids.Add(new { id = g.EntityId.ToString(), key, size = g.GridSize, body = PackShape(g) });
+                    if (m_sentShape.TryGetValue(g.EntityId, out sent))
+                    {
+                        double age = (DateTime.UtcNow - sent.Value).TotalSeconds;
+                        if (sent.Key == key && age < 1800) continue;
+                        // A big base being welded changes every second: redraw it at most once a minute (10 s for small grids).
+                        if (age < (g.BlocksCount > 5000 ? 60 : 10)) continue;
+                    }
+                    // Blocks are read here (game thread); gzip and JSON happen on the sending thread.
+                    grids.Add(new GridShape { id = g.EntityId.ToString(), key = key, size = g.GridSize, Cells = ReadShape(g) });
                     m_sentShape[g.EntityId] = new KeyValuePair<string, DateTime>(key, DateTime.UtcNow);
                     budget--;
                 }
             }
-            return new { t = UnixMs(DateTime.UtcNow), links, revoke, players, grids };
+            return new Payload { t = UnixMs(DateTime.UtcNow), links = links, revoke = revoke, players = players, grids = grids };
+        }
+
+        class GridShape
+        {
+            public string id, key, body;
+            public float size;
+            [JsonIgnore] public List<CommandRules.BlockCell> Cells;
         }
 
         List<object> m_pendingLinks = new List<object>();
         List<string> m_pendingRevoke = new List<string>();
 
-        void Send(string json)
+        void Send(Payload payload)
         {
             if (Interlocked.Exchange(ref m_busy, 1) == 1) return;
             var url = C.CommandUrl.TrimEnd('/') + "/push";
@@ -146,6 +179,8 @@ namespace GwInfantry.Game
                 bool ok = false;
                 try
                 {
+                    foreach (var gs in payload.grids) if (gs.Cells != null) { gs.body = CommandRules.Pack(gs.Cells); gs.Cells = null; }
+                    var json = JsonConvert.SerializeObject(payload);
                     var req = new HttpRequestMessage(HttpMethod.Post, url) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
                     req.Headers.TryAddWithoutValidation("Authorization", "Bearer " + key);
                     var res = await Http.SendAsync(req).ConfigureAwait(false);
@@ -254,10 +289,17 @@ namespace GwInfantry.Game
             var contacts = new List<object>();
             if (eyes.Count > 0)
             {
-                var mid = eyes.Aggregate(Vector3D.Zero, (a, b) => a + b) / eyes.Count;
-                double spread = eyes.Max(e => Vector3D.Distance(e, mid));
+                // One query round each eye (you, each soldier, the view centre), skipping eyes close to one already done.
                 double reach = Math.Max(C.CommandGridRange, C.CommandSightRange);
-                var near = World.InSphere(mid, Math.Min(spread + reach, 60000));
+                var near = new List<MyEntity>();
+                var seenIds = new HashSet<long>();
+                var done = new List<Vector3D>();
+                foreach (var eye in eyes)
+                {
+                    if (done.Any(d => Vector3D.Distance(d, eye) < 100)) continue;
+                    done.Add(eye);
+                    foreach (var e in World.InSphere(eye, reach)) if (seenIds.Add(e.EntityId)) near.Add(e);
+                }
                 var gridList = new List<KeyValuePair<double, MyCubeGrid>>();
                 foreach (var e in near)
                 {
@@ -372,37 +414,56 @@ namespace GwInfantry.Game
         object TerrainAt(ulong steam, Vector3D focus)
         {
             Terrain t;
-            if (m_terrain.TryGetValue(steam, out t) && Vector3D.Distance(t.Center, focus) < 60 && (DateTime.UtcNow - t.At).TotalSeconds < 60) return t.Data;
-            object data = null;
+            bool have = m_terrain.TryGetValue(steam, out t);
+            if (have && Vector3D.Distance(t.Center, focus) < 60 && (DateTime.UtcNow - t.At).TotalSeconds < 60) return t.Data;
+            object old = have && Vector3D.Distance(t.Center, focus) < 200 ? t.Data : null; // shown until the new patch is ready
             try
             {
-                var planet = MyGamePruningStructure.GetClosestPlanet(focus);
-                if (planet != null && Vector3D.Distance(focus, planet.PositionComp.GetPosition()) < planet.MaximumRadius * 1.3)
+                TerrainJob job;
+                if (!m_terrainJobs.TryGetValue(steam, out job) || Vector3D.Distance(job.Focus, focus) > 60)
                 {
+                    var planet = MyGamePruningStructure.GetClosestPlanet(focus);
+                    if (planet == null || planet.Closed || Vector3D.Distance(focus, planet.PositionComp.GetPosition()) > planet.MaximumRadius * 1.3)
+                    {
+                        m_terrainJobs.Remove(steam);
+                        m_terrain[steam] = new Terrain { Center = focus, At = DateTime.UtcNow, Data = null };
+                        return null;
+                    }
                     var pc = planet.PositionComp.GetPosition();
                     var f = focus;
                     var o = planet.GetClosestSurfacePointGlobal(ref f);
                     var up = Vector3D.Normalize(o - pc);
                     var refAxis = Math.Abs(up.Y) < 0.9 ? Vector3D.Up : Vector3D.Right;
                     var east = Vector3D.Normalize(Vector3D.Cross(refAxis, up));
-                    var north = Vector3D.Cross(up, east);
                     int n = Math.Max(9, Math.Min(81, C.CommandTerrainSamples));
-                    double step = Math.Max(2, Math.Min(50, C.CommandTerrainStep));
-                    double half = (n - 1) / 2.0;
-                    var h = new List<double>(n * n);
-                    for (int i = 0; i < n; i++)
-                        for (int j = 0; j < n; j++)
-                        {
-                            var q = o + east * ((j - half) * step) + north * ((i - half) * step);
-                            var s = planet.GetClosestSurfacePointGlobal(ref q);
-                            h.Add(Vector3D.Dot(s - o, up));
-                        }
-                    data = new { o = V(o), up = V6(up), e = V6(east), n = V6(north), step, count = n, h = CommandRules.PackHeights(h) };
+                    job = new TerrainJob { Focus = focus, Planet = planet, O = o, Up = up, East = east, North = Vector3D.Cross(up, east), N = n, Step = Math.Max(2, Math.Min(50, C.CommandTerrainStep)), H = new List<double>(n * n) };
+                    m_terrainJobs[steam] = job;
                 }
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                double half = (job.N - 1) / 2.0;
+                while (job.Next < job.N * job.N && sw.Elapsed.TotalMilliseconds < 2)
+                {
+                    for (int k = 0; k < 64 && job.Next < job.N * job.N; k++, job.Next++)
+                    {
+                        int i = job.Next / job.N, j = job.Next % job.N;
+                        var q = job.O + job.East * ((j - half) * job.Step) + job.North * ((i - half) * job.Step);
+                        var sp = job.Planet.GetClosestSurfacePointGlobal(ref q);
+                        job.H.Add(Vector3D.Dot(sp - job.O, job.Up));
+                    }
+                }
+                if (job.Next < job.N * job.N) return old;
+                m_terrainJobs.Remove(steam);
+                var data = new { o = V(job.O), up = V6(job.Up), e = V6(job.East), n = V6(job.North), step = job.Step, count = job.N, h = CommandRules.PackHeights(job.H) };
+                m_terrain[steam] = new Terrain { Center = focus, At = DateTime.UtcNow, Data = data };
+                return data;
             }
-            catch (Exception e) { Log.Warn(e, "GwInfantry: command map terrain failed"); }
-            m_terrain[steam] = new Terrain { Center = focus, At = DateTime.UtcNow, Data = data };
-            return data;
+            catch (Exception e)
+            {
+                Log.Warn(e, "GwInfantry: command map terrain failed");
+                m_terrainJobs.Remove(steam);
+                m_terrain[steam] = new Terrain { Center = focus, At = DateTime.UtcNow, Data = null };
+                return null;
+            }
         }
 
         static double[] V6(Vector3D v) { return new[] { Math.Round(v.X, 6), Math.Round(v.Y, 6), Math.Round(v.Z, 6) }; }
@@ -412,7 +473,7 @@ namespace GwInfantry.Game
             return CommandRules.ShapeKey(g.BlocksCount, g.Min.X, g.Min.Y, g.Min.Z, g.Max.X, g.Max.Y, g.Max.Z);
         }
 
-        string PackShape(MyCubeGrid g)
+        List<CommandRules.BlockCell> ReadShape(MyCubeGrid g)
         {
             var cells = new List<CommandRules.BlockCell>(Math.Min(g.BlocksCount, C.CommandMaxGridBlocks));
             foreach (var b in g.GetBlocks())
@@ -426,7 +487,7 @@ namespace GwInfantry.Game
                     Kind = KindOf(b),
                 });
             }
-            return CommandRules.Pack(cells);
+            return cells;
         }
 
         static short Clamp16(int v) { return (short)Math.Max(short.MinValue, Math.Min(short.MaxValue, v)); }
@@ -458,7 +519,7 @@ namespace GwInfantry.Game
         List<object> LogOf(ulong steam)
         {
             List<object> l;
-            return m_log.TryGetValue(steam, out l) ? l : new List<object>();
+            return m_log.TryGetValue(steam, out l) ? new List<object>(l) : new List<object>();
         }
 
         // ------------------------------------------------------------------ carrying out orders
@@ -478,7 +539,7 @@ namespace GwInfantry.Game
                     var why = CommandRules.Check(o);
                     if (why != null) { if (steam != 0) Note(steam, "Order refused: " + why + "."); continue; }
                     IMyPlayer p;
-                    if (!online.TryGetValue(steam, out p)) continue; // soldiers only act while you're in the game
+                    if (!online.TryGetValue(steam, out p)) { Note(steam, "You're not in the game: soldiers only take orders while you are."); continue; }
                     Note(steam, Apply(o, p));
                     OrdersDone++;
                 }

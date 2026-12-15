@@ -445,7 +445,7 @@ namespace GwInfantry.Game
 
         /// <summary>
         /// Command map "embark": the soldier walks to the nearest free seat of the vehicle in its order and gets in
-        /// once within EmbarkSeatRange, or within 25 m after trying for 20 s (seats inside cabins are hard to path to).
+        /// once within EmbarkSeatRange, or within 25 m after 20 s / 40 m after 45 s of trying (seats inside cabins are hard to path to).
         /// Each soldier claims a seat so a squad spreads over the seats instead of queueing for one.
         /// </summary>
         public EmbarkStep StepEmbark(NpcRecord rec, MyCharacter ch, Vector3D me, out Vector3D seatPos)
@@ -487,7 +487,9 @@ namespace GwInfantry.Game
             }
             m_seatClaim[rec.Id] = best.EntityId;
             seatPos = best.PositionComp.GetPosition();
-            bool close = bestD <= C.EmbarkSeatRange || (bestD <= 25 && (now - since).TotalSeconds > 20);
+            double trying = (now - since).TotalSeconds;
+            // Seats sit inside cabins the path finder can't always reach: get in anyway when close and stuck for a while.
+            bool close = bestD <= C.EmbarkSeatRange || (bestD <= 25 && trying > 20) || (bestD <= 40 && trying > 45);
             if (!close) return EmbarkStep.Walk;
             if (Internals.Seat(best, ch))
             {
