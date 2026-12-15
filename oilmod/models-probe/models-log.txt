@@ -1,4 +1,10 @@
 Materials found: 101
+mesh dump FAILED Models\Cubes\Large\conveyor.mwm: The given key was not present in the dictionary.
+mesh dump FAILED Models\Cubes\Small\conveyor.mwm: The given key was not present in the dictionary.
+mesh dump FAILED Models\Cubes\Small\conveyorConverter.mwm: The given key was not present in the dictionary.
+mesh dump FAILED Models\Cubes\Large\ConveyorSorter.mwm: The given key was not present in the dictionary.
+mesh dump FAILED Models\Cubes\Large\HydrogenEngine.mwm: The given key was not present in the dictionary.
+mesh dump FAILED Models\Cubes\Large\Refinery.mwm: The given key was not present in the dictionary.
 Exporter: Void ExportModelData(System.String, System.Collections.Generic.Dictionary`2[System.String,System.Object], Boolean) params filename,tagData,exportGeometry
 OK GWOil_GWCatalyticCracker            13284 verts   4428 tris 7 parts  havok      0 B  size {X:2.504 Y:2.45 Z:5}  512 KB
 OK GWOil_GWCatalyticCracker_C1          5844 verts   1948 tris 4 parts  havok      0 B  size {X:2.5 Y:0.87 Z:5}  256 KB
