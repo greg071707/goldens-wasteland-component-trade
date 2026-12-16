@@ -686,6 +686,13 @@
             <ModelOffset x="0" y="0" z="0" />
             <Model>Models\GWOil_GWDieselThrustLargeLarge.mwm</Model>
             <ThrusterType>Hydrogen</ThrusterType>
+            <PropellerMaxVisibleDistance>250</PropellerMaxVisibleDistance>
+            <PropellerDecelerationTime>6</PropellerDecelerationTime>
+            <PropellerAccelerationTime>3</PropellerAccelerationTime>
+            <PropellerRoundsPerSecondOnIdleSpeed>0.3</PropellerRoundsPerSecondOnIdleSpeed>
+            <PropellerRoundsPerSecondOnFullSpeed>3.0</PropellerRoundsPerSecondOnFullSpeed>
+            <PropellerSubpartEntityName>Propeller</PropellerSubpartEntityName>
+            <PropellerUsesPropellerSystem>true</PropellerUsesPropellerSystem>
             <SilenceableByShipSoundSystem>true</SilenceableByShipSoundSystem>
             <Components>
                 <Component Subtype="SteelPlate" Count="100" />
@@ -791,6 +798,13 @@
             <ModelOffset x="0" y="0" z="0" />
             <Model>Models\GWOil_GWDieselThrustLargeSmall.mwm</Model>
             <ThrusterType>Hydrogen</ThrusterType>
+            <PropellerMaxVisibleDistance>250</PropellerMaxVisibleDistance>
+            <PropellerDecelerationTime>6</PropellerDecelerationTime>
+            <PropellerAccelerationTime>3</PropellerAccelerationTime>
+            <PropellerRoundsPerSecondOnIdleSpeed>0.3</PropellerRoundsPerSecondOnIdleSpeed>
+            <PropellerRoundsPerSecondOnFullSpeed>3.0</PropellerRoundsPerSecondOnFullSpeed>
+            <PropellerSubpartEntityName>Propeller</PropellerSubpartEntityName>
+            <PropellerUsesPropellerSystem>true</PropellerUsesPropellerSystem>
             <SilenceableByShipSoundSystem>true</SilenceableByShipSoundSystem>
             <Components>
                 <Component Subtype="SteelPlate" Count="15" />
@@ -896,6 +910,13 @@
             <ModelOffset x="0" y="0" z="0" />
             <Model>Models\GWOil_GWDieselThrustSmallLarge.mwm</Model>
             <ThrusterType>Hydrogen</ThrusterType>
+            <PropellerMaxVisibleDistance>60</PropellerMaxVisibleDistance>
+            <PropellerDecelerationTime>6</PropellerDecelerationTime>
+            <PropellerAccelerationTime>3</PropellerAccelerationTime>
+            <PropellerRoundsPerSecondOnIdleSpeed>0.3</PropellerRoundsPerSecondOnIdleSpeed>
+            <PropellerRoundsPerSecondOnFullSpeed>3.0</PropellerRoundsPerSecondOnFullSpeed>
+            <PropellerSubpartEntityName>Propeller</PropellerSubpartEntityName>
+            <PropellerUsesPropellerSystem>true</PropellerUsesPropellerSystem>
             <SilenceableByShipSoundSystem>true</SilenceableByShipSoundSystem>
             <Components>
                 <Component Subtype="SteelPlate" Count="20" />
@@ -1000,6 +1021,13 @@
             <ModelOffset x="0" y="0" z="0" />
             <Model>Models\GWOil_GWDieselThrustSmallSmall.mwm</Model>
             <ThrusterType>Hydrogen</ThrusterType>
+            <PropellerMaxVisibleDistance>60</PropellerMaxVisibleDistance>
+            <PropellerDecelerationTime>6</PropellerDecelerationTime>
+            <PropellerAccelerationTime>3</PropellerAccelerationTime>
+            <PropellerRoundsPerSecondOnIdleSpeed>0.3</PropellerRoundsPerSecondOnIdleSpeed>
+            <PropellerRoundsPerSecondOnFullSpeed>3.0</PropellerRoundsPerSecondOnFullSpeed>
+            <PropellerSubpartEntityName>Propeller</PropellerSubpartEntityName>
+            <PropellerUsesPropellerSystem>true</PropellerUsesPropellerSystem>
             <SilenceableByShipSoundSystem>true</SilenceableByShipSoundSystem>
             <Components>
                 <Component Subtype="SteelPlate" Count="2" />
@@ -1403,15 +1431,15 @@
                 <string>PowerSystems</string>
             </TargetingGroups>
         </Definition>
-        <Definition>
+        <Definition xsi:type="MyObjectBuilder_HydrogenEngineDefinition">
             <Id>
-                <TypeId>ConveyorConnector</TypeId>
+                <TypeId>HydrogenEngine</TypeId>
                 <SubtypeId>GWDriveShaftLarge</SubtypeId>
             </Id>
             <DisplayName>Drive Shaft</DisplayName>
-            <Icon>Textures\GUI\Icons\GWOil_GWDriveShaftLarge.dds</Icon>
-            <Description>Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power like a conveyor.</Description>
+            <Description>Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power through to the next block and spins while shaft power is flowing.</Description>
             <Public>true</Public>
+            <Icon>Textures\GUI\Icons\GWOil_GWDriveShaftLarge.dds</Icon>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -1424,7 +1452,7 @@
                 <Component Subtype="Motor" Count="2" />
                 <Component Subtype="SteelPlate" Count="2" />
             </Components>
-            <CriticalComponent Subtype="Motor" Index="0" />
+            <CriticalComponent Subtype="PowerCell" Index="0" />
             <BuildProgressModels>
                 <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDriveShaftLarge_C1.mwm" />
                 <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDriveShaftLarge_C2.mwm" />
@@ -1432,24 +1460,64 @@
             </BuildProgressModels>
             <BlockPairName>GWDriveShaft</BlockPairName>
             <EdgeType>Light</EdgeType>
-            <BuildTimeSeconds>7</BuildTimeSeconds>
-            <EmissiveColorPreset>Default</EmissiveColorPreset>
-            <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
-            <DamagedSound>ParticleHeavyMech</DamagedSound>
-            <DestroyEffect>BlockDestroyed_Large</DestroyEffect>
-            <DestroySound>PoofExplosionCat3</DestroySound>
-            <PCU>10</PCU>
+            <BuildTimeSeconds>60</BuildTimeSeconds>
+            <ResourceSinkGroup>Generators</ResourceSinkGroup>
+            <ResourceSourceGroup>Reactors</ResourceSourceGroup>
+            <MaxPowerOutput>0.001</MaxPowerOutput>
+            <FuelCapacity>1</FuelCapacity>
+            <EmissiveColorPreset>Extended</EmissiveColorPreset>
             <IsAirTight>false</IsAirTight>
+            <InventorySize>
+                <X>1</X>
+                <Y>1</Y>
+                <Z>1</Z>
+            </InventorySize>
+            <FuelInfos>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
+                    </Id>
+                </FuelInfo>
+            </FuelInfos>
+            <FuelProductionToCapacityMultiplier>1</FuelProductionToCapacityMultiplier>
+
+            <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <DestroyEffect>Explosion_Warhead_02</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+
+            <AnimationSpeed>3</AnimationSpeed>
+            <PistonAnimationMin>-0.15</PistonAnimationMin>
+            <PistonAnimationMax>0.01</PistonAnimationMax>
+            <PistonAnimationOffsets>
+                <float>0.5</float>
+                <float>0.0</float>
+                <float>0.0</float>
+                <float>0.0</float>
+                <float>0.5</float>
+                <float>0.0</float>
+                <float>0.5</float>
+                <float>0.5</float>
+                <float>0.0</float>
+                <float>0.5</float>
+            </PistonAnimationOffsets>
+            <AnimationSpinUpSpeed>5</AnimationSpinUpSpeed>
+            <AnimationSpinDownSpeed>5</AnimationSpinDownSpeed>
+            <PCU>25</PCU>
+            <TargetingGroups>
+                <string>PowerSystems</string>
+            </TargetingGroups>
         </Definition>
-        <Definition>
+        <Definition xsi:type="MyObjectBuilder_HydrogenEngineDefinition">
             <Id>
-                <TypeId>ConveyorConnector</TypeId>
+                <TypeId>HydrogenEngine</TypeId>
                 <SubtypeId>GWDriveShaftLarge3</SubtypeId>
             </Id>
             <DisplayName>Drive Shaft (3 long)</DisplayName>
-            <Icon>Textures\GUI\Icons\GWOil_GWDriveShaftLarge3.dds</Icon>
-            <Description>Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power like a conveyor.</Description>
+            <Description>Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power through to the next block and spins while shaft power is flowing.</Description>
             <Public>true</Public>
+            <Icon>Textures\GUI\Icons\GWOil_GWDriveShaftLarge3.dds</Icon>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="3" />
@@ -1462,7 +1530,7 @@
                 <Component Subtype="Motor" Count="4" />
                 <Component Subtype="SteelPlate" Count="4" />
             </Components>
-            <CriticalComponent Subtype="Motor" Index="0" />
+            <CriticalComponent Subtype="PowerCell" Index="0" />
             <BuildProgressModels>
                 <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDriveShaftLarge3_C1.mwm" />
                 <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDriveShaftLarge3_C2.mwm" />
@@ -1470,24 +1538,64 @@
             </BuildProgressModels>
             <BlockPairName>GWDriveShaft3</BlockPairName>
             <EdgeType>Light</EdgeType>
-            <BuildTimeSeconds>7</BuildTimeSeconds>
-            <EmissiveColorPreset>Default</EmissiveColorPreset>
-            <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
-            <DamagedSound>ParticleHeavyMech</DamagedSound>
-            <DestroyEffect>BlockDestroyed_Large</DestroyEffect>
-            <DestroySound>PoofExplosionCat3</DestroySound>
-            <PCU>10</PCU>
+            <BuildTimeSeconds>60</BuildTimeSeconds>
+            <ResourceSinkGroup>Generators</ResourceSinkGroup>
+            <ResourceSourceGroup>Reactors</ResourceSourceGroup>
+            <MaxPowerOutput>0.001</MaxPowerOutput>
+            <FuelCapacity>1</FuelCapacity>
+            <EmissiveColorPreset>Extended</EmissiveColorPreset>
             <IsAirTight>false</IsAirTight>
+            <InventorySize>
+                <X>1</X>
+                <Y>1</Y>
+                <Z>1</Z>
+            </InventorySize>
+            <FuelInfos>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
+                    </Id>
+                </FuelInfo>
+            </FuelInfos>
+            <FuelProductionToCapacityMultiplier>1</FuelProductionToCapacityMultiplier>
+
+            <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <DestroyEffect>Explosion_Warhead_02</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+
+            <AnimationSpeed>3</AnimationSpeed>
+            <PistonAnimationMin>-0.15</PistonAnimationMin>
+            <PistonAnimationMax>0.01</PistonAnimationMax>
+            <PistonAnimationOffsets>
+                <float>0.5</float>
+                <float>0.0</float>
+                <float>0.0</float>
+                <float>0.0</float>
+                <float>0.5</float>
+                <float>0.0</float>
+                <float>0.5</float>
+                <float>0.5</float>
+                <float>0.0</float>
+                <float>0.5</float>
+            </PistonAnimationOffsets>
+            <AnimationSpinUpSpeed>5</AnimationSpinUpSpeed>
+            <AnimationSpinDownSpeed>5</AnimationSpinDownSpeed>
+            <PCU>25</PCU>
+            <TargetingGroups>
+                <string>PowerSystems</string>
+            </TargetingGroups>
         </Definition>
-        <Definition>
+        <Definition xsi:type="MyObjectBuilder_HydrogenEngineDefinition">
             <Id>
-                <TypeId>ConveyorConnector</TypeId>
+                <TypeId>HydrogenEngine</TypeId>
                 <SubtypeId>GWDriveShaftSmall</SubtypeId>
             </Id>
             <DisplayName>Drive Shaft</DisplayName>
-            <Icon>Textures\GUI\Icons\GWOil_GWDriveShaftSmall.dds</Icon>
-            <Description>Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power like a conveyor.</Description>
+            <Description>Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power through to the next block and spins while shaft power is flowing.</Description>
             <Public>true</Public>
+            <Icon>Textures\GUI\Icons\GWOil_GWDriveShaftSmall.dds</Icon>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -1500,8 +1608,7 @@
                 <Component Subtype="Motor" Count="1" />
                 <Component Subtype="SteelPlate" Count="1" />
             </Components>
-            <CriticalComponent Subtype="Construction" Index="0" />
-            <CriticalComponent Subtype="Construction" Index="0" />
+            <CriticalComponent Subtype="PowerCell" Index="0" />
             <BuildProgressModels>
                 <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDriveShaftSmall_C1.mwm" />
                 <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDriveShaftSmall_C2.mwm" />
@@ -1509,24 +1616,49 @@
             </BuildProgressModels>
             <BlockPairName>GWDriveShaft</BlockPairName>
             <EdgeType>Light</EdgeType>
-            <BuildTimeSeconds>3</BuildTimeSeconds>
-            <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
-            <DamagedSound>ParticleHeavyMech</DamagedSound>
-            <EmissiveColorPreset>Default</EmissiveColorPreset>
-            <DestroyEffect>BlockDestroyed_Small</DestroyEffect>
-            <DestroySound>PoofExplosionCat1</DestroySound>
-            <PCU>10</PCU>
+            <BuildTimeSeconds>40</BuildTimeSeconds>
+            <ResourceSinkGroup>Generators</ResourceSinkGroup>
+            <ResourceSourceGroup>Reactors</ResourceSourceGroup>
+            <MaxPowerOutput>0.001</MaxPowerOutput>
+            <FuelCapacity>1</FuelCapacity>
             <IsAirTight>false</IsAirTight>
+            <InventorySize>
+                <X>1</X>
+                <Y>1</Y>
+                <Z>1</Z>
+            </InventorySize>
+            <FuelInfos>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
+                    </Id>
+                </FuelInfo>
+            </FuelInfos>
+            <FuelProductionToCapacityMultiplier>1</FuelProductionToCapacityMultiplier>
+
+            <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+
+            <AnimationSpeed>3</AnimationSpeed>
+            <AnimationSpinUpSpeed>5</AnimationSpinUpSpeed>
+            <AnimationSpinDownSpeed>5</AnimationSpinDownSpeed>
+            <PCU>25</PCU>
+            <TargetingGroups>
+                <string>PowerSystems</string>
+            </TargetingGroups>
         </Definition>
-        <Definition>
+        <Definition xsi:type="MyObjectBuilder_HydrogenEngineDefinition">
             <Id>
-                <TypeId>ConveyorConnector</TypeId>
+                <TypeId>HydrogenEngine</TypeId>
                 <SubtypeId>GWDriveShaftSmall3</SubtypeId>
             </Id>
             <DisplayName>Drive Shaft (3 long)</DisplayName>
-            <Icon>Textures\GUI\Icons\GWOil_GWDriveShaftSmall3.dds</Icon>
-            <Description>Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power like a conveyor.</Description>
+            <Description>Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power through to the next block and spins while shaft power is flowing.</Description>
             <Public>true</Public>
+            <Icon>Textures\GUI\Icons\GWOil_GWDriveShaftSmall3.dds</Icon>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="3" />
@@ -1539,8 +1671,7 @@
                 <Component Subtype="Motor" Count="1" />
                 <Component Subtype="SteelPlate" Count="1" />
             </Components>
-            <CriticalComponent Subtype="Construction" Index="0" />
-            <CriticalComponent Subtype="Construction" Index="0" />
+            <CriticalComponent Subtype="PowerCell" Index="0" />
             <BuildProgressModels>
                 <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWDriveShaftSmall3_C1.mwm" />
                 <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWDriveShaftSmall3_C2.mwm" />
@@ -1548,14 +1679,39 @@
             </BuildProgressModels>
             <BlockPairName>GWDriveShaft3</BlockPairName>
             <EdgeType>Light</EdgeType>
-            <BuildTimeSeconds>3</BuildTimeSeconds>
-            <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
-            <DamagedSound>ParticleHeavyMech</DamagedSound>
-            <EmissiveColorPreset>Default</EmissiveColorPreset>
-            <DestroyEffect>BlockDestroyed_Small</DestroyEffect>
-            <DestroySound>PoofExplosionCat1</DestroySound>
-            <PCU>10</PCU>
+            <BuildTimeSeconds>40</BuildTimeSeconds>
+            <ResourceSinkGroup>Generators</ResourceSinkGroup>
+            <ResourceSourceGroup>Reactors</ResourceSourceGroup>
+            <MaxPowerOutput>0.001</MaxPowerOutput>
+            <FuelCapacity>1</FuelCapacity>
             <IsAirTight>false</IsAirTight>
+            <InventorySize>
+                <X>1</X>
+                <Y>1</Y>
+                <Z>1</Z>
+            </InventorySize>
+            <FuelInfos>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
+                    </Id>
+                </FuelInfo>
+            </FuelInfos>
+            <FuelProductionToCapacityMultiplier>1</FuelProductionToCapacityMultiplier>
+
+            <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+
+            <AnimationSpeed>3</AnimationSpeed>
+            <AnimationSpinUpSpeed>5</AnimationSpinUpSpeed>
+            <AnimationSpinDownSpeed>5</AnimationSpinDownSpeed>
+            <PCU>25</PCU>
+            <TargetingGroups>
+                <string>PowerSystems</string>
+            </TargetingGroups>
         </Definition>
         <Definition xsi:type="MyObjectBuilder_HydrogenEngineDefinition">
             <Id>
@@ -1626,18 +1782,16 @@
             <DestroySound>WepSmallWarheadExpl</DestroySound>
 
             <AnimationSpeed>5</AnimationSpeed>
-            <PistonAnimationMin>-0.15</PistonAnimationMin>
-            <PistonAnimationMax>0.01</PistonAnimationMax>
+            <PistonAnimationMin>-0.05</PistonAnimationMin>
+            <PistonAnimationMax>0</PistonAnimationMax>
             <PistonAnimationOffsets>
+                <float>0</float>
+                <float>0.25</float>
                 <float>0.5</float>
-                <float>0.0</float>
-                <float>0.0</float>
-                <float>0.0</float>
-                <float>0.5</float>
-                <float>0.0</float>
-                <float>0.5</float>
-                <float>0.5</float>
-                <float>0.0</float>
+                <float>0.75</float>
+                <float>0.75</float>
+                <float>0</float>
+                <float>0.25</float>
                 <float>0.5</float>
             </PistonAnimationOffsets>
             <AnimationSpinUpSpeed>5</AnimationSpinUpSpeed>
@@ -1720,7 +1874,19 @@
             <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
             <DestroySound>WepSmallWarheadExpl</DestroySound>
 
-            <AnimationSpeed>20</AnimationSpeed>
+            <AnimationSpeed>8</AnimationSpeed>
+            <PistonAnimationMin>-0.02</PistonAnimationMin>
+            <PistonAnimationMax>0</PistonAnimationMax>
+            <PistonAnimationOffsets>
+                <float>0</float>
+                <float>0.25</float>
+                <float>0.5</float>
+                <float>0.75</float>
+                <float>0.75</float>
+                <float>0</float>
+                <float>0.25</float>
+                <float>0.5</float>
+            </PistonAnimationOffsets>
             <AnimationSpinUpSpeed>5</AnimationSpinUpSpeed>
             <AnimationSpinDownSpeed>5</AnimationSpinDownSpeed>
             <PCU>25</PCU>
@@ -1885,6 +2051,13 @@
             <FlameFlare>LargeGridSmallThruster</FlameFlare>
             <FlameVisibilityDistance>500</FlameVisibilityDistance>
             <FlameGlareQuerySize>1</FlameGlareQuerySize>
+            <PropellerUsesPropellerSystem>true</PropellerUsesPropellerSystem>
+            <PropellerSubpartEntityName>Propeller</PropellerSubpartEntityName>
+            <PropellerRoundsPerSecondOnFullSpeed>3.0</PropellerRoundsPerSecondOnFullSpeed>
+            <PropellerRoundsPerSecondOnIdleSpeed>0.3</PropellerRoundsPerSecondOnIdleSpeed>
+            <PropellerAccelerationTime>3</PropellerAccelerationTime>
+            <PropellerDecelerationTime>6</PropellerDecelerationTime>
+            <PropellerMaxVisibleDistance>250</PropellerMaxVisibleDistance>
             <PrimarySound>LrgShipSmJetAtmo</PrimarySound>
             <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
@@ -1996,6 +2169,13 @@
             <FlameFlare>LargeGridSmallThruster</FlameFlare>
             <FlameVisibilityDistance>500</FlameVisibilityDistance>
             <FlameGlareQuerySize>1</FlameGlareQuerySize>
+            <PropellerUsesPropellerSystem>true</PropellerUsesPropellerSystem>
+            <PropellerSubpartEntityName>Propeller</PropellerSubpartEntityName>
+            <PropellerRoundsPerSecondOnFullSpeed>3.0</PropellerRoundsPerSecondOnFullSpeed>
+            <PropellerRoundsPerSecondOnIdleSpeed>0.3</PropellerRoundsPerSecondOnIdleSpeed>
+            <PropellerAccelerationTime>3</PropellerAccelerationTime>
+            <PropellerDecelerationTime>6</PropellerDecelerationTime>
+            <PropellerMaxVisibleDistance>250</PropellerMaxVisibleDistance>
             <PrimarySound>LrgShipSmJetAtmo</PrimarySound>
             <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
@@ -2108,6 +2288,13 @@
             <FlameFlare>SmallGridLargeThruster</FlameFlare>
             <FlameVisibilityDistance>300</FlameVisibilityDistance>
             <FlameGlareQuerySize>0.5</FlameGlareQuerySize>
+            <PropellerUsesPropellerSystem>true</PropellerUsesPropellerSystem>
+            <PropellerSubpartEntityName>Propeller</PropellerSubpartEntityName>
+            <PropellerRoundsPerSecondOnFullSpeed>3.0</PropellerRoundsPerSecondOnFullSpeed>
+            <PropellerRoundsPerSecondOnIdleSpeed>0.3</PropellerRoundsPerSecondOnIdleSpeed>
+            <PropellerAccelerationTime>3</PropellerAccelerationTime>
+            <PropellerDecelerationTime>6</PropellerDecelerationTime>
+            <PropellerMaxVisibleDistance>60</PropellerMaxVisibleDistance>
             <PrimarySound>SmShipLrgJetAtmo</PrimarySound>
             <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
@@ -2219,6 +2406,13 @@
             <FlameFlare>SmallGridSmallThruster</FlameFlare>
             <FlameVisibilityDistance>200</FlameVisibilityDistance>
             <FlameGlareQuerySize>0.25</FlameGlareQuerySize>
+            <PropellerUsesPropellerSystem>true</PropellerUsesPropellerSystem>
+            <PropellerSubpartEntityName>Propeller</PropellerSubpartEntityName>
+            <PropellerRoundsPerSecondOnFullSpeed>3.0</PropellerRoundsPerSecondOnFullSpeed>
+            <PropellerRoundsPerSecondOnIdleSpeed>0.3</PropellerRoundsPerSecondOnIdleSpeed>
+            <PropellerAccelerationTime>3</PropellerAccelerationTime>
+            <PropellerDecelerationTime>6</PropellerDecelerationTime>
+            <PropellerMaxVisibleDistance>60</PropellerMaxVisibleDistance>
             <PrimarySound>SmShipSmJetAtmo</PrimarySound>
             <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>

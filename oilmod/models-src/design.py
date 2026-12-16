@@ -914,7 +914,7 @@ def terminal_dummy(m, name, ctr, normal):
     m.dummies.append((name, u * 0.35, w * 0.45, n * 0.3, np.asarray(ctr, float)))
 
 
-def marine_engine():
+def marine_engine(v4=False):
     """Two-stroke crosshead engine as on a cargo ship: bedplate, A-frame crankcase with doors, cylinder block,
     six cylinder covers with exhaust valves, exhaust and scavenge-air receivers, turbocharger, walkway, flywheel."""
     m = Mesh()
@@ -925,7 +925,7 @@ def marine_engine():
     zc = [z0 + i * pitch for i in range(ncyl)]
     zf, zr = -6.8, zc[-1] + 1.0                        # engine body front / rear (flywheel behind)
     # bedplate and holding-down chocks
-    m.bevel_box(DARK, (-2.9, yb, zf - 0.4), (2.9, yb + 0.9, zr + 1.6), 0.12)
+    m.bevel_box(DARK, (-2.9, yb + (0.33 if v4 else 0), zf - 0.4), (2.9, yb + 0.9, zr + 1.6), 0.12)
     for z in np.arange(zf - 0.1, zr + 1.5, 0.9):
         for sx in (-1, 1):
             m.box(VDARK, (sx * 3.05 - 0.15, yb, z - 0.18), (sx * 3.05 + 0.15, yb + 0.5, z + 0.18))
@@ -993,10 +993,13 @@ def marine_engine():
         a = 2 * math.pi * k / 24
         m.box(YELLOW, (2.29 * math.cos(a) - 0.04, ya + 2.29 * math.sin(a) - 0.04, zr + 0.1), (2.29 * math.cos(a) + 0.04, ya + 2.29 * math.sin(a) + 0.04, zr + 0.4))
     m.bevel_box(DARK, (1.6, yb + 0.9, zr + 0.6), (2.6, -2.2, zr + 1.5), 0.06)   # turning gear
-    m.cyl(STEEL, STEEL, (0, ya, zr + 0.5), (0, 0, 1), 0.65, HZ - zr - 0.5 - 0.15, 32)
-    m.cyl(DARK, DARK, (0, ya, HZ - 0.55), (0, 0, 1), 1.05, 0.4, 36)               # coupling flange
-    m.bolts_ring(STEEL, (0, ya, HZ - 0.15), (0, 0, 1), 0.85, 10, 0.08)
+    se = HZ - (0.62 if v4 else 0.15)
+    m.cyl(STEEL, STEEL, (0, ya, zr + 0.5), (0, 0, 1), 0.65, se - zr - 0.5, 32)
+    m.cyl(DARK, DARK, (0, ya, se - 0.4), (0, 0, 1), 1.05, 0.4, 36)               # coupling flange
+    m.bolts_ring(STEEL, (0, ya, se), (0, 0, 1), 0.85, 10, 0.08)
     m.bevel_box(DARK, (-1.1, yb, zr + 0.9), (1.1, ya - 0.7, zr + 1.6), 0.08)     # thrust bearing pedestal
+    if v4:
+        return m
     # ports: two fuel inlets (bottom and -X side at the front), shaft output at the back
     port_dummy(m, "detector_conveyor_1", (0, -HY, -6.25), (0, -1, 0), 2.37)
     port_dummy(m, "detector_conveyor_2", (-HX, -3.75, -6.25), (-1, 0, 0), 2.37)
@@ -1192,5 +1195,5 @@ def main():
             render_icon(full, ICON_COLORS, 512, 2).save(os.path.join(preview, name + ".png"))
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and not os.environ.get("NOMAIN"):
     main()

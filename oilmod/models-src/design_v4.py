@@ -575,3 +575,450 @@ def _genset(kind):
 
 MODELS["GWDieselGeneratorLarge"] = lambda: _genset("L")
 MODELS["GWDieselGeneratorSmall"] = lambda: _genset("S")
+
+
+# ------------------------------------------------------------------------------------------- marine engine
+
+def marine4():
+    m = marine_engine(True)
+    HX, HY, HZ = 3.75, 5.0, 7.5
+    ya = -1.25
+    d = PORT_DEPTH["L"]
+    # fuel oil inlet modules either side at the front (each carries a side port), bottom port under the bedplate
+    for sx in (-1, 1):
+        x0, x1 = sorted((sx * 2.85, sx * (HX - d)))
+        housing(m, (x0, -HY + d, -7.42), (x1, -2.55, -5.08), 0.1, PAINT, PANEL_D, faces="yz")
+        m.pipe(STEEL, [np.array([sx * 3.1, -2.55, -6.6]), np.array([sx * 3.1, -1.9, -6.6]), np.array([sx * 2.3, -1.9, -6.6])], 0.14, 0.35, 10)
+        valve(m, (sx * 3.1, -2.2, -6.6), (0, 1, 0), 0.1, (sx, 0, 0))
+        light(m, (sx * (HX - d) + sx * 0.004, -2.75, -5.4), (sx, 0, 0), 0.25, 0.08)
+        hazard(m, (sx * (HX - d + 0.005), -2.65, -7.3), (sx * (HX - d + 0.005), -2.65, -5.2), (sx, 0, 0), 0.12)
+    # output bulkhead + pedestal carrying the shaft port at the back
+    housing(m, (-1.2, ya - 1.2, HZ - 0.62), (1.2, ya + 1.2, HZ - d), 0.08, DARK, PANEL_D, faces="xy")
+    m.bevel_box(DARK, (-1.0, -HY + d, HZ - 0.7), (1.0, ya - 1.15, HZ - 0.4), 0.06)
+    # status lights on the control stand and cylinder covers
+    for i, y in enumerate((1.95, 2.15)):
+        light(m, (2.89, y, -6.25), (-1, 0, 0), 0.14, 0.06)
+    for z in (-5.6, -0.05, 3.65):
+        light(m, (2.11, 1.9, z), (1, 0, 0), 0.2, 0.07)
+    port(m, "L", (0, -HY, -6.25), (0, -1, 0))
+    port(m, "L", (-HX, -3.75, -6.25), (-1, 0, 0))
+    port(m, "L", (HX, -3.75, -6.25), (1, 0, 0))
+    port(m, "L", (0, ya, HZ), (0, 0, 1))
+    return m, []
+
+
+MODELS["GWMarineEngineLarge"] = lambda: _gen(marine4, False)
+MODELS["GWMarineEngineSmall"] = lambda: _gen(marine4, True)
+
+
+# ------------------------------------------------------------------------------------------- refining
+
+def tower4():
+    """Fractionating column on a fired feed heater, flue stack, overhead condenser, draw-off downcomers,
+    platforms, and a service wall on +Z with the eight upgrade sockets (the Catalytic Cracker plugs in there)."""
+    m = Mesh()
+    src = r"Models\Cubes\large\Refinery.mwm"
+    HX, HY, HZ = 2.5, 5.0, 2.5
+    d = PORT_DEPTH["L"]
+    # fired feed heater (front, lower cell), carries the four ports
+    housing(m, (-HX + d, -HY + d, -HZ + 0.03), (HX - d, -2.55, -0.1), 0.12, PAINT, PANEL, faces="z")
+    m.bevel_box(SCR_D, (-HX + d + 0.1, -2.55, -HZ + 0.15), (HX - d - 0.1, -2.35, -0.2), 0.06)        # heater roof
+    for x in (-1.45, -0.5, 0.5, 1.45):                                                             # burner ports
+        c = np.array([x, -4.15, -HZ + 0.11])
+        m.cyl(VDARK, VDARK, c + [0, 0, -0.02], (0, 0, -1), 0.24, 0.05, 16)
+        m.cyl(EMIS, EMIS, c + [0, 0, -0.07], (0, 0, -1), 0.15, 0.01, 16)
+        m.bolts_ring(STEEL, c + [0, 0, -0.07], (0, 0, -1), 0.2, 6, 0.025)
+        m.pipe(STEEL, [c + [0.25, -0.45, -0.1], c + [0.25, -0.1, -0.1], c + [0.0, -0.1, -0.1]], 0.04, 0.08, 8)
+    m.cyl(STEEL, STEEL, (-1.9, -4.62, -HZ + 0.1), (1, 0, 0), 0.07, 3.8, 10)                         # fuel header
+    louvre(m, (0, -3.15, -HZ + 0.02), (0, 0, -1), (0, 1, 0), 3.6, 0.55, 6, 0.05)
+    hazard(m, (-2.0, -2.75, -HZ + 0.025), (2.0, -2.75, -HZ + 0.025), (0, 0, -1), 0.14)
+    # flue stack
+    sc = np.array([-1.75, 0, -1.6])
+    m.cyl(SCR_D, None, sc + [0, -2.35, 0], (0, 1, 0), 0.42, 0.6, 20)
+    m.frustum(DARK, None, None, sc + [0, -1.75, 0], (0, 1, 0), 0.42, 0.3, 0.6, 20)
+    m.cyl(SOOT, None, sc + [0, -1.15, 0], (0, 1, 0), 0.3, 5.95, 20)
+    for y in (0.0, 2.2, 4.0):
+        m.cyl(DARK, None, sc + [0, y, 0], (0, 1, 0), 0.34, 0.12, 20)
+    m.cyl(VDARK, VDARK, sc + [0, 4.8, 0], (0, 1, 0), 0.36, 0.12, 20)
+    # column on a skirt (back half)
+    cc = np.array([0.35, 0, 0.45])
+    R = 1.3
+    m.cyl(DARK, None, cc + [0, -HY, 0], (0, 1, 0), R * 0.95, 2.45, 32)
+    m.box(VDARK, cc + [-0.4, -HY + 0.1, -R * 0.96], cc + [0.4, -HY + 1.3, -R * 0.9])                 # skirt access opening
+    m.cyl(PAINT, None, cc + [0, -2.55, 0], (0, 1, 0), R, 6.85, 40)
+    m.dome(PAINT, cc + [0, 4.3, 0], (0, 1, 0), R, 0.55, 40, 6)
+    for y in np.arange(-2.4, 4.3, 1.1):                                                             # tray-level stiffener rings
+        m.cyl(SCR_D, None, cc + [0, y, 0], (0, 1, 0), R + 0.06, 0.1, 40)
+    for y in (-1.6, 2.0):                                                                           # manways
+        p = cc + [0, y, -R]
+        m.cyl(DARK, DARK, p, (0, 0, -1), 0.36, 0.22, 20)
+        m.bolts_ring(STEEL, p + [0, 0, -0.22], (0, 0, -1), 0.3, 10, 0.035)
+        m.handwheel(YELLOW, p + [0, 0, -0.3], (0, 0, -1), 0.12)
+    # draw-offs on +X dropping to the heater roof, each with a valve
+    for k, y in enumerate((3.4, 2.0, 0.6, -0.8)):
+        x = 1.95 - 0.12 * k
+        z = -0.15 + 0.0 * k
+        m.pipe(STEEL, [cc + [R - 0.05, y, -0.3 + 0.18 * k] - [0.35, 0, 0.45] + [0.35, 0, 0.45], np.array([x, y, -0.3 + 0.18 * k]), np.array([x, -2.35, -0.3 + 0.18 * k])], 0.07, 0.2, 10)
+        valve(m, (x, y - 0.6, -0.3 + 0.18 * k), (0, 1, 0), 0.07, (1, 0, 0))
+    # overhead vapour line to a finned condenser on -X, reflux back into the column
+    top = cc + [0, 4.85, 0]
+    m.pipe(STEEL, [cc + [0, 4.6, 0], top, np.array([-1.75, 4.85, 0.45]), np.array([-1.75, 3.2, 0.45])], 0.16, 0.4, 12)
+    cd = np.array([-1.75, 2.55, 0.45])
+    m.cyl(SCR, SCR, cd + [0, 0, -1.25], (0, 0, 1), 0.45, 2.5, 24)
+    m.fins(DARK, cd + [0, 0, -1.1], (0, 0, 1), 0.45, 2.2, 14, 0.08, 0.03) if hasattr(m, "fins") else None
+    for z in (-1.25, 1.25):
+        m.cyl(DARK, DARK, cd + [0, 0, z - 0.06], (0, 0, 1), 0.52, 0.12, 24)
+    m.pipe(STEEL, [cd + [0.0, -0.45, 1.0], cd + [0.0, -0.9, 1.0], cc + [-R + 0.05, 1.65, 0.55]], 0.06, 0.15, 8)
+    m.beam(DARK, cd + [0, -0.4, -0.9], cd + [0.9, -1.2, -0.9], 0.1)
+    m.beam(DARK, cd + [0, -0.4, 0.9], cd + [0.9, -1.2, 0.9], 0.1)
+    # platforms (open toward +Z where the service wall is) + caged ladder
+    for y in (0.9, 3.75):
+        m.round_platform(GRATE, YELLOW, cc + [0, y, 0], R + 0.05, R + 0.7, math.pi * 0.62, math.pi * 2.38, 28, 0.85)
+    m.ladder(YELLOW, cc + [0, -2.35, -R - 0.45] + [-0.9, 0, 0], 6.1, 0.45, (0, 0, -1), 0.3, 0.03, 0.4)
+    # +Z service wall with the upgrade sockets
+    for sx in (-1, 1):
+        i_beam(m, (sx * 2.3, -HY + 0.05, 2.25), (sx * 2.3, HY - 0.1, 2.25), 0.3, DARK, (0, 0, 1))
+    for y in (-3.75, -1.25, 1.25, 3.75):
+        i_beam(m, (-2.3, y + 0.62, 2.25), (2.3, y + 0.62, 2.25), 0.22, DARK, (0, 1, 0))
+        for sx in (-1, 1):
+            c = np.array([sx * 1.25, y, 2.5])
+            m.bevel_box(PAINT, c + [-0.55, -0.55, -0.42], c + [0.55, 0.55, -0.04], 0.06)
+            m.box(YELLOW, c + [-0.5, -0.5, -0.04], c + [0.5, 0.5, -0.02])
+            m.box(VDARK, c + [-0.36, -0.36, -0.03], c + [0.36, 0.36, -0.005])
+            light(m, c + [0.38, 0.42, -0.02], (0, 0, 1), 0.1, 0.04)
+            m.pipe(STEEL, [c + [0, -0.3, -0.42], c + [0, -0.3, -0.62], cc + [sx * 0.55, y - 0.3, R * 0.85] + [0, 0, 0]], 0.07, 0.15, 8)
+    # control panel at the heater
+    housing(m, (0.7, -2.35, -1.55), (1.6, -1.2, -1.05), 0.05, PAINT, PANEL_D)
+    for i, x in enumerate((0.85, 1.05, 1.25)):
+        light(m, (x, -1.45, -1.555), (0, 0, -1), 0.12, 0.05)
+    gauge(m, (1.4, -1.8, -1.56), (0, 0, -1), 0.1)
+    port(m, "L", (-1.25, -HY, -1.25), (0, -1, 0)); port(m, "L", (1.25, -HY, -1.25), (0, -1, 0))
+    port(m, "L", (-HX, -3.75, -1.25), (-1, 0, 0)); port(m, "L", (HX, -3.75, -1.25), (1, 0, 0))
+    m.nosrcports = True
+    return m, src
+
+
+def field_still4():
+    """Pot still on a brick firebox: polished pot + column, swan-neck to a worm-tub condenser and a receiver."""
+    m = Mesh()
+    src = r"Models\Cubes\large\BasicRefinery.mwm"
+    HX, HY, HZ = 1.25, 2.5, 1.25
+    d = PORT_DEPTH["L"]
+    housing(m, (-HX + 0.04, -HY + d, -HZ + 0.04), (HX - 0.04, -0.15, HZ - d), 0.1, SCR_D, PANEL_D)
+    for y in np.arange(-HY + d + 0.25, -0.2, 0.32):                                                 # brick courses on the front
+        m.box(VDARK, (-HX + 0.06, y, -HZ + 0.02), (HX - 0.06, y + 0.025, -HZ + 0.04))
+    m.bevel_box(VDARK, (-0.55, -1.75, -HZ + 0.01), (0.55, -0.7, -HZ + 0.1), 0.03)                  # fire door
+    m.box(EMIS, (-0.4, -1.55, -HZ + 0.0), (0.4, -1.35, -HZ + 0.01))
+    m.handwheel(YELLOW, (0, -0.95, -HZ - 0.01), (0, 0, -1), 0.13)
+    hazard(m, (-1.1, -0.4, -HZ + 0.03), (1.1, -0.4, -HZ + 0.03), (0, 0, -1), 0.1)
+    # pot + column
+    pc = np.array([-0.3, 0, 0.15])
+    m.cyl(DARK, DARK, pc + [0, -0.15, 0], (0, 1, 0), 0.82, 0.12, 32)
+    m.cyl(SHINY, None, pc + [0, -0.03, 0], (0, 1, 0), 0.78, 0.75, 32)
+    m.dome(SHINY, pc + [0, 0.72, 0], (0, 1, 0), 0.78, 0.5, 32, 6)
+    m.cyl(DARK, None, pc + [0, 0.4, 0], (0, 1, 0), 0.8, 0.06, 32)
+    m.cyl(GLASS, GLASS, pc + [0, 0.35, -0.75], (0, 0, -1), 0.14, 0.05, 16)                         # sight glass
+    m.bolts_ring(STEEL, pc + [0, 0.35, -0.8], (0, 0, -1), 0.17, 6, 0.02)
+    m.cyl(SHINY, None, pc + [0, 1.15, 0], (0, 1, 0), 0.26, 1.0, 20)
+    for y in (1.3, 1.6, 1.9):
+        m.cyl(DARK, None, pc + [0, y, 0], (0, 1, 0), 0.31, 0.06, 20)
+    m.dome(SHINY, pc + [0, 2.15, 0], (0, 1, 0), 0.26, 0.15, 20, 4)
+    gauge(m, pc + [0, 1.75, -0.27], (0, 0, -1), 0.09)
+    # swan neck to the worm tub
+    tc = np.array([0.72, 0, -0.45])
+    m.pipe(SHINY, [pc + [0, 2.25, 0], pc + [0, 2.35, 0], tc + [0, 2.35, 0], tc + [0, 1.35, 0]], 0.08, 0.22, 10)
+    m.cyl(PAINT, DARK, tc + [0, -0.15, 0], (0, 1, 0), 0.45, 1.4, 24)
+    m.cyl(VDARK, VDARK, tc + [0, 1.24, 0], (0, 1, 0), 0.41, 0.02, 24)
+    for y in np.linspace(0.0, 1.1, 6):
+        m.cyl(DARK, None, tc + [0, y, 0], (0, 1, 0), 0.47, 0.04, 24)
+    m.pipe(STEEL, [tc + [0.0, 0.2, -0.45], tc + [0.0, 0.2, -0.7], tc + [-0.55, 0.2, -0.7], tc + [-0.55, -0.15, -0.7]], 0.05, 0.12, 8)
+    # receiver drum with level glass
+    rc = np.array([0.7, 0, 0.6])
+    m.cyl(SCR, SCR, rc + [0, -0.15, 0], (0, 1, 0), 0.35, 0.9, 20)
+    m.dome(SCR, rc + [0, 0.75, 0], (0, 1, 0), 0.35, 0.15, 20, 4)
+    m.cyl(GLASS, GLASS, rc + [0.36, 0.0, 0], (0, 1, 0), 0.04, 0.6, 8)
+    m.pipe(STEEL, [tc + [0.3, 0.0, 0.25], rc + [-0.1, 0.0, -0.3]], 0.05, None, 8)
+    # chimney
+    m.cyl(SOOT, None, (-0.95, -0.15, -0.95), (0, 1, 0), 0.16, 2.55, 14)
+    m.cyl(VDARK, VDARK, (-0.95, 2.3, -0.95), (0, 1, 0), 0.2, 0.08, 14)
+    light(m, (HX - 0.035, -0.5, -0.5), (1, 0, 0), 0.18, 0.06)
+    port(m, "L", (0, -HY, 0), (0, -1, 0)); port(m, "L", (0, -1.25, HZ), (0, 0, 1))
+    m.nosrcports = True
+    return m, src
+
+
+MODELS["GWOilDistillationTower"] = tower4
+MODELS["GWOilFieldStill"] = field_still4
+
+
+# ------------------------------------------------------------------------------------------- pumps
+
+def pump_station(m, hx, hy, hz, kind):
+    """Fuel dispenser + transfer pump in a frame with a canopy. Ports top and bottom (centre)."""
+    s = hx / 1.25
+    d = PORT_DEPTH[kind]
+    yb, yt = -hy + d, hy - d
+    housing(m, (-hx + 0.03 * s, yb, -hz + 0.03 * s), (hx - 0.03 * s, yb + 0.4 * s, hz - 0.03 * s), 0.06 * s, DARK, PANEL_D, faces="xz")
+    housing(m, (-hx + 0.03 * s, yt - 0.45 * s, -hz + 0.03 * s), (hx - 0.03 * s, yt, hz - 0.03 * s), 0.08 * s, PAINT, PANEL, faces="xz")
+    m.box(EMIS, (-hx * 0.8, yt - 0.3 * s, -hz - 0.0), (hx * 0.8, yt - 0.18 * s, -hz + 0.03 * s))            # canopy light bar
+    hazard(m, (-hx * 0.95, yb + 0.2 * s, -hz + 0.02 * s), (hx * 0.95, yb + 0.2 * s, -hz + 0.02 * s), (0, 0, -1), 0.12 * s)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            m.beam(DARK, (sx * (hx - 0.12 * s), yb + 0.4 * s, sz * (hz - 0.12 * s)), (sx * (hx - 0.12 * s), yt - 0.45 * s, sz * (hz - 0.12 * s)), 0.14 * s)
+    y0, y1 = yb + 0.4 * s, yt - 0.45 * s
+    # dispenser cabinet (front)
+    housing(m, (-0.8 * s, y0, -0.95 * s), (0.8 * s, y0 + (y1 - y0) * 0.78, -0.15 * s), 0.07 * s, PAINT, PANEL)
+    yc = y0 + (y1 - y0) * 0.6
+    m.bevel_box(VDARK, (-0.6 * s, yc - 0.25 * s, -0.97 * s), (0.6 * s, yc + 0.3 * s, -0.9 * s), 0.03 * s)
+    m.box(GLASS, (-0.52 * s, yc - 0.17 * s, -0.975 * s), (0.52 * s, yc + 0.22 * s, -0.965 * s))
+    for i, x in enumerate((-0.35, 0.0, 0.35)):
+        m.box(EMIS, ((x - 0.13) * s, yc + 0.05 * s, -0.98 * s), ((x + 0.13) * s, yc + 0.14 * s, -0.975 * s))
+    m.box(YELLOW, (-0.8 * s, yc - 0.55 * s, -0.96 * s), (0.8 * s, yc - 0.45 * s, -0.95 * s))
+    # nozzle holster + hose (+X side)
+    hp = np.array([0.81 * s, yc - 0.7 * s, -0.55 * s])
+    m.bevel_box(DARK, hp + [0, -0.12 * s, -0.12 * s], hp + [0.12 * s, 0.12 * s, 0.12 * s], 0.02 * s)
+    m.beam(VDARK, hp + [0.12 * s, 0.05 * s, 0], hp + [0.2 * s, -0.25 * s, 0], 0.07 * s)
+    m.box(YELLOW, hp + [0.08 * s, 0.03 * s, -0.04 * s], hp + [0.18 * s, 0.14 * s, 0.04 * s])
+    m.pipe(RUBBER, [hp + [0.05 * s, 0.3 * s, -0.3 * s], hp + [0.3 * s, 0.3 * s, -0.3 * s], hp + [0.3 * s, -0.9 * s, -0.3 * s],
+                    hp + [0.3 * s, -0.9 * s, 0.1 * s], hp + [0.2 * s, -0.25 * s, 0.05 * s]], 0.05 * s, 0.15 * s, 8)
+    # transfer pump set (back): vertical motor with fins over a volute, and a filter pot
+    pc = np.array([-0.35 * s, y0, 0.55 * s])
+    m.cyl(SCR, SCR, pc, (0, 1, 0), 0.38 * s, 0.35 * s, 24)                                                # volute
+    m.cyl(DARK, DARK, pc + [0, 0.35 * s, 0], (0, 1, 0), 0.22 * s, 0.25 * s, 16)
+    m.cyl(PAINT, PAINT, pc + [0, 0.6 * s, 0], (0, 1, 0), 0.33 * s, 0.85 * s, 24)                           # motor
+    m.fins(DARK, pc + [0, 0.65 * s, 0], (0, 1, 0), 0.33 * s, 0.75 * s, 12, 0.05 * s, 0.02 * s)
+    m.cyl(VDARK, VDARK, pc + [0, 1.45 * s, 0], (0, 1, 0), 0.2 * s, 0.12 * s, 16)
+    fc = np.array([0.5 * s, y0, 0.55 * s])
+    m.cyl(SHINY, SHINY, fc, (0, 1, 0), 0.25 * s, 0.9 * s, 20)
+    m.dome(SHINY, fc + [0, 0.9 * s, 0], (0, 1, 0), 0.25 * s, 0.12 * s, 20, 4)
+    m.cyl(GLASS, GLASS, fc + [0, 0.45 * s, -0.25 * s], (0, 0, -1), 0.07 * s, 0.03 * s, 10)
+    m.pipe(STEEL, [pc + [0.38 * s, 0.17 * s, 0], fc + [-0.25 * s, 0.17 * s, 0]], 0.07 * s, None, 10)
+    m.pipe(STEEL, [fc + [0, 1.0 * s, 0], fc + [0, 1.35 * s, 0], fc + [0, 1.35 * s, -0.6 * s], fc + [-0.5 * s, 1.35 * s, -0.6 * s], fc + [-0.5 * s, y1 - y0, -0.6 * s]], 0.07 * s, 0.18 * s, 10)
+    valve(m, fc + [0, 1.35 * s, -0.3 * s], (0, 0, 1), 0.07 * s, (1, 0, 0))
+    gauge(m, fc + [0.26 * s, 0.6 * s, 0], (1, 0, 0), 0.08 * s)
+    light(m, (hx - 0.12 * s, y1 - 0.25 * s, hz - 0.03 * s), (0, 0, 1), 0.14 * s, 0.05 * s)
+
+
+def diesel_pump_l4():
+    m = Mesh()
+    pump_station(m, 1.25, 2.5, 1.25, "L")
+    port(m, "L", (0, -2.5, 0), (0, -1, 0)); port(m, "L", (0, 2.5, 0), (0, 1, 0))
+    m.nosrcports = True
+    return m, r"Models\Cubes\large\OxygenGenerator.mwm"
+
+
+def diesel_pump_s4():
+    """Small grid (3x3x2): compact dispenser on a skid. Ports bottom and back."""
+    m = Mesh()
+    hx, hy, hz = 0.75, 0.75, 0.5
+    d = PORT_DEPTH["S"]
+    housing(m, (-0.72, -hy + d, -0.47), (0.72, -0.6, 0.5 - d), 0.03, DARK, PANEL_D, faces="xz")
+    housing(m, (-0.55, -0.6, -0.42), (0.35, 0.6, 0.0), 0.04, PAINT, PANEL)
+    m.bevel_box(VDARK, (-0.45, 0.12, -0.44), (0.25, 0.45, -0.4), 0.015)
+    m.box(GLASS, (-0.4, 0.17, -0.445), (0.2, 0.4, -0.44))
+    for x in (-0.28, -0.1, 0.08):
+        m.box(EMIS, (x - 0.06, 0.3, -0.45), (x + 0.06, 0.35, -0.445))
+    m.box(YELLOW, (-0.55, -0.05, -0.43), (0.35, 0.0, -0.42))
+    hp = np.array([0.36, -0.1, -0.25])
+    m.bevel_box(DARK, hp + [0, -0.06, -0.06], hp + [0.07, 0.06, 0.06], 0.01)
+    m.beam(VDARK, hp + [0.07, 0.02, 0], hp + [0.12, -0.14, 0], 0.04)
+    m.pipe(RUBBER, [hp + [0.0, 0.25, 0.1], hp + [0.2, 0.25, 0.1], hp + [0.2, -0.4, 0.1], hp + [0.12, -0.14, 0.0]], 0.025, 0.07, 8)
+    pc = np.array([-0.2, -0.6, 0.25])                                                       # pump + motor (horizontal along X)
+    m.cyl(SCR, SCR, pc + [0, 0.18, 0], (1, 0, 0), 0.17, 0.12, 20)
+    m.cyl(PAINT, PAINT, pc + [0.12, 0.18, 0], (1, 0, 0), 0.15, 0.4, 20)
+    m.fins(DARK, pc + [0.14, 0.18, 0], (1, 0, 0), 0.15, 0.36, 10, 0.025, 0.01)
+    m.cyl(SHINY, SHINY, (0.55, -0.6, 0.22), (0, 1, 0), 0.12, 0.5, 16)
+    m.dome(SHINY, (0.55, -0.1, 0.22), (0, 1, 0), 0.12, 0.06, 16, 3)
+    m.pipe(STEEL, [pc + [0.52, 0.18, 0], np.array([0.43, -0.42, 0.25])], 0.035, None, 8)
+    gauge(m, (0.55, -0.3, 0.1), (0, 0, -1), 0.05)
+    light(m, (0.36, 0.45, -0.25), (1, 0, 0), 0.08, 0.03)
+    port(m, "S", (0, -hy, 0.25), (0, -1, 0)); port(m, "S", (0, 0, hz), (0, 0, 1))
+    m.nosrcports = True
+    return m, r"Models\Cubes\small\OxygenGenerator.mwm"
+
+
+MODELS["GWDieselPumpLarge"] = diesel_pump_l4
+MODELS["GWDieselPumpSmall"] = diesel_pump_s4
+
+
+# ------------------------------------------------------------------------------------------- tanks
+
+def storage_tank(dep_bottom, side_y, mh=1.12):
+    """Vertical storage tank (7.5 m cube design): ring footing, stiffener rings, cone roof with railing,
+    level gauge, caged ladder, and two side valve manifolds (ports on +-X at side_y)."""
+    m = Mesh()
+    H = 3.75
+    yb = -H + dep_bottom
+    m.bevel_box(DARK, (-3.4, yb, -3.4), (3.4, yb + 0.3, 3.4), 0.1)
+    R = 3.05
+    body = 5.4 - max(0.0, dep_bottom - 0.33) - 0.1
+    m.cyl(PAINT, None, (0, yb + 0.3, 0), (0, 1, 0), R, body, 48)
+    yt = yb + 0.3 + body
+    m.frustum(SCR_D, None, None, (0, yt, 0), (0, 1, 0), R + 0.05, 0.6, 0.9, 48)
+    m.cyl(DARK, DARK, (0, yt + 0.9, 0), (0, 1, 0), 0.6, 0.12, 24)
+    m.cyl(STEEL, STEEL, (0.9, yt + 0.6, 0.9), (0, 1, 0), 0.2, 0.55, 12)                                      # breather vent
+    m.frustum(DARK, DARK, None, (0.9, yt + 1.15, 0.9), (0, 1, 0), 0.32, 0.1, 0.2, 12)
+    for y in (yb + 0.3, yb + 2.0, yb + 3.7, yt - 0.12):
+        m.cyl(SCR_D, None, (0, y, 0), (0, 1, 0), R + 0.06, 0.14, 48)
+    m.cyl(YELLOW, None, (0, yb + 1.0, 0), (0, 1, 0), R + 0.01, 0.35, 48)
+    pts = [np.array([math.cos(a) * (R - 0.05), yt + 0.05, math.sin(a) * (R - 0.05)]) for a in np.linspace(math.pi * 0.6, math.pi * 1.4, 7)]
+    m.railing(YELLOW, pts, 0.9, 0.035)
+    m.ladder(YELLOW, (-R - 0.2, yb + 0.3, 0.0), yt - yb - 0.2, 0.45, (-1, 0, 0), 0.3, 0.03)
+    # level gauge (float board) on -Z
+    gz = -R - 0.12
+    m.cyl(STEEL, None, (0.9, yb + 0.6, gz), (0, 1, 0), 0.05, 4.8, 8)
+    m.bevel_box(DARK, (0.6, yb + 0.6, gz - 0.06), (0.75, yb + 5.4, gz + 0.06), 0.02)
+    m.box(YELLOW, (0.55, yb + 3.4, gz - 0.09), (0.8, yb + 3.55, gz + 0.09))
+    m.bevel_box(VDARK, (-1.4, yb + 2.4, -R - 0.08), (-0.2, yb + 3.0, -R + 0.2), 0.03)                       # name plate
+    m.box(YELLOW, (-1.32, yb + 2.48, -R - 0.09), (-0.28, yb + 2.56, -R - 0.08))
+    for sx in (-1, 1):                                                                                      # valve manifolds
+        x0, x1 = sorted((sx * 2.75, sx * (H - 0.32)))
+        housing(m, (x0, side_y - mh, -1.18), (x1, side_y + mh, 1.18), 0.08, PAINT, PANEL_D, faces="yz")
+        m.pipe(STEEL, [np.array([sx * 3.1, side_y + mh, 0.6]), np.array([sx * 3.1, side_y + mh + 0.48, 0.6]), np.array([sx * 2.7, side_y + mh + 0.48, 0.6])], 0.13, 0.3, 10)
+        valve(m, (sx * 3.1, side_y + mh + 0.23, 0.6), (0, 1, 0), 0.09, (sx, 0, 0))
+        gauge(m, (sx * 3.1, side_y + mh + 0.18, -0.5), (0, 0, -1), 0.12)
+        m.cyl(STEEL, STEEL, (sx * 3.1, side_y + mh, -0.5), (0, 1, 0), 0.03, 0.18, 6)
+        light(m, (sx * (H - 0.32 + 0.004), side_y + mh - 0.17, -0.9), (sx, 0, 0), 0.22, 0.07)
+    return m
+
+
+def tank_ll4():
+    m = storage_tank(0.33, -2.5)
+    port(m, "L", (0, -3.75, 0), (0, -1, 0)); port(m, "L", (-3.75, -2.5, 0), (-1, 0, 0)); port(m, "L", (3.75, -2.5, 0), (1, 0, 0))
+    m.nosrcports = True
+    return m, r"Models\Cubes\large\HydrogenTank.mwm"
+
+
+def tank_sl4():
+    s = 1.25 / 3.75
+    m0 = storage_tank(0.21 / s, -1.0 / s, 0.85)
+    m = m0.transformed(None, (0, 0, 0), s)
+    m.ports = []
+    port(m, "LS", (0, -1.25, 0), (0, -1, 0)); port(m, "S", (-1.25, -1.0, 0), (-1, 0, 0)); port(m, "S", (1.25, -1.0, 0), (1, 0, 0))
+    m.nosrcports = True
+    return m, r"Models\Cubes\small\HydrogenTank.mwm"
+
+
+def day_tank(m, hx, hy, hz, kind):
+    """Upright day tank in a frame, end housings carry the top/bottom ports."""
+    s = hx / 1.25
+    d = PORT_DEPTH[kind]
+    for sg in (-1, 1):
+        y0, y1 = sorted((sg * (hy - d), sg * (hy - 0.55 * s)))
+        housing(m, (-hx + 0.03 * s, y0, -hz + 0.03 * s), (hx - 0.03 * s, y1, hz - 0.03 * s), 0.07 * s, DARK if sg < 0 else PAINT, PANEL_D, faces="xz")
+        hazard(m, (-hx * 0.9, sg * (hy - 0.38 * s) - 0.0, -hz + 0.02 * s), (hx * 0.9, sg * (hy - 0.38 * s), -hz + 0.02 * s), (0, 0, -1), 0.1 * s)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            m.beam(DARK, (sx * (hx - 0.1 * s), -hy + 0.55 * s, sz * (hz - 0.1 * s)), (sx * (hx - 0.1 * s), hy - 0.55 * s, sz * (hz - 0.1 * s)), 0.12 * s)
+    r = 0.95 * s
+    L = 2 * hy - 2.3 * s
+    m.cyl(PAINT, None, (0, -L / 2, 0), (0, 1, 0), r, L, 36)
+    m.dome(PAINT, (0, L / 2, 0), (0, 1, 0), r, 0.5 * s, 36, 5)
+    m.dome(PAINT, (0, -L / 2, 0), (0, -1, 0), r, 0.5 * s, 36, 5)
+    for y in np.linspace(-L / 2 + 0.3 * s, L / 2 - 0.3 * s, 3):
+        m.cyl(YELLOW if abs(y) < 0.01 else DARK, None, (0, y - 0.06 * s, 0), (0, 1, 0), r + 0.03 * s, 0.12 * s, 36)
+    m.pipe(STEEL, [np.array([0, L / 2 + 0.45 * s, 0]), np.array([0, hy - 0.55 * s, 0])], 0.12 * s, None, 12)
+    m.pipe(STEEL, [np.array([0, -L / 2 - 0.45 * s, 0]), np.array([0, -hy + 0.55 * s, 0])], 0.12 * s, None, 12)
+    gx = r * 0.72
+    m.cyl(GLASS, GLASS, (gx, -L / 2, -gx), (0, 1, 0), 0.05 * s, L, 8)                                        # sight tube
+    m.cyl(STEEL, STEEL, (gx, -L / 2 - 0.05 * s, -gx), (0, 1, 0), 0.07 * s, 0.1 * s, 8)
+    m.cyl(STEEL, STEEL, (gx, L / 2 - 0.05 * s, -gx), (0, 1, 0), 0.07 * s, 0.1 * s, 8)
+    m.box(YELLOW, (gx - 0.07 * s, 0.25 * s, -gx - 0.07 * s), (gx + 0.07 * s, 0.33 * s, -gx + 0.07 * s))
+    gauge(m, (0, L / 2 + 0.25 * s, -0.25 * s), (0, 0, -1), 0.1 * s)
+    light(m, (hx - 0.03 * s + 0.004, hy - 0.8 * s, 0.0), (1, 0, 0), 0.2 * s, 0.07 * s)
+
+
+def tank_ls4():
+    m = Mesh()
+    day_tank(m, 1.25, 2.5, 1.25, "L")
+    port(m, "L", (0, -2.5, 0), (0, -1, 0)); port(m, "L", (0, 2.5, 0), (0, 1, 0))
+    m.nosrcports = True
+    return m, r"Models\Cubes\large\HydrogenTankSmall.mwm"
+
+
+def tank_ss4():
+    """Small grid 2x2x1: a strapped fuel cell in a cradle, ports on the end plates."""
+    m = Mesh()
+    d = PORT_DEPTH["S"]
+    for sx in (-1, 1):
+        x0, x1 = sorted((sx * 0.38, sx * (0.5 - d)))
+        housing(m, (x0, -0.48, -0.235), (x1, 0.4, 0.235), 0.015, DARK, PANEL_D, faces="x")
+        light(m, (sx * (0.5 - d + 0.003), 0.25, 0.12), (sx, 0, 0), 0.05, 0.02)
+    m.bevel_box(DARK, (-0.38, -0.48, -0.2), (0.38, -0.42, 0.2), 0.01)
+    r = 0.2
+    m.cyl(PAINT, None, (-0.28, 0.0, 0), (1, 0, 0), r, 0.56, 28)
+    m.dome(PAINT, (0.28, 0.0, 0), (1, 0, 0), r, 0.08, 28, 4)
+    m.dome(PAINT, (-0.28, 0.0, 0), (-1, 0, 0), r, 0.08, 28, 4)
+    for x in (-0.18, 0.18):
+        m.cyl(YELLOW, None, (x - 0.02, 0.0, 0), (1, 0, 0), r + 0.008, 0.04, 28)
+        m.bevel_box(DARK, (x - 0.04, -0.42, -0.17), (x + 0.04, -0.14, 0.17), 0.01)
+    m.cyl(DARK, DARK, (0.05, r - 0.02, 0.0), (0, 1, 0), 0.06, 0.06, 12)                                    # filler cap
+    m.handwheel(YELLOW, (0.05, r + 0.05, 0.0), (0, 1, 0), 0.05)
+    gauge(m, (-0.12, r - 0.03, -0.08), (0, 1, 0), 0.035)
+    for sx in (-1, 1):
+        m.pipe(STEEL, [np.array([sx * 0.33, 0.0, 0]), np.array([sx * 0.36, -0.25, 0]), np.array([sx * 0.4, -0.25, 0])], 0.025, 0.05, 8)
+    port(m, "S", (-0.5, -0.25, 0), (-1, 0, 0)); port(m, "S", (0.5, -0.25, 0), (1, 0, 0))
+    m.nosrcports = True
+    return m, r"Models\Cubes\small\HydrogenTankSmall.mwm"
+
+
+MODELS["GWDieselTankLarge"] = tank_ll4
+MODELS["GWDieselTankSmall"] = tank_sl4
+MODELS["GWDieselTankLargeSmall"] = tank_ls4
+MODELS["GWDieselTankSmallSmall"] = tank_ss4
+
+
+# ------------------------------------------------------------------------------------------- catalytic cracker
+
+def cracker4():
+    """Fluid catalytic cracking unit in miniature: slim reactor + fat regenerator joined by a U-bend riser and
+    standpipes with slide valves, cyclone heads, catalyst hopper; +X service plate with two upgrade flanges."""
+    m = Mesh()
+    src = r"Models\Cubes\large\UpgradeEffectiveness.mwm"
+    HX, HY, HZ = 1.25, 1.25, 2.5
+    housing(m, (-1.2, -HY, -2.45), (1.2, -HY + 0.3, 2.45), 0.08, DARK, PANEL_D, faces="xz")
+    # +X service plate with the two upgrade flanges
+    housing(m, (0.85, -HY + 0.3, -2.4), (1.2, 1.0, 2.4), 0.07, PAINT, PANEL)
+    for z in (-1.25, 1.25):
+        c = np.array([1.2, -0.05, z])
+        m.cyl(DARK, DARK, c, (1, 0, 0), 0.55, 0.03, 24)
+        m.cyl(YELLOW, None, c + [0.0, 0, 0], (1, 0, 0), 0.57, 0.04, 24)
+        m.bolts_ring(STEEL, c + [0.03, 0, 0], (1, 0, 0), 0.47, 8, 0.04)
+        m.cyl(VDARK, VDARK, c + [0.03, 0, 0], (1, 0, 0), 0.3, 0.01, 20)
+        light(m, c + [0.03, 0.42, 0.42], (1, 0, 0), 0.08, 0.04)
+    hazard(m, (1.205, 0.85, -2.3), (1.205, 0.85, 2.3), (1, 0, 0), 0.1)
+    yb = -HY + 0.3
+    # reactor (slim, tall) at -Z, regenerator (fat) at +Z
+    rc = np.array([-0.35, 0, -1.25])
+    m.cyl(PAINT, None, rc + [0, yb, 0], (0, 1, 0), 0.5, 1.55, 28)
+    m.dome(PAINT, rc + [0, yb + 1.55, 0], (0, 1, 0), 0.5, 0.25, 28, 4)
+    m.frustum(SCR_D, None, None, rc + [0, yb, 0], (0, 1, 0), 0.3, 0.5, 0.25, 28)
+    for y in (yb + 0.5, yb + 1.1):
+        m.cyl(DARK, None, rc + [0, y, 0], (0, 1, 0), 0.53, 0.07, 28)
+    gc = np.array([-0.3, 0, 1.0])
+    m.cyl(SCR, None, gc + [0, yb + 0.15, 0], (0, 1, 0), 0.75, 1.05, 32)
+    m.dome(SCR, gc + [0, yb + 1.2, 0], (0, 1, 0), 0.75, 0.35, 32, 5)
+    m.frustum(DARK, None, None, gc + [0, yb, 0], (0, 1, 0), 0.45, 0.75, 0.15, 32)
+    m.cyl(YELLOW, None, gc + [0, yb + 0.6, 0], (0, 1, 0), 0.76, 0.12, 32)
+    for c, h in ((rc, yb + 1.8), (gc, yb + 1.55)):                                                     # cyclone heads
+        m.cyl(STEEL, STEEL, c + [0.15, h, 0.0], (0, 1, 0), 0.12, 0.3, 12)
+        m.cyl(STEEL, STEEL, c + [-0.18, h - 0.05, 0.1], (0, 1, 0), 0.1, 0.3, 12)
+    # riser U-bend and standpipes with slide valves
+    m.pipe(SCR_D, [rc + [-0.1, yb + 1.6, 0.25], rc + [-0.1, yb + 2.05, 0.25], gc + [-0.1, yb + 2.05, -0.3], gc + [-0.1, yb + 1.35, -0.3]], 0.13, 0.3, 12)
+    m.pipe(STEEL, [gc + [-0.45, yb + 0.25, -0.55], gc + [-0.45, yb + 0.12, -0.9], rc + [-0.25, yb + 0.12, 0.45]], 0.09, 0.2, 10)
+    valve(m, (rc[0] - 0.2, yb + 0.12, 0.0), (0, 0, 1), 0.09, (-1, 0, 0))
+    # catalyst hopper
+    hc = np.array([-0.75, 0, 0.0])
+    m.frustum(PAINT, None, DARK, hc + [0, yb + 0.6, 0], (0, 1, 0), 0.12, 0.38, 0.45, 20)
+    m.cyl(PAINT, DARK, hc + [0, yb + 1.05, 0], (0, 1, 0), 0.38, 0.35, 20)
+    for sx in (-1, 1):
+        m.beam(DARK, hc + [sx * 0.3, yb, sx * 0.0 - 0.25], hc + [sx * 0.3, yb + 0.75, -0.25], 0.06)
+        m.beam(DARK, hc + [sx * 0.3, yb, 0.25], hc + [sx * 0.3, yb + 0.75, 0.25], 0.06)
+    gauge(m, gc + [0.0, yb + 0.9, -0.76], (0, 0, -1), 0.09)
+    gauge(m, rc + [-0.51, yb + 1.0, 0], (-1, 0, 0), 0.08)
+    m.pipe(STEEL, [rc + [0.5, yb + 0.6, 0], np.array([0.85, yb + 0.6, rc[2]])], 0.08, None, 10)
+    m.pipe(STEEL, [gc + [0.74, yb + 0.6, 0.15], np.array([0.85, yb + 0.6, gc[2] + 0.15])], 0.08, None, 10)
+    return m, src
+
+
+MODELS["GWCatalyticCracker"] = cracker4
