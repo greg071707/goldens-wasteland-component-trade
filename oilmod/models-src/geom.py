@@ -7,6 +7,18 @@ import math
 import numpy as np
 
 
+# Smoothness: round primitives get at least enough segments that no edge along the circumference is longer than
+# SMOOTH_EDGE metres (models are designed at large-grid size), capped at SMOOTH_MAX segments.
+SMOOTH_EDGE = 0.11
+SMOOTH_MAX = 72
+
+
+def _seg(seg, r, ang=2 * math.pi, lo=None):
+    need = int(math.ceil(abs(ang) * max(r, 0.0) / SMOOTH_EDGE))
+    full = max(3, int(round(SMOOTH_MAX * abs(ang) / (2 * math.pi))))
+    return max(seg if lo is None else lo, min(need, full))
+
+
 def _n(v):
     v = np.asarray(v, dtype=float)
     l = np.linalg.norm(v)
@@ -43,8 +55,15 @@ class Mesh:
         self.tg = {}             # material -> [primitive id per triangle] (used to separate coplanar faces)
         self._gid = 0
         self._depth = 0
+        self._gmax = 0
+        self.outward = {}        # primitive id -> "convex" (closed convex solid) | "normal" (stored normals point out):
+                                 # faces of those are written one-sided
 
     # ---- low level
+    def _alloc(self):
+        self._gmax = max(self._gmax, self._gid) + 1
+        return self._gmax
+
     def _part(self, mat):
         if mat not in self.parts:
             self.parts[mat] = [[], [], []]
@@ -79,8 +98,7 @@ class Mesh:
     def merge(self, other, R=None, t=(0, 0, 0), s=1.0):
         R = np.eye(3) if R is None else np.asarray(R)
         t = np.asarray(t, dtype=float)
-        self._gid += 1
-        g0 = self._gid
+        self._gid = g0 = self._alloc()
         maxg = 0
         for mat, (P, N, T) in other.parts.items():
             Q = self._part(mat)
@@ -96,6 +114,8 @@ class Mesh:
             for i, uv in other.uv.get(mat, {}).items():
                 self.uv.setdefault(mat, {})[i + base] = uv
         self._gid = g0 + maxg + 1
+        self._gmax = max(self._gmax, self._gid)
+        self.outward.update({g0 + g: r for g, r in getattr(other, "outward", {}).items()})
         return self
 
     def transformed(self, R=None, t=(0, 0, 0), s=1.0):
@@ -140,10 +160,12 @@ class Mesh:
         u = np.cross(r, f)
         return self.obox(mat, (a + b) / 2, f * L / 2, u * h / 2, r * w / 2)
 
-    def frustum(self, side, cap0, cap1, base, axis, r0, r1, length, seg=24, smooth=True, a0=0.0, a1=2 * math.pi):
-        """Cone/cylinder piece from base along axis; caps (material or None) at each end."""
+    def frustum(self, side, cap0, cap1, base, axis, r0, r1, length, seg=24, smooth=True, a0=0.0, a1=2 * math.pi, face=None):
+        """Cone/cylinder piece from base along axis; caps (material or None) at each end.
+        face="out": an open piece whose inside never shows (written one-sided)."""
         R = rot_to(axis)
         base = np.asarray(base, float)
+        seg = _seg(seg, max(r0, r1), a1 - a0)
         full = abs(a1 - a0 - 2 * math.pi) < 1e-6
         slope = (r0 - r1) / length if length else 0
         for i in range(seg):
@@ -164,8 +186,8 @@ class Mesh:
                 self.tri(cap1, base + R @ np.array([0, length, 0]), p11, p01)
         return self
 
-    def cyl(self, side, cap, base, axis, r, length, seg=24, smooth=True):
-        return self.frustum(side, cap, cap, base, axis, r, r, length, seg, smooth)
+    def cyl(self, side, cap, base, axis, r, length, seg=24, smooth=True, face=None):
+        return self.frustum(side, cap, cap, base, axis, r, r, length, seg, smooth, face=face)
 
     def hull(self, mat, pts):
         """Convex hull of points with flat outward normals."""
@@ -194,6 +216,49 @@ class Mesh:
                 pts.append(q)
         return self.hull(mat, pts)
 
+    def bevel_obox(self, mat, ctr, ax, ay, az, b):
+        """Oriented box (half axes ax, ay, az) with chamfered edges and corners (b = chamfer size)."""
+        ctr = np.asarray(ctr, float)
+        A = [np.asarray(v, float) for v in (ax, ay, az)]
+        L = [float(np.linalg.norm(v)) for v in A]
+        U = [v / l for v, l in zip(A, L)]
+        b = min(b, min(L) * 0.9)
+        pts = []
+        for i in range(8):
+            sg = [1.0 if i >> k & 1 else -1.0 for k in range(3)]
+            for k in range(3):
+                q = ctr.copy()
+                for j in range(3):
+                    q = q + U[j] * sg[j] * (L[j] if j == k else L[j] - b)
+                pts.append(q)
+        return self.hull(mat, pts)
+
+    def slab(self, mat, ctr, u, w, n, hw, hh, t, b, base=0.0):
+        """Plate with chamfered top edges (12 triangles): bottom rectangle at ctr + n*base with half sizes hw, hh
+        along u, w; top face at + n*t, inset by b."""
+        ctr, u, w, n = (np.asarray(v, float) for v in (ctr, u, w, n))
+        b = max(0.0, min(b, hw * 0.45, hh * 0.45))
+        c0, c1 = ctr + n * base, ctr + n * (base + t)
+        sq = ((-1, -1), (1, -1), (1, 1), (-1, 1))
+        B = [c0 + u * sx * hw + w * sy * hh for sx, sy in sq]
+        T = [c1 + u * sx * (hw - b) + w * sy * (hh - b) for sx, sy in sq]
+        self.quad(mat, *T)
+        self.quad(mat, *B[::-1])
+        for i in range(4):
+            j = (i + 1) % 4
+            self.quad(mat, B[i], B[j], T[j], T[i])
+        return self
+
+    def ccyl(self, side, cap, base, axis, r, length, b, seg=24):
+        """Cylinder with chamfered rims (b = chamfer size)."""
+        a = _n(axis)
+        base = np.asarray(base, float)
+        b = min(b, r * 0.4, length * 0.4)
+        self.frustum(side, cap, None, base, a, r - b, r, b, seg)
+        self.frustum(side, None, None, base + a * b, a, r, r, length - 2 * b, seg)
+        self.frustum(side, None, cap, base + a * (length - b), a, r, r - b, b, seg)
+        return self
+
     def tube(self, mat, base, axis, r_out, r_in, length, seg=24):
         """Hollow tube with ring ends."""
         self.frustum(mat, None, None, base, axis, r_out, r_out, length, seg)
@@ -203,6 +268,7 @@ class Mesh:
         return self
 
     def ring(self, mat, ctr, axis, r_in, r_out, seg=24):
+        seg = _seg(seg, r_out)
         R = rot_to(axis)
         ctr = np.asarray(ctr, float)
         for i in range(seg):
@@ -214,6 +280,8 @@ class Mesh:
     def dome(self, mat, ctr, axis, r, height=None, seg=24, rings=8):
         """Ellipsoidal head (half ellipsoid) bulging along axis from ctr."""
         h = r if height is None else height
+        seg = _seg(seg, r)
+        rings = max(rings, int(math.ceil(seg / 4)))
         R = rot_to(axis)
         ctr = np.asarray(ctr, float)
         for j in range(rings):
@@ -237,6 +305,8 @@ class Mesh:
         ax = _n(axis)
         s = _n(start_dir)
         ctr = np.asarray(ctr, float)
+        seg = _seg(seg, R_major + r_minor, ang)
+        tseg = _seg(tseg, r_minor)
         for i in range(seg):
             a0, a1 = ang * i / seg, ang * (i + 1) / seg
             c0 = ctr + rot_axis(ax, a0) @ s * R_major
@@ -273,12 +343,12 @@ class Mesh:
             ax = _n(np.cross(d1, d2))
             side = _n(np.cross(ax, d1))       # from elbow centre towards p_in is -side
             ctr = p_in + side * bend
-            self.torus_arc(mat, ctr, ax, -side, bend, r, ang, max(4, int(ang / 0.2)), seg)
+            self.torus_arc(mat, ctr, ax, -side, bend, r, ang, max(4, int(ang / 0.13)), seg)
         ends.append(pts[-1])
         for s, e in zip(starts, ends):
             L = np.linalg.norm(e - s)
             if L > 1e-6:
-                self.cyl(mat, None, s, e - s, r, L, seg)
+                self.cyl(mat, None, s, e - s, r, L, seg, face="out")
         if flange_mat:
             for p, q in ((pts[0], pts[1]), (pts[-1], pts[-2])):
                 d = _n(p - q)
@@ -370,8 +440,13 @@ class Mesh:
 
 # ---------------------------------------------------------------------------------------------------------------- output
 
-def write_gwm(mesh, path, source="-", uv_scale=0.5):
-    """Write the text format read by oilmod/modelmaker. Every face is written double-sided."""
+TWO_SIDED = {"GenericGlass", "GlassOutside", "GratingMetallic", "Grating"}
+
+
+def write_gwm(mesh, path, source="-", uv_scale=0.5, one_sided=True):
+    """Write the text format read by oilmod/modelmaker. Faces of closed convex primitives and back-to-back coplanar
+    faces are written one-sided (outward); everything else double-sided. Winding follows the game: seen from the side
+    its normal points to, a triangle runs clockwise ((b-a)x(c-a) points away from the viewer)."""
     lines = ["SOURCE " + source]
     if getattr(mesh, "nosrcports", False):
         lines.append("NOSRCPORTS")
@@ -381,15 +456,29 @@ def write_gwm(mesh, path, source="-", uv_scale=0.5):
         lines.append("DUMMY " + name + " " + " ".join("%.5f" % v for v in list(r1) + list(r2) + list(r3) + list(t)) +
                      "".join(" %s=%s" % kv for kv in data.items()))
     vi = 0
+    outward = getattr(mesh, "outward", {}) if one_sided else {}
+    convex = {g for g, r in outward.items() if r == "convex"}
+    cen = {}
+    if convex:                                    # centre of every closed convex primitive
+        for mat, (P, N, T) in mesh.parts.items():
+            g = mesh.tg.get(mat, [])
+            for k, (a, b, c) in enumerate(T):
+                gid = g[k] if k < len(g) else -1
+                if gid in convex:
+                    cs = cen.setdefault(gid, [np.zeros(3), 0])
+                    cs[0] = cs[0] + P[a] + P[b] + P[c]; cs[1] += 3
     for mat, (P, N, T) in mesh.parts.items():
         lines.append("M " + mat)
+        g = mesh.tg.get(mat, [])
         for ti, (a, b, c) in enumerate(T):
             tri = []
             UV = mesh.uv.get(mat, {})
-            fns = np.cross(P[b] - P[a], P[c] - P[a])
-            fl = np.linalg.norm(fns)
-            fns = fns / fl if fl > 1e-12 else np.asarray(N[a], float)
-            if fns @ (np.asarray(N[a]) + N[b] + N[c]) < 0:
+            fraw = np.cross(P[b] - P[a], P[c] - P[a])
+            fl = np.linalg.norm(fraw)
+            nsum = np.asarray(N[a]) + N[b] + N[c]
+            agree = fraw @ nsum >= 0                  # stored winding vs stored normals
+            fns = fraw / fl if fl > 1e-12 else np.asarray(N[a], float)
+            if fns @ nsum < 0:
                 fns = -fns
             for i in (a, b, c):
                 p, n = P[i], N[i]
@@ -407,9 +496,25 @@ def write_gwm(mesh, path, source="-", uv_scale=0.5):
                 else:
                     uv = (p[0], p[2] if fn[1] > 0 else -p[2])
                 tri.append((p, n, (uv[0] * uv_scale, uv[1] * uv_scale)))
-            only = getattr(mesh, "single", {}).get((mat, ti))
-            for side in ((only,) if only else (1, -1)):
-                order = (0, 1, 2) if side == 1 else (0, 2, 1)
+            only = getattr(mesh, "single", {}).get((mat, ti))       # +1/-1: keep the face whose normal is +/- the winding normal
+            gid = g[ti] if ti < len(g) else -1
+            rule = outward.get(gid) if mat not in TWO_SIDED else None
+            if not only and rule == "convex" and gid in cen and fl > 1e-12:
+                cs = cen[gid]
+                d = (P[a] + P[b] + P[c]) / 3 - cs[0] / cs[1]
+                dd = fraw @ d
+                if abs(dd) > 1e-9 * fl:
+                    only = 1 if dd > 0 else -1
+            if only:
+                sides = (only if agree else -only,)                     # relative to the stored vertex normals
+            elif rule == "normal":
+                sides = (1,)
+            else:
+                sides = (1, -1)
+            for side in sides:
+                # game winding (checked on vanilla meshes): a front face's (b-a)x(c-a) points against its normal
+                same = agree if side == 1 else not agree
+                order = (0, 2, 1) if same else (0, 1, 2)
                 for k in order:
                     p, n, uv = tri[k]
                     nn = n * side
@@ -426,10 +531,18 @@ def construction_stage(mesh, frac, scaffold_mat, half_extent):
     mn, mx = mesh.bounds()
     cut = mn[1] + (mx[1] - mn[1]) * frac
     out = Mesh()
-    for mat, (P, N, T) in mesh.parts.items():
-        for a, b, c in T:
+    for mat, (P, N, T) in mesh.parts.items():          # keep primitive ids so one-sided faces stay one-sided
+        g = mesh.tg.get(mat, [])
+        for k, (a, b, c) in enumerate(T):
             if (P[a][1] + P[b][1] + P[c][1]) / 3 <= cut:
-                out.tri(mat, P[a], P[b], P[c], N[a], N[b], N[c])
+                Q = out._part(mat)
+                i = len(Q[0])
+                Q[0] += [P[a], P[b], P[c]]
+                Q[1] += [N[a], N[b], N[c]]
+                Q[2].append((i, i + 1, i + 2))
+                out._tag(mat, len(Q[2]), g[k] if k < len(g) and g[k] >= 0 else 0)
+    out.outward = dict(getattr(mesh, "outward", {}))
+    out._gid = out._gmax = max([max(v) for v in mesh.tg.values() if v] + [0]) + 1
     hx, hy, hz = half_extent
     w = min(hx, hy, hz) * 0.04
     corners = [(sx * hx * 0.97, sz * hz * 0.97) for sx in (-1, 1) for sz in (-1, 1)]
@@ -443,7 +556,7 @@ def construction_stage(mesh, frac, scaffold_mat, half_extent):
 
 # ---------------------------------------------------------------------------------------------------------------- icons
 
-def render_icon(mesh, colors, size=256, ss=3, yaw=-35.0, pitch=28.0, light=None):
+def render_icon(mesh, colors, size=256, ss=3, yaw=-35.0, pitch=28.0, light=None, cull=False):
     """SE-style build-menu icon: the model seen from front-left and above, soft studio light, transparent background.
 
     colors: material -> (r, g, b, specular 0..1)
@@ -484,6 +597,10 @@ def render_icon(mesh, colors, size=256, ss=3, yaw=-35.0, pitch=28.0, light=None)
     L2 = _n((0.7, 0.2, -0.3))                                       # fill from the right
     view = np.array([0, 0, -1.0])
     H1 = _n(L1 + view)
+    if cull:      # game rule: a face is drawn only when its (b-a)x(c-a) points away from the camera (camera at -Z)
+        cz = np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0])[:, 2]
+        keep = cz > 0
+        tris, nrms, cols, v, vn, sx, sy, sz = tris[keep], nrms[keep], cols[keep], v[keep], vn[keep], sx[keep], sy[keep], sz[keep]
     for i in range(len(tris)):
         x0, x1 = int(max(0, math.floor(sx[i].min()))), int(min(S - 1, math.ceil(sx[i].max())))
         y0, y1 = int(max(0, math.floor(sy[i].min()))), int(min(S - 1, math.ceil(sy[i].max())))
@@ -509,7 +626,7 @@ def render_icon(mesh, colors, size=256, ss=3, yaw=-35.0, pitch=28.0, light=None)
         n = n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
         if np.dot(n[m].mean(0), view) < 0:            # back face: flip so double-sided shading works
             pass
-        nf = np.where((n @ view)[..., None] < 0, -n, n)   # face the camera
+        nf = n if cull else np.where((n @ view)[..., None] < 0, -n, n)   # face the camera (cull: show normals as written)
         d1 = np.clip(nf @ L1, 0, 1)
         d2 = np.clip(nf @ L2, 0, 1)
         spec = np.clip(nf @ H1, 0, 1) ** 24 * cols[i, 3]
@@ -561,15 +678,50 @@ def read_gwm(path):
 
 # ---------------------------------------------------------------------------------- primitive ids + coplanar fix
 
+def _arg(a, k, i, name, d=None):
+    return k[name] if name in k else (a[i] if len(a) > i else d)
+
+
+def _rule_frustum(a, k):
+    full = abs(_arg(a, k, 11, "a1", 2 * math.pi) - _arg(a, k, 10, "a0", 0.0) - 2 * math.pi) < 1e-6
+    if full and (_arg(a, k, 1, "cap0") is not None or _arg(a, k, 5, "r0", 1) <= 0) and (_arg(a, k, 2, "cap1") is not None or _arg(a, k, 6, "r1", 1) <= 0):
+        return "convex"
+    return "normal" if k.get("face") == "out" and _arg(a, k, 9, "smooth", True) else None
+
+
+def _rule_cyl(a, k):
+    if _arg(a, k, 1, "cap") is not None:
+        return "convex"
+    return "normal" if k.get("face") == "out" and _arg(a, k, 7, "smooth", True) else None
+
+
+_RULES = {"box": "convex", "obox": "convex", "bevel_box": "convex", "bevel_obox": "convex", "hull": "convex", "slab": "convex",
+          "beam": "convex", "torus_arc": "normal", "dome": "normal",
+          "cyl": _rule_cyl, "frustum": _rule_frustum,
+          "ccyl": lambda a, k: "convex" if _arg(a, k, 1, "cap") is not None else None}
+
+
 def _wrap(fn):
+    rule0 = _RULES.get(fn.__name__)
+
     def w(self, *a, **k):
-        if self._depth == 0:
-            self._gid += 1
+        rule = rule0(a, k) if callable(rule0) else rule0
+        top = self._depth == 0
+        saved = None
+        if top:
+            self._gid = self._alloc()
+        elif rule:                         # a solid inside a composite part gets its own id (and one-sided faces)
+            saved = self._gid
+            self._gid = self._alloc()
         self._depth += 1
         try:
             return fn(self, *a, **k)
         finally:
             self._depth -= 1
+            if rule and (top or saved is not None):
+                self.outward[self._gid] = rule
+            if saved is not None:
+                self._gid = saved
     w.__name__ = fn.__name__
     w.__doc__ = fn.__doc__
     return w

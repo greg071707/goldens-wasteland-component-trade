@@ -1,4 +1,4 @@
-# GW Oil Industry (mod) — v0.7
+# GW Oil Industry (mod) — v0.8
 
 Crude oil as a new power source for Golden's Wasteland. Data-only mod (no scripts), so it works on Xbox and PC.
 Everything lives in the build menu under **GW Oil Industry**, with one G-menu slot per block family.
@@ -92,6 +92,19 @@ Made: Catalytic Cracker, Diesel Jet Engine, Diesel Jerry Can (optional), own mod
 that drives a separate Shaft Generator, directly or through Drive Shafts.
 2026-12-15: all models redone (v0.4): game-style conveyor ports, at least 2 per block, own designs instead of vanilla look-alikes,
 spinning / moving parts where the block type allows it without scripts.
+2026-12-16 (v0.8, Greg: "go all out on the models, more smooth and fleshed out, like they belong in Space Engineers"):
+every housing is plated with chamfered panels, dark seams, bolt heads and dark corner trims; detail kit
+(`models-src/design_kit.py`): hatches, dial gauges, junction boxes with conduit, light strips, maker's plates,
+geometry warning signs (high voltage / flame / hot / !), hydraulic actuators, flanged valves, beacons, lifting lugs.
+Per block: thruster fuel manifolds, nozzle ribs and actuators; jet nozzle-petal actuators, intake danger band, nacelle
+hatches; diesel generator base frame, injection lines, radiator core with a fan you can now see (the radiator, shaft
+generator cooler and small alternator fans sat inside their housings before), control box screen and gauges; V16
+starting-air bottles, common-rail fuel lines, door handles, walkway lights; tank plate seams, anchor chairs, manway, roof
+hatch, foam chambers; pump bollards; tower cladding seams and transmitters. Round parts get more segments (no edge longer
+than 11 cm). Model writer fix: every face was wound the opposite way to the game's own models (checked on vanilla mesh
+dumps: the game draws a face when (b-a)x(c-a) points away from the viewer), so in game our faces were lit from behind and
+the one-sided faces of the 0.5 flicker fix were invisible from outside. Faces of closed solids, pipes, rings and domes are
+now written one-sided (outward), the rest double-sided, so the extra detail costs fewer triangles than before.
 2026-12-16 (v0.7): thruster and jet conveyor ports in the hydrogen thruster's places (large: back, bottom, both sides;
 small-grid large: back + bottom + both sides), intake fans on the V16's charge-air cooler and the diesel generator's air intake,
 own synthesised sounds (sounds-src/make_sounds.py -> mod/Audio/GWOil, GWOil_Audio.sbc) for the engine, generators, shafts,
@@ -105,7 +118,8 @@ Plastic stays a plain component. Not making: pumpjack/derrick, asphalt blocks, s
 rubber track pads, incendiary ammo, lubricant.
 
 ## Rebuilding
-1. Models: edit `models-src/design_v4.py` (v0.4 shapes; `design.py` holds the helpers, older shapes and the build loop) and push; workflow "Oil mod - build models" runs the design on GitHub,
+1. Models: edit `models-src/design_v4.py` (v0.4+ shapes; `design_kit.py` the v0.8 detail kit and plated housings; `design.py`
+   holds the helpers, older shapes and the build loop) and push; workflow "Oil mod - build models" runs the design on GitHub,
    writes `mod/Models/*.mwm` with the game's exporter (`modelmaker/`) and commits them. Port positions come from the
    vanilla models listed in `models-src/probe-models.txt` (`models-probe/dummies.txt`).
 2. Icons: `python3 models-src/design.py /tmp/gwm --icons models-src/icons` renders the build-menu icons.
