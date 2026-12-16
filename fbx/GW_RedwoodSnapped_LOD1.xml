@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<Model Name="GW_RedwoodSnapped_LOD1">
+  <Parameter Name="RescaleFactor">1.0</Parameter>
+  <Parameter Name="Centered">false</Parameter>
+  <Parameter Name="SpecularPower">10</Parameter>
+  <Parameter Name="SpecularShininess">0.1</Parameter>
+  <Material Name="GW_RedwoodBark">
+    <Parameter Name="Technique">MESH</Parameter>
+    <Parameter Name="ColorMetalTexture">Textures\Models\GW_Redwood\GW_RedwoodBark_cm.dds</Parameter>
+    <Parameter Name="NormalGlossTexture">Textures\Models\GW_Redwood\GW_RedwoodBark_ng.dds</Parameter>
+    <Parameter Name="AddMapsTexture">Textures\Models\GW_Redwood\GW_Redwood_add.dds</Parameter>
+  </Material>
+  <Material Name="GW_RedwoodSnag">
+    <Parameter Name="Technique">MESH</Parameter>
+    <Parameter Name="ColorMetalTexture">Textures\Models\GW_Redwood\GW_RedwoodSnag_cm.dds</Parameter>
+    <Parameter Name="NormalGlossTexture">Textures\Models\GW_Redwood\GW_RedwoodBark_ng.dds</Parameter>
+    <Parameter Name="AddMapsTexture">Textures\Models\GW_Redwood\GW_Redwood_add.dds</Parameter>
+  </Material>
+  <Material Name="GW_RedwoodNeedles">
+    <Parameter Name="Technique">FOLIAGE</Parameter>
+    <Parameter Name="ColorMetalTexture">Textures\Models\GW_Redwood\GW_RedwoodNeedles_cm.dds</Parameter>
+    <Parameter Name="NormalGlossTexture">Textures\Models\GW_Redwood\GW_RedwoodNeedles_ng.dds</Parameter>
+    <Parameter Name="AddMapsTexture">Textures\Models\GW_Redwood\GW_Redwood_add.dds</Parameter>
+    <Parameter Name="AlphamaskTexture">Textures\Models\GW_Redwood\GW_RedwoodNeedles_alphamask.dds</Parameter>
+  </Material>
+</Model>
