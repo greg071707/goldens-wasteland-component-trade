@@ -5,7 +5,7 @@
             <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWDecoPropellers" />
             <Icon>Textures\GUI\Icons\GWDeco_Prop3_S.dds</Icon>
             <DisplayName>Propellers (Decor)</DisplayName>
-            <Description>DECORATION ONLY: adds zero propulsion (no real thrust) and uses almost no power. Real thrusters still move your ship.</Description>
+            <Description>DECORATION ONLY: adds zero propulsion (no real thrust) and uses almost no power. Real thrusters still move your ship. Takes one block; the blades/nacelle reach through the blocks around it.</Description>
             <Blocks>
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_Prop2_L" />
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_Prop3_L" />
@@ -23,7 +23,7 @@
             <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWDecoRotors" />
             <Icon>Textures\GUI\Icons\GWDeco_MainRotor_S.dds</Icon>
             <DisplayName>Helicopter Rotors (Decor)</DisplayName>
-            <Description>DECORATION ONLY: adds zero propulsion (no real thrust) and uses almost no power. Real thrusters still move your ship.</Description>
+            <Description>DECORATION ONLY: adds zero propulsion (no real thrust) and uses almost no power. Real thrusters still move your ship. Takes one block; the blades/nacelle reach through the blocks around it.</Description>
             <Blocks>
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_MainRotor_L" />
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_TailRotor_L" />
@@ -35,7 +35,7 @@
             <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWDecoJets" />
             <Icon>Textures\GUI\Icons\GWDeco_Jet_S.dds</Icon>
             <DisplayName>Jet Engines and Lift Fans (Decor)</DisplayName>
-            <Description>DECORATION ONLY: adds zero propulsion (no real thrust) and uses almost no power. Real thrusters still move your ship.</Description>
+            <Description>DECORATION ONLY: adds zero propulsion (no real thrust) and uses almost no power. Real thrusters still move your ship. Takes one block; the blades/nacelle reach through the blocks around it.</Description>
             <Blocks>
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_Jet_L" />
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_LiftFan_L" />
