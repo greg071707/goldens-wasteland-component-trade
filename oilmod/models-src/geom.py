@@ -39,6 +39,10 @@ class Mesh:
         self.parts = {}          # material -> [positions(list of 3), normals, tris]
         self.uv_scale = 0.5
         self.dummies = []        # (name, row1, row2, row3, translation) written as DUMMY lines
+        self.uv = {}             # material -> {vertex index: (u, v)} for meshes taken from game models (else planar UVs)
+        self.tg = {}             # material -> [primitive id per triangle] (used to separate coplanar faces)
+        self._gid = 0
+        self._depth = 0
 
     # ---- low level
     def _part(self, mat):
@@ -60,6 +64,13 @@ class Mesh:
         P += [a, b, c]
         N += [na, nb, nc]
         T.append((i, i + 1, i + 2))
+        self._tag(mat, len(T), self._gid)
+
+    def _tag(self, mat, ntri, gid):
+        g = self.tg.setdefault(mat, [])
+        while len(g) < ntri - 1:
+            g.append(-1)
+        g.append(gid)
 
     def quad(self, mat, a, b, c, d, na=None, nb=None, nc=None, nd=None):
         self.tri(mat, a, b, c, na, nb, nc)
@@ -68,12 +79,23 @@ class Mesh:
     def merge(self, other, R=None, t=(0, 0, 0), s=1.0):
         R = np.eye(3) if R is None else np.asarray(R)
         t = np.asarray(t, dtype=float)
+        self._gid += 1
+        g0 = self._gid
+        maxg = 0
         for mat, (P, N, T) in other.parts.items():
             Q = self._part(mat)
             base = len(Q[0])
             Q[0] += [R @ (np.asarray(p) * s) + t for p in P]
             Q[1] += [R @ np.asarray(n) for n in N]
-            Q[2] += [(a + base, b + base, c + base) for a, b, c in T]
+            for k, (a, b, c) in enumerate(T):
+                Q[2].append((a + base, b + base, c + base))
+                og = other.tg.get(mat, [])
+                gg = og[k] if k < len(og) and og[k] >= 0 else 0
+                maxg = max(maxg, gg)
+                self._tag(mat, len(Q[2]), g0 + gg)
+            for i, uv in other.uv.get(mat, {}).items():
+                self.uv.setdefault(mat, {})[i + base] = uv
+        self._gid = g0 + maxg + 1
         return self
 
     def transformed(self, R=None, t=(0, 0, 0), s=1.0):
@@ -361,10 +383,14 @@ def write_gwm(mesh, path, source="-", uv_scale=0.5):
     vi = 0
     for mat, (P, N, T) in mesh.parts.items():
         lines.append("M " + mat)
-        for (a, b, c) in T:
+        for ti, (a, b, c) in enumerate(T):
             tri = []
+            UV = mesh.uv.get(mat, {})
             for i in (a, b, c):
                 p, n = P[i], N[i]
+                if i in UV:
+                    tri.append((p, n, UV[i]))
+                    continue
                 ab = np.abs(n)
                 if ab[0] >= ab[1] and ab[0] >= ab[2]:
                     uv = (p[2], p[1])
@@ -373,7 +399,8 @@ def write_gwm(mesh, path, source="-", uv_scale=0.5):
                 else:
                     uv = (p[0], p[1])
                 tri.append((p, n, (uv[0] * uv_scale, uv[1] * uv_scale)))
-            for side in (1, -1):
+            only = getattr(mesh, "single", {}).get((mat, ti))
+            for side in ((only,) if only else (1, -1)):
                 order = (0, 1, 2) if side == 1 else (0, 2, 1)
                 for k in order:
                     p, n, uv = tri[k]
@@ -510,13 +537,155 @@ def read_gwm(path):
         if p[0] == "M":
             mat = p[1]
         elif p[0] == "V":
-            V.append([float(x) for x in p[1:7]])
+            V.append([float(x) for x in p[1:9]])
         elif p[0] == "T":
             a, b, c = (V[int(i)] for i in p[1:4])
             P, N, T = m._part(mat)
             i = len(P)
-            for v in (a, b, c):
+            for k, v in enumerate((a, b, c)):
                 P.append(np.array(v[:3]))
                 N.append(np.array(v[3:6]))
+                if len(v) >= 8:
+                    m.uv.setdefault(mat, {})[i + k] = (v[6], v[7])
             T.append((i, i + 1, i + 2))
     return m
+
+
+# ---------------------------------------------------------------------------------- primitive ids + coplanar fix
+
+def _wrap(fn):
+    def w(self, *a, **k):
+        if self._depth == 0:
+            self._gid += 1
+        self._depth += 1
+        try:
+            return fn(self, *a, **k)
+        finally:
+            self._depth -= 1
+    w.__name__ = fn.__name__
+    w.__doc__ = fn.__doc__
+    return w
+
+
+for _name, _fn in list(vars(Mesh).items()):
+    if callable(_fn) and not _name.startswith("_") and _name not in ("merge", "transformed", "bounds", "tri_count"):
+        setattr(Mesh, _name, _wrap(_fn))
+
+
+def _tri_sep(A, B, eps=2e-4):
+    """2D triangles A, B (3x2): True if they do NOT overlap with positive area."""
+    for T in (A, B):
+        for i in range(3):
+            e = T[(i + 1) % 3] - T[i]
+            ax = np.array([-e[1], e[0]])
+            pa, pb = A @ ax, B @ ax
+            L = np.linalg.norm(ax) or 1
+            if pa.max() <= pb.min() + eps * L or pb.max() <= pa.min() + eps * L:
+                return True
+    return False
+
+
+def _clash_pairs(mesh):
+    """Overlapping coplanar triangles of different primitives. Returns [(ti, tj)] with tri records
+    (gid, mat, k, n, outward n, verts), ti from the earlier primitive."""
+    tris, cen = [], {}
+    for mat, (P, N, T) in mesh.parts.items():
+        g = mesh.tg.get(mat, [])
+        for k, (a, b, c) in enumerate(T):
+            gid = g[k] if k < len(g) else -1
+            if gid < 0:
+                continue
+            for i in (a, b, c):
+                cs = cen.setdefault(gid, [np.zeros(3), 0])
+                cs[0] = cs[0] + P[i]; cs[1] += 1
+    for mat, (P, N, T) in mesh.parts.items():
+        g = mesh.tg.get(mat, [])
+        for k, (a, b, c) in enumerate(T):
+            gid = g[k] if k < len(g) else -1
+            if gid < 0:
+                continue
+            V = np.array([P[a], P[b], P[c]])
+            n = np.cross(V[1] - V[0], V[2] - V[0])
+            ln = np.linalg.norm(n)
+            if ln < 1e-9:
+                continue
+            n = n / ln
+            ctr = cen[gid][0] / cen[gid][1]
+            side = 1 if (V.mean(0) - ctr) @ n >= -1e-6 else -1
+            vn = np.mean([N[a], N[b], N[c]], axis=0)
+            if np.linalg.norm(vn) > 0.5 and abs(vn @ n) > 0.3 and abs((V.mean(0) - ctr) @ n) < 1e-3:
+                side = 1 if vn @ n > 0 else -1
+            tris.append((gid, mat, k, n, n * side, V, float(n @ V[0]), a in mesh.uv.get(mat, {})))
+    groups = {}
+    for t in tris:
+        n = t[3]
+        sg = 1
+        for comp in n:
+            if abs(comp) > 1e-6:
+                sg = 1 if comp > 0 else -1
+                break
+        groups.setdefault(tuple(np.round(n * sg, 3)) + (round(t[6] * sg / 0.003),), []).append(t)
+    out = []
+    for key, ts in groups.items():
+        if len({t[0] for t in ts}) < 2:
+            continue
+        ts.sort(key=lambda t: t[0])
+        n0 = np.array(key[:3]); n0 = n0 / np.linalg.norm(n0)
+        u = np.cross(n0, [1, 0, 0] if abs(n0[0]) < 0.9 else [0, 1, 0]); u /= np.linalg.norm(u)
+        v = np.cross(n0, u)
+        P2 = [np.column_stack([t[5] @ u, t[5] @ v]) for t in ts]
+        bb = [(p.min(0), p.max(0)) for p in P2]
+        for j in range(len(ts)):
+            for i in range(j):
+                if ts[i][0] == ts[j][0]:
+                    continue
+                if (bb[i][0] >= bb[j][1] - 1e-4).any() or (bb[j][0] >= bb[i][1] - 1e-4).any():
+                    continue
+                if ts[i][1] == ts[j][1] and ts[i][4] @ ts[j][4] > 0 and not ts[i][7] and not ts[j][7]:
+                    continue                      # same material, same planar UVs: identical pixels, no flicker
+                if _tri_sep(P2[i], P2[j]):
+                    continue
+                out.append((ts[i], ts[j]))
+    return out
+
+
+def fix_coplanar(mesh, half=None, step=0.004, rounds=4):
+    """Overlapping coplanar faces of different primitives flicker in game (faces are written double-sided).
+    Back-to-back faces (a box sitting on another): both are written one-sided, facing out of their own primitive.
+    Same-facing faces (a plate or stripe flush on a face): the later primitive moves a few mm out, once."""
+    moved = {}
+    for _ in range(rounds):
+        shift = {}
+        for ti, tj in _clash_pairs(mesh):
+            if ti[4] @ tj[4] < 0:
+                continue
+            dj = tj[4] * step
+            if tj[0] not in shift and (tj[0] not in moved or moved[tj[0]] @ dj > 0):
+                shift[tj[0]] = dj
+            elif ti[0] not in shift and (ti[0] not in moved or moved[ti[0]] @ -ti[4] > 0):
+                shift[ti[0]] = -ti[4] * step
+        if not shift:
+            break
+        for mat, (P, N, T) in mesh.parts.items():
+            g = mesh.tg.get(mat, [])
+            done = set()
+            for k, (a, b, c) in enumerate(T):
+                gid = g[k] if k < len(g) else -1
+                if gid not in shift:
+                    continue
+                for i in (a, b, c):
+                    if i in done:
+                        continue
+                    done.add(i)
+                    p = P[i] + shift[gid]
+                    if half is not None and (np.abs(p) > np.asarray(half) + 1e-4).any():
+                        p = P[i] - shift[gid]
+                    P[i] = p
+        for k, v in shift.items():
+            moved[k] = moved.get(k, 0) + v
+    single = getattr(mesh, "single", {})
+    for ti, tj in _clash_pairs(mesh):
+        for t in (ti, tj):
+            single[(t[1], t[2])] = 1 if (t[4] @ t[3]) > 0 else -1
+    mesh.single = single
+    return len(moved), len(single)

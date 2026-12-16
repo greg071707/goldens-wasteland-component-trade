@@ -1121,37 +1121,47 @@
         <Definition xsi:type="MyObjectBuilder_OxygenGeneratorDefinition">
             <Id>
                 <TypeId>OxygenGenerator</TypeId>
-                <SubtypeId>GWMarineEngineLarge</SubtypeId>
+                <SubtypeId>GWFuelOilHeaterLarge</SubtypeId>
             </Id>
-            <DisplayName>Marine Diesel Engine</DisplayName>
-            <Icon>Textures\GUI\Icons\GWOil_GWMarineEngineLarge.dds</Icon>
-            <Description>Two-stroke marine diesel engine, the heart of an oil power plant. Burns Fuel Oil (pulled over conveyors, ports at the front: bottom and both sides) and turns its output shaft at the back. Connect a Shaft Generator straight onto the shaft flange, or run Drive Shafts to it. Fuel: 0.333 kg of Fuel Oil per second at full load.</Description>
+            <DisplayName>Fuel Oil Heater</DisplayName>
+            <Icon>Textures\GUI\Icons\GWOil_GWFuelOilHeaterLarge.dds</Icon>
+            <Description>Fuel oil heater and purifier. Pulls Fuel Oil over conveyors (bottom port), heats and cleans it and sends it on (top port) to the Marine Diesel Engine. One heater feeds one full-load engine: 0.333 kg of Fuel Oil per second.</Description>
             <Public>true</Public>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
-            <Size x="3" y="4" z="6" />
+            <Size x="1" y="2" z="1" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\GWOil_GWMarineEngineLarge.mwm</Model>
+            <Model>Models\GWOil_GWFuelOilHeaterLarge.mwm</Model>
             <PreciseMode>true</PreciseMode>
             <Components>
-                <Component Subtype="SteelPlate" Count="400" />
-                <Component Subtype="Construction" Count="120" />
-                <Component Subtype="LargeTube" Count="60" />
-                <Component Subtype="MetalGrid" Count="80" />
-                <Component Subtype="Motor" Count="60" />
-                <Component Subtype="SmallTube" Count="80" />
-                <Component Subtype="GWPlastic" Count="40" />
-                <Component Subtype="Computer" Count="20" />
-                <Component Subtype="SteelPlate" Count="100" />
+                <Component Subtype="SteelPlate" Count="60" />
+                <Component Subtype="Construction" Count="30" />
+                <Component Subtype="LargeTube" Count="10" />
+                <Component Subtype="SmallTube" Count="20" />
+                <Component Subtype="Motor" Count="8" />
+                <Component Subtype="GWPlastic" Count="6" />
+                <Component Subtype="Computer" Count="5" />
+                <Component Subtype="SteelPlate" Count="20" />
             </Components>
             <CriticalComponent Subtype="Computer" Index="0" />
-            <IsAirTight>false</IsAirTight>
+            <MountPoints>
+                <MountPoint Side="Back" StartX="0" StartY="1" EndX="1" EndY="2" PropertiesMask="2" ExclusionMask="1" />
+                <MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" />
+                <MountPoint Side="Front" StartX="0" StartY="1" EndX="1" EndY="2" PropertiesMask="2" ExclusionMask="1" />
+                <MountPoint Side="Front" StartX="0" StartY="0" EndX="1" EndY="1" />
+                <MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="1" Default="true" />
+                <MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="1" />
+                <MountPoint Side="Left" StartX="0" StartY="0" EndX="1" EndY="2" />
+                <MountPoint Side="Right" StartX="0" StartY="0" EndX="1" EndY="1" />
+                <MountPoint Side="Right" StartX="0" StartY="1" EndX="1" EndY="2" PropertiesMask="2" ExclusionMask="1" />
+            </MountPoints>
+            <IsAirTight>true</IsAirTight>
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWMarineEngineLarge_C1.mwm" />
-                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWMarineEngineLarge_C2.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWMarineEngineLarge_C3.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWFuelOilHeaterLarge_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWFuelOilHeaterLarge_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWFuelOilHeaterLarge_C3.mwm" />
             </BuildProgressModels>
-            <BlockPairName>GWMarineEngine</BlockPairName>
+            <BlockPairName>GWFuelOilHeater</BlockPairName>
             <EdgeType>Light</EdgeType>
             <BuildTimeSeconds>22</BuildTimeSeconds>
             <ResourceSourceGroup>Reactors</ResourceSourceGroup>
@@ -1190,6 +1200,8 @@
             <EmissiveColorPreset>Extended</EmissiveColorPreset>
             <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
             <DestroySound>WepSmallWarheadExpl</DestroySound>
+            <MirroringX>Y</MirroringX>
+            <MirroringY>X</MirroringY>
             <PCU>50</PCU>
             <TieredUpdateTimes>
                 <unsignedInt>300</unsignedInt>
@@ -1200,35 +1212,33 @@
         <Definition xsi:type="MyObjectBuilder_OxygenGeneratorDefinition">
             <Id>
                 <TypeId>OxygenGenerator</TypeId>
-                <SubtypeId>GWMarineEngineSmall</SubtypeId>
+                <SubtypeId>GWFuelOilHeaterSmall</SubtypeId>
             </Id>
-            <DisplayName>Marine Diesel Engine</DisplayName>
-            <Icon>Textures\GUI\Icons\GWOil_GWMarineEngineSmall.dds</Icon>
-            <Description>Two-stroke marine diesel engine, the heart of an oil power plant. Burns Fuel Oil (pulled over conveyors, ports at the front: bottom and both sides) and turns its output shaft at the back. Connect a Shaft Generator straight onto the shaft flange, or run Drive Shafts to it. Fuel: 0.0167 kg of Fuel Oil per second at full load.</Description>
+            <DisplayName>Fuel Oil Heater</DisplayName>
+            <Icon>Textures\GUI\Icons\GWOil_GWFuelOilHeaterSmall.dds</Icon>
+            <Description>Fuel oil heater and purifier. Pulls Fuel Oil over conveyors (bottom port), heats and cleans it and sends it on (top port) to the Marine Diesel Engine. One heater feeds one full-load engine: 0.0167 kg of Fuel Oil per second.</Description>
             <Public>true</Public>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
-            <Size x="3" y="4" z="6" />
+            <Size x="1" y="2" z="1" />
             <ModelOffset x="0" y="0" z="0" />
-            <Model>Models\GWOil_GWMarineEngineSmall.mwm</Model>
+            <Model>Models\GWOil_GWFuelOilHeaterSmall.mwm</Model>
             <SilenceableByShipSoundSystem>true</SilenceableByShipSoundSystem>
             <PreciseMode>true</PreciseMode>
             <Components>
-                <Component Subtype="SteelPlate" Count="30" />
-                <Component Subtype="Construction" Count="20" />
-                <Component Subtype="LargeTube" Count="6" />
-                <Component Subtype="MetalGrid" Count="6" />
-                <Component Subtype="Motor" Count="8" />
-                <Component Subtype="SmallTube" Count="10" />
-                <Component Subtype="GWPlastic" Count="4" />
-                <Component Subtype="Computer" Count="4" />
-                <Component Subtype="SteelPlate" Count="10" />
+                <Component Subtype="SteelPlate" Count="6" />
+                <Component Subtype="Construction" Count="4" />
+                <Component Subtype="SmallTube" Count="4" />
+                <Component Subtype="Motor" Count="2" />
+                <Component Subtype="GWPlastic" Count="1" />
+                <Component Subtype="Computer" Count="1" />
+                <Component Subtype="SteelPlate" Count="2" />
             </Components>
             <CriticalComponent Subtype="Computer" Index="0" />
             <BuildProgressModels>
-                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWMarineEngineSmall_C1.mwm" />
-                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWMarineEngineSmall_C2.mwm" />
-                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWMarineEngineSmall_C3.mwm" />
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWFuelOilHeaterSmall_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWFuelOilHeaterSmall_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWFuelOilHeaterSmall_C3.mwm" />
             </BuildProgressModels>
             <Center x="1" y="1" z="0" />
             <BuildTimeSeconds>14</BuildTimeSeconds>
@@ -1265,7 +1275,7 @@
             </BlueprintClasses>
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
-            <BlockPairName>GWMarineEngine</BlockPairName>
+            <BlockPairName>GWFuelOilHeater</BlockPairName>
             <GenerateSound>BlockOxyGenProcess</GenerateSound>
             <IdleSound>BlockOxyGenIdle</IdleSound>
             <DestroyEffect>Explosion_Missile</DestroyEffect>
@@ -1279,6 +1289,163 @@
                 <unsignedInt>600</unsignedInt>
                 <unsignedInt>1200</unsignedInt>
             </TieredUpdateTimes>
+        </Definition>
+        <Definition xsi:type="MyObjectBuilder_HydrogenEngineDefinition">
+            <Id>
+                <TypeId>HydrogenEngine</TypeId>
+                <SubtypeId>GWMarineEngineLarge</SubtypeId>
+            </Id>
+            <DisplayName>Marine Diesel Engine</DisplayName>
+            <Description>Two-stroke marine diesel engine, the heart of an oil power plant. Takes heated fuel from a Fuel Oil Heater (ports at the front: bottom and both sides) and turns its output shaft at the back; crossheads, crankshaft and flywheel move while it runs. Connect a Shaft Generator straight onto the shaft flange, or run Drive Shafts to it.</Description>
+            <Public>true</Public>
+            <Icon>Textures\GUI\Icons\GWOil_GWMarineEngineLarge.dds</Icon>
+            <CubeSize>Large</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="3" y="4" z="6" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\GWOil_GWMarineEngineLarge.mwm</Model>
+            <Components>
+                <Component Subtype="SteelPlate" Count="400" />
+                <Component Subtype="Construction" Count="120" />
+                <Component Subtype="LargeTube" Count="60" />
+                <Component Subtype="MetalGrid" Count="80" />
+                <Component Subtype="Motor" Count="60" />
+                <Component Subtype="SmallTube" Count="80" />
+                <Component Subtype="GWPlastic" Count="40" />
+                <Component Subtype="Computer" Count="20" />
+                <Component Subtype="SteelPlate" Count="100" />
+            </Components>
+            <CriticalComponent Subtype="PowerCell" Index="0" />
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWMarineEngineLarge_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWMarineEngineLarge_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWMarineEngineLarge_C3.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>GWMarineEngine</BlockPairName>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>60</BuildTimeSeconds>
+            <ResourceSinkGroup>Generators</ResourceSinkGroup>
+            <ResourceSourceGroup>Reactors</ResourceSourceGroup>
+            <MaxPowerOutput>0.01</MaxPowerOutput>
+            <FuelCapacity>50</FuelCapacity>
+            <EmissiveColorPreset>Extended</EmissiveColorPreset>
+            <IsAirTight>false</IsAirTight>
+            <InventorySize>
+                <X>1</X>
+                <Y>1</Y>
+                <Z>1</Z>
+            </InventorySize>
+            <FuelInfos>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
+                    </Id>
+                </FuelInfo>
+            </FuelInfos>
+            <FuelProductionToCapacityMultiplier>1</FuelProductionToCapacityMultiplier>
+            <PrimarySound>ArcBlockHydrogenEngine</PrimarySound>
+
+            <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <DestroyEffect>Explosion_Warhead_02</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+
+            <AnimationSpeed>2</AnimationSpeed>
+            <PistonAnimationMin>-0.6</PistonAnimationMin>
+            <PistonAnimationMax>0</PistonAnimationMax>
+            <PistonAnimationOffsets>
+                <float>0</float>
+                <float>0.666667</float>
+                <float>0.333333</float>
+                <float>0.833333</float>
+                <float>0.166667</float>
+                <float>0.5</float>
+            </PistonAnimationOffsets>
+            <AnimationSpinUpSpeed>5</AnimationSpinUpSpeed>
+            <AnimationSpinDownSpeed>5</AnimationSpinDownSpeed>
+            <PCU>25</PCU>
+            <TargetingGroups>
+                <string>PowerSystems</string>
+            </TargetingGroups>
+        </Definition>
+        <Definition xsi:type="MyObjectBuilder_HydrogenEngineDefinition">
+            <Id>
+                <TypeId>HydrogenEngine</TypeId>
+                <SubtypeId>GWMarineEngineSmall</SubtypeId>
+            </Id>
+            <DisplayName>Marine Diesel Engine</DisplayName>
+            <Description>Two-stroke marine diesel engine, the heart of an oil power plant. Takes heated fuel from a Fuel Oil Heater (ports at the front: bottom and both sides) and turns its output shaft at the back; crossheads, crankshaft and flywheel move while it runs. Connect a Shaft Generator straight onto the shaft flange, or run Drive Shafts to it.</Description>
+            <Public>true</Public>
+            <Icon>Textures\GUI\Icons\GWOil_GWMarineEngineSmall.dds</Icon>
+            <CubeSize>Small</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="3" y="4" z="6" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\GWOil_GWMarineEngineSmall.mwm</Model>
+            <Components>
+                <Component Subtype="SteelPlate" Count="30" />
+                <Component Subtype="Construction" Count="20" />
+                <Component Subtype="LargeTube" Count="6" />
+                <Component Subtype="MetalGrid" Count="6" />
+                <Component Subtype="Motor" Count="8" />
+                <Component Subtype="SmallTube" Count="10" />
+                <Component Subtype="GWPlastic" Count="4" />
+                <Component Subtype="Computer" Count="4" />
+                <Component Subtype="SteelPlate" Count="10" />
+            </Components>
+            <CriticalComponent Subtype="PowerCell" Index="0" />
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWMarineEngineSmall_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWMarineEngineSmall_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWMarineEngineSmall_C3.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>GWMarineEngine</BlockPairName>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>40</BuildTimeSeconds>
+            <ResourceSinkGroup>Generators</ResourceSinkGroup>
+            <ResourceSourceGroup>Reactors</ResourceSourceGroup>
+            <MaxPowerOutput>0.001</MaxPowerOutput>
+            <FuelCapacity>50</FuelCapacity>
+            <IsAirTight>false</IsAirTight>
+            <InventorySize>
+                <X>1</X>
+                <Y>1</Y>
+                <Z>1</Z>
+            </InventorySize>
+            <FuelInfos>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
+                    </Id>
+                </FuelInfo>
+            </FuelInfos>
+            <FuelProductionToCapacityMultiplier>1</FuelProductionToCapacityMultiplier>
+            <PrimarySound>ArcBlockHydrogenEngine</PrimarySound>
+
+            <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+
+            <AnimationSpeed>2</AnimationSpeed>
+            <PistonAnimationMin>-0.12</PistonAnimationMin>
+            <PistonAnimationMax>0</PistonAnimationMax>
+            <PistonAnimationOffsets>
+                <float>0</float>
+                <float>0.666667</float>
+                <float>0.333333</float>
+                <float>0.833333</float>
+                <float>0.166667</float>
+                <float>0.5</float>
+            </PistonAnimationOffsets>
+            <AnimationSpinUpSpeed>5</AnimationSpinUpSpeed>
+            <AnimationSpinDownSpeed>5</AnimationSpinDownSpeed>
+            <PCU>25</PCU>
+            <TargetingGroups>
+                <string>PowerSystems</string>
+            </TargetingGroups>
         </Definition>
         <Definition xsi:type="MyObjectBuilder_HydrogenEngineDefinition">
             <Id>

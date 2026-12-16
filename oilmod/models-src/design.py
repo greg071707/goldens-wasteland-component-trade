@@ -16,7 +16,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from geom import Mesh, write_gwm, construction_stage, render_icon, rot_to  # noqa: E402
+from geom import Mesh, write_gwm, construction_stage, render_icon, rot_to, fix_coplanar  # noqa: E402
 
 # materials (base-game, from the probe)
 PAINT = "PaintedMetal_Colorable"       # takes the player's colour
@@ -930,14 +930,23 @@ def marine_engine(v4=False):
         for sx in (-1, 1):
             m.box(VDARK, (sx * 3.05 - 0.15, yb, z - 0.18), (sx * 3.05 + 0.15, yb + 0.5, z + 0.18))
     # A-frame crankcase
-    m.bevel_box(PAINT, (-2.6, yb + 0.9, zf), (2.6, 0.6, zr), 0.18)
-    for z in zc:                                      # crankcase doors both sides + relief valves
+    if v4:                                            # open frame: sump below, entablature above, crossheads visible
+        m.bevel_box(PAINT, (-2.6, yb + 0.9, zf), (2.6, -2.15, zr), 0.12)
+        m.bevel_box(PAINT, (-2.6, 0.3, zf), (2.6, 0.6, zr), 0.08)
+        for z in (zf, zr):
+            m.bevel_box(PAINT, (-2.6, -2.2, z - 0.15 if z == zr else z), (2.6, 0.35, z + 0.15 if z == zf else z), 0.06)
+    else:
+        m.bevel_box(PAINT, (-2.6, yb + 0.9, zf), (2.6, 0.6, zr), 0.18)
+    for z in ([] if v4 else zc):                      # crankcase doors both sides + relief valves
         for sx in (-1, 1):
             m.bevel_box(DARK, (sx * 2.6 - 0.06, -3.4, z - 0.55), (sx * 2.6 + 0.06, -0.4, z + 0.55), 0.04)
             m.cyl(STEEL, STEEL, (sx * 2.66, -1.9, z), (sx, 0, 0), 0.22, 0.12, 16)
     for z in [zf] + [(a + b) / 2 for a, b in zip(zc, zc[1:])] + [zr]:          # frame columns
         for sx in (-1, 1):
             m.box(VDARK, (sx * 2.62 - 0.1, yb + 0.9, z - 0.12), (sx * 2.62 + 0.1, 0.6, z + 0.12))
+            if v4:                                    # A-frame legs with diagonal stays
+                m.bevel_box(PAINT, (sx * 2.2 - 0.22, -2.2, z - 0.16), (sx * 2.2 + 0.22, 0.3, z + 0.16), 0.04)
+                m.beam(DARK, (sx * 2.2, -2.1, z), (sx * 1.0, 0.25, z), 0.14, 0.14, (0, 0, 1))
     # cylinder frame + jackets
     m.bevel_box(PAINT, (-2.1, 0.6, zf + 0.1), (2.1, 2.5, zr - 0.1), 0.15)
     m.box(DARK, (-2.25, 0.55, zf), (2.25, 0.7, zr))
@@ -987,11 +996,12 @@ def marine_engine(v4=False):
     m.box(GLASS, (2.88, 1.25, zf + 0.3), (2.9, 1.7, zf + 0.65))
     terminal_dummy(m, "detector_terminal_1", (3.0, 1.45, zf + 0.47), (-1, 0, 0))
     # flywheel, turning gear and output shaft / coupling
-    m.cyl(VDARK, VDARK, (0, ya, zr), (0, 0, 1), 2.25, 0.5, 48)
-    m.cyl(DARK, None, (0, ya, zr + 0.05), (0, 0, 1), 2.28, 0.4, 48)
-    for k in range(24):                                                        # turning marks
-        a = 2 * math.pi * k / 24
-        m.box(YELLOW, (2.29 * math.cos(a) - 0.04, ya + 2.29 * math.sin(a) - 0.04, zr + 0.1), (2.29 * math.cos(a) + 0.04, ya + 2.29 * math.sin(a) + 0.04, zr + 0.4))
+    if not v4:
+        m.cyl(VDARK, VDARK, (0, ya, zr), (0, 0, 1), 2.25, 0.5, 48)
+        m.cyl(DARK, None, (0, ya, zr + 0.05), (0, 0, 1), 2.28, 0.4, 48)
+        for k in range(24):                                                    # turning marks
+            a = 2 * math.pi * k / 24
+            m.box(YELLOW, (2.29 * math.cos(a) - 0.04, ya + 2.29 * math.sin(a) - 0.04, zr + 0.1), (2.29 * math.cos(a) + 0.04, ya + 2.29 * math.sin(a) + 0.04, zr + 0.4))
     m.bevel_box(DARK, (1.6, yb + 0.9, zr + 0.6), (2.6, -2.2, zr + 1.5), 0.06)   # turning gear
     se = HZ - (0.62 if v4 else 0.15)
     m.cyl(STEEL, STEEL, (0, ya, zr + 0.5), (0, 0, 1), 0.65, se - zr - 0.5, 32)
@@ -1152,6 +1162,10 @@ def build(name):
     subs = r[2] if len(r) > 2 else []
     if getattr(mesh, "ports", None):
         finish(mesh, getattr(mesh, "small_scale", None))
+    half = ext(src) if src != "-" else BIG_HALF.get(name)
+    mesh.moved = fix_coplanar(mesh, half)
+    for sname, smesh, R, t in subs:
+        fix_coplanar(smesh)
     full = Mesh().merge(mesh)
     out = []
     for sname, smesh, R, t in subs:
@@ -1173,10 +1187,15 @@ def main():
         if only and name not in only:
             continue
         mesh, src, subs, full = build(name)
+        if name in globals().get("ICON_ONLY", {}):
+            if icons:
+                os.makedirs(icons, exist_ok=True)
+                render_icon(full, ICON_COLORS, 256).save(os.path.join(icons, name + ".png"))
+            continue
         nv = write_gwm(mesh, os.path.join(out, "GWOil_" + name + ".gwm"), src)
         for f, smesh in subs:
             write_gwm(smesh, os.path.join(out, f + ".gwm"), "-")
-        line = "%-28s %6d tris %7d verts" % (name, mesh.tri_count(), nv)
+        line = "%-28s %6d tris %7d verts  fix %s" % (name, mesh.tri_count(), nv, getattr(mesh, "moved", ""))
         half = ext(src) if src != "-" else BIG_HALF.get(name)
         if half is not None:
             half = np.asarray(half, float)
