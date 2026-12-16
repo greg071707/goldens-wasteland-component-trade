@@ -25,7 +25,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 VAN = os.path.join(HERE, "..", "vanilla")
 MOD = os.path.join(HERE, "..", "mod")
-VERSION = "0.3"
+VERSION = "0.4"
 ICONS_3D = os.path.join(HERE, "..", "models-src", "icons")   # renders made by models-src/design.py --icons
 
 CUBES = "".join(open(f, encoding="utf-8-sig").read() for f in sorted(glob.glob(os.path.join(VAN, "CubeBlocks", "*.sbc"))))
@@ -174,6 +174,17 @@ for src, sub, name in [("LargeHydrogenTank", "GWDieselTankLarge", "Diesel Tank")
          "GWDieselTank", "GWDieselTank" + ("S" if "SmallSmall" in sub or sub.endswith("LargeSmall") else "L"), "GWDieselTanks", edits=[tank])
 
 # ---- Diesel Thrusters (work like hydrogen thrusters, burn Diesel) -------------------------------------------------------
+def propeller(d):
+    """Spin the model's "Propeller" subpart (compressor / fan) with the thrust, like the vanilla atmospheric thrusters."""
+    small = "<CubeSize>Small</CubeSize>" in d
+    for t, v in (("PropellerUsesPropellerSystem", "true"), ("PropellerSubpartEntityName", "Propeller"),
+                 ("PropellerRoundsPerSecondOnFullSpeed", "3.0"), ("PropellerRoundsPerSecondOnIdleSpeed", "0.3"),
+                 ("PropellerAccelerationTime", "3"), ("PropellerDecelerationTime", "6"),
+                 ("PropellerMaxVisibleDistance", "60" if small else "250")):
+        d = tag(d, t, v, add_after="ThrusterType") if "<%s>" % t not in d else tag(d, t, v)
+    return d
+
+
 def thrust(d):
     d = tag(d, "FuelConverter", """
                 <FuelId>
@@ -182,6 +193,7 @@ def thrust(d):
                 </FuelId>
                 <Efficiency>1</Efficiency>
             """)
+    d = propeller(d)
     d = tag(d, "FlameIdleColor", "\n                <X>1</X>\n                <Y>0.45</Y>\n                <Z>0.1</Z>\n                <W>0.8</W>\n            ")
     d = tag(d, "FlameFullColor", "\n                <X>1</X>\n                <Y>0.35</Y>\n                <Z>0.05</Z>\n                <W>0.9</W>\n            ")
     return d
@@ -281,14 +293,36 @@ make("SmallHydrogenEngine", "GWShaftGeneratorSmall", "Shaft Generator", GEN_DESC
      edits=[shaft_generator("Small"), resize(3, 3, 4)],
      comps=[("SteelPlate", 20), ("Construction", 10), ("LargeTube", 3), ("Motor", 6), ("Superconductor", 4),
             ("GWPlastic", 3), ("Computer", 6), ("PowerCell", 1), ("SteelPlate", 6)])
-SHAFT_DESC = "Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power like a conveyor."
+SHAFT_DESC = ("Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power "
+              "through to the next block and spins while shaft power is flowing.")
+
+
+def drive_shaft(d):
+    # hydrogen-engine type (the only type that spins parts without scripts); it passes shaft power through its two flanges
+    # and keeps a token amount for itself so it turns while the line is live
+    d = tag(d, "FuelInfos", """
+                <FuelInfo>
+                    <Id>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
+                    </Id>
+                </FuelInfo>
+            """)
+    d = tag(d, "MaxPowerOutput", "0.001")
+    d = tag(d, "FuelProductionToCapacityMultiplier", "1")
+    d = tag(d, "FuelCapacity", "1")
+    d = tag(d, "AnimationSpeed", "3", add_after="FuelProductionToCapacityMultiplier")
+    d = remove(d, "PrimarySound")
+    return d
+
+
 for src, sub, name, z, comps in [
-        ("ConveyorTube", "GWDriveShaftLarge", "Drive Shaft", 1, [("SteelPlate", 6), ("Construction", 10), ("LargeTube", 2), ("Motor", 2), ("SteelPlate", 2)]),
-        ("ConveyorTube", "GWDriveShaftLarge3", "Drive Shaft (3 long)", 3, [("SteelPlate", 16), ("Construction", 24), ("LargeTube", 6), ("Motor", 4), ("SteelPlate", 4)]),
-        ("ConveyorTubeSmall", "GWDriveShaftSmall", "Drive Shaft", 1, [("SteelPlate", 1), ("Construction", 2), ("SmallTube", 2), ("Motor", 1), ("SteelPlate", 1)]),
-        ("ConveyorTubeSmall", "GWDriveShaftSmall3", "Drive Shaft (3 long)", 3, [("SteelPlate", 2), ("Construction", 4), ("SmallTube", 4), ("Motor", 1), ("SteelPlate", 1)])]:
+        ("LargeHydrogenEngine", "GWDriveShaftLarge", "Drive Shaft", 1, [("SteelPlate", 6), ("Construction", 10), ("LargeTube", 2), ("Motor", 2), ("SteelPlate", 2)]),
+        ("LargeHydrogenEngine", "GWDriveShaftLarge3", "Drive Shaft (3 long)", 3, [("SteelPlate", 16), ("Construction", 24), ("LargeTube", 6), ("Motor", 4), ("SteelPlate", 4)]),
+        ("SmallHydrogenEngine", "GWDriveShaftSmall", "Drive Shaft", 1, [("SteelPlate", 1), ("Construction", 2), ("SmallTube", 2), ("Motor", 1), ("SteelPlate", 1)]),
+        ("SmallHydrogenEngine", "GWDriveShaftSmall3", "Drive Shaft (3 long)", 3, [("SteelPlate", 2), ("Construction", 4), ("SmallTube", 4), ("Motor", 1), ("SteelPlate", 1)])]:
     make(src, sub, name, SHAFT_DESC, "GWDriveShaft", "GWDriveShaft" + ("3" if z == 3 else ""), "GWDriveShafts",
-         src_type="ConveyorConnector", edits=[resize(1, 1, z)], comps=comps)
+         edits=[drive_shaft, resize(1, 1, z)], comps=comps)
 
 # ---- Diesel Generator (hydrogen engine type, burns Diesel) -------------------------------------------------------------
 def engine(d):
@@ -301,6 +335,12 @@ def engine(d):
                 </FuelInfo>
             """)
     d = tag(d, "MaxPowerOutput", "%g" % (num(d, "MaxPowerOutput") * 2))
+    small = "<CubeSize>Small</CubeSize>" in d
+    d = tag(d, "AnimationSpeed", "5" if not small else "8", add_after="FuelProductionToCapacityMultiplier")
+    d = tag(d, "PistonAnimationMin", "-0.02" if small else "-0.05", add_after="AnimationSpeed")
+    d = tag(d, "PistonAnimationMax", "0", add_after="PistonAnimationMin")
+    d = tag(d, "PistonAnimationOffsets", "".join("\n                <float>%g</float>" % v for v in (0, 0.25, 0.5, 0.75, 0.75, 0, 0.25, 0.5)) + "\n            ",
+            add_after="PistonAnimationMax")
     return d
 
 
@@ -347,11 +387,7 @@ make("LargeEffectivenessModule", "GWCatalyticCracker", "Catalytic Cracker",
 
 # ---- Diesel Jet Engines (atmospheric thruster type, burn Diesel) -------------------------------------------------
 def jet(d):
-    for t in ("PropellerUsesPropellerSystem", "PropellerSubpartEntityName", "PropellerRoundsPerSecondOnFullSpeed",
-              "PropellerRoundsPerSecondOnIdleSpeed", "PropellerAccelerationTime", "PropellerDecelerationTime",
-              "PropellerMaxVisibleDistance", "PropellerUse", "PropellerEntity", "PropellerFullSpeed", "PropellerIdleSpeed",
-              "PropellerAcceleration", "PropellerDeceleration", "PropellerMaxDistance"):
-        d = remove(d, t)
+    d = propeller(d)
     d = tag(d, "FuelConverter", """
                 <FuelId>
                     <TypeId>GasProperties</TypeId>
