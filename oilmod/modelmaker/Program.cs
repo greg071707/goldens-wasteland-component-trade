@@ -193,7 +193,8 @@ namespace OilModelMaker
                             // only ports, terminals, flame points and damage spots; never vanilla subparts (pistons, propellers)
                             if (t.ContainsKey(MyImporterConstants.TAG_DUMMIES))
                                 foreach (var kv in (Dictionary<string, MyModelDummy>)t[MyImporterConstants.TAG_DUMMIES])
-                                    if (kv.Key.StartsWith("detector_", StringComparison.OrdinalIgnoreCase) || kv.Key.StartsWith("thruster_flame", StringComparison.OrdinalIgnoreCase) || kv.Key.StartsWith("Damage", StringComparison.OrdinalIgnoreCase))
+                                    if (kv.Key.StartsWith("detector_", StringComparison.OrdinalIgnoreCase) || kv.Key.StartsWith("thruster_flame", StringComparison.OrdinalIgnoreCase) || kv.Key.StartsWith("Damage", StringComparison.OrdinalIgnoreCase)
+                                        || kv.Key == "astronaut" || kv.Key == "TopLadder" || kv.Key.StartsWith("pole_", StringComparison.Ordinal))   // ladder climb points
                                         d[kv.Key] = kv.Value;
                             dummyCache[source] = d;
                         }

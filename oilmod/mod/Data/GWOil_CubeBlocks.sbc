@@ -1296,7 +1296,7 @@
                 <SubtypeId>GWMarineEngineLarge</SubtypeId>
             </Id>
             <DisplayName>Marine Diesel Engine</DisplayName>
-            <Description>Two-stroke marine diesel engine, the heart of an oil power plant. Takes heated fuel from a Fuel Oil Heater (ports at the front: bottom and both sides) and turns its output shaft at the back; crossheads, crankshaft and flywheel move while it runs. Connect a Shaft Generator straight onto the shaft flange, or run Drive Shafts to it.</Description>
+            <Description>V16 marine diesel engine, the heart of an oil power plant. Takes heated fuel from a Fuel Oil Heater (ports at the front: bottom and both sides) and turns its output shaft at the back; all 16 crossheads, the camshaft, both turbochargers, the damper and the flywheel move while it runs. Connect a Shaft Generator straight onto the shaft flange, or run Drive Shafts to it.</Description>
             <Public>true</Public>
             <Icon>Textures\GUI\Icons\GWOil_GWMarineEngineLarge.dds</Icon>
             <CubeSize>Large</CubeSize>
@@ -1356,11 +1356,21 @@
             <PistonAnimationMax>0</PistonAnimationMax>
             <PistonAnimationOffsets>
                 <float>0</float>
-                <float>0.666667</float>
-                <float>0.333333</float>
-                <float>0.833333</float>
-                <float>0.166667</float>
                 <float>0.5</float>
+                <float>0.25</float>
+                <float>0.75</float>
+                <float>0.125</float>
+                <float>0.625</float>
+                <float>0.375</float>
+                <float>0.875</float>
+                <float>0.0625</float>
+                <float>0.5625</float>
+                <float>0.3125</float>
+                <float>0.8125</float>
+                <float>0.1875</float>
+                <float>0.6875</float>
+                <float>0.4375</float>
+                <float>0.9375</float>
             </PistonAnimationOffsets>
             <AnimationSpinUpSpeed>5</AnimationSpinUpSpeed>
             <AnimationSpinDownSpeed>5</AnimationSpinDownSpeed>
@@ -1375,7 +1385,7 @@
                 <SubtypeId>GWMarineEngineSmall</SubtypeId>
             </Id>
             <DisplayName>Marine Diesel Engine</DisplayName>
-            <Description>Two-stroke marine diesel engine, the heart of an oil power plant. Takes heated fuel from a Fuel Oil Heater (ports at the front: bottom and both sides) and turns its output shaft at the back; crossheads, crankshaft and flywheel move while it runs. Connect a Shaft Generator straight onto the shaft flange, or run Drive Shafts to it.</Description>
+            <Description>V16 marine diesel engine, the heart of an oil power plant. Takes heated fuel from a Fuel Oil Heater (ports at the front: bottom and both sides) and turns its output shaft at the back; all 16 crossheads, the camshaft, both turbochargers, the damper and the flywheel move while it runs. Connect a Shaft Generator straight onto the shaft flange, or run Drive Shafts to it.</Description>
             <Public>true</Public>
             <Icon>Textures\GUI\Icons\GWOil_GWMarineEngineSmall.dds</Icon>
             <CubeSize>Small</CubeSize>
@@ -1434,11 +1444,21 @@
             <PistonAnimationMax>0</PistonAnimationMax>
             <PistonAnimationOffsets>
                 <float>0</float>
-                <float>0.666667</float>
-                <float>0.333333</float>
-                <float>0.833333</float>
-                <float>0.166667</float>
                 <float>0.5</float>
+                <float>0.25</float>
+                <float>0.75</float>
+                <float>0.125</float>
+                <float>0.625</float>
+                <float>0.375</float>
+                <float>0.875</float>
+                <float>0.0625</float>
+                <float>0.5625</float>
+                <float>0.3125</float>
+                <float>0.8125</float>
+                <float>0.1875</float>
+                <float>0.6875</float>
+                <float>0.4375</float>
+                <float>0.9375</float>
             </PistonAnimationOffsets>
             <AnimationSpinUpSpeed>5</AnimationSpinUpSpeed>
             <AnimationSpinDownSpeed>5</AnimationSpinDownSpeed>
@@ -2596,6 +2616,150 @@
             <TargetingGroups>
                 <string>Propulsion</string>
             </TargetingGroups>
+        </Definition>
+        <Definition>
+            <Id>
+                <TypeId>Ladder2</TypeId>
+                <SubtypeId>GWCagedLadder</SubtypeId>
+            </Id>
+            <DisplayName>GW Caged Ladder</DisplayName>
+            <Icon>Textures\GUI\Icons\GWOil_GWCagedLadder.dds</Icon>
+            <Description>Climbable caged ladder in the oil equipment's safety yellow. Stack it up the side of a Distillation Tower, Diesel Tank or Marine Engine to reach the top without a jetpack. Mounts on its back face.</Description>
+            <Public>true</Public>
+            <CubeSize>Large</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size>
+                <X>1</X>
+                <Y>1</Y>
+                <Z>1</Z>
+            </Size>
+            <ModelOffset>
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+            </ModelOffset>
+            <Model>Models\GWOil_GWCagedLadder.mwm</Model>
+            <PlaceDecals>false</PlaceDecals>
+            <Components>
+                <Component Subtype="InteriorPlate" Count="10" />
+                <Component Subtype="Construction" Count="10" />
+                <Component Subtype="SmallTube" Count="10" />
+                <Component Subtype="Construction" Count="10" />
+            </Components>
+            <CriticalComponent Subtype="SmallTube" Index="0" />
+            <MountPoints>
+                <MountPoint Side="Top" StartX="0.3" StartY="0.0" EndX="0.7" EndY="0.2" />
+                <MountPoint Side="Bottom" StartX="0.3" StartY="0.8" EndX="0.7" EndY="1" />
+                <MountPoint Side="Back" StartX="0.3" StartY="0.0" EndX="0.7" EndY="1" />
+            </MountPoints>
+            <PhysicsOption>Box</PhysicsOption>
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWCagedLadder_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWCagedLadder_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWCagedLadder_C3.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>GWCagedLadder</BlockPairName>
+            <ExcludedAreaForCamera>
+                <BoundingBox>
+                    <Min>
+                        <X>-0.6</X>
+                        <Y>-1.3</Y>
+                        <Z>-1.3</Z>
+                    </Min>
+                    <Max>
+                        <X>0.6</X>
+                        <Y>-1.1</Y>
+                        <Z>-0.75</Z>
+                    </Max>
+                </BoundingBox>
+                <BoundingBox>
+                    <Min>
+                        <X>-0.6</X>
+                        <Y>1.1</Y>
+                        <Z>-1.3</Z>
+                    </Min>
+                    <Max>
+                        <X>0.6</X>
+                        <Y>1.3</Y>
+                        <Z>-0.75</Z>
+                    </Max>
+                </BoundingBox>
+            </ExcludedAreaForCamera>
+            <CenterOffset xsi:nil="true" />
+            <MirroringY>Z</MirroringY>
+            <MirroringZ>Y</MirroringZ>
+        </Definition>
+        <Definition>
+            <Id>
+                <TypeId>Ladder2</TypeId>
+                <SubtypeId>GWCagedLadderSmall</SubtypeId>
+            </Id>
+            <DisplayName>GW Caged Ladder</DisplayName>
+            <Icon>Textures\GUI\Icons\GWOil_GWCagedLadderSmall.dds</Icon>
+            <Description>Climbable caged ladder in the oil equipment's safety yellow. Stack it up the side of a Distillation Tower, Diesel Tank or Marine Engine to reach the top without a jetpack. Mounts on its back face.</Description>
+            <Public>true</Public>
+            <CubeSize>Small</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size>
+                <X>3</X>
+                <Y>5</Y>
+                <Z>5</Z>
+            </Size>
+            <ModelOffset>
+                <X>0</X>
+                <Y>0</Y>
+                <Z>0</Z>
+            </ModelOffset>
+            <Model>Models\GWOil_GWCagedLadderSmall.mwm</Model>
+            <PlaceDecals>false</PlaceDecals>
+            <Components>
+                <Component Subtype="InteriorPlate" Count="10" />
+                <Component Subtype="Construction" Count="10" />
+                <Component Subtype="SmallTube" Count="10" />
+                <Component Subtype="Construction" Count="10" />
+            </Components>
+            <CriticalComponent Subtype="SmallTube" Index="0" />
+            <MountPoints>
+                <MountPoint Side="Top" StartX="0.3" StartY="0.0" EndX="2.7" EndY="1.0" />
+                <MountPoint Side="Bottom" StartX="0.3" StartY="4.0" EndX="2.7" EndY="5" />
+                <MountPoint Side="Back" StartX="0.3" StartY="0.0" EndX="2.7" EndY="5" />
+            </MountPoints>
+            <PhysicsOption>Box</PhysicsOption>
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWCagedLadderSmall_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWCagedLadderSmall_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWCagedLadderSmall_C3.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>GWCagedLadder</BlockPairName>
+            <ExcludedAreaForCamera>
+                <BoundingBox>
+                    <Min>
+                        <X>-0.6</X>
+                        <Y>-1.3</Y>
+                        <Z>-1.3</Z>
+                    </Min>
+                    <Max>
+                        <X>0.6</X>
+                        <Y>-1.1</Y>
+                        <Z>-0.75</Z>
+                    </Max>
+                </BoundingBox>
+                <BoundingBox>
+                    <Min>
+                        <X>-0.6</X>
+                        <Y>1.1</Y>
+                        <Z>-1.3</Z>
+                    </Min>
+                    <Max>
+                        <X>0.6</X>
+                        <Y>1.3</Y>
+                        <Z>-0.75</Z>
+                    </Max>
+                </BoundingBox>
+            </ExcludedAreaForCamera>
+            <CenterOffset xsi:nil="true" />
+            <MirroringY>Z</MirroringY>
+            <MirroringZ>Y</MirroringZ>
         </Definition>
     </CubeBlocks>
 </Definitions>

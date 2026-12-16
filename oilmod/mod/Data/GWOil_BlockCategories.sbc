@@ -39,6 +39,8 @@
                 <string>Thrust/GWDieselJetLargeSmall</string>
                 <string>Thrust/GWDieselJetSmallLarge</string>
                 <string>Thrust/GWDieselJetSmallSmall</string>
+                <string>Ladder2/GWCagedLadder</string>
+                <string>Ladder2/GWCagedLadderSmall</string>
             </ItemIds>
         </Category>
     </CategoryClasses>
@@ -150,6 +152,16 @@
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GWDieselJetLargeSmall" />
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GWDieselJetSmallLarge" />
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GWDieselJetSmallSmall" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWLadders" />
+            <Icon>Textures\GUI\Icons\GWOil_GWCagedLadder.dds</Icon>
+            <DisplayName>GW Caged Ladder</DisplayName>
+            <Description>GW Oil Industry</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_Ladder2" Subtype="GWCagedLadder" />
+                <Block Type="MyObjectBuilder_Ladder2" Subtype="GWCagedLadderSmall" />
             </Blocks>
         </BlockVariantGroup>
     </BlockVariantGroups>

@@ -5,6 +5,11 @@
 import vports
 from geom import rot_axis, rot_to, read_gwm
 
+# Ladders painted onto big blocks can't be climbed (only Ladder-type blocks can, and these blocks collide as a solid box).
+# v0.6 drops them; players use the GW Caged Ladder block instead.
+Mesh._ladder_geom = Mesh.ladder
+Mesh.ladder = lambda self, *a, **k: self
+
 PANEL = "PaintedMetalScratched_Colorable"   # was PanelingColorable: a decal-atlas cutout material (random symbols, see-through holes with our UVs)
 PANEL_D = "PaintedMetalScratched_VeryDark"
 SCR = "PaintedMetalScratched_Colorable"
@@ -1429,3 +1434,40 @@ MODELS["GWItemNaphtha"] = item_naphtha
 MODELS["GWItemPlastic"] = item_plastic
 ICON_ONLY = {"GWIconCrudeOil": icon_crude, "GWIconDiesel": icon_diesel_gas, "GWIconShaftPower": icon_shaft_power}
 MODELS.update(ICON_ONLY)
+
+
+# ------------------------------------------------------------------------------------------- GW Caged Ladder (v0.6)
+# Ladder2 block. Climbing comes from the vanilla Ladder.mwm dummies (astronaut, TopLadder, pole_1/2, detector_ladder_01),
+# copied in by the model maker from the SOURCE model, so rungs sit where the game's climb animation puts hands and feet.
+
+def caged_ladder():
+    m = Mesh()
+    L = Mesh._ladder_geom
+    zr = 1.0                                         # rung line (vanilla poles at z 0.999)
+    rungs = [0.2083 + 0.4166 * k for k in range(-3, 3)]
+    for sx in (-1, 1):                               # stringers + wall brackets
+        m.box(YELLOW, (sx * 0.33 - 0.035, -1.25, zr - 0.04), (sx * 0.33 + 0.035, 1.25, zr + 0.04))
+        for y in (-0.85, 0.85):
+            m.box(DARK, (sx * 0.33 - 0.05, y - 0.06, zr + 0.04), (sx * 0.33 + 0.05, y + 0.06, 1.2))
+            m.box(DARK, (sx * 0.33 - 0.1, y - 0.12, 1.2), (sx * 0.33 + 0.1, y + 0.12, 1.245))
+            m.cyl(STEEL, STEEL, (sx * 0.33, y + 0.07, 1.245), (0, 0, -1), 0.022, 0.03, 8)
+    for y in rungs:                                  # round rungs with grip knurl bands
+        m.cyl(STEEL, STEEL, (-0.3, y, zr), (1, 0, 0), 0.025, 0.6, 12)
+        m.cyl(VDARK, None, (-0.12, y, zr), (1, 0, 0), 0.028, 0.24, 12)
+    # cage hoops: U-shaped, clear of the climber (stands at z 0.44), narrow enough for the small-grid block (1.5 m)
+    # The cage is a subpart: a Box-physics block collides as its main model's bounding box, and the climber stands
+    # inside the cage, so the main model stays as thin as the vanilla ladder (z 0.73..1.25).
+    cage = Mesh()
+    W, zf = 0.62, 0.12
+    hoop = [(-W, zr + 0.02), (-W, 0.5), (-0.3, zf), (0.3, zf), (W, 0.5), (W, zr + 0.02)]
+    for y in (-1.15, -0.4, 0.4, 1.15):
+        cage.pipe(YELLOW, [np.array([x, y, z]) for x, z in hoop], 0.03, 0.18, 8)
+        for sx in (-1, 1):
+            cage.beam(YELLOW, (sx * W, y, zr + 0.02), (sx * 0.37, y, zr + 0.02), 0.04)
+    for x, z in ((-W, 0.75), (-0.45, 0.3), (0.0, zf), (0.45, 0.3), (W, 0.75)):   # cage straps
+        cage.box(YELLOW, (x - 0.025, -1.25, z - 0.025), (x + 0.025, 1.25, z + 0.025))
+    return m, [("Cage", cage, np.eye(3), np.zeros(3))]
+
+
+for _n in ("GWCagedLadder", "GWCagedLadderSmall"):
+    MODELS[_n] = lambda: (lambda r: (r[0], r"Models\Cubes\large\Ladder.mwm", r[1]))(caged_ladder())
