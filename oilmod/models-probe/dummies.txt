@@ -253,3 +253,20 @@ MODEL Models\Cubes\Small\ConveyorTube.mwm bbox -0.18937 -0.18937 -0.25023 0.1893
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=753
   DUMMY detector_conveyorline_small_001 M 0.275 0 0 0 0.275 0 0 0 0.10875 0 0 0.24829 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=752
+MODEL Models\Cubes\large\Ladder.mwm bbox -0.54 -1.25 0.72898 0.54 1.25 1.2503
+  DUMMY detector_ladder_01 M 1.0077 0 0 0 2.49642 0 0 0 0.35915 0 0 0.89173 DATA UserProperties=;IsNull=False;highlight=steps_section_001;railing_section_001;MaxHandle=6;DefaultAttributeIndex=0;InheritType=1;LastPose=undefined
+  DUMMY astronaut M 0.18528 0 0 0 0.18528 0 0 0 0.18528 0 -1 0.44398 DATA UserProperties=;IsNull=False;highlight=;MaxHandle=16;DefaultAttributeIndex=0;InheritType=1;LastPose=undefined
+  DUMMY TopLadder M 0.18528 0 0 0 0.18528 0 0 0 0.18528 0 1.34081 0.99953 DATA UserProperties=;IsNull=False;highlight=;MaxHandle=17;DefaultAttributeIndex=0;InheritType=1;LastPose=undefined
+  DUMMY pole_1 M 0.61093 0 0 0 0.05683 0 0 0 0.05683 0 1.0413 0.99919 DATA UserProperties=;IsNull=False;highlight=steps_section_001;railing_section_001;MaxHandle=4;DefaultAttributeIndex=0;InheritType=1;LastPose=undefined
+  DUMMY pole_2 M 0.61093 0 0 0 0.05683 0 0 0 0.05683 0 0.6247 0.99919 DATA UserProperties=;IsNull=False;highlight=steps_section_001;railing_section_001;MaxHandle=3;DefaultAttributeIndex=0;InheritType=1;LastPose=undefined
+MODEL Models\Cubes\large\LadderShaft.mwm bbox -1.26812 -1.2529 -1.262 1.26812 1.25001 1.26409
+  DUMMY TopLadder M 0.18528 0 0 0 0.18528 0 0 0 0.18528 0 1.34081 0.99953 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=;MaxHandle=332
+  DUMMY astronaut M 0.18528 0 0 0 0.18528 0 0 0 0.18528 0 -1 0.44398 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=;MaxHandle=331
+  DUMMY pole_2 M 0.61093 0 0 0 0.05683 0 0 0 0.05683 0 0.6247 0.99919 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=steps_section_001;railing_section_001;MaxHandle=340
+  DUMMY pole_1 M 0.61093 0 0 0 0.05683 0 0 0 0.05683 0 1.0413 0.99919 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=steps_section_001;railing_section_001;MaxHandle=341
+  DUMMY detector_ladder_01 M 0.94943 0 0 0 2.55338 0 0 0 0.75616 0.00001 -0.00976 0.67129 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=steps_section_001;railing_section_001;MaxHandle=482
