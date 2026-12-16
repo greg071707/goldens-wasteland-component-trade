@@ -1,4 +1,4 @@
-# GW Oil Industry (mod) — v0.3
+# GW Oil Industry (mod) — v0.4
 
 Crude oil as a new power source for Golden's Wasteland. Data-only mod (no scripts), so it works on Xbox and PC.
 Everything lives in the build menu under **GW Oil Industry**, with one G-menu slot per block family.
@@ -34,20 +34,23 @@ Crude Oil (mined like ice, solid ore)
 | Diesel Jerry Can | Gas container (like a hydrogen bottle) | Assembler: 20 iron + 2 Plastic | Carry 150 L of Diesel by hand. Optional: nothing needs it |
 
 ## Blocks (27)
-All models are our own, built to look like real equipment (no vanilla models). Build-menu icons are 3D renders of the models.
-| Block | Grids / sizes | Real-world look | Game behaviour |
-|---|---|---|---|
-| Oil Distillation Tower | large | Crude column with trays, platforms, caged ladder, side draws, fired heater, reflux drum | Refinery: only Crude Oil; 4 upgrade ports on the back |
-| Oil Field Still | large | Fire-heated pot still, swan neck, worm-tub condenser, chimney | Cheap early still: 0.5 speed, 75% yield |
-| Catalytic Cracker | large (upgrade module) | Reactor + regenerator vessels with riser, standpipes, cyclones | +15% output per kg, uses more power (fits the tower's back ports) |
-| Diesel Pump | large, small | Vertical in-line pump with motor, valves, strainer / pump skid | Refined Diesel → Diesel; fills jerry cans |
-| Diesel Tank / Small Diesel Tank | large, small | Horizontal fuel tank on saddles with walkway / vertical tank | Half the litres of hydrogen tanks (1.5x the energy); fills jerry cans |
-| Diesel Thruster / Large Diesel Thruster | large, small | Vanilla-style: square armoured housing, ribbed shroud, bell nozzle | Same thrust as hydrogen, 1/3 the litres. Conveyor port on the back (mount) face |
-| Diesel Jet Engine / Large Diesel Jet Engine | large, small | Vanilla-style: square intake housing with grilles, round nacelle, petal nozzle | Atmosphere only, 25% more push than atmospheric thrusters, low fuel use. Conveyor port on the back face (new in 0.3: 0.2 jets had none, so they could not get fuel) |
-| Marine Diesel Engine | large, small (3x4x6) | Cargo-ship two-stroke: bedplate, crankcase doors, 6 cylinder covers + exhaust valves, exhaust and scavenge receivers, turbocharger, walkway, flywheel | Burns Fuel Oil (ports: bottom and both sides at the front), puts shaft power out of the flange at the back |
-| Shaft Generator | large, small (3x3x4) | Ribbed alternator on a bedplate, bearing pedestals, air cooler, terminal box | 300 MW large / 15 MW small (same as the large reactor). Flanges at both ends |
-| Drive Shaft / Drive Shaft (3 long) | large, small | Shaft on bearing pedestals with guard and coupling flanges | Links engine and generator at a distance |
-| Diesel Generator | large, small | Diesel genset: radiator, engine, turbo, silencer, alternator | 2x hydrogen engine output |
+All models are our own (v0.4 redesign), built to look like real equipment rather than copies of the vanilla blocks.
+Conveyor ports use the game's own conveyor port shape (cut from the vanilla conveyor model), at least 2 per block.
+Build-menu icons are 3D renders of the models. Parts marked (moves) animate in game without scripts.
+| Block | Grids / sizes | Look | Ports | Game behaviour |
+|---|---|---|---|---|
+| Oil Distillation Tower | large | Fractionating column on a fired feed heater (burner ports), flue stack, finned overhead condenser, draw-off downcomers with valves, platforms, caged ladder; service wall on the back with 8 upgrade sockets | 2 bottom, 1 each side (all at the heater) | Refinery: only Crude Oil; Catalytic Crackers plug into the back |
+| Oil Field Still | large | Brick firebox with fire door, polished pot still + column, swan neck, worm-tub condenser, receiver drum, chimney | bottom, back | Cheap early still: 0.5 speed, 75% yield |
+| Catalytic Cracker | large (upgrade module) | Slim reactor + fat regenerator, U-bend riser, standpipe with slide valve, cyclone heads, catalyst hopper; two upgrade flanges on +X | none (upgrade modules don't use conveyors) | +15% output per kg, more power |
+| Diesel Pump | large, small | Fuel dispenser (display, nozzle holster, hose) in a frame with canopy light bar, plus transfer pump, finned motor and filter pot | large: top + bottom; small: bottom + back | Refined Diesel → Diesel; fills jerry cans |
+| Diesel Tank (big) | large 3x3x3, small 5x5x5 | Vertical storage tank: cone roof, roof railing, ladder, float level gauge, stiffener rings, two valve manifolds | bottom + both sides | Half the litres of hydrogen tanks (1.5x the energy) |
+| Diesel Tank | large 1x2x1, small 2x2x1 | Large: upright day tank in a frame with sight tube; small: strapped fuel cell in a cradle with filler cap | large: top + bottom; small: both ends | as above |
+| Diesel Thruster / Large Diesel Thruster | large, small | Turbo-rocket: armoured back housing, window band showing the compressor (moves), combustor cans, bell nozzle | 2 on the back (mount) face, small ones also bottom | Same thrust as hydrogen, 1/3 the litres |
+| Diesel Jet Engine / Large Diesel Jet Engine | large, small | Intake housing with scoops and louvres, nacelle, petal nozzle; compressor + turbine rotor (moves) | 2 on the back / bottom | Atmosphere only, 25% more push |
+| Marine Diesel Engine | large, small (3x4x6) | Cargo-ship two-stroke: bedplate, crankcase doors, 6 cylinder covers, receivers, turbocharger, walkway, flywheel, fuel inlet modules | bottom + both sides at the front (fuel), shaft flange at the back | Burns Fuel Oil, puts shaft power out of the back flange. Static (gas-generator blocks can't animate) |
+| Shaft Generator | large, small (3x3x4) | Finned drum stator, end bells, cooler with fan (moves), terminal cabinet with lights, brake-disc couplings (move), yellow calipers | both shaft ends | 300 MW large / 15 MW small |
+| Drive Shaft / Drive Shaft (3 long) | large, small | Base frame, bearing pedestals, open yellow cage, shaft with flanges (moves) | both ends | Carries shaft power from engine to generator and spins while it flows |
+| Diesel Generator | large, small | Genset: skid, engine with 8 valve springs (move up and down), exhaust + turbo, radiator fan (moves), alternator | large: bottom + back; small: 2 bottom | 2x hydrogen engine output |
 
 ## Balance numbers
 - Diesel energy: 0.0047 MWh per litre (hydrogen 0.001556, so 3x).
@@ -66,8 +69,11 @@ All models are our own, built to look like real equipment (no vanilla models). B
 ## Not tested yet (needs an in-game check)
 - Whole mod is untested in game. All models (27 blocks x 4 incl. build stages, + jerry can) are written by the game's own
   model exporter in the build workflow.
-- Shaft Power over conveyors and Drive Shafts (conveyor-tube type with ports on the two shaft ends) needs an in-game check.
-- Port dummies for the jets, engine, generator and shafts are placed by our script (no vanilla model has them in these spots).
+- Shaft Power through Drive Shafts: since 0.4 the Drive Shaft is a hydrogen-engine type block (so the shaft can spin; it keeps
+  0.001 MW for itself). Check that shaft power passes through its two flanges to the generator. If not, a plain conveyor works.
+- Moving parts: spin axes, speeds and the valve-spring travel need a look in game (settings in `make_mod.py`: propeller() for
+  thrusters/jets, AnimationSpeed / PistonAnimation* for generators and shafts).
+- All conveyor ports are placed by our script (v0.4 drops the vanilla models' port positions).
 - Models have no custom collision shape, so blocks collide as their full box.
 - Diesel Generator fuel use with the new gas (it keeps the hydrogen engine's fuel settings).
 - The Catalytic Cracker also fits vanilla refineries' upgrade ports (the game can't limit an upgrade module to one block).
@@ -78,11 +84,13 @@ All models are our own, built to look like real equipment (no vanilla models). B
 Made: Catalytic Cracker, Diesel Jet Engine, Diesel Jerry Can (optional), own models for everything approved.
 2026-12-13: thrusters redone in vanilla style with conveyor ports on the back; Oil Power Plant replaced by a Marine Diesel Engine
 that drives a separate Shaft Generator, directly or through Drive Shafts.
+2026-12-15: all models redone (v0.4): game-style conveyor ports, at least 2 per block, own designs instead of vanilla look-alikes,
+spinning / moving parts where the block type allows it without scripts.
 Plastic stays a plain component. Not making: pumpjack/derrick, asphalt blocks, silo, flare stack, plastic armor,
 rubber track pads, incendiary ammo, lubricant.
 
 ## Rebuilding
-1. Models: edit `models-src/design.py` (shapes) and push; workflow "Oil mod - build models" runs the design on GitHub,
+1. Models: edit `models-src/design_v4.py` (v0.4 shapes; `design.py` holds the helpers, older shapes and the build loop) and push; workflow "Oil mod - build models" runs the design on GitHub,
    writes `mod/Models/*.mwm` with the game's exporter (`modelmaker/`) and commits them. Port positions come from the
    vanilla models listed in `models-src/probe-models.txt` (`models-probe/dummies.txt`).
 2. Icons: `python3 models-src/design.py /tmp/gwm --icons models-src/icons` renders the build-menu icons.
