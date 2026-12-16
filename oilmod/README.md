@@ -1,4 +1,4 @@
-# GW Oil Industry (mod) — v0.4
+# GW Oil Industry (mod) — v0.5
 
 Crude oil as a new power source for Golden's Wasteland. Data-only mod (no scripts), so it works on Xbox and PC.
 Everything lives in the build menu under **GW Oil Industry**, with one G-menu slot per block family.
@@ -14,7 +14,7 @@ Crude Oil (mined like ice, solid ore)
        ├─ 35 kg Refined Diesel ── Diesel Pump ── Diesel (fuel) ─┬─ Diesel Tanks
        │                                                        ├─ Diesel Thrusters (like hydrogen thrusters)
        │                                                        └─ Diesel Generator (like hydrogen engine)
-       ├─ 30 kg Fuel Oil ──────── Marine Diesel Engine ══ shaft ══ Shaft Generator (reactor-size power)
+       ├─ 30 kg Fuel Oil ── Fuel Oil Heater ── Marine Diesel Engine ══ shaft ══ Shaft Generator (reactor-size power)
        ├─ 15 kg Bitumen ───────── back into the tower: coking → Refined Diesel + Fuel Oil + gravel
        └─ 10 kg Naphtha ───────── Assembler ── Plastic (component)
        (10 kg lost as gas)
@@ -47,7 +47,8 @@ Build-menu icons are 3D renders of the models. Parts marked (moves) animate in g
 | Diesel Tank | large 1x2x1, small 2x2x1 | Large: upright day tank in a frame with sight tube; small: strapped fuel cell in a cradle with filler cap | large: top + bottom; small: both ends | as above |
 | Diesel Thruster / Large Diesel Thruster | large, small | Turbo-rocket: armoured back housing, window band showing the compressor (moves), combustor cans, bell nozzle | 2 on the back (mount) face, small ones also bottom | Same thrust as hydrogen, 1/3 the litres |
 | Diesel Jet Engine / Large Diesel Jet Engine | large, small | Intake housing with scoops and louvres, nacelle, petal nozzle; compressor + turbine rotor (moves) | 2 on the back / bottom | Atmosphere only, 25% more push |
-| Marine Diesel Engine | large, small (3x4x6) | Cargo-ship two-stroke: bedplate, crankcase doors, 6 cylinder covers, receivers, turbocharger, walkway, flywheel, fuel inlet modules | bottom + both sides at the front (fuel), shaft flange at the back | Burns Fuel Oil, puts shaft power out of the back flange. Static (gas-generator blocks can't animate) |
+| Fuel Oil Heater | large 1x2x1, small 1x2x1 | Purifier skid: steam heater shell, disc-stack separator with motor, sludge tank | bottom (Fuel Oil in) + top (to the engine) | Gas-generator type: turns Fuel Oil into the engine's working fuel (shaft power), one heater per engine (new in 0.5) |
+| Marine Diesel Engine | large, small (3x4x6) | Open-frame cargo-ship two-stroke: crossheads and piston rods (move), crankshaft and flywheel (turn), A-frames, 6 cylinder covers, receivers, turbocharger, walkway | bottom + both sides at the front (from the heater), shaft flange at the back | Hydrogen-engine type since 0.5 so the parts move; passes the heater's output through to the Shaft Generator |
 | Shaft Generator | large, small (3x3x4) | Finned drum stator, end bells, cooler with fan (moves), terminal cabinet with lights, brake-disc couplings (move), yellow calipers | both shaft ends | 300 MW large / 15 MW small |
 | Drive Shaft / Drive Shaft (3 long) | large, small | Base frame, bearing pedestals, open yellow cage, shaft with flanges (moves) | both ends | Carries shaft power from engine to generator and spins while it flows |
 | Diesel Generator | large, small | Genset: skid, engine with 8 valve springs (move up and down), exhaust + turbo, radiator fan (moves), alternator | large: bottom + back; small: 2 bottom | 2x hydrogen engine output |
@@ -71,6 +72,8 @@ Build-menu icons are 3D renders of the models. Parts marked (moves) animate in g
   model exporter in the build workflow.
 - Shaft Power through Drive Shafts: since 0.4 the Drive Shaft is a hydrogen-engine type block (so the shaft can spin; it keeps
   0.001 MW for itself). Check that shaft power passes through its two flanges to the generator. If not, a plain conveyor works.
+- 0.5: Fuel Oil Heater -> Marine Engine -> Shaft Generator relies on the gas passing through the engine block (same as Drive Shafts).
+  Players could pipe the heater straight to the generator; the engine is the themed, moving part (Greg chose this 2026-12-16).
 - Moving parts: spin axes, speeds and the valve-spring travel need a look in game (settings in `make_mod.py`: propeller() for
   thrusters/jets, AnimationSpeed / PistonAnimation* for generators and shafts).
 - All conveyor ports are placed by our script (v0.4 drops the vanilla models' port positions).
@@ -86,6 +89,8 @@ Made: Catalytic Cracker, Diesel Jet Engine, Diesel Jerry Can (optional), own mod
 that drives a separate Shaft Generator, directly or through Drive Shafts.
 2026-12-15: all models redone (v0.4): game-style conveyor ports, at least 2 per block, own designs instead of vanilla look-alikes,
 spinning / moving parts where the block type allows it without scripts.
+2026-12-16 (v0.5): flicker fix (overlapping faces), ports keep the game's texture layout, item drop models + 3D item icons,
+Fuel Oil Heater + open-frame engine with moving crossheads/crankshaft/flywheel.
 Plastic stays a plain component. Not making: pumpjack/derrick, asphalt blocks, silo, flare stack, plastic armor,
 rubber track pads, incendiary ammo, lubricant.
 
