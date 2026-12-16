@@ -95,6 +95,14 @@ jobs:
           if (Test-Path sgproj) { Get-ChildItem -Recurse sgproj -Filter *.cs | Select-String -Pattern 'MyLadder|IsOnLadder|GetOnLadder' | Select-Object -First 200 | ForEach-Object { $_.Path.Substring((Resolve-Path sgproj).Path.Length) + ':' + $_.LineNumber + ': ' + $_.Line.Trim() } | Out-File "$o/ladder-usages.txt" }
           Get-ChildItem $o | Select-Object Name, Length
           exit 0
+      - name: Copy audio definitions
+        run: |
+          $o = 'oilmod/vanilla/audio'
+          New-Item -ItemType Directory -Force $o | Out-Null
+          Get-ChildItem -Recurse 'se_ds/Content/Data' -Filter *.sbc | Where-Object { Select-String -Path $_.FullName -Quiet -Pattern 'MyObjectBuilder_AudioDefinition' } | ForEach-Object { Copy-Item $_.FullName "$o/" -Force }
+          Get-ChildItem -Recurse 'se_ds/Content/Audio' -ErrorAction SilentlyContinue | Select-Object -First 3000 FullName | Out-File "$o/audio-files.txt"
+          Get-ChildItem $o | Select-Object Name, Length
+          exit 0
       - name: Commit
         run: |
           git config user.name "oilmod-bot"
