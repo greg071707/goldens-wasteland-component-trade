@@ -1,0 +1,138 @@
+\Sandbox.Definitions\MyCharacterLadderComponentDefinition.cs:38: public string GetOnLadderAnimation;
+\Sandbox.Definitions\MyCharacterLadderComponentDefinition.cs:53: GetOnLadderAnimation = myObjectBuilder_CharacterLadderComponentDefinition.GetOnLadderAnimation;
+\Sandbox.Definitions\MyCharacterLadderComponentDefinition.cs:64: obj.GetOnLadderAnimation = GetOnLadderAnimation;
+\Sandbox.Engine.Multiplayer\MyMultiplayer.cs:470: if (myCharacter.IsOnLadder)
+\Sandbox.Engine.Utils\MyThirdPersonSpectator.cs:620: if (blockFromShapeKey != null && blockFromShapeKey.FatBlock is MyLadder myLadder)
+\Sandbox.Engine.Utils\MyThirdPersonSpectator.cs:622: hitEntity = myLadder;
+\Sandbox.Engine.Utils\MyThirdPersonSpectator.cs:660: if (controlledEntity is MyCharacter { Ladder: not null } myCharacter && hitEntity is MyLadder && myCharacter.Ladder.GetTopMostParent() == hitEntity.GetTopMostParent())
+\Sandbox.Game\MyVisualScriptLogicProvider.cs:7003: if (identityFromPlayerId.Character.IsOnLadder)
+\Sandbox.Game\MyVisualScriptLogicProvider.cs:7121: if (playerById.Character.IsOnLadder)
+\Sandbox.Game.AI.Navigation\MyPathSteering.cs:1105: MyRenderProxy.DebugDrawText3D(labelPos - up, $"Char move=({moveIndicator.X:F2},{moveIndicator.Y:F2},{moveIndicator.Z:F2}) state={myCharacter.GetCurrentMovementState()} ground={myCharacter.CharacterGroundState} proxySpeed={num4:F2} falling={myCharacter.IsFalling} ladder={myCharacter.IsOnLadder}", Color.White, 0.7f, depthRead: false);
+\Sandbox.Game.Entities.Character\MyCharacter.cs:1567: if (!IsJumping && !IsOnLadder && !IsFalling && Physics != null && Physics.CharacterProxy != null && Physics.CharacterProxy.Gravity.LengthSquared() < 0.001f)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:1735: if (IsOnLadder && IsInFirstPersonView)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:2013: public bool IsOnLadder => LadderComponent?.IsOnLadder ?? false;
+\Sandbox.Game.Entities.Character\MyCharacter.cs:2015: public MyLadder Ladder => LadderComponent?.Ladder;
+\Sandbox.Game.Entities.Character\MyCharacter.cs:2434: if (IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:3418: public void GetOnLadder(MyLadder ladder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:3420: LadderComponent?.GetOnLadder(ladder);
+\Sandbox.Game.Entities.Character\MyCharacter.cs:3462: internal bool ShouldCollideWith(MyLadder ladder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:3757: if (IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:3766: flag = blockFromShapeKey.FatBlock is MyLadder ladder && !ShouldCollideWith(ladder);
+\Sandbox.Game.Entities.Character\MyCharacter.cs:4133: if (IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:4136: if (blockFromShapeKey != null && blockFromShapeKey.FatBlock is MyLadder && !ShouldCollideWith(blockFromShapeKey.FatBlock as MyLadder))
+\Sandbox.Game.Entities.Character\MyCharacter.cs:4235: if (ControllerInfo.IsLocallyControlled() || ((UsingEntity == null || IsOnLadder) && m_cachedCommands != null && m_cachedCommands.Count == 0) || (Parent == null && MySessionComponentReplay.Static.IsEntityBeingReplayed(EntityId)))
+\Sandbox.Game.Entities.Character\MyCharacter.cs:4247: if ((UsingEntity != null && !IsOnLadder) || IsDead)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:4537: if ((!JetpackRunning || (jetpackComp.Running && ((IsLocalHeadAnimationInProgress() && !IsBotControlled()) || Definition.VerticalPositionFlyingOnly))) && !IsDead && !IsSitting && !IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:4673: if ((!flag || Definition.VerticalPositionFlyingOnly || IsMagneticBootsEnabled) && !IsDead && !IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:4784: else if (IsOnLadder && Physics.CharacterProxy != null)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:5935: if (IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:7465: if (!IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:8200: if (IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:8512: if (IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:8740: else if (IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:9329: if (IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:9480: if (!JetpackRunning && !IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:10737: if (IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:10748: state.IsOnLadder = IsOnLadder;
+\Sandbox.Game.Entities.Character\MyCharacter.cs:10754: if (IsDead || (UsingEntity != null && !IsOnLadder) || Closed)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:10761: if ((state.MovementState == MyCharacterMovementEnum.LadderUp || state.MovementState == MyCharacterMovementEnum.LadderOut) && GetCurrentMovementState() == MyCharacterMovementEnum.Ladder && state.IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:10765: if (state.MovementState == MyCharacterMovementEnum.LadderDown && GetCurrentMovementState() == MyCharacterMovementEnum.Ladder && state.IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:10772: if (jetpackComp != null && !IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:10787: if ((IsOnLadder && state.IsOnLadder) || (!IsOnLadder && !state.IsOnLadder))
+\Sandbox.Game.Entities.Character\MyCharacter.cs:10790: if (IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:10796: if (!IsOnLadder && !WantsJump)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:10814: if (!IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:11205: bool flag = ControllerInfo.IsLocallyControlled() && MySession.Static.CameraController == this && (m_isInFirstPerson || ForceFirstPersonCamera) && !IsOnLadder;
+\Sandbox.Game.Entities.Character\MyCharacter.cs:11240: if (!JetpackRunning && !IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:11809: if (IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:11827: if (((m_headBoneIndex >= 0 && AnimationController.CharacterBones != null) & flag) && MySession.Static.CameraController == this && !IsBot && !IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:12042: if (Parent is MyCockpit || IsOnLadder)
+\Sandbox.Game.Entities.Character\MyCharacter.cs:12075: variables.SetValue(MyAnimationVariableStorageHints.StrIdLadder, IsOnLadder ? 1f : 0f);
+\Sandbox.Game.Entities.Character.Components\MyCharacterClosestDetectorComponent.cs:173: if (Character.IsOnLadder)
+\Sandbox.Game.Entities.Character.Components\MyCharacterClosestDetectorComponent.cs:287: if (Character == MySession.Static.ControlledEntity && UseObject.SupportedActions != UseActionEnum.None && !Character.IsOnLadder)
+\Sandbox.Game.Entities.Character.Components\MyCharacterClosestDetectorComponent.cs:310: if (Character == MySession.Static.ControlledEntity && UseObject.SupportedActions != UseActionEnum.None && !Character.IsOnLadder)
+\Sandbox.Game.Entities.Character.Components\MyCharacterJetpackComponent.cs:293: if (Character.IsOnLadder)
+\Sandbox.Game.Entities.Character.Components\MyCharacterJetpackComponent.cs:320: if (currentMovementState != MyCharacterMovementEnum.Died && !Character.IsOnLadder)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:31: protected sealed class GetOnLadder_Request_003C_003ESystem_Int64 : ICallSite<MyCharacterLadderComponent, long, DBNull, DBNull, DBNull, DBNull, DBNull>
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:35: @this.GetOnLadder_Request(ladderId);
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:39: protected sealed class GetOnLadder_Failed_003C_003E : ICallSite<MyCharacterLadderComponent, DBNull, DBNull, DBNull, DBNull, DBNull, DBNull>
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:43: @this.GetOnLadder_Failed();
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:47: protected sealed class GetOnLadder_Implementation_003C_003ESystem_Int64_0023System_Boolean_0023System_Nullable_00601_003CVRage_Game_MyObjectBuilder_Character_003C_003ELadderInfo_003E : ICallSite<MyCharacterLadderComponent, long, bool, MyObjectBuilder_Character.LadderInfo?, DBNull, DBNull, DBNull>
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:51: @this.GetOnLadder_Implementation(ladderId, resetPosition, newLadderInfo);
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:128: internal bool IsOnLadder => Ladder != null;
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:130: internal MyLadder Ladder { get; private set; }
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:146: if (IsOnLadder)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:155: if (IsOnLadder)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:209: if (IsOnLadder)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:230: if (m_ladderIdInit.HasValue && m_definition != null && Character.Physics != null && MyEntities.TryGetEntityById(m_ladderIdInit.Value, out MyLadder entity, false))
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:232: GetOnLadder_Implementation(entity.EntityId, resetPosition: false, m_ladderInfoInit);
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:253: public void GetOnLadder(MyLadder ladder)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:257: MyMultiplayer.RaiseEvent(this, (MyCharacterLadderComponent x) => x.GetOnLadder_Request, ladder.EntityId);
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:274: private void GetOnLadder_Request(long ladderId)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:276: if (!Sync.IsServer || !MyEntities.TryGetEntityById(ladderId, out MyLadder entity, false))
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:289: MyMultiplayer.RaiseEvent(this, (MyCharacterLadderComponent x) => x.GetOnLadder_Failed, new EndpointId(value));
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:293: MyMultiplayer.RaiseEvent<MyCharacterLadderComponent, long, bool, MyObjectBuilder_Character.LadderInfo?>(this, (MyCharacterLadderComponent x) => x.GetOnLadder_Implementation, entity.EntityId, arg3: true, null);
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:300: private void GetOnLadder_Failed()
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:313: private void GetOnLadder_Implementation(long ladderId, bool resetPosition = true, MyObjectBuilder_Character.LadderInfo? newLadderInfo = null)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:315: if (MyEntities.TryGetEntityById(ladderId, out MyLadder entity, false) && !IsOnLadder)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:340: Character.TriggerCharacterAnimationEvent(m_definition.GetOnLadderAnimation, sync: false);
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:355: if (!IsOnLadder || Character.Physics == null || Character.IsDead)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:359: MyLadder ladder = Ladder;
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:456: if (IsOnLadder)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:533: if (!IsOnLadder || Ladder.MarkedForClose || m_needReconnectLadder)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:555: MyLadder myLadder = CheckBottomLadder(translation, ref movementDelta, out var isHit);
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:556: MyLadder myLadder2 = CheckTopLadder(translation, ref movementDelta, out isHit);
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:557: if ((Character.GetCurrentMovementState() == MyCharacterMovementEnum.LadderUp && myLadder2 != null) || (Character.GetCurrentMovementState() == MyCharacterMovementEnum.LadderDown && myLadder != null) || Character.Physics.CharacterProxy == null || Character.GetCurrentMovementState() == MyCharacterMovementEnum.LadderOut)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:559: MyLadder myLadder3 = CheckMiddleLadder(translation + Character.WorldMatrix.Up * 0.10000000149011612, ref movementDelta);
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:560: MyLadder myLadder4 = CheckMiddleLadder(translation - Character.WorldMatrix.Up * 0.10000000149011612, ref movementDelta);
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:561: if (myLadder3 == myLadder4 && myLadder4 != Ladder && myLadder4 != null)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:563: ChangeLadder(myLadder4);
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:634: MyLadder myLadder = CheckTopLadder(position, ref movementDelta, out var isHit);
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:635: MyLadder myLadder2 = CheckBottomLadder(position, ref movementDelta, out var isHit2);
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:641: flag = myLadder?.IsFunctional ?? false;
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:651: flag = myLadder2?.IsFunctional ?? false;
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:699: private MyLadder CheckTopLadder(Vector3D position, ref Vector3 movementDelta, out bool isHit)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:706: private MyLadder CheckBottomLadder(Vector3D position, ref Vector3 movementDelta, out bool isHit)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:713: private MyLadder CheckMiddleLadder(Vector3D position, ref Vector3 movementDelta)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:720: private MyLadder FindLadder(ref Vector3D from, ref Vector3D to)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:726: private MyLadder FindLadder(ref Vector3D from, ref Vector3D to, out bool isHit)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:731: MyLadder myLadder = null;
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:737: if (((intersectionWithLine.Value.UserObject as MyCube)?.CubeBlock)?.FatBlock is MyLadder myLadder2)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:739: myLadder = myLadder2;
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:742: else if (intersectionWithLine.Value.Entity is MyLadder myLadder3)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:744: myLadder = myLadder3;
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:747: if (myLadder == null)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:753: if (myLadder == Ladder)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:755: return myLadder;
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:757: if (myLadder.GetTopMostParent() != Ladder.GetTopMostParent())
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:759: return myLadder;
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:761: if (myLadder.Orientation.Forward != Ladder.Orientation.Forward)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:766: return myLadder;
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:769: private void ChangeLadder(MyLadder newLadder, bool resetPosition = false, MyObjectBuilder_Character.LadderInfo? newLadderInfo = null)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:775: MyLadder ladder = Ladder;
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:783: ladder.IsWorkingChanged -= MyLadder_IsWorkingChanged;
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:794: newLadder.IsWorkingChanged += MyLadder_IsWorkingChanged;
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:808: private void MyLadder_IsWorkingChanged(MyCubeBlock block)
+\Sandbox.Game.Entities.Character.Components\MyCharacterLadderComponent.cs:831: private void PutCharacterOnLadder(MyLadder ladder, bool resetPosition, MyObjectBuilder_Character.LadderInfo? newLadderInfo = null)
+\Sandbox.Game.Entities.Character.Components\MyCharacterRaycastDetectorComponent.cs:208: if (Character == MySession.Static.ControlledEntity && myUseObject.SupportedActions != UseActionEnum.None && !Character.IsOnLadder)
+\Sandbox.Game.Entities.Character.Components\MyCharacterRaycastDetectorComponent.cs:214: if (Character.IsOnLadder)
+\Sandbox.Game.Entities.Cube\MyLadder.cs:17: public class MyLadder : MyCubeBlock
+\Sandbox.Game.Entities.Cube\MyLadder.cs:19: private class Sandbox_Game_Entities_Cube_MyLadder_003C_003EActor : IActivator, IActivator<MyLadder>
+\Sandbox.Game.Entities.Cube\MyLadder.cs:23: return new MyLadder();
+\Sandbox.Game.Entities.Cube\MyLadder.cs:32: protected virtual sealed MyLadder CreateInstance()
+\Sandbox.Game.Entities.Cube\MyLadder.cs:34: return new MyLadder();
+\Sandbox.Game.Entities.Cube\MyLadder.cs:37: MyLadder IActivator<MyLadder>.CreateInstance()
+\Sandbox.Game.Entities.Cube\MyLadder.cs:111: myCharacter.GetOnLadder(this);
+\Sandbox.Game.Entities.Cube\MyUseObjectLadder.cs:19: private MyLadder m_ladder;
+\Sandbox.Game.Entities.Cube\MyUseObjectLadder.cs:64: m_ladder = (MyLadder)owner;
+\Sandbox.Game.Entities.Cube\MyUseObjectLadder.cs:78: Text = MySpaceTexts.NotificationHintPressToGetOnLadder,
+\Sandbox.Game.Localization\MySpaceTexts.cs:8617: ///  NotificationHintPressToGetOnLadder
+\Sandbox.Game.Localization\MySpaceTexts.cs:8619: public static readonly MyStringId NotificationHintPressToGetOnLadder = MyStringId.GetOrCompute("NotificationHintPressToGetOnLadder");
+\Sandbox.Game.Replication.ClientStates\MyCharacterClientState.cs:43: public bool IsOnLadder;
+\Sandbox.Game.Replication.ClientStates\MyCharacterClientState.cs:64: IsOnLadder = stream.ReadBool();
+\Sandbox.Game.Replication.ClientStates\MyCharacterClientState.cs:83: stream.WriteBool(IsOnLadder);
+\Sandbox.Game.Replication.StateGroups\MyCharacterPhysicsStateGroup.cs:338: if (Entity.IsOnLadder || Entity.CurrentMovementState == MyCharacterMovementEnum.LadderOut)
+\Sandbox.Game.Replication.StateGroups\MyCharacterPhysicsStateGroup.cs:470: else if (Entity.IsOnLadder)
+\Sandbox.Game.Screens.Helpers\MyAnimationActivator.cs:34: if (animationDefinition != null && controlledObject != null && !controlledObject.IsOnLadder)
+\Sandbox.Game.Screens.Helpers\MyToolbarItemAnimation.cs:34: if (myCharacter.IsOnLadder)
+\Sandbox.Game.Screens.Helpers\MyToolbarItemEmote.cs:51: if (myCharacter.IsOnLadder)
