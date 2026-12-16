@@ -138,6 +138,8 @@ namespace OilModelMaker
                     try
                     {
                         var t = Load(rel);
+                        if (!t.ContainsKey(MyImporterConstants.TAG_VERTICES) && t.ContainsKey(MyImporterConstants.TAG_GEOMETRY_DATA_ASSET))
+                            t = Load((string)t[MyImporterConstants.TAG_GEOMETRY_DATA_ASSET] + ".mwm");
                         var v = (HalfVector4[])t[MyImporterConstants.TAG_VERTICES];
                         var nr = (Byte4[])t[MyImporterConstants.TAG_NORMALS];
                         var uv = t.ContainsKey(MyImporterConstants.TAG_TEXCOORDS0) ? (HalfVector2[])t[MyImporterConstants.TAG_TEXCOORDS0] : new HalfVector2[0];
