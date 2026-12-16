@@ -178,9 +178,6 @@ namespace OilModelMaker
                 foreach (var kv in (Dictionary<string, MyModelDummy>)t[MyImporterConstants.TAG_DUMMIES])
                     if (kv.Key.StartsWith("detector_conveyor", StringComparison.OrdinalIgnoreCase)) { template = kv.Value; break; }
             }
-            if (ExtraData.ContainsKey(name))
-                foreach (var fi in typeof(MyModelDummy).GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
-                    Console.WriteLine("  MyModelDummy field " + fi.Name + " : " + fi.FieldType + " = " + (fi.GetValue(template) == null ? "null" : fi.GetValue(template).GetType().ToString()));
             var clone = (MyModelDummy)typeof(object).GetMethod("MemberwiseClone", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(template, null);
             foreach (var fi in typeof(MyModelDummy).GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
             {
@@ -191,10 +188,14 @@ namespace OilModelMaker
                     Dictionary<string, object> add;
                     if (!ExtraData.TryGetValue(name, out add)) continue;      // ports keep the template's data as before
                     var src = fi.GetValue(template) as IDictionary;
-                    var cd = (IDictionary)Activator.CreateInstance(src.GetType());
-                    if (src != null) foreach (DictionaryEntry de in src) if (!"highlight".Equals(de.Key)) cd[de.Key] = de.Value;
+                    var cd = new Dictionary<string, object>();
+                    foreach (DictionaryEntry de in src) if (!"highlight".Equals(de.Key)) cd[(string)de.Key] = de.Value;
                     foreach (var kv in add) cd[kv.Key] = kv.Value;
-                    fi.SetValue(clone, cd);
+                    // the game keeps CustomData as a ReadOnlyDictionary<string, object>
+                    object val = cd;
+                    if (!fi.FieldType.IsAssignableFrom(typeof(Dictionary<string, object>)))
+                        val = Activator.CreateInstance(src.GetType(), new object[] { cd });
+                    fi.SetValue(clone, val);
                     Console.WriteLine("  dummy " + name + " data field " + fi.Name + " (" + fi.FieldType.Name + "): " + string.Join(", ", add.Select(k => k.Key + "=" + k.Value)));
                 }
             }
