@@ -1,0 +1,113 @@
+name: Plane parts mod - models and game code check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [plane-parts-mod]
+    paths:
+      - 'planemod/models-src/**'
+      - 'planemod/vanilla/request.txt'
+      - 'oilmod/modelmaker/**'
+      - '.github/workflows/planemod-build.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: planemod-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Space Engineers Dedicated Server
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path (Join-Path $dir 'Content/Models/Cubes')) { break }
+          }
+          exit 0
+
+      - name: Decompile thruster code (propeller spin, thrust split)
+        run: |
+          $ErrorActionPreference = 'Continue'
+          dotnet tool install -g ilspycmd 2>&1 | Out-Null
+          $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
+          $o = 'planemod/vanilla/decomp'
+          New-Item -ItemType Directory -Force $o | Out-Null
+          foreach ($dll in @('Sandbox.Game.dll','SpaceEngineers.Game.dll')) {
+            $full = "se_ds/DedicatedServer64/$dll"
+            $names = ilspycmd -l c $full | Select-String 'MyRenderComponentThrust|MyEntityThrustComponent$|MyThrusterBlockThrustComponent$|MyThrustFlameAnimator' | ForEach-Object { ($_.Line -split '\s+')[-1] }
+            $names | Out-File -Append "$o/types.txt"
+            foreach ($n in $names) { try { ilspycmd -t $n $full | Out-File (Join-Path $o ($n.Split('.')[-1].Replace('+','_') + '.cs')) } catch {} }
+          }
+          Get-ChildItem $o | Select-Object Name, Length
+          exit 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Design models
+        run: |
+          pip install -q pillow numpy scipy
+          New-Item -ItemType Directory -Force gwm-out | Out-Null
+          python planemod/models-src/design.py gwm-out
+          if ($LASTEXITCODE -ne 0) { throw "design failed" }
+          "Models\Cubes\small\AtmosphericThrusterSmall.mwm" | Out-File gwm-out/probe-models.txt
+
+      - name: Write .mwm models with the game's exporter
+        run: |
+          New-Item -ItemType Directory -Force deps/DedicatedServer64 | Out-Null
+          Copy-Item se_ds/DedicatedServer64/*.dll deps/DedicatedServer64/
+          dotnet build oilmod/modelmaker/OilModelMaker.csproj -c Release -o mm-out "-p:SEBin=$PWD/deps/DedicatedServer64"
+          if ($LASTEXITCODE -ne 0) { throw "build failed" }
+          Copy-Item deps/DedicatedServer64/*.dll mm-out/ -Force -ErrorAction SilentlyContinue
+          $ErrorActionPreference = 'Continue'
+          New-Item -ItemType Directory -Force planemod/mod/Models, planemod/models-probe | Out-Null
+          ./mm-out/OilModelMaker.exe "$PWD/se_ds/DedicatedServer64" "$PWD/se_ds/Content" "$PWD/gwm-out" "$PWD/planemod/mod/Models" "$PWD/planemod/models-probe" 2>&1 | Tee-Object planemod/models-probe/models-log.txt
+          $code = $LASTEXITCODE
+          Remove-Item planemod/models-probe/materials.txt -ErrorAction SilentlyContinue
+          if ($code -ne 0) { throw "model maker failed ($code)" }
+
+      - name: Read our models back (subpart dummies)
+        run: |
+          $ErrorActionPreference = 'Continue'
+          New-Item -ItemType Directory -Force probe2 | Out-Null
+          Get-ChildItem planemod/mod/Models -Filter 'GWDeco_*.mwm' | Where-Object { $_.Name -notmatch '_Rotor|_C\d' } | Select-Object -First 3 | ForEach-Object { 'Models\GW\' + $_.Name } | Out-File probe2/probe-models.txt
+          New-Item -ItemType Directory -Force se_ds/Content/Models/GW | Out-Null
+          Copy-Item planemod/mod/Models/GWDeco_*.mwm se_ds/Content/Models/GW/
+          New-Item -ItemType Directory -Force probe2-out, probe2-models | Out-Null
+          ./mm-out/OilModelMaker.exe "$PWD/se_ds/DedicatedServer64" "$PWD/se_ds/Content" "$PWD/probe2" "$PWD/probe2-models" "$PWD/probe2-out" 2>&1 | Select-Object -Last 3
+          Copy-Item probe2-out/dummies.txt planemod/models-probe/our-dummies.txt -ErrorAction SilentlyContinue
+          exit 0
+
+      - name: Save results
+        if: always()
+        run: |
+          git config user.name "planemod-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          $tmp = Join-Path $env:RUNNER_TEMP 'plane'
+          New-Item -ItemType Directory -Force $tmp | Out-Null
+          Copy-Item -Recurse -Force planemod/vanilla, planemod/mod/Models, planemod/models-probe $tmp -ErrorAction SilentlyContinue
+          git fetch -q origin plane-parts-mod
+          git reset -q --hard origin/plane-parts-mod
+          New-Item -ItemType Directory -Force planemod/mod | Out-Null
+          Copy-Item -Recurse -Force (Join-Path $tmp 'vanilla') planemod/ -ErrorAction SilentlyContinue
+          Copy-Item -Recurse -Force (Join-Path $tmp 'Models') planemod/mod/ -ErrorAction SilentlyContinue
+          Copy-Item -Recurse -Force (Join-Path $tmp 'models-probe') planemod/ -ErrorAction SilentlyContinue
+          git add planemod/vanilla planemod/mod/Models planemod/models-probe
+          git commit -m "Plane parts mod: models + decompiled thruster code [skip ci]"
+          git push origin HEAD:plane-parts-mod
+          exit 0
