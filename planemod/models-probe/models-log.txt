@@ -1,91 +1,145 @@
 Materials found: 101
+  MyModelDummy field Name : System.String = System.String
+  MyModelDummy field CustomData : System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Object] = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.Object]
+  MyModelDummy field Matrix : VRageMath.Matrix = VRageMath.Matrix
+FAILED GWDeco_Jet_L: No parameterless constructor defined for this object.
 Exporter: Void ExportModelData(System.String, System.Collections.Generic.Dictionary`2[System.String,System.Object], Boolean) params filename,tagData,exportGeometry
-OK GWDeco_Jet_L                        13032 verts   4344 tris 6 parts  havok      0 B  size {X:2.3822 Y:2.3845 Z:7.4948}  512 KB
 OK GWDeco_Jet_L_C1                      5580 verts   1860 tris 7 parts  havok      0 B  size {X:2.475 Y:1.27 Z:7.4948}  256 KB
 OK GWDeco_Jet_L_C2                      9414 verts   3138 tris 7 parts  havok      0 B  size {X:2.475 Y:1.9082 Z:7.4948}  512 KB
 OK GWDeco_Jet_L_C3                     14760 verts   4920 tris 7 parts  havok      0 B  size {X:2.475 Y:2.54 Z:7.4948}  512 KB
 OK GWDeco_Jet_L_Rotor                  55152 verts  18384 tris 2 parts  havok      0 B  size {X:2.0274 Y:2.0318 Z:0.7122}  2048 KB
-OK GWDeco_Jet_S                        13032 verts   4344 tris 6 parts  havok      0 B  size {X:1.4292 Y:1.4307 Z:3.4969}  512 KB
+  MyModelDummy field Name : System.String = System.String
+  MyModelDummy field CustomData : System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Object] = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.Object]
+  MyModelDummy field Matrix : VRageMath.Matrix = VRageMath.Matrix
+FAILED GWDeco_Jet_S: No parameterless constructor defined for this object.
 OK GWDeco_Jet_S_C1                      5580 verts   1860 tris 7 parts  havok      0 B  size {X:1.485 Y:0.762 Z:3.4969}  256 KB
 OK GWDeco_Jet_S_C2                      9414 verts   3138 tris 7 parts  havok      0 B  size {X:1.485 Y:1.1449 Z:3.4969}  512 KB
 OK GWDeco_Jet_S_C3                     14760 verts   4920 tris 7 parts  havok      0 B  size {X:1.485 Y:1.524 Z:3.4969}  512 KB
 OK GWDeco_Jet_S_Rotor                  55152 verts  18384 tris 2 parts  havok      0 B  size {X:1.2164 Y:1.2192 Z:0.4273}  2048 KB
-OK GWDeco_LiftFan_L                     8352 verts   2784 tris 5 parts  havok      0 B  size {X:2.475 Y:2.475 Z:2.5303}  512 KB
+  MyModelDummy field Name : System.String = System.String
+  MyModelDummy field CustomData : System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Object] = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.Object]
+  MyModelDummy field Matrix : VRageMath.Matrix = VRageMath.Matrix
+FAILED GWDeco_LiftFan_L: No parameterless constructor defined for this object.
 OK GWDeco_LiftFan_L_C1                  3600 verts   1200 tris 6 parts  havok      0 B  size {X:2.475 Y:1.1118 Z:2.5303}  128 KB
 OK GWDeco_LiftFan_L_C2                  6642 verts   2214 tris 6 parts  havok      0 B  size {X:2.475 Y:2.5075 Z:2.5303}  256 KB
 OK GWDeco_LiftFan_L_C3                 10080 verts   3360 tris 6 parts  havok      0 B  size {X:2.475 Y:2.54 Z:2.5303}  512 KB
 OK GWDeco_LiftFan_L_Rotor              26064 verts   8688 tris 3 parts  havok      0 B  size {X:2.0261 Y:2.0388 Z:0.5827}  1024 KB
-OK GWDeco_LiftFan_S                     8352 verts   2784 tris 5 parts  havok      0 B  size {X:1.485 Y:1.485 Z:0.5182}  512 KB
+  MyModelDummy field Name : System.String = System.String
+  MyModelDummy field CustomData : System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Object] = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.Object]
+  MyModelDummy field Matrix : VRageMath.Matrix = VRageMath.Matrix
+FAILED GWDeco_LiftFan_S: No parameterless constructor defined for this object.
 OK GWDeco_LiftFan_S_C1                  3600 verts   1200 tris 6 parts  havok      0 B  size {X:1.485 Y:0.6591 Z:0.5182}  128 KB
 OK GWDeco_LiftFan_S_C2                  6642 verts   2214 tris 6 parts  havok      0 B  size {X:1.485 Y:1.4965 Z:0.5182}  256 KB
 OK GWDeco_LiftFan_S_C3                 10044 verts   3348 tris 6 parts  havok      0 B  size {X:1.485 Y:1.508 Z:0.5182}  512 KB
 OK GWDeco_LiftFan_S_Rotor              26064 verts   8688 tris 3 parts  havok      0 B  size {X:1.2157 Y:1.2232 Z:0.1896}  1024 KB
-OK GWDeco_MainRotor_L                   4800 verts   1600 tris 4 parts  havok      0 B  size {X:2.425 Y:2.425 Z:4.4}  256 KB
+  MyModelDummy field Name : System.String = System.String
+  MyModelDummy field CustomData : System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Object] = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.Object]
+  MyModelDummy field Matrix : VRageMath.Matrix = VRageMath.Matrix
+FAILED GWDeco_MainRotor_L: No parameterless constructor defined for this object.
 OK GWDeco_MainRotor_L_C1                1710 verts    570 tris 5 parts  havok      0 B  size {X:2.475 Y:0.9734 Z:4.95}  64 KB
 OK GWDeco_MainRotor_L_C2                5052 verts   1684 tris 5 parts  havok      0 B  size {X:2.475 Y:2.4075 Z:4.95}  256 KB
 OK GWDeco_MainRotor_L_C3                6528 verts   2176 tris 5 parts  havok      0 B  size {X:2.475 Y:2.54 Z:4.95}  256 KB
 OK GWDeco_MainRotor_L_Rotor            32352 verts  10784 tris 6 parts  havok      0 B  size {X:23.9016 Y:25.0162 Z:0.9966}  1024 KB
-OK GWDeco_MainRotor_S                   4800 verts   1600 tris 4 parts  havok      0 B  size {X:0.485 Y:0.485 Z:1.32}  256 KB
+  MyModelDummy field Name : System.String = System.String
+  MyModelDummy field CustomData : System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Object] = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.Object]
+  MyModelDummy field Matrix : VRageMath.Matrix = VRageMath.Matrix
+FAILED GWDeco_MainRotor_S: No parameterless constructor defined for this object.
 OK GWDeco_MainRotor_S_C1                1422 verts    474 tris 5 parts  havok      0 B  size {X:0.495 Y:0.1947 Z:1.4825}  64 KB
 OK GWDeco_MainRotor_S_C2                4764 verts   1588 tris 5 parts  havok      0 B  size {X:0.495 Y:0.4815 Z:1.4825}  256 KB
 OK GWDeco_MainRotor_S_C3                5940 verts   1980 tris 5 parts  havok      0 B  size {X:0.495 Y:0.504 Z:1.4825}  256 KB
 OK GWDeco_MainRotor_S_Rotor            26256 verts   8752 tris 6 parts  havok      0 B  size {X:9 Y:9 Z:0.1992}  1024 KB
-OK GWDeco_Prop2_L                       3144 verts   1048 tris 4 parts  havok      0 B  size {X:2.4 Y:2.4 Z:2}  128 KB
+  MyModelDummy field Name : System.String = System.String
+  MyModelDummy field CustomData : System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Object] = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.Object]
+  MyModelDummy field Matrix : VRageMath.Matrix = VRageMath.Matrix
+FAILED GWDeco_Prop2_L: No parameterless constructor defined for this object.
 OK GWDeco_Prop2_L_C1                    1950 verts    650 tris 5 parts  havok      0 B  size {X:2.475 Y:0.9967999 Z:2.4875}  64 KB
 OK GWDeco_Prop2_L_C2                    3210 verts   1070 tris 5 parts  havok      0 B  size {X:2.475 Y:2.395 Z:2.4875}  128 KB
 OK GWDeco_Prop2_L_C3                    4872 verts   1624 tris 5 parts  havok      0 B  size {X:2.475 Y:2.54 Z:2.4875}  256 KB
 OK GWDeco_Prop2_L_Rotor                13008 verts   4336 tris 5 parts  havok      0 B  size {X:8 Y:1.4 Z:2.0543}  512 KB
-OK GWDeco_Prop2_S                       3144 verts   1048 tris 4 parts  havok      0 B  size {X:0.48 Y:0.48 Z:0.9}  128 KB
+  MyModelDummy field Name : System.String = System.String
+  MyModelDummy field CustomData : System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Object] = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.Object]
+  MyModelDummy field Matrix : VRageMath.Matrix = VRageMath.Matrix
+FAILED GWDeco_Prop2_S: No parameterless constructor defined for this object.
 OK GWDeco_Prop2_S_C1                    1716 verts    572 tris 5 parts  havok      0 B  size {X:0.495 Y:0.1837 Z:0.99}  64 KB
 OK GWDeco_Prop2_S_C2                    2868 verts    956 tris 5 parts  havok      0 B  size {X:0.495 Y:0.479 Z:0.99}  128 KB
 OK GWDeco_Prop2_S_C3                    4296 verts   1432 tris 5 parts  havok      0 B  size {X:0.495 Y:0.504 Z:0.99}  256 KB
 OK GWDeco_Prop2_S_Rotor                13008 verts   4336 tris 5 parts  havok      0 B  size {X:2.6 Y:0.36 Z:0.477}  512 KB
-OK GWDeco_Prop3_L                       3144 verts   1048 tris 4 parts  havok      0 B  size {X:2.4 Y:2.4 Z:2}  128 KB
+  MyModelDummy field Name : System.String = System.String
+  MyModelDummy field CustomData : System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Object] = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.Object]
+  MyModelDummy field Matrix : VRageMath.Matrix = VRageMath.Matrix
+FAILED GWDeco_Prop3_L: No parameterless constructor defined for this object.
 OK GWDeco_Prop3_L_C1                    1950 verts    650 tris 5 parts  havok      0 B  size {X:2.475 Y:0.9967999 Z:2.4875}  64 KB
 OK GWDeco_Prop3_L_C2                    3210 verts   1070 tris 5 parts  havok      0 B  size {X:2.475 Y:2.395 Z:2.4875}  128 KB
 OK GWDeco_Prop3_L_C3                    4872 verts   1624 tris 5 parts  havok      0 B  size {X:2.475 Y:2.54 Z:2.4875}  256 KB
 OK GWDeco_Prop3_L_Rotor                17664 verts   5888 tris 5 parts  havok      0 B  size {X:6.1126 Y:6.9682 Z:2.0543}  1024 KB
-OK GWDeco_Prop3_S                       3144 verts   1048 tris 4 parts  havok      0 B  size {X:0.48 Y:0.48 Z:0.9}  128 KB
+  MyModelDummy field Name : System.String = System.String
+  MyModelDummy field CustomData : System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Object] = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.Object]
+  MyModelDummy field Matrix : VRageMath.Matrix = VRageMath.Matrix
+FAILED GWDeco_Prop3_S: No parameterless constructor defined for this object.
 OK GWDeco_Prop3_S_C1                    1716 verts    572 tris 5 parts  havok      0 B  size {X:0.495 Y:0.1837 Z:0.99}  64 KB
 OK GWDeco_Prop3_S_C2                    2868 verts    956 tris 5 parts  havok      0 B  size {X:0.495 Y:0.479 Z:0.99}  128 KB
 OK GWDeco_Prop3_S_C3                    4296 verts   1432 tris 5 parts  havok      0 B  size {X:0.495 Y:0.504 Z:0.99}  256 KB
 OK GWDeco_Prop3_S_Rotor                17664 verts   5888 tris 5 parts  havok      0 B  size {X:1.9855 Y:2.2646 Z:0.477}  1024 KB
-OK GWDeco_Prop4_L                       3144 verts   1048 tris 4 parts  havok      0 B  size {X:2.4 Y:2.4 Z:2}  128 KB
+  MyModelDummy field Name : System.String = System.String
+  MyModelDummy field CustomData : System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Object] = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.Object]
+  MyModelDummy field Matrix : VRageMath.Matrix = VRageMath.Matrix
+FAILED GWDeco_Prop4_L: No parameterless constructor defined for this object.
 OK GWDeco_Prop4_L_C1                    1950 verts    650 tris 5 parts  havok      0 B  size {X:2.475 Y:0.9967999 Z:2.4875}  64 KB
 OK GWDeco_Prop4_L_C2                    3210 verts   1070 tris 5 parts  havok      0 B  size {X:2.475 Y:2.395 Z:2.4875}  128 KB
 OK GWDeco_Prop4_L_C3                    4872 verts   1624 tris 5 parts  havok      0 B  size {X:2.475 Y:2.54 Z:2.4875}  256 KB
 OK GWDeco_Prop4_L_Rotor                22320 verts   7440 tris 5 parts  havok      0 B  size {X:7.5 Y:7.5 Z:2.0212}  1024 KB
-OK GWDeco_Prop4_S                       3144 verts   1048 tris 4 parts  havok      0 B  size {X:0.48 Y:0.48 Z:0.9}  128 KB
+  MyModelDummy field Name : System.String = System.String
+  MyModelDummy field CustomData : System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Object] = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.Object]
+  MyModelDummy field Matrix : VRageMath.Matrix = VRageMath.Matrix
+FAILED GWDeco_Prop4_S: No parameterless constructor defined for this object.
 OK GWDeco_Prop4_S_C1                    1716 verts    572 tris 5 parts  havok      0 B  size {X:0.495 Y:0.1837 Z:0.99}  64 KB
 OK GWDeco_Prop4_S_C2                    2868 verts    956 tris 5 parts  havok      0 B  size {X:0.495 Y:0.479 Z:0.99}  128 KB
 OK GWDeco_Prop4_S_C3                    4296 verts   1432 tris 5 parts  havok      0 B  size {X:0.495 Y:0.504 Z:0.99}  256 KB
 OK GWDeco_Prop4_S_Rotor                22320 verts   7440 tris 5 parts  havok      0 B  size {X:2.4 Y:2.4 Z:0.4638}  1024 KB
-OK GWDeco_PusherProp3_L                 3144 verts   1048 tris 4 parts  havok      0 B  size {X:2.4 Y:2.4 Z:2}  128 KB
+  MyModelDummy field Name : System.String = System.String
+  MyModelDummy field CustomData : System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Object] = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.Object]
+  MyModelDummy field Matrix : VRageMath.Matrix = VRageMath.Matrix
+FAILED GWDeco_PusherProp3_L: No parameterless constructor defined for this object.
 OK GWDeco_PusherProp3_L_C1              1950 verts    650 tris 5 parts  havok      0 B  size {X:2.475 Y:0.9967999 Z:2.4875}  64 KB
 OK GWDeco_PusherProp3_L_C2              3210 verts   1070 tris 5 parts  havok      0 B  size {X:2.475 Y:2.395 Z:2.4875}  128 KB
 OK GWDeco_PusherProp3_L_C3              4872 verts   1624 tris 5 parts  havok      0 B  size {X:2.475 Y:2.54 Z:2.4875}  256 KB
 OK GWDeco_PusherProp3_L_Rotor          17664 verts   5888 tris 5 parts  havok      0 B  size {X:5.7315 Y:6.5326 Z:2.0212}  1024 KB
-OK GWDeco_PusherProp3_S                 3144 verts   1048 tris 4 parts  havok      0 B  size {X:0.48 Y:0.48 Z:0.9}  128 KB
+  MyModelDummy field Name : System.String = System.String
+  MyModelDummy field CustomData : System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Object] = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.Object]
+  MyModelDummy field Matrix : VRageMath.Matrix = VRageMath.Matrix
+FAILED GWDeco_PusherProp3_S: No parameterless constructor defined for this object.
 OK GWDeco_PusherProp3_S_C1              1716 verts    572 tris 5 parts  havok      0 B  size {X:0.495 Y:0.1837 Z:0.99}  64 KB
 OK GWDeco_PusherProp3_S_C2              2868 verts    956 tris 5 parts  havok      0 B  size {X:0.495 Y:0.479 Z:0.99}  128 KB
 OK GWDeco_PusherProp3_S_C3              4296 verts   1432 tris 5 parts  havok      0 B  size {X:0.495 Y:0.504 Z:0.99}  256 KB
 OK GWDeco_PusherProp3_S_Rotor          17664 verts   5888 tris 5 parts  havok      0 B  size {X:1.8331 Y:2.0904 Z:0.4638}  1024 KB
-OK GWDeco_Radial_L                     33624 verts  11208 tris 5 parts  havok      0 B  size {X:2.4627 Y:2.4626 Z:2.15}  2048 KB
+  MyModelDummy field Name : System.String = System.String
+  MyModelDummy field CustomData : System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Object] = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.Object]
+  MyModelDummy field Matrix : VRageMath.Matrix = VRageMath.Matrix
+FAILED GWDeco_Radial_L: No parameterless constructor defined for this object.
 OK GWDeco_Radial_L_C1                  10326 verts   3442 tris 6 parts  havok      0 B  size {X:2.475 Y:1.055 Z:2.4875}  512 KB
 OK GWDeco_Radial_L_C2                  24774 verts   8258 tris 6 parts  havok      0 B  size {X:2.4877 Y:2.4325 Z:2.4875}  1024 KB
 OK GWDeco_Radial_L_C3                  35352 verts  11784 tris 6 parts  havok      0 B  size {X:2.4877 Y:2.54 Z:2.4875}  2048 KB
 OK GWDeco_Radial_L_Rotor               16800 verts   5600 tris 4 parts  havok      0 B  size {X:4.9726 Y:5.6636 Z:0.9645}  1024 KB
-OK GWDeco_Radial_S                     33624 verts  11208 tris 5 parts  havok      0 B  size {X:1.4776 Y:1.4776 Z:1.29}  2048 KB
+  MyModelDummy field Name : System.String = System.String
+  MyModelDummy field CustomData : System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Object] = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.Object]
+  MyModelDummy field Matrix : VRageMath.Matrix = VRageMath.Matrix
+FAILED GWDeco_Radial_S: No parameterless constructor defined for this object.
 OK GWDeco_Radial_S_C1                  10326 verts   3442 tris 6 parts  havok      0 B  size {X:1.485 Y:0.633 Z:1.4925}  512 KB
 OK GWDeco_Radial_S_C2                  24774 verts   8258 tris 6 parts  havok      0 B  size {X:1.4926 Y:1.4595 Z:1.4925}  1024 KB
 OK GWDeco_Radial_S_C3                  35352 verts  11784 tris 6 parts  havok      0 B  size {X:1.4926 Y:1.524 Z:1.4925}  2048 KB
 OK GWDeco_Radial_S_Rotor               16800 verts   5600 tris 4 parts  havok      0 B  size {X:2.296 Y:2.614 Z:0.5524}  1024 KB
-OK GWDeco_TailRotor_L                    888 verts    296 tris 3 parts  havok      0 B  size {X:2.25 Y:2.25 Z:2}  32 KB
+  MyModelDummy field Name : System.String = System.String
+  MyModelDummy field CustomData : System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Object] = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.Object]
+  MyModelDummy field Matrix : VRageMath.Matrix = VRageMath.Matrix
+FAILED GWDeco_TailRotor_L: No parameterless constructor defined for this object.
 OK GWDeco_TailRotor_L_C1                1038 verts    346 tris 3 parts  havok      0 B  size {X:2.475 Y:1.02 Z:2.4875}  64 KB
 OK GWDeco_TailRotor_L_C2                1860 verts    620 tris 4 parts  havok      0 B  size {X:2.475 Y:2.32 Z:2.4875}  64 KB
 OK GWDeco_TailRotor_L_C3                2616 verts    872 tris 4 parts  havok      0 B  size {X:2.475 Y:2.54 Z:2.4875}  128 KB
 OK GWDeco_TailRotor_L_Rotor            10224 verts   3408 tris 4 parts  havok      0 B  size {X:4.0482 Y:4.5761 Z:0.5}  512 KB
-OK GWDeco_TailRotor_S                    888 verts    296 tris 3 parts  havok      0 B  size {X:0.45 Y:0.45 Z:0.4}  32 KB
+  MyModelDummy field Name : System.String = System.String
+  MyModelDummy field CustomData : System.Collections.Generic.IReadOnlyDictionary`2[System.String,System.Object] = System.Collections.ObjectModel.ReadOnlyDictionary`2[System.String,System.Object]
+  MyModelDummy field Matrix : VRageMath.Matrix = VRageMath.Matrix
+FAILED GWDeco_TailRotor_S: No parameterless constructor defined for this object.
 OK GWDeco_TailRotor_S_C1                 750 verts    250 tris 3 parts  havok      0 B  size {X:0.495 Y:0.204 Z:0.4975}  32 KB
 OK GWDeco_TailRotor_S_C2                1572 verts    524 tris 4 parts  havok      0 B  size {X:0.495 Y:0.464 Z:0.4975}  64 KB
 OK GWDeco_TailRotor_S_C3                2040 verts    680 tris 4 parts  havok      0 B  size {X:0.495 Y:0.504 Z:0.4975}  128 KB
