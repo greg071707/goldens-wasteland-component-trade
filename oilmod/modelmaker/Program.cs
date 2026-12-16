@@ -167,6 +167,7 @@ namespace OilModelMaker
         }
 
         static MyModelDummy template;
+        static readonly Dictionary<string, Dictionary<string, object>> ExtraData = new Dictionary<string, Dictionary<string, object>>();
 
         // A new dummy = a copy of a real vanilla port dummy (so every field the exporter writes is filled), with our matrix.
         static MyModelDummy NewDummy(string name, Matrix m)
@@ -182,6 +183,14 @@ namespace OilModelMaker
             {
                 if (fi.FieldType == typeof(Matrix)) fi.SetValue(clone, m);
                 else if (fi.FieldType == typeof(string) && fi.Name.IndexOf("Name", StringComparison.OrdinalIgnoreCase) >= 0) fi.SetValue(clone, name);
+                else if (fi.FieldType == typeof(Dictionary<string, object>))
+                {
+                    var src = fi.GetValue(template) as Dictionary<string, object>;
+                    var cd = src == null ? new Dictionary<string, object>() : new Dictionary<string, object>(src);
+                    Dictionary<string, object> add;
+                    if (ExtraData.TryGetValue(name, out add)) foreach (var kv in add) cd[kv.Key] = kv.Value;
+                    fi.SetValue(clone, cd);
+                }
             }
             return clone;
         }
@@ -189,6 +198,7 @@ namespace OilModelMaker
         static Mesh Read(string path, out string source, Dictionary<string, Matrix> extra)
         {
             var mesh = new Mesh();
+            ExtraData.Clear();
             source = "-";
             List<int> part = null;
             foreach (var raw in File.ReadLines(path))
@@ -201,8 +211,10 @@ namespace OilModelMaker
                     case "SOURCE": source = l.Substring(7).Trim(); break;
                     case "DUMMY":
                         {
-                            var v = p.Skip(2).Select(x => float.Parse(x, Inv)).ToArray();
+                            var v = p.Skip(2).Take(12).Select(x => float.Parse(x, Inv)).ToArray();
                             extra[p[1]] = new Matrix(v[0], v[1], v[2], 0, v[3], v[4], v[5], 0, v[6], v[7], v[8], 0, v[9], v[10], v[11], 1);
+                            // optional "file=<model name>" after the matrix: makes a subpart dummy (subpart_<Name>) point at that model
+                            foreach (var kv in p.Skip(14)) { var i = kv.IndexOf('='); if (i > 0) { if (!ExtraData.ContainsKey(p[1])) ExtraData[p[1]] = new Dictionary<string, object>(); ExtraData[p[1]][kv.Substring(0, i)] = kv.Substring(i + 1); } }
                         }
                         break;
                     case "M":
