@@ -178,17 +178,20 @@ namespace OilModelMaker
                 foreach (var kv in (Dictionary<string, MyModelDummy>)t[MyImporterConstants.TAG_DUMMIES])
                     if (kv.Key.StartsWith("detector_conveyor", StringComparison.OrdinalIgnoreCase)) { template = kv.Value; break; }
             }
+            if (ExtraData.ContainsKey(name))
+                foreach (var fi in typeof(MyModelDummy).GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
+                    Console.WriteLine("  MyModelDummy field " + fi.Name + " : " + fi.FieldType + " = " + (fi.GetValue(template) == null ? "null" : fi.GetValue(template).GetType().ToString()));
             var clone = (MyModelDummy)typeof(object).GetMethod("MemberwiseClone", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(template, null);
             foreach (var fi in typeof(MyModelDummy).GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
             {
                 if (fi.FieldType == typeof(Matrix)) fi.SetValue(clone, m);
                 else if (fi.FieldType == typeof(string) && fi.Name.IndexOf("Name", StringComparison.OrdinalIgnoreCase) >= 0) fi.SetValue(clone, name);
-                else if (typeof(IDictionary).IsAssignableFrom(fi.FieldType) && !fi.FieldType.IsInterface && !fi.FieldType.IsAbstract)
+                else if (fi.GetValue(template) is IDictionary)
                 {
                     Dictionary<string, object> add;
                     if (!ExtraData.TryGetValue(name, out add)) continue;      // ports keep the template's data as before
                     var src = fi.GetValue(template) as IDictionary;
-                    var cd = (IDictionary)Activator.CreateInstance(fi.FieldType);
+                    var cd = (IDictionary)Activator.CreateInstance(src.GetType());
                     if (src != null) foreach (DictionaryEntry de in src) if (!"highlight".Equals(de.Key)) cd[de.Key] = de.Value;
                     foreach (var kv in add) cd[kv.Key] = kv.Value;
                     fi.SetValue(clone, cd);
