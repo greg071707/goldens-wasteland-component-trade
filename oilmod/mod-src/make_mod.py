@@ -25,7 +25,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 VAN = os.path.join(HERE, "..", "vanilla")
 MOD = os.path.join(HERE, "..", "mod")
-VERSION = "0.4"
+VERSION = "0.5"
 ICONS_3D = os.path.join(HERE, "..", "models-src", "icons")   # renders made by models-src/design.py --icons
 
 CUBES = "".join(open(f, encoding="utf-8-sig").read() for f in sorted(glob.glob(os.path.join(VAN, "CubeBlocks", "*.sbc"))))
@@ -268,19 +268,58 @@ def shaft_generator(grid):
     return f
 
 
-ENGINE_DESC = ("Two-stroke marine diesel engine, the heart of an oil power plant. Burns Fuel Oil (pulled over conveyors, ports at the front: "
-               "bottom and both sides) and turns its output shaft at the back. Connect a Shaft Generator straight onto the shaft flange, "
-               "or run Drive Shafts to it. Fuel: %g kg of Fuel Oil per second at full load.")
+HEATER_DESC = ("Fuel oil heater and purifier. Pulls Fuel Oil over conveyors (bottom port), heats and cleans it and sends it on "
+               "(top port) to the Marine Diesel Engine. One heater feeds one full-load engine: %g kg of Fuel Oil per second.")
+ENGINE_DESC = ("Two-stroke marine diesel engine, the heart of an oil power plant. Takes heated fuel from a Fuel Oil Heater "
+               "(ports at the front: bottom and both sides) and turns its output shaft at the back; crossheads, crankshaft and "
+               "flywheel move while it runs. Connect a Shaft Generator straight onto the shaft flange, or run Drive Shafts to it.")
+
+
 GEN_DESC = ("Shaft-driven generator. Put it on the Marine Diesel Engine's shaft flange (same floor level) or at the end of a Drive Shaft line. "
             "Gives %g MW at full load, the same as a large reactor.")
-make("", "GWMarineEngineLarge", "Marine Diesel Engine", ENGINE_DESC % round(GEN_MW["Large"] / SHAFT_L_PER_KG, 3),
-     "GWMarineEngine", "GWMarineEngine", "GWMarineEngines", src_type="OxygenGenerator",
-     edits=[marine_engine("Large"), resize(3, 4, 6)],
+
+
+def engine_v5(grid):
+    # hydrogen-engine type (moving parts without scripts): passes the heated fuel through to the generator side
+    # and keeps a token amount for itself so it runs while fuel is flowing
+    def f(d):
+        d = tag(d, "FuelInfos", """
+                <FuelInfo>
+                    <Id>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
+                    </Id>
+                </FuelInfo>
+            """)
+        d = tag(d, "MaxPowerOutput", "0.01" if grid == "Large" else "0.001")
+        d = tag(d, "FuelProductionToCapacityMultiplier", "1")
+        d = tag(d, "FuelCapacity", "50")
+        d = tag(d, "AnimationSpeed", "2", add_after="FuelProductionToCapacityMultiplier")
+        d = tag(d, "PistonAnimationMin", "-0.6" if grid == "Large" else "-0.12", add_after="AnimationSpeed")
+        d = tag(d, "PistonAnimationMax", "0", add_after="PistonAnimationMin")
+        d = tag(d, "PistonAnimationOffsets", "".join("\n                <float>%g</float>" % (v / 6.0) for v in (0, 4, 2, 5, 1, 3)) + "\n            ",
+                add_after="PistonAnimationMax")
+        return d
+    return f
+
+
+make("", "GWFuelOilHeaterLarge", "Fuel Oil Heater", HEATER_DESC % round(GEN_MW["Large"] / SHAFT_L_PER_KG, 3),
+     "GWFuelOilHeater", "GWFuelOilHeater", "GWMarineEngines", src_type="OxygenGenerator",
+     edits=[marine_engine("Large")],
+     comps=[("SteelPlate", 60), ("Construction", 30), ("LargeTube", 10), ("SmallTube", 20), ("Motor", 8), ("GWPlastic", 6),
+            ("Computer", 5), ("SteelPlate", 20)])
+make("OxygenGeneratorSmall", "GWFuelOilHeaterSmall", "Fuel Oil Heater", HEATER_DESC % round(GEN_MW["Small"] / SHAFT_L_PER_KG, 4),
+     "GWFuelOilHeater", "GWFuelOilHeater", "GWMarineEngines",
+     edits=[marine_engine("Small"), resize(1, 2, 1)],
+     comps=[("SteelPlate", 6), ("Construction", 4), ("SmallTube", 4), ("Motor", 2), ("GWPlastic", 1), ("Computer", 1), ("SteelPlate", 2)])
+make("LargeHydrogenEngine", "GWMarineEngineLarge", "Marine Diesel Engine", ENGINE_DESC,
+     "GWMarineEngine", "GWMarineEngine", "GWMarineEngines",
+     edits=[engine_v5("Large"), resize(3, 4, 6)],
      comps=[("SteelPlate", 400), ("Construction", 120), ("LargeTube", 60), ("MetalGrid", 80), ("Motor", 60), ("SmallTube", 80),
             ("GWPlastic", 40), ("Computer", 20), ("SteelPlate", 100)])
-make("OxygenGeneratorSmall", "GWMarineEngineSmall", "Marine Diesel Engine", ENGINE_DESC % round(GEN_MW["Small"] / SHAFT_L_PER_KG, 4),
+make("SmallHydrogenEngine", "GWMarineEngineSmall", "Marine Diesel Engine", ENGINE_DESC,
      "GWMarineEngine", "GWMarineEngine", "GWMarineEngines",
-     edits=[marine_engine("Small"), resize(3, 4, 6)],
+     edits=[engine_v5("Small"), resize(3, 4, 6)],
      comps=[("SteelPlate", 30), ("Construction", 20), ("LargeTube", 6), ("MetalGrid", 6), ("Motor", 8), ("SmallTube", 10),
             ("GWPlastic", 4), ("Computer", 4), ("SteelPlate", 10)])
 make("LargeHydrogenEngine", "GWShaftGeneratorLarge", "Shaft Generator", GEN_DESC % GEN_MW["Large"],
@@ -424,10 +463,10 @@ write("GWOil_CubeBlocks.sbc", "    <CubeBlocks>\n        " + "\n        ".join(b
 ITEMS = {
     # sub: (type, name, icon, mass, volume, model, symbol, material)
     "CrudeOil": ("Ore", "Crude Oil", "GWCrudeOil", 1, 0.37, "Models\\Components\\Sphere.mwm", "Oil", "Stone"),
-    "GWRefinedDiesel": ("Ore", "Refined Diesel", "GWRefinedDiesel", 1, 0.25, "Models\\Components\\Sphere.mwm", "Dsl", "Stone"),
-    "GWFuelOil": ("Ore", "Fuel Oil", "GWFuelOil", 1, 0.2, "Models\\Components\\Sphere.mwm", "FO", "Stone"),
-    "GWBitumen": ("Ingot", "Bitumen", "GWBitumen", 1, 0.1, "Models\\Ingots\\iron_ingot.mwm", "Bit", "Metal"),
-    "GWNaphtha": ("Ingot", "Naphtha", "GWNaphtha", 1, 0.25, "Models\\Ingots\\iron_ingot.mwm", "Nap", "Metal"),
+    "GWRefinedDiesel": ("Ore", "Refined Diesel", "GWRefinedDiesel", 1, 0.25, "Models\\GWOil_GWItemRefinedDiesel.mwm", "Dsl", "Stone"),
+    "GWFuelOil": ("Ore", "Fuel Oil", "GWFuelOil", 1, 0.2, "Models\\GWOil_GWItemFuelOil.mwm", "FO", "Stone"),
+    "GWBitumen": ("Ingot", "Bitumen", "GWBitumen", 1, 0.1, "Models\\GWOil_GWItemBitumen.mwm", "Bit", "Metal"),
+    "GWNaphtha": ("Ingot", "Naphtha", "GWNaphtha", 1, 0.25, "Models\\GWOil_GWItemNaphtha.mwm", "Nap", "Metal"),
 }
 items = []
 for sub, (typ, name, icon, mass, vol, model, sym, mat) in ITEMS.items():
@@ -502,7 +541,7 @@ write("GWOil_Components.sbc", """    <Components>
             </Size>
             <Mass>2</Mass>
             <Volume>2</Volume>
-            <Model>Models\\Components\\construction_components_component.mwm</Model>
+            <Model>Models\\GWOil_GWItemPlastic.mwm</Model>
             <PhysicalMaterial>Metal</PhysicalMaterial>
             <MaxIntegrity>15</MaxIntegrity>
             <DropProbability>0.5</DropProbability>
@@ -939,16 +978,15 @@ def ic_engine():
     return im
 
 
-save(ic_crude(), "GWCrudeOil")
-save(ic_diesel_ore(), "GWRefinedDiesel")
-save(ic_ingot((150, 90, 30, 255)), "GWFuelOil")
-save(ic_ingot((30, 28, 26, 255)), "GWBitumen")
-save(ic_ingot((215, 200, 120, 255)), "GWNaphtha")
-save(ic_plastic(), "GWPlastic")
-save(ic_gas(), "GWDiesel")
-save(ic_gas(), "GWShaftPower")
+# item icons: 3D renders of the item models (models-src/design_v4.py), like the game's own item icons
+for icon, render in (("GWCrudeOil", "GWIconCrudeOil"), ("GWRefinedDiesel", "GWItemRefinedDiesel"), ("GWFuelOil", "GWItemFuelOil"),
+                     ("GWBitumen", "GWItemBitumen"), ("GWNaphtha", "GWItemNaphtha"), ("GWPlastic", "GWItemPlastic"),
+                     ("GWDiesel", "GWIconDiesel"), ("GWShaftPower", "GWIconShaftPower")):
+    Image.open(os.path.join(ICONS_3D, render + ".png")).convert("RGBA").save(os.path.join(ICON_DIR, icon + ".dds"))
 # block + jerry can icons: 3D renders of the models (SE style), converted to DDS
 for png in sorted(glob.glob(os.path.join(ICONS_3D, "*.png"))):
+    if os.path.basename(png).startswith(("GWItem", "GWIcon")):
+        continue
     Image.open(png).convert("RGBA").save(os.path.join(ICON_DIR, "GWOil_" + os.path.basename(png)[:-4] + ".dds"))
 missing = [i for i in cat_ids if not os.path.exists(os.path.join(ICON_DIR, "GWOil_" + i.split("/")[1] + ".dds"))]
 if missing:

@@ -53,7 +53,7 @@ def finish(m, small_grid_scale=None):
         for sg in (-1, 1):
             m.obox(DARK, pos + u * sg * (hw - b / 2) - n * d / 2, u * b / 2, w * hw, n * d / 2)
             m.obox(DARK, pos + w * sg * (hw - b / 2) - n * d / 2, u * (hw - b), w * b / 2, n * d / 2)
-        m.obox(VDARK, pos - n * (d + 0.01), u * hw, w * hw, n * 0.01)
+        m.obox(VDARK, pos - n * (d + 0.007), u * (hw - 0.004), w * (hw - 0.004), n * 0.013)          # back plate, front 6 mm proud of the recess
         size = {"L": 2.37, "LS": 1.4, "S": 0.47}[kind]
         if line:
             nl += 1; name = "detector_conveyorline_%s%d" % ("small_" if kind == "S" else "", nl)
@@ -604,9 +604,106 @@ def marine4():
     port(m, "L", (-HX, -3.75, -6.25), (-1, 0, 0))
     port(m, "L", (HX, -3.75, -6.25), (1, 0, 0))
     port(m, "L", (0, ya, HZ), (0, 0, 1))
+    # ---- moving parts (hydrogen-engine type): crossheads + rods go up and down, crankshaft and flywheel turn
+    subs = []
+    zc = [-5.6 + i * 1.85 for i in range(6)]
+    zf, zr = -6.8, zc[-1] + 1.0
+    for i, z in enumerate(zc):
+        for sx in (-1, 1):                                         # crosshead guides (static)
+            m.box(SHINY, (sx * 0.5 - 0.05, -0.75, z - 0.2), (sx * 0.5 + 0.05, 0.3, z + 0.2))
+            m.box(DARK, (sx * 0.62 - 0.07, -0.75, z - 0.25), (sx * 0.62 + 0.07, 0.3, z + 0.25))
+        m.cyl(DARK, DARK, (0, 0.3, z), (0, 1, 0), 0.22, 0.3, 16)   # stuffing box
+        for zb_ in (z - 0.92, z + 0.92):                           # main bearings
+            m.bevel_box(DARK, (-0.55, -2.2, zb_ - 0.12), (0.55, ya + 0.15, zb_ + 0.12), 0.04)
+        pt = Mesh()                                                # piston rod + crosshead + connecting rod (moves along Y)
+        pt.cyl(CHROME, None, (0, -0.05, 0), (0, 1, 0), 0.1, 0.75, 16)
+        pt.bevel_box(SCR, (-0.44, -0.3, -0.18), (0.44, 0.0, 0.18), 0.04)
+        pt.box(STEEL, (-0.5, -0.26, -0.14), (-0.44, -0.04, 0.14)); pt.box(STEEL, (0.44, -0.26, -0.14), (0.5, -0.04, 0.14))
+        pt.cyl(SHINY, SHINY, (-0.32, -0.15, 0), (1, 0, 0), 0.09, 0.64, 12)
+        for sz in (-1, 1):
+            pt.beam(PAINT, (0, -0.2, sz * 0.12), (0, -1.15, sz * 0.12), 0.16, 0.07, (0, 0, 1))
+        pt.cyl(DARK, DARK, (0, -1.15, -0.2), (0, 0, 1), 0.17, 0.4, 14)
+        subs.append(("Piston%d" % i, pt, np.eye(3), np.array([0.0, 0.0, z])))
+    cs = Mesh()                                                    # crankshaft, local Z along the engine
+    cs.cyl(SHINY, None, (0, 0, zf + 0.1), (0, 0, 1), 0.2, zr - zf - 0.2, 20)
+    for i, z in enumerate(zc):
+        a = 2 * math.pi * [0, 4, 2, 5, 1, 3][i] / 6
+        d = np.array([math.cos(a), math.sin(a), 0])
+        for dz in (-0.3, 0.3):
+            cs.obox(SCR_D, d * 0.22 + [0, 0, z + dz], d * 0.42, np.cross([0, 0, 1], d) * 0.26, np.array([0, 0, 0.07]))
+        cs.cyl(SHINY, None, d * 0.45 + [0, 0, z - 0.25], (0, 0, 1), 0.14, 0.5, 12)
+        cs.box(YELLOW, d * 0.6 + [-0.03, -0.03, z - 0.31], d * 0.6 + [0.03, 0.03, z - 0.24])
+    subs.append(("Camshaft", cs, np.eye(3), np.array([0.0, ya, 0.0])))
+    fw = Mesh()                                                    # flywheel with turning marks
+    fw.cyl(VDARK, VDARK, (0, 0, 0), (0, 0, 1), 2.25, 0.5, 48)
+    fw.cyl(DARK, None, (0, 0, 0.05), (0, 0, 1), 2.28, 0.4, 48)
+    fw.cyl(STEEL, STEEL, (0, 0, -0.05), (0, 0, 1), 0.7, 0.6, 24)
+    for k in range(24):
+        a = 2 * math.pi * k / 24
+        fw.box(YELLOW, (2.29 * math.cos(a) - 0.04, 2.29 * math.sin(a) - 0.04, 0.1), (2.29 * math.cos(a) + 0.04, 2.29 * math.sin(a) + 0.04, 0.4))
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        fw.cyl(SOOT, SOOT, (1.4 * math.cos(a), 1.4 * math.sin(a), -0.01), (0, 0, 1), 0.32, 0.52, 16)
+    subs.append(("PropellerFlywheel", fw, np.eye(3), np.array([0.0, ya, zr])))
+    return m, subs
+
+
+def heater4():
+    """Fuel oil heater + purifier skid (gas-generator type): steam heater shell, disc-stack separator, sludge tank.
+    Fuel Oil in, heated fuel ("Shaft Power" for the engine) out. Ports top and bottom."""
+    m = Mesh()
+    hx, hy, hz = 1.25, 2.5, 1.25
+    d = PORT_DEPTH["L"]
+    yb, yt = -hy + d, hy - d
+    housing(m, (-hx + 0.03, yb, -hz + 0.03), (hx - 0.03, yb + 0.4, hz - 0.03), 0.06, DARK, PANEL_D, faces="xz")
+    housing(m, (-hx + 0.03, yt - 0.4, -hz + 0.03), (hx - 0.03, yt, hz - 0.03), 0.06, PAINT, PANEL, faces="xz")
+    hazard(m, (-hx * 0.95, yb + 0.2, -hz + 0.02), (hx * 0.95, yb + 0.2, -hz + 0.02), (0, 0, -1), 0.12)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            m.beam(DARK, (sx * (hx - 0.12), yb + 0.4, sz * (hz - 0.12)), (sx * (hx - 0.12), yt - 0.4, sz * (hz - 0.12)), 0.14)
+    y0, y1 = yb + 0.4, yt - 0.4
+    # steam heater: horizontal shell with insulation bands and a bolted head (upper half)
+    hc = np.array([0, y1 - 0.55, 0.15])
+    m.cyl(SCR, None, hc + [-0.85, 0, 0], (1, 0, 0), 0.42, 1.5, 28)
+    m.dome(SCR, hc + [-0.85, 0, 0], (-1, 0, 0), 0.42, 0.15, 28, 4)
+    m.cyl(DARK, DARK, hc + [0.65, 0, 0], (1, 0, 0), 0.48, 0.14, 28)
+    m.bolts_ring(STEEL, hc + [0.79, 0, 0], (1, 0, 0), 0.42, 12, 0.03)
+    for x in (-0.5, 0.0, 0.4):
+        m.cyl(DARK, None, hc + [x, 0, 0], (1, 0, 0), 0.44, 0.06, 28)
+    gauge(m, hc + [-0.2, 0.0, -0.43], (0, 0, -1), 0.09)
+    # disc-stack separator (lower half): motor, bowl casing, sludge outlet
+    sc = np.array([-0.3, y0, -0.25])
+    m.bevel_box(PAINT, sc + [-0.5, 0, -0.5], sc + [0.5, 0.5, 0.5], 0.06)
+    m.frustum(SHINY, None, SHINY, sc + [0, 0.5, 0], (0, 1, 0), 0.42, 0.3, 0.45, 28)
+    m.cyl(STEEL, STEEL, sc + [0, 0.95, 0], (0, 1, 0), 0.14, 0.2, 16)
+    m.cyl(PAINT, PAINT, sc + [0.62, 0.05, 0], (0, 1, 0), 0.22, 0.55, 20)
+    m.fins(DARK, sc + [0.62, 0.1, 0], (0, 1, 0), 0.22, 0.45, 10, 0.04, 0.015)
+    light(m, sc + [0, 0.35, -0.505], (0, 0, -1), 0.16, 0.06)
+    m.cyl(SCR_D, SCR_D, (0.65, y0, 0.55), (0, 1, 0), 0.3, 0.7, 20)                    # sludge tank
+    m.pipe(STEEL, [sc + [0, 1.15, 0], sc + [0, 1.35, 0], hc + [-0.3, -0.42, -0.4] + [0, 0, 0]], 0.06, 0.15, 10)
+    m.pipe(STEEL, [hc + [0.5, 0.42, 0], hc + [0.5, 0.75, 0], np.array([0.5, y1, -0.4])], 0.07, 0.18, 10)
+    m.pipe(STEEL, [np.array([0.0, y0, -0.9]), sc + [-0.6, 0.3, -0.6] + [0.3, 0, 0.3]], 0.06, None, 10)
+    valve(m, (0.5, y1 - 0.2, -0.4), (0, 1, 0), 0.07, (1, 0, 0))
+    light(m, (hx - 0.12, y1 - 0.25, hz - 0.03), (0, 0, 1), 0.14, 0.05)
+    port(m, "L", (0, -hy, 0), (0, -1, 0)); port(m, "L", (0, hy, 0), (0, 1, 0))
+    m.nosrcports = True
     return m, []
 
 
+def _heater(small):
+    m, subs = heater4()
+    if small:
+        sm = scaled4(m, 0.2)
+        sm.ports = [("S", p * 0.2, n, l, u) for k, p, n, l, u in m.__dict__.get("ports", [])]
+        sm.nosrcports = True
+        return sm, "-"
+    return m, "-"
+
+
+MODELS["GWFuelOilHeaterLarge"] = lambda: _heater(False)
+MODELS["GWFuelOilHeaterSmall"] = lambda: _heater(True)
+BIG_HALF["GWFuelOilHeaterLarge"] = (1.25, 2.5, 1.25)
+BIG_HALF["GWFuelOilHeaterSmall"] = (0.25, 0.5, 0.25)
 MODELS["GWMarineEngineLarge"] = lambda: _gen(marine4, False)
 MODELS["GWMarineEngineSmall"] = lambda: _gen(marine4, True)
 
@@ -1022,3 +1119,106 @@ def cracker4():
 
 
 MODELS["GWCatalyticCracker"] = cracker4
+
+
+# ------------------------------------------------------------------------------------------- items (drops + icons)
+
+ICON_COLORS.update({"BlackMattePlastic": (34, 34, 36, 0.35), "PlasticWhite": (225, 228, 230, 0.35), "ClothBag": (170, 160, 135, 0.1),
+                    "Rubber": (40, 40, 42, 0.2)})
+
+
+def drum(body, band, h=0.34, r=0.13):
+    """Small steel drum with rolling hoops, chime rims and a bung."""
+    m = Mesh()
+    m.cyl(body, body, (0, -h / 2, 0), (0, 1, 0), r, h, 28)
+    for y in (-h / 2, h / 2 - 0.012):
+        m.cyl(DARK, None, (0, y, 0), (0, 1, 0), r + 0.006, 0.012, 28)
+    for y in (-h * 0.18, h * 0.18):
+        m.cyl(band, None, (0, y - 0.01, 0), (0, 1, 0), r + 0.008, 0.02, 28)
+    m.cyl(band, None, (0, -0.03, 0), (0, 1, 0), r + 0.002, 0.06, 28)
+    m.cyl(STEEL, STEEL, (r * 0.55, h / 2, 0), (0, 1, 0), 0.022, 0.012, 12)
+    m.cyl(STEEL, STEEL, (-r * 0.55, h / 2, 0), (0, 1, 0), 0.014, 0.01, 10)
+    return m
+
+
+def item_diesel():
+    return drum(YELLOW, VDARK), "-"
+
+
+def item_fuel_oil():
+    return drum("BlackMetal", YELLOW), "-"
+
+
+def item_bitumen():
+    """Block of bitumen in a torn paper wrap."""
+    m = Mesh()
+    m.bevel_box("BlackMattePlastic", (-0.13, -0.05, -0.08), (0.13, 0.05, 0.08), 0.02)
+    m.bevel_box("ClothBag", (-0.135, -0.052, -0.04), (0.06, 0.052, 0.082), 0.01)
+    m.box(VDARK, (0.06, -0.052, -0.04), (0.064, 0.052, 0.082))
+    return m, "-"
+
+
+def item_naphtha():
+    """White HDPE canister with a yellow cap and handle."""
+    m = Mesh()
+    m.bevel_box("PlasticWhite", (-0.09, -0.13, -0.06), (0.09, 0.1, 0.06), 0.025)
+    m.bevel_box("PlasticWhite", (-0.09, 0.1, -0.025), (0.02, 0.135, 0.025), 0.01)
+    m.box(VDARK, (-0.07, 0.1, -0.015), (0.0, 0.12, 0.015))
+    m.cyl("PlasticWhite", None, (0.055, 0.1, 0), (0, 1, 0), 0.028, 0.03, 16)
+    m.cyl(YELLOW, YELLOW, (0.055, 0.13, 0), (0, 1, 0), 0.032, 0.025, 16)
+    m.box(YELLOW, (-0.0905, -0.06, -0.05), (-0.0895, 0.04, 0.05))
+    m.box(YELLOW, (0.0895, -0.06, -0.05), (0.0905, 0.04, 0.05))
+    return m, "-"
+
+
+def item_plastic():
+    """Stack of plastic sheets strapped together."""
+    m = Mesh()
+    for i in range(5):
+        y = -0.05 + i * 0.022
+        m.bevel_box("PlasticWhite", (-0.15 + i * 0.003, y, -0.1), (0.15 - i * 0.002, y + 0.018, 0.1), 0.004)
+    for x in (-0.08, 0.08):
+        m.box(YELLOW, (x - 0.012, -0.052, -0.102), (x + 0.012, 0.062, 0.102))
+    return m, "-"
+
+
+def icon_crude():
+    """Icon only: lumps of oily rock with a pool of crude."""
+    m = Mesh()
+    rng = np.random.default_rng(7)
+    for c, r in (((-0.12, 0, 0), 0.16), ((0.12, -0.02, 0.05), 0.12), ((0.02, 0.03, -0.14), 0.11), ((0.1, 0.1, -0.05), 0.08)):
+        pts = []
+        for _ in range(28):
+            v = rng.normal(size=3); v /= np.linalg.norm(v)
+            pts.append(np.array(c) + v * r * rng.uniform(0.75, 1.1))
+        m.hull("BlackMetal" if r > 0.1 else VDARK, pts)
+    m.cyl("BlackMattePlastic", "BlackMattePlastic", (0.0, -0.13, 0.0), (0, 1, 0), 0.3, 0.01, 32)
+    return m, "-"
+
+
+def icon_diesel_gas():
+    m = Mesh()
+    m.dome(YELLOW, (0, 0, 0), (0, -1, 0), 0.12, 0.12, 24, 6)
+    m.frustum(YELLOW, None, None, (0, 0, 0), (0, 1, 0), 0.12, 0.0, 0.22, 24)
+    return m, "-"
+
+
+def icon_shaft_power():
+    m = Mesh()
+    m.cyl(STEEL, STEEL, (0, 0, -0.03), (0, 0, 1), 0.14, 0.06, 32)
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        d = np.array([math.cos(a), math.sin(a), 0]); t = np.array([-math.sin(a), math.cos(a), 0])
+        m.obox(STEEL, d * 0.16, d * 0.025, t * 0.018, np.array([0, 0, 0.03]))
+    m.cyl(DARK, DARK, (0, 0, -0.2), (0, 0, 1), 0.04, 0.4, 16)
+    m.box(YELLOW, (-0.012, 0.04, 0.03), (0.012, 0.12, 0.034))
+    return m, "-"
+
+
+MODELS["GWItemRefinedDiesel"] = item_diesel
+MODELS["GWItemFuelOil"] = item_fuel_oil
+MODELS["GWItemBitumen"] = item_bitumen
+MODELS["GWItemNaphtha"] = item_naphtha
+MODELS["GWItemPlastic"] = item_plastic
+ICON_ONLY = {"GWIconCrudeOil": icon_crude, "GWIconDiesel": icon_diesel_gas, "GWIconShaftPower": icon_shaft_power}
+MODELS.update(ICON_ONLY)

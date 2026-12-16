@@ -38,7 +38,7 @@
             </Size>
             <Mass>1</Mass>
             <Volume>0.25</Volume>
-            <Model>Models\Components\Sphere.mwm</Model>
+            <Model>Models\GWOil_GWItemRefinedDiesel.mwm</Model>
             <PhysicalMaterial>Stone</PhysicalMaterial>
             <MinimumOfferAmount>1000</MinimumOfferAmount>
             <MaximumOfferAmount>10000</MaximumOfferAmount>
@@ -61,7 +61,7 @@
             </Size>
             <Mass>1</Mass>
             <Volume>0.2</Volume>
-            <Model>Models\Components\Sphere.mwm</Model>
+            <Model>Models\GWOil_GWItemFuelOil.mwm</Model>
             <PhysicalMaterial>Stone</PhysicalMaterial>
             <MinimumOfferAmount>1000</MinimumOfferAmount>
             <MaximumOfferAmount>10000</MaximumOfferAmount>
@@ -84,7 +84,7 @@
             </Size>
             <Mass>1</Mass>
             <Volume>0.1</Volume>
-            <Model>Models\Ingots\iron_ingot.mwm</Model>
+            <Model>Models\GWOil_GWItemBitumen.mwm</Model>
             <PhysicalMaterial>Metal</PhysicalMaterial>
             <MinimumOfferAmount>1000</MinimumOfferAmount>
             <MaximumOfferAmount>10000</MaximumOfferAmount>
@@ -107,7 +107,7 @@
             </Size>
             <Mass>1</Mass>
             <Volume>0.25</Volume>
-            <Model>Models\Ingots\iron_ingot.mwm</Model>
+            <Model>Models\GWOil_GWItemNaphtha.mwm</Model>
             <PhysicalMaterial>Metal</PhysicalMaterial>
             <MinimumOfferAmount>1000</MinimumOfferAmount>
             <MaximumOfferAmount>10000</MaximumOfferAmount>

@@ -23,6 +23,10 @@ def _crop(m, f, shift):
                 Q[0] += [P[a] + shift, P[b] + shift, P[c] + shift]
                 Q[1] += [N[a], N[b], N[c]]
                 Q[2].append((i, i + 1, i + 2))
+                UV = m.uv.get(mat, {})
+                for k, v in enumerate((a, b, c)):
+                    if v in UV:
+                        out.uv.setdefault(mat, {})[i + k] = UV[v]
     return out
 
 
