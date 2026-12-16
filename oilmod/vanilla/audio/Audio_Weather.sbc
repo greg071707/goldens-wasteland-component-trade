@@ -1,0 +1,160 @@
+<?xml version="1.0"?>
+<Definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <Sounds>
+        <!-- Rain Light -->
+        <Sound>
+            <Id>
+                <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+                <SubtypeId>WM_RainLight</SubtypeId>
+            </Id>
+            <Category>AMB</Category>
+            <MaxDistance>200</MaxDistance>
+            <Volume>0.8</Volume>
+            <Loopable>true</Loopable>
+            <Waves>
+                <Wave Type="D2">
+                    <Loop>ARC/EVENT/Rain_Light.wav</Loop>
+                </Wave>
+            </Waves>
+            <StreamSound>true</StreamSound>
+        </Sound>
+
+        <!-- Rain Heavy -->
+        <Sound>
+            <Id>
+                <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+                <SubtypeId>WM_RainHeavy</SubtypeId>
+            </Id>
+            <Category>AMB</Category>
+            <MaxDistance>200</MaxDistance>
+            <Volume>0.8</Volume>
+            <Loopable>true</Loopable>
+            <Waves>
+                <Wave Type="D2">
+                    <Loop>ARC/EVENT/Rain_Heavy.wav</Loop>
+                </Wave>
+            </Waves>
+            <StreamSound>true</StreamSound>
+        </Sound>
+
+        <!-- Sandstorm -->
+        <Sound>
+            <Id>
+                <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+                <SubtypeId>WM_Sandstorm</SubtypeId>
+            </Id>
+            <Category>AMB</Category>
+            <MaxDistance>200</MaxDistance>
+            <Volume>0.8</Volume>
+            <Loopable>true</Loopable>
+            <Waves>
+                <Wave Type="D2">
+                    <Loop>ARC\EVENT\Sandstorm.wav</Loop>
+                </Wave>
+            </Waves>
+            <StreamSound>true</StreamSound>
+        </Sound>
+
+        <!-- Snow -->
+        <Sound>
+            <Id>
+                <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+                <SubtypeId>WM_SnowLight</SubtypeId>
+            </Id>
+            <Category>AMB</Category>
+            <MaxDistance>200</MaxDistance>
+            <Volume>0.8</Volume>
+            <Loopable>true</Loopable>
+            <Waves>
+                <Wave Type="D2">
+                    <Loop>ARC/EVENT/Snow_Light.wav</Loop>
+                </Wave>
+            </Waves>
+            <StreamSound>true</StreamSound>
+        </Sound>
+
+        <!-- Lightning -->
+        <Sound>
+            <Id>
+                <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+                <SubtypeId>WM_Lightning</SubtypeId>
+            </Id>
+            <Category>AMB</Category>
+            <MaxDistance>5000</MaxDistance>
+            <Volume>0.8</Volume>
+            <PitchVariation>100</PitchVariation>
+            <Loopable>false</Loopable>
+            <PreventSynchronization>0</PreventSynchronization>
+            <Waves>
+                <Wave Type="D3">
+                    <Start>ARC\EVENT\Lightning_0.wav</Start>
+                </Wave>
+                <Wave Type="D3">
+                    <Start>ARC\EVENT\Lightning_1.wav</Start>
+                </Wave>
+                <Wave Type="D3">
+                    <Start>ARC\EVENT\Lightning_2.wav</Start>
+                </Wave>
+                <Wave Type="D3">
+                    <Start>ARC\EVENT\Lightning_3.wav</Start>
+                </Wave>
+            </Waves>
+            <StreamSound>true</StreamSound>
+        </Sound>
+
+        <!-- Fog -->
+        <Sound>
+            <Id>
+                <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+                <SubtypeId>WM_FogLight</SubtypeId>
+            </Id>
+            <Category>AMB</Category>
+            <MaxDistance>200</MaxDistance>
+            <Volume>0.8</Volume>
+            <Loopable>true</Loopable>
+            <Waves>
+                <Wave Type="D2">
+                    <Loop>ARC/EVENT/Fog_Light.wav</Loop>
+                </Wave>
+            </Waves>
+            <StreamSound>true</StreamSound>
+        </Sound>
+		
+        <Sound>
+            <Id>
+                <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+                <SubtypeId>WM_FogHeavy</SubtypeId>
+            </Id>
+            <Category>AMB</Category>
+            <MaxDistance>200</MaxDistance>
+            <Volume>0.8</Volume>
+            <Loopable>true</Loopable>
+			<Pitch>-5</Pitch>
+            <Waves>
+                <Wave Type="D2">
+                    <Loop>ARC/EVENT/Fog_Light.wav</Loop>
+                </Wave>
+            </Waves>
+            <StreamSound>true</StreamSound>
+        </Sound>
+
+        <!-- Sandstorm -->
+        <Sound>
+            <Id>
+                <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+                <SubtypeId>WM_Hailstorm</SubtypeId>
+            </Id>
+            <Category>AMB</Category>
+            <MaxDistance>200</MaxDistance>
+            <Volume>0.8</Volume>
+            <Loopable>true</Loopable>
+            <Waves>
+                <Wave Type="D2">
+                    <Loop>ARC\EVENT\Hailstorm.wav</Loop>
+                </Wave>
+            </Waves>
+            <StreamSound>true</StreamSound>
+        </Sound>
+
+    </Sounds>
+</Definitions>
