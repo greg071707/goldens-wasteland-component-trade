@@ -5,8 +5,8 @@
 import vports
 from geom import rot_axis, rot_to, read_gwm
 
-PANEL = "PanelingColorable"
-PANEL_D = "PanelingDarker"
+PANEL = "PaintedMetalScratched_Colorable"   # was PanelingColorable: a decal-atlas cutout material (random symbols, see-through holes with our UVs)
+PANEL_D = "PaintedMetalScratched_VeryDark"
 SCR = "PaintedMetalScratched_Colorable"
 SCR_D = "PaintedMetalScratched_Darker"
 EMIS = "Emissive"
@@ -150,6 +150,25 @@ def sub(name, mesh, origin, axis=(0, 0, 1), up=None):
 
 # ------------------------------------------------------------------------------------------- thrusters
 
+def holed_plate(m, mat, mn, mx, holes):
+    """Box mn..mx (a back plate on a Z face) with square openings for conveyor ports: holes = [(x, y, half)]."""
+    xs = sorted({mn[0], mx[0]} | {v for x, y, h in holes for v in (x - h, x + h) if mn[0] < v < mx[0]})
+    ys = sorted({mn[1], mx[1]} | {v for x, y, h in holes for v in (y - h, y + h) if mn[1] < v < mx[1]})
+    for x0, x1 in zip(xs, xs[1:]):
+        for y0, y1 in zip(ys, ys[1:]):
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            if any(abs(cx - x) < h and abs(cy - y) < h for x, y, h in holes):
+                continue
+            m.box(mat, (x0, y0, mn[2]), (x1, y1, mx[2]))
+    return m
+
+
+def back_holes(kind, zb_ports):
+    k = {"LL": "L", "LS": "L", "SL": "LS", "SS": "S"}[kind]
+    half = {"L": 2.37, "LS": 1.4, "S": 0.47}[k] / 2 + 0.03
+    return [(x, y, half) for x, y in zb_ports]
+
+
 def thruster4(hx, h, kind, sled, detail=1.0):
     """Diesel turbo-rocket: armoured back housing, a ducted compressor you can see spinning through the window band,
     a ring of combustor cans and a bell nozzle. Fires towards -Z; mount/back face +Z."""
@@ -169,8 +188,10 @@ def thruster4(hx, h, kind, sled, detail=1.0):
         m.box(YELLOW, (-hx * 0.85, -hx * 0.62, -h * 0.556), (hx * 0.85, -hx * 0.56, -h * 0.55))
     # armoured back housing
     pd = PORT_DEPTH[{"LL": "L", "LS": "L", "SL": "LS", "SS": "S"}[kind]]
-    housing(m, (-hx * 0.99, -hx * 0.99 if not sled else -hx * 0.52, zh), (hx * 0.99, hx * 0.99, zb - pd - 0.01), bev)
-    m.bevel_box(DARK, (-hx * 0.97, -hx * 0.97 if not sled else -hx * 0.5, zb - pd - 0.02), (hx * 0.97, hx * 0.97, zb - 0.005), bev * 0.4)
+    ybot = -hx * 0.52 if sled else (-hx + PORT_DEPTH["L" if kind == "LL" else "S"] + 0.01)
+    housing(m, (-hx * 0.99, ybot, zh), (hx * 0.99, hx * 0.99, zb - pd - 0.01), bev)
+    bp = [(-2.5, 0), (2.5, 0)] if kind == "LL" else [(0, 0)]
+    holed_plate(m, DARK, (-hx * 0.97, max(ybot, -hx * 0.5) if sled else ybot + 0.02, zb - pd - 0.02), (hx * 0.97, hx * 0.97, zb - 0.005), back_holes(kind, bp))
     if detail > 0.5:
         for sx in (-1, 1):
             louvre(m, (sx * hx * 0.995, hx * 0.3 if not sled else hx * 0.3, (zh + zb) / 2), (sx, 0, 0), (0, 1, 0), (zb - zh) * 0.7, hx * 0.5, 5, hx * 0.04)
@@ -221,6 +242,7 @@ def thruster4(hx, h, kind, sled, detail=1.0):
     # ports
     if kind == "LL":
         port(m, "L", (-2.5, 0, zb), (0, 0, 1), True); port(m, "L", (2.5, 0, zb), (0, 0, 1), True)
+        port(m, "L", (0, -hx, zb - 1.25), (0, -1, 0), True)
     elif kind == "LS":
         port(m, "L", (0, 0, zb), (0, 0, 1), True); port(m, "L", (0, -h, 0), (0, -1, 0), True)
     elif kind == "SL":
@@ -262,12 +284,15 @@ def jet4(hx, hz, kind, detail=1.0):
     bev = hx * 0.12
     pd = PORT_DEPTH[{"LL": "L", "LS": "L", "SL": "LS", "SS": "S"}[kind]]
     pdb = PORT_DEPTH[{"LL": "L", "LS": "L", "SL": "S", "SS": "S"}[kind]]
-    housing(m, (-hx * 0.99, -hx * 0.99 + (pdb if kind != "LL" else 0), zh), (hx * 0.99, hx * 0.99, zb - pd - 0.01), bev)
-    m.bevel_box(DARK, (-hx * 0.97, -hx * 0.97 + (pdb if kind != "LL" else 0), zb - pd - 0.02), (hx * 0.97, hx * 0.97, zb - 0.005), bev * 0.4)
+    housing(m, (-hx * 0.99, -hx + pdb + 0.01, zh), (hx * 0.99, hx * 0.99, zb - pd - 0.01), bev)
+    bp = [(-2.5, 0), (2.5, 0)] if kind == "LL" else [(0, 0)]
+    holed_plate(m, DARK, (-hx * 0.97, -hx + pdb + 0.03, zb - pd - 0.02), (hx * 0.97, hx * 0.97, zb - 0.005), back_holes(kind, bp))
     if detail > 0.5:
         for k in range(4):                                      # intake scoops on all four sides
             a = k * math.pi / 2
             d = np.array([math.cos(a), math.sin(a), 0.0]); t = np.array([-math.sin(a), math.cos(a), 0.0])
+            if d[1] < -0.5:
+                continue                                        # bottom face carries the conveyor port
             zc = zh + (zb - zh) * 0.45
             m.obox(DARK, d * hx * 0.93 + np.array([0, 0, zc]), d * hx * 0.07, t * hx * 0.62, np.array([0, 0, (zb - zh) * 0.36]))
             louvre(m, d * hx * 1.0 + np.array([0, 0, zc]), d, (0, 0, 1), hx * 1.1, (zb - zh) * 0.62, 6, hx * 0.05)
@@ -309,6 +334,7 @@ def jet4(hx, hz, kind, detail=1.0):
     # ports
     if kind == "LL":
         port(m, "L", (-2.5, 0, zb), (0, 0, 1), True); port(m, "L", (2.5, 0, zb), (0, 0, 1), True)
+        port(m, "L", (0, -hx, zb - 1.25), (0, -1, 0), True)
     elif kind == "LS":
         port(m, "L", (0, 0, zb), (0, 0, 1), True); port(m, "L", (0, -hx, 2.5), (0, -1, 0), True)
     elif kind == "SL":
@@ -706,6 +732,187 @@ BIG_HALF["GWFuelOilHeaterLarge"] = (1.25, 2.5, 1.25)
 BIG_HALF["GWFuelOilHeaterSmall"] = (0.25, 0.5, 0.25)
 MODELS["GWMarineEngineLarge"] = lambda: _gen(marine4, False)
 MODELS["GWMarineEngineSmall"] = lambda: _gen(marine4, True)
+
+
+# ------------------------------------------------------------------------------------------- V16 marine engine (v0.6)
+
+V16_BANK = math.radians(30)          # each bank leans 30 deg off vertical (60 deg V)
+V16_Z = [-5.0 + i * 1.43 for i in range(8)]
+
+
+def v16_engine():
+    """Medium-speed V16 marine diesel: closed crankcase on a skid, two banks of eight cylinders with the crossheads and
+    piston rods exposed between the crankcase deck and the cylinder blocks, a camshaft turning in an open trough in
+    the V, twin turbochargers at the front and a flywheel at the back. Crank axis along Z at y = -1.25."""
+    m = Mesh()
+    HX, HY, HZ = 3.75, 5.0, 7.5
+    ya = -1.25
+    d = PORT_DEPTH["L"]
+    z0, z1 = -5.75, 5.75                                     # cylinder blocks
+    sn, cs_ = math.sin(V16_BANK), math.cos(V16_BANK)
+    Z = np.array([0, 0, 1.0])
+
+    def bank(s):
+        b = np.array([s * sn, cs_, 0.0])                        # out along the cylinder
+        p = np.array([s * cs_, -sn, 0.0])                       # sideways, away from the V
+        return b, p
+
+    def P(s, r, q=0.0, z=0.0):
+        b, p = bank(s)
+        return np.array([0, ya, 0.0]) + b * r + p * q + Z * z
+
+    # skid, sump, crankcase with doors
+    m.bevel_box(DARK, (-3.0, -HY + d, -7.3), (3.0, -4.2, 6.9), 0.1)
+    for z in np.arange(-6.9, 6.8, 1.2):
+        for sx in (-1, 1):
+            m.box(VDARK, (sx * 2.8 - 0.18, -HY, z - 0.2), (sx * 2.8 + 0.18, -HY + d + 0.02, z + 0.2))
+    m.bevel_box(SCR_D, (-1.9, -4.2, -5.9), (1.9, -3.0, 5.7), 0.1)
+    housing(m, (-2.3, -3.0, -6.0), (2.3, -0.4, 5.8), 0.14, PAINT, PANEL_D, faces="z")
+    for z in V16_Z:
+        for sx in (-1, 1):
+            m.bevel_box(DARK, (sx * 2.3 - 0.05, -2.6, z - 0.5), (sx * 2.3 + 0.05, -0.8, z + 0.5), 0.03)
+            m.cyl(STEEL, STEEL, (sx * 2.34, -1.7, z), (sx, 0, 0), 0.2, 0.1, 16)
+            m.bolts_ring(STEEL, (sx * 2.35, -1.7, z), (sx, 0, 0), 0.38, 8, 0.04)
+    hazard(m, (-2.2, -3.05, -6.02), (2.2, -3.05, -6.02), (0, 0, -1), 0.1)
+    # each bank: frame, deck, exposed crosshead guides, cylinder block, heads, rocker cover, exhaust manifold
+    for s in (-1, 1):
+        b, p = bank(s)
+        zm = (z0 + z1) / 2
+        m.obox(PAINT, P(s, 1.3, 0, zm), b * 0.72, p * 0.78, Z * 5.85)                       # bank frame
+        m.obox(DARK, P(s, 2.0, 0, zm), b * 0.04, p * 0.86, Z * 5.9)                         # crankcase deck
+        m.obox(PAINT, P(s, 3.85, 0, zm), b * 0.55, p * 0.62, Z * (z1 - zm))                 # cylinder block
+        m.obox(DARK, P(s, 3.32, 0, zm), b * 0.04, p * 0.7, Z * (z1 - zm + 0.05))            # block foot flange
+        m.obox(SCR_D, P(s, 5.0, 0, zm), b * 0.15, p * 0.45, Z * (z1 - zm - 0.05))           # rocker cover
+        for z in np.linspace(z0 + 0.4, z1 - 0.4, 5):
+            m.obox(STEEL, P(s, 5.16, 0, z), b * 0.02, p * 0.12, Z * 0.06)                   # cover bolts
+        m.cyl(DARK, DARK, P(s, 4.75, 1.0, -6.2), Z, 0.32, 11.9, 24)                         # exhaust manifold
+        for z in np.linspace(-6.0, 5.5, 8):
+            m.cyl(STEEL, None, P(s, 4.75, 1.0, z), Z, 0.34, 0.08, 24)
+        for zc in (-5.75, 5.75):
+            for sq in (-1, 1):                                                              # frame columns at the ends
+                m.obox(VDARK, P(s, 2.65, sq * 0.7, zc - 0.08 * np.sign(zc)), b * 0.65, p * 0.08, Z * 0.08)
+        for i, z in enumerate(V16_Z):
+            m.cyl(PAINT, None, P(s, 3.3, 0, z), b, 0.6, 1.1, 24)                             # liner jacket
+            m.cyl(DARK, DARK, P(s, 3.3, 0, z), -b, 0.22, 0.12, 16)                          # stuffing box
+            for sq in (-1, 1):                                                              # crosshead guides fore and aft
+                m.obox(SHINY, P(s, 2.65, 0, z + sq * 0.235), b * 0.63, p * 0.26, Z * 0.025)
+                m.obox(DARK, P(s, 2.65, 0, z + sq * 0.3), b * 0.63, p * 0.34, Z * 0.04)
+            m.obox(VDARK, P(s, 2.045, 0, z), b * 0.006, p * 0.2, Z * 0.2)                    # rod slot in the deck
+            m.obox(DARK, P(s, 4.63, 0, z), b * 0.22, p * 0.62, Z * 0.6)                     # cylinder head
+            m.bolts_ring(STEEL, P(s, 4.85, 0, z), b, 0.5, 8, 0.05)
+            m.cyl(STEEL, STEEL, P(s, 4.7, -0.55, z + 0.25), -p, 0.07, 0.3, 8)               # injector
+            m.pipe(DARK, [P(s, 4.63, 0.6, z), P(s, 4.7, 0.8, z)], 0.15, None, 12)   # exhaust branch
+            light(m, P(s, 3.85, 0.62, z) + p * 0.004, p, 0.16, 0.05)
+    # twin turbochargers at the front, in the V
+    subs = []
+    for s in (-1, 1):
+        tc = np.array([s * 1.0, 3.6, 0.0])
+        m.cyl(STEEL, STEEL, tc + [0, 0, -6.5], Z, 0.72, 0.5, 32)                            # turbine casing
+        m.cyl(SHINY, None, tc + [0, 0, -7.15], Z, 0.66, 0.65, 32)                            # compressor housing
+        m.tube(DARK, tc + [0, 0, -7.4], Z, 0.5, 0.42, 0.3, 28)                              # intake bell
+        m.ring(STEEL, tc + [0, 0, -7.4], Z, 0.42, 0.56, 28)
+        m.cyl(VDARK, VDARK, tc + [0, 0, -6.9], Z, 0.42, 0.02, 24)                           # back of the intake
+        m.pipe(SOOT, [tc + [0, 0.5, -6.25], tc + [0, 1.25, -6.25]], 0.26, None, 16)        # exhaust stack
+        m.cyl(STEEL, None, tc + [0, 1.25, -6.25], (0, 1, 0), 0.3, 0.08, 16)
+        m.pipe(DARK, [P(s, 4.75, 1.0, -6.2), P(s, 4.75, 1.0, -6.25) + [0, 0.6, 0], tc + [s * 0.6, 0, -6.25]], 0.3, 0.45, 14)
+        m.pipe(PAINT, [tc + [-s * 0.55, -0.2, -6.85], np.array([s * 0.95, 3.15, -5.9]), np.array([s * 0.95, 3.15, 5.4])], 0.24, 0.4, 14)  # charge air
+        for z in V16_Z:
+            m.pipe(PAINT, [np.array([s * 0.95, 3.15, z]), P(s, 4.63, -0.6, z)], 0.11, None, 10)
+        tw = Mesh()                                                                          # compressor wheel
+        tw.cyl(STEEL, STEEL, (0, 0, -0.05), (0, 0, 1), 0.1, 0.25, 16)
+        tw.frustum(SHINY, None, None, (0, 0, 0.2), (0, 0, -1), 0.2, 0.05, 0.25, 16)
+        blades(tw, SHINY, 11, 0.1, 0.4, 0.05, 0.16, 40, 0.025)
+        subs.append(sub("PropellerTurbo%s" % ("L" if s < 0 else "R"), tw, tc + [0, 0, -7.2]))
+    # camshaft trough in the V
+    m.box(DARK, (-0.5, 0.45, -5.9), (0.5, 0.6, 5.7))
+    for sx in (-1, 1):
+        m.box(DARK, (sx * 0.5 - 0.06, 0.45, -5.9), (sx * 0.5 + 0.06, 1.45, 5.7))
+    for z in (-5.85, 5.65):
+        m.box(DARK, (-0.5, 0.45, z), (0.5, 1.3, z + 0.05 + 0 * z))
+    for z in [(a + c) / 2 for a, c in zip(V16_Z, V16_Z[1:])]:
+        m.box(STEEL, (-0.44, 0.6, z - 0.08), (0.44, 0.95, z + 0.08))                         # cam bearings
+    for z in V16_Z:
+        for sx in (-1, 1):                                                                   # cam followers / pushrods
+            m.box(STEEL, (sx * 0.2 - 0.05, 1.3, z - 0.05), (sx * 0.2 + 0.05, 1.42, z + 0.05))
+            m.beam(STEEL, (sx * 0.2, 1.42, z), P(sx, 4.6, -0.45, z), 0.035)
+    cam = Mesh()
+    cam.cyl(SHINY, None, (0, 0, -5.85), (0, 0, 1), 0.1, 11.45, 16)
+    order = [0, 4, 2, 6, 1, 5, 3, 7]
+    for i, z in enumerate(V16_Z):
+        for k, dz in enumerate((-0.2, 0.2)):
+            a = 2 * math.pi * (order[i] / 8 + k * 0.25)
+            dd = np.array([math.cos(a), math.sin(a), 0])
+            cam.obox(STEEL, dd * 0.08 + [0, 0, z + dz], dd * 0.2, np.cross([0, 0, 1], dd) * 0.14, np.array([0, 0, 0.06]))
+            cam.box(YELLOW, dd * 0.28 + [-0.025, -0.025, z + dz - 0.065], dd * 0.28 + [0.025, 0.025, z + dz - 0.055])
+    subs.append(("Camshaft", cam, np.eye(3), np.array([0.0, 1.05, 0.0])))
+    # front: torsional damper on the crank nose, gear case, port modules either side, control stand
+    m.bevel_box(PAINT, (-1.4, -3.0, -6.6), (1.4, 0.2, -6.0), 0.08)
+    dmp = Mesh()
+    dmp.cyl(VDARK, VDARK, (0, 0, -0.35), (0, 0, 1), 0.95, 0.35, 36)
+    dmp.cyl(STEEL, STEEL, (0, 0, -0.42), (0, 0, 1), 0.3, 0.1, 16)
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        dmp.box(YELLOW, (0.85 * math.cos(a) - 0.04, 0.85 * math.sin(a) - 0.04, -0.37), (0.85 * math.cos(a) + 0.04, 0.85 * math.sin(a) + 0.04, -0.35))
+    subs.append(("PropellerDamper", dmp, np.eye(3), np.array([0.0, ya, -6.6])))
+    for sx in (-1, 1):
+        x0, x1 = sorted((sx * 2.85, sx * (HX - d)))
+        housing(m, (x0, -HY + d, -7.42), (x1, -2.55, -5.08), 0.1, PAINT, PANEL_D, faces="yz")
+        m.pipe(STEEL, [np.array([sx * 3.1, -2.55, -6.6]), np.array([sx * 3.1, -1.9, -6.6]), np.array([sx * 2.3, -1.9, -6.3])], 0.14, 0.35, 10)
+        valve(m, (sx * 3.1, -2.2, -6.6), (0, 1, 0), 0.1, (sx, 0, 0))
+        light(m, (sx * (HX - d) + sx * 0.004, -2.75, -5.4), (sx, 0, 0), 0.25, 0.08)
+        hazard(m, (sx * (HX - d + 0.005), -2.65, -7.3), (sx * (HX - d + 0.005), -2.65, -5.2), (sx, 0, 0), 0.12)
+    m.pipe(STEEL, [np.array([0, -4.2, -6.25]), np.array([0, -3.4, -6.7]), np.array([1.2, -3.2, -6.7])], 0.14, 0.35, 10)
+    # walkway along +X with railing, control stand
+    m.box(GRATE, (2.35, -0.5, -5.0), (3.7, -0.4, 6.9))
+    m.box(DARK, (2.35, -0.62, -5.0), (3.7, -0.5, -4.88)); m.box(DARK, (2.35, -0.62, 6.78), (3.7, -0.5, 6.9))
+    for z in np.arange(-4.9, 6.9, 1.5):
+        m.beam(DARK, (2.35, -2.9, z), (3.6, -0.55, z), 0.1)
+    m.railing(YELLOW, [(3.62, -0.4, -4.95), (3.62, -0.4, 6.85)], 1.0, 0.04)
+    m.railing(YELLOW, [(2.4, -0.4, 6.85), (3.62, -0.4, 6.85)], 1.0, 0.04)
+    m.bevel_box(DARK, (2.9, -0.4, -4.9), (3.55, 0.8, -4.35), 0.05)
+    m.box(GLASS, (2.88, 0.2, -4.8), (2.9, 0.65, -4.45))
+    terminal_dummy(m, "detector_terminal_1", (3.0, 0.4, -4.62), (-1, 0, 0))
+    for i, y in enumerate((0.9, 1.1)):
+        light(m, (2.89, y - 0.6, -4.62 + 0.2 * (i - 0.5)), (-1, 0, 0), 0.1, 0.05)
+    # back: flywheel, output bulkhead with the shaft port
+    housing(m, (-1.2, ya - 1.2, HZ - 0.62), (1.2, ya + 1.2, HZ - d), 0.08, DARK, PANEL_D, faces="xy")
+    m.bevel_box(DARK, (-1.0, -HY + d, HZ - 0.7), (1.0, ya - 1.15, HZ - 0.4), 0.06)
+    m.torus_arc(YELLOW, (0, ya, 6.15), (0, 0, 1), (1, 0, 0), 2.42, 0.05, math.pi, 32, 6)    # flywheel guard rail
+    fw = Mesh()
+    fw.cyl(VDARK, VDARK, (0, 0, 0), (0, 0, 1), 2.25, 0.5, 48)
+    fw.cyl(DARK, None, (0, 0, 0.05), (0, 0, 1), 2.28, 0.4, 48)
+    fw.cyl(SHINY, SHINY, (0, 0, 0.5), (0, 0, 1), 0.35, HZ - 0.62 - 5.85 - 0.5, 20)
+    fw.cyl(STEEL, STEEL, (0, 0, -0.05), (0, 0, 1), 0.7, 0.6, 24)
+    for k in range(24):
+        a = 2 * math.pi * k / 24
+        fw.box(YELLOW, (2.29 * math.cos(a) - 0.04, 2.29 * math.sin(a) - 0.04, 0.1), (2.29 * math.cos(a) + 0.04, 2.29 * math.sin(a) + 0.04, 0.4))
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        fw.cyl(SOOT, SOOT, (1.4 * math.cos(a), 1.4 * math.sin(a), -0.01), (0, 0, 1), 0.32, 0.52, 16)
+    subs.append(("PropellerFlywheel", fw, np.eye(3), np.array([0.0, ya, 5.85])))
+    # ports: bottom + both sides at the front, shaft port at the back
+    port(m, "L", (0, -HY, -6.25), (0, -1, 0))
+    port(m, "L", (-HX, -3.75, -6.25), (-1, 0, 0))
+    port(m, "L", (HX, -3.75, -6.25), (1, 0, 0))
+    port(m, "L", (0, ya, HZ), (0, 0, 1))
+    # moving parts: 16 crossheads with piston rods and connecting rods, sliding along their bank
+    for s in (-1, 1):
+        b, p = bank(s)
+        R = np.column_stack([np.cross(b, Z), b, Z])
+        for i, z in enumerate(V16_Z):
+            pt = Mesh()
+            pt.bevel_box(SCR, (-0.3, -0.15, -0.19), (0.3, 0.15, 0.19), 0.04)                 # crosshead
+            pt.box(STEEL, (-0.22, -0.13, -0.205), (0.22, 0.13, -0.19)); pt.box(STEEL, (-0.22, -0.13, 0.19), (0.22, 0.13, 0.205))
+            pt.cyl(SHINY, SHINY, (-0.36, 0, 0), (1, 0, 0), 0.08, 0.72, 12)                    # crosshead pin
+            pt.cyl(CHROME, None, (0, 0.15, 0), (0, 1, 0), 0.1, 1.2, 16)                      # piston rod
+            for sz in (-1, 1):
+                pt.beam(PAINT, (0, -0.1, sz * 0.1), (0, -1.2, sz * 0.1), 0.14, 0.06, (0, 0, 1))   # connecting rod
+            subs.append(("Piston%s%d" % ("L" if s < 0 else "R", i), pt, R, P(s, 2.8, 0, z)))
+    return m, subs
+
+
+MODELS["GWMarineEngineLarge"] = lambda: _gen(v16_engine, False)
+MODELS["GWMarineEngineSmall"] = lambda: _gen(v16_engine, True)
 
 
 # ------------------------------------------------------------------------------------------- refining
