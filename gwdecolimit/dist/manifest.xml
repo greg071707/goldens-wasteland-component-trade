@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PluginManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Name>GwDecoLimit</Name>
+  <Guid>b4f1c2a7-5d3e-4c8a-9e61-7a2d0f9c3e15</Guid>
+  <Repository></Repository>
+  <Version>v0.1.0</Version>
+</PluginManifest>
