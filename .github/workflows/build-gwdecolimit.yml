@@ -8,7 +8,7 @@ on:
       - '.github/workflows/build-gwdecolimit.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -74,3 +74,17 @@ jobs:
           name: GwDecoLimit
           path: pkg/
           if-no-files-found: error
+
+      - name: Save the built plugin to the branch (gwdecolimit/dist)
+        if: github.ref == 'refs/heads/plane-parts-mod'
+        run: |
+          git config user.name "gwdecolimit-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          New-Item -ItemType Directory -Force gwdecolimit/dist | Out-Null
+          Copy-Item pkg/* gwdecolimit/dist/ -Force
+          git add gwdecolimit/dist
+          git commit -m "GwDecoLimit: built plugin [skip ci]"
+          git fetch -q origin plane-parts-mod
+          git rebase -q origin/plane-parts-mod
+          git push origin HEAD:plane-parts-mod
+          exit 0

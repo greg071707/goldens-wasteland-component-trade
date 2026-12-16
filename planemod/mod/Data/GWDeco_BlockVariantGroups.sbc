@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <BlockVariantGroups>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWDecoPropellers" />
+            <Icon>Textures\GUI\Icons\GWDeco_Prop3_S.dds</Icon>
+            <DisplayName>Propellers (Decor)</DisplayName>
+            <Description>DECORATION ONLY: adds zero propulsion (no real thrust) and uses almost no power. Real thrusters still move your ship.</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_Prop2_L" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_Prop3_L" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_Prop4_L" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_PusherProp3_L" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_Radial_L" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_Prop2_S" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_Prop3_S" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_Prop4_S" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_PusherProp3_S" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_Radial_S" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWDecoRotors" />
+            <Icon>Textures\GUI\Icons\GWDeco_MainRotor_S.dds</Icon>
+            <DisplayName>Helicopter Rotors (Decor)</DisplayName>
+            <Description>DECORATION ONLY: adds zero propulsion (no real thrust) and uses almost no power. Real thrusters still move your ship.</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_MainRotor_L" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_TailRotor_L" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_MainRotor_S" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_TailRotor_S" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWDecoJets" />
+            <Icon>Textures\GUI\Icons\GWDeco_Jet_S.dds</Icon>
+            <DisplayName>Jet Engines and Lift Fans (Decor)</DisplayName>
+            <Description>DECORATION ONLY: adds zero propulsion (no real thrust) and uses almost no power. Real thrusters still move your ship.</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_Jet_L" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_LiftFan_L" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_Jet_S" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GWDeco_LiftFan_S" />
+            </Blocks>
+        </BlockVariantGroup>
+    </BlockVariantGroups>
+</Definitions>
