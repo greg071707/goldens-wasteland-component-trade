@@ -194,12 +194,16 @@ def thruster4(hx, h, kind, sled, detail=1.0):
     # armoured back housing
     pd = PORT_DEPTH[{"LL": "L", "LS": "L", "SL": "LS", "SS": "S"}[kind]]
     ybot = -hx * 0.52 if sled else (-hx + PORT_DEPTH["L" if kind == "LL" else "S"] + 0.01)
-    housing(m, (-hx * 0.99, ybot, zh), (hx * 0.99, hx * 0.99, zb - pd - 0.01), bev)
-    bp = [(-2.5, 0), (2.5, 0)] if kind == "LL" else [(0, 0)]
+    xs = hx * 0.99 if sled else hx - PORT_DEPTH["L" if kind == "LL" else "S"] - 0.01   # side ports like the hydrogen thruster
+    housing(m, (-xs, ybot, zh), (xs, hx * 0.99, zb - pd - 0.01), bev)
+    bp = [(0, 0)]
     holed_plate(m, DARK, (-hx * 0.97, max(ybot, -hx * 0.5) if sled else ybot + 0.02, zb - pd - 0.02), (hx * 0.97, hx * 0.97, zb - 0.005), back_holes(kind, bp))
     if detail > 0.5:
         for sx in (-1, 1):
-            louvre(m, (sx * hx * 0.995, hx * 0.3 if not sled else hx * 0.3, (zh + zb) / 2), (sx, 0, 0), (0, 1, 0), (zb - zh) * 0.7, hx * 0.5, 5, hx * 0.04)
+            if sled:
+                louvre(m, (sx * hx * 0.995, hx * 0.3, (zh + zb) / 2), (sx, 0, 0), (0, 1, 0), (zb - zh) * 0.7, hx * 0.5, 5, hx * 0.04)
+            else:
+                louvre(m, (sx * (xs + 0.005), hx * 0.64, (zh + zb) / 2), (sx, 0, 0), (0, 1, 0), (zb - zh) * 0.7, hx * 0.26, 3, hx * 0.04)
         light(m, (hx * 0.6, hx * 0.995, (zh + zb) / 2), (0, 1, 0), hx * 0.25, hx * 0.05)
     # duct with a window band showing the compressor
     zd0, zd1 = zh, -h * 0.12
@@ -245,13 +249,16 @@ def thruster4(hx, h, kind, sled, detail=1.0):
         for i in (3, 6):
             m.torus_arc(DARK, c + [0, 0, zs[i]], (0, 0, 1), (1, 0, 0), rs[i] * 1.01, exit_r * 0.035, 2 * math.pi, 40, 6)
     # ports
-    if kind == "LL":
-        port(m, "L", (-2.5, 0, zb), (0, 0, 1), True); port(m, "L", (2.5, 0, zb), (0, 0, 1), True)
-        port(m, "L", (0, -hx, zb - 1.25), (0, -1, 0), True)
+    if kind == "LL":                       # same places as the game's large hydrogen thruster: back, bottom, both sides
+        port(m, "L", (0, 0, zb), (0, 0, 1), True)
+        for n_ in ((0, -1, 0), (-1, 0, 0), (1, 0, 0)):
+            port(m, "L", np.array(n_) * hx + [0, 0, zb - 1.25], n_, True)
     elif kind == "LS":
         port(m, "L", (0, 0, zb), (0, 0, 1), True); port(m, "L", (0, -h, 0), (0, -1, 0), True)
     elif kind == "SL":
-        port(m, "LS", (0, 0, zb), (0, 0, 1), True); port(m, "S", (0, -h, 0.5), (0, -1, 0), True)
+        port(m, "LS", (0, 0, zb), (0, 0, 1), True)
+        for n_ in ((0, -1, 0), (-1, 0, 0), (1, 0, 0)):
+            port(m, "S", np.array(n_) * hx + [0, 0, zb - 0.25], n_, True)
     else:
         port(m, "S", (0, 0, zb), (0, 0, 1), True); port(m, "S", (0, -h, 0), (0, -1, 0), True)
     # spinning compressor (propeller system)
@@ -289,15 +296,16 @@ def jet4(hx, hz, kind, detail=1.0):
     bev = hx * 0.12
     pd = PORT_DEPTH[{"LL": "L", "LS": "L", "SL": "LS", "SS": "S"}[kind]]
     pdb = PORT_DEPTH[{"LL": "L", "LS": "L", "SL": "S", "SS": "S"}[kind]]
-    housing(m, (-hx * 0.99, -hx + pdb + 0.01, zh), (hx * 0.99, hx * 0.99, zb - pd - 0.01), bev)
-    bp = [(-2.5, 0), (2.5, 0)] if kind == "LL" else [(0, 0)]
+    xs = hx - pdb - 0.01 if kind in ("LL", "SL") else hx * 0.99
+    housing(m, (-xs, -hx + pdb + 0.01, zh), (xs, hx * 0.99, zb - pd - 0.01), bev)
+    bp = [(0, 0)]
     holed_plate(m, DARK, (-hx * 0.97, -hx + pdb + 0.03, zb - pd - 0.02), (hx * 0.97, hx * 0.97, zb - 0.005), back_holes(kind, bp))
     if detail > 0.5:
         for k in range(4):                                      # intake scoops on all four sides
             a = k * math.pi / 2
             d = np.array([math.cos(a), math.sin(a), 0.0]); t = np.array([-math.sin(a), math.cos(a), 0.0])
-            if d[1] < -0.5:
-                continue                                        # bottom face carries the conveyor port
+            if d[1] < -0.5 or (kind in ("LL", "SL") and abs(d[0]) > 0.5):
+                continue                                        # faces with conveyor ports
             zc = zh + (zb - zh) * 0.45
             m.obox(DARK, d * hx * 0.93 + np.array([0, 0, zc]), d * hx * 0.07, t * hx * 0.62, np.array([0, 0, (zb - zh) * 0.36]))
             louvre(m, d * hx * 1.0 + np.array([0, 0, zc]), d, (0, 0, 1), hx * 1.1, (zb - zh) * 0.62, 6, hx * 0.05)
@@ -338,12 +346,15 @@ def jet4(hx, hz, kind, detail=1.0):
     m.torus_arc(STEEL, (0, 0, zp0), (0, 0, 1), (1, 0, 0), r0, hx * 0.03, 2 * math.pi, 36, 8)
     # ports
     if kind == "LL":
-        port(m, "L", (-2.5, 0, zb), (0, 0, 1), True); port(m, "L", (2.5, 0, zb), (0, 0, 1), True)
-        port(m, "L", (0, -hx, zb - 1.25), (0, -1, 0), True)
+        port(m, "L", (0, 0, zb), (0, 0, 1), True)
+        for n_ in ((0, -1, 0), (-1, 0, 0), (1, 0, 0)):
+            port(m, "L", np.array(n_) * hx + [0, 0, zb - 1.25], n_, True)
     elif kind == "LS":
         port(m, "L", (0, 0, zb), (0, 0, 1), True); port(m, "L", (0, -hx, 2.5), (0, -1, 0), True)
     elif kind == "SL":
-        port(m, "LS", (0, 0, zb), (0, 0, 1), True); port(m, "S", (0, -hx, 1.0), (0, -1, 0), True)
+        port(m, "LS", (0, 0, zb), (0, 0, 1), True)
+        for n_ in ((0, -1, 0), (-1, 0, 0), (1, 0, 0)):
+            port(m, "S", np.array(n_) * hx + [0, 0, zb - 0.25], n_, True)
     else:
         port(m, "S", (0, 0, zb), (0, 0, 1), True); port(m, "S", (0, -hx, 0.5), (0, -1, 0), True)
     # rotor: compressor in the window, long shaft, turbine wheel + tail cone in the nozzle
@@ -557,8 +568,14 @@ def genset4(hx, hy, hz, kind):
         m.cyl(VDARK, VDARK, (0, y0 + 0.5 * s, zr + hz * 0.55), (0, 0, 1), 0.45 * s, 0.03 * s, 24)
         grille_disc(m, (0, y0 + 0.5 * s, zr + hz * 0.58), (0, 0, 1), 0.42 * s, 8)
         subs.append(sub("PropellerAlt", fan_rotor(0.38 * s, 9), (0, y0 + 0.5 * s, zr + hz * 0.54), (0, 0, 1)))
-    # control box + lights
+    # control box + lights, with the engine's air intake on top: filter box and a fan drawing air in
     housing(m, (0.62 * s, y0, zr - 0.6 * s), (hx * 0.95, y0 + 0.9 * s, zr + 0.1 * s), 0.04 * s, PAINT, PANEL_D)
+    ic = np.array([0.9 * s, y0 + 0.9 * s, zr - 0.25 * s])
+    m.cyl(DARK, DARK, ic, (0, 1, 0), 0.27 * s, 0.22 * s, 24)
+    m.tube(STEEL, ic + [0, 0.22 * s, 0], (0, 1, 0), 0.27 * s, 0.24 * s, 0.05 * s, 24)
+    grille_disc(m, ic + [0, 0.27 * s, 0], (0, 1, 0), 0.25 * s, 6)
+    m.pipe(DARK, [ic + [-0.2 * s, 0.1 * s, 0], np.array([0.6 * s, y0 + 1.0 * s, zr - 0.25 * s])], 0.06 * s, None, 10)
+    subs.append(sub("PropellerIntake", fan_rotor(0.22 * s, 7), ic + [0, 0.17 * s, 0], (0, 1, 0), (0, 0, 1)))
     light(m, (hx * 0.955, y0 + 0.7 * s, zr - 0.3 * s), (1, 0, 0), 0.12 * s, 0.05 * s)
     if kind == "L":
         port(m, "L", (0, -hy, 1.25), (0, -1, 0)); port(m, "L", (0, 0, hz), (0, 0, 1))
@@ -879,6 +896,16 @@ def v16_engine():
     terminal_dummy(m, "detector_terminal_1", (3.0, 0.4, -4.62), (-1, 0, 0))
     for i, y in enumerate((0.9, 1.1)):
         light(m, (2.89, y - 0.6, -4.62 + 0.2 * (i - 0.5)), (-1, 0, 0), 0.1, 0.05)
+    # charge-air cooler over the flywheel end, two intake fans pulling air through it (they spin while running)
+    housing(m, (-1.8, 1.6, 6.0), (1.8, 4.1, 7.0), 0.08, PAINT, PANEL_D, faces="xy")
+    for sx in (-1, 1):
+        fc = np.array([sx * 0.85, 2.85, 7.0])
+        m.tube(DARK, fc, (0, 0, 1), 0.78, 0.7, 0.3, 32)
+        m.cyl(VDARK, VDARK, fc + [0, 0, 0.02], (0, 0, 1), 0.7, 0.02, 32)
+        grille_disc(m, fc + [0, 0, 0.29], (0, 0, 1), 0.72, 10)
+        subs.append(sub("PropellerIntake%s" % ("L" if sx < 0 else "R"), fan_rotor(0.66, 7), fc + [0, 0, 0.17], (0, 0, 1)))
+    for sx in (-1, 1):
+        m.pipe(PAINT, [np.array([sx * 0.95, 3.15, 5.4]), np.array([sx * 0.95, 3.15, 5.9])], 0.24, None, 14)
     # back: flywheel, output bulkhead with the shaft port
     housing(m, (-1.2, ya - 1.2, HZ - 0.62), (1.2, ya + 1.2, HZ - d), 0.08, DARK, PANEL_D, faces="xy")
     m.bevel_box(DARK, (-1.0, -HY + d, HZ - 0.7), (1.0, ya - 1.15, HZ - 0.4), 0.06)

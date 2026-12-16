@@ -25,7 +25,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 VAN = os.path.join(HERE, "..", "vanilla")
 MOD = os.path.join(HERE, "..", "mod")
-VERSION = "0.6"
+VERSION = "0.7"
 ICONS_3D = os.path.join(HERE, "..", "models-src", "icons")   # renders made by models-src/design.py --icons
 
 CUBES = "".join(open(f, encoding="utf-8-sig").read() for f in sorted(glob.glob(os.path.join(VAN, "CubeBlocks", "*.sbc"))))
@@ -477,6 +477,50 @@ make("", "GWCagedLadder", "GW Caged Ladder", LADDER_DESC, "GWCagedLadder", "GWCa
      src_def=_ladder_def("<SubtypeId />"))
 make("", "GWCagedLadderSmall", "GW Caged Ladder", LADDER_DESC, "GWCagedLadderSmall", "GWCagedLadder", "GWLadders",
      src_def=_ladder_def("<SubtypeId>LadderSmall</SubtypeId>"))
+
+
+# ---- Sounds (v0.7): our own synthesised loops (sounds-src/make_sounds.py), one per kind of machine ------------------
+sys.path.insert(0, os.path.join(HERE, "..", "sounds-src"))
+import make_sounds  # noqa: E402
+SOUNDS = {  # cue: (generator, max distance m, volume)
+    "GWMarineV16": (make_sounds.marine_v16, 80, 1.0), "GWDieselGen": (make_sounds.diesel_gen, 45, 0.8),
+    "GWShaftGen": (make_sounds.shaft_gen, 35, 0.6), "GWDriveShaft": (make_sounds.drive_shaft, 15, 0.35),
+    "GWTower": (make_sounds.tower, 60, 0.8), "GWPump": (make_sounds.pump, 25, 0.5), "GWHeater": (make_sounds.heater, 25, 0.5),
+}
+for cue, (fn, _d, _v) in SOUNDS.items():
+    x = make_sounds.norm(fn())
+    make_sounds.save(cue + "_Loop", x)
+    make_sounds.save(cue + "_Start", make_sounds.fade_in(x[: make_sounds.SR], 0.8))
+    make_sounds.save(cue + "_End", make_sounds.fade_out(x[: make_sounds.SR], 0.9))
+write("GWOil_Audio.sbc", "    <Sounds>\n" + "".join("""        <Sound>
+            <Id>
+                <TypeId>MyObjectBuilder_AudioDefinition</TypeId>
+                <SubtypeId>%s</SubtypeId>
+            </Id>
+            <Category>BLOCK</Category>
+            <MaxDistance>%d</MaxDistance>
+            <UpdateDistance>%d</UpdateDistance>
+            <Volume>%g</Volume>
+            <Loopable>true</Loopable>
+            <RealisticFilter>realShipFilter</RealisticFilter>
+            <Waves>
+                <Wave Type="D3">
+                    <Start>Audio\\GWOil\\%s_Start.wav</Start>
+                    <Loop>Audio\\GWOil\\%s_Loop.wav</Loop>
+                    <End>Audio\\GWOil\\%s_End.wav</End>
+                </Wave>
+            </Waves>
+        </Sound>
+""" % (cue, d_, d_ + 10, v_, cue, cue, cue) for cue, (_f, d_, v_) in SOUNDS.items()) + "    </Sounds>\n")
+BLOCK_SOUND = [("GWMarineEngine", "PrimarySound", "GWMarineV16"), ("GWDieselGenerator", "PrimarySound", "GWDieselGen"),
+               ("GWShaftGenerator", "PrimarySound", "GWShaftGen"), ("GWDriveShaft", "PrimarySound", "GWDriveShaft"),
+               ("GWOilDistillationTower", "PrimarySound", "GWTower"), ("GWOilFieldStill", "PrimarySound", "GWTower"),
+               ("GWDieselPump", "GenerateSound", "GWPump"), ("GWFuelOilHeater", "GenerateSound", "GWHeater")]
+for i, d in enumerate(blocks):
+    sub_ = re.search(r"<SubtypeId>(.*?)</SubtypeId>", d).group(1)
+    for pre, tg, cue in BLOCK_SOUND:
+        if sub_.startswith(pre):
+            blocks[i] = tag(d, tg, cue, add_after="DamagedSound")
 
 
 write("GWOil_CubeBlocks.sbc", "    <CubeBlocks>\n        " + "\n        ".join(blocks) + "\n    </CubeBlocks>\n")

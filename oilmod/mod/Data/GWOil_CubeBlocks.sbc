@@ -68,7 +68,7 @@
             <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
             <Center x="1" y="0" z="0" />
             <DamagedSound>ParticleHeavyMech</DamagedSound>
-            <PrimarySound>BlockRafinery</PrimarySound>
+            <PrimarySound>GWTower</PrimarySound>
             <ActionSound>BlockRafineryProcess</ActionSound>
             <EmissiveColorPreset>Default</EmissiveColorPreset>
             <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
@@ -143,7 +143,7 @@
             <MaterialEfficiency>0.75</MaterialEfficiency>
             <DamageEffectName>Damage_HeavyMech_Damaged</DamageEffectName>
             <DamagedSound>ParticleHeavyMech</DamagedSound>
-            <PrimarySound>BlockRafinery</PrimarySound>
+            <PrimarySound>GWTower</PrimarySound>
             <ActionSound>BlockRafineryProcess</ActionSound>
             <EmissiveColorPreset>Default</EmissiveColorPreset>
             <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
@@ -234,7 +234,7 @@
             </BlueprintClasses>
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
-            <GenerateSound>BlockOxyGenProcess</GenerateSound>
+            <GenerateSound>GWPump</GenerateSound>
             <IdleSound>BlockOxyGenIdle</IdleSound>
             <EmissiveColorPreset>Extended</EmissiveColorPreset>
             <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
@@ -330,7 +330,7 @@
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
             <BlockPairName>GWDieselPump</BlockPairName>
-            <GenerateSound>BlockOxyGenProcess</GenerateSound>
+            <GenerateSound>GWPump</GenerateSound>
             <IdleSound>BlockOxyGenIdle</IdleSound>
             <DestroyEffect>Explosion_Missile</DestroyEffect>
             <DestroySound>WepSmallMissileExpl</DestroySound>
@@ -1195,7 +1195,7 @@
             </BlueprintClasses>
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
-            <GenerateSound>BlockOxyGenProcess</GenerateSound>
+            <GenerateSound>GWHeater</GenerateSound>
             <IdleSound>BlockOxyGenIdle</IdleSound>
             <EmissiveColorPreset>Extended</EmissiveColorPreset>
             <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
@@ -1276,7 +1276,7 @@
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
             <BlockPairName>GWFuelOilHeater</BlockPairName>
-            <GenerateSound>BlockOxyGenProcess</GenerateSound>
+            <GenerateSound>GWHeater</GenerateSound>
             <IdleSound>BlockOxyGenIdle</IdleSound>
             <DestroyEffect>Explosion_Missile</DestroyEffect>
             <DestroySound>WepSmallMissileExpl</DestroySound>
@@ -1344,7 +1344,7 @@
                 </FuelInfo>
             </FuelInfos>
             <FuelProductionToCapacityMultiplier>1</FuelProductionToCapacityMultiplier>
-            <PrimarySound>ArcBlockHydrogenEngine</PrimarySound>
+            <PrimarySound>GWMarineV16</PrimarySound>
 
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
@@ -1432,7 +1432,7 @@
                 </FuelInfo>
             </FuelInfos>
             <FuelProductionToCapacityMultiplier>1</FuelProductionToCapacityMultiplier>
-            <PrimarySound>ArcBlockHydrogenEngine</PrimarySound>
+            <PrimarySound>GWMarineV16</PrimarySound>
 
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
@@ -1521,7 +1521,7 @@
                 </FuelInfo>
             </FuelInfos>
             <FuelProductionToCapacityMultiplier>1</FuelProductionToCapacityMultiplier>
-            <PrimarySound>ArcBlockHydrogenEngine</PrimarySound>
+            <PrimarySound>GWShaftGen</PrimarySound>
 
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
@@ -1603,7 +1603,7 @@
                 </FuelInfo>
             </FuelInfos>
             <FuelProductionToCapacityMultiplier>1</FuelProductionToCapacityMultiplier>
-            <PrimarySound>ArcBlockHydrogenEngine</PrimarySound>
+            <PrimarySound>GWShaftGen</PrimarySound>
 
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
@@ -1671,6 +1671,7 @@
 
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <PrimarySound>GWDriveShaft</PrimarySound>
             <DestroyEffect>Explosion_Warhead_02</DestroyEffect>
             <DestroySound>WepSmallWarheadExpl</DestroySound>
 
@@ -1749,6 +1750,7 @@
 
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <PrimarySound>GWDriveShaft</PrimarySound>
             <DestroyEffect>Explosion_Warhead_02</DestroyEffect>
             <DestroySound>WepSmallWarheadExpl</DestroySound>
 
@@ -1826,6 +1828,7 @@
 
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <PrimarySound>GWDriveShaft</PrimarySound>
             <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
             <DestroySound>WepSmallWarheadExpl</DestroySound>
 
@@ -1889,6 +1892,7 @@
 
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <PrimarySound>GWDriveShaft</PrimarySound>
             <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
             <DestroySound>WepSmallWarheadExpl</DestroySound>
 
@@ -1961,7 +1965,7 @@
                 </FuelInfo>
             </FuelInfos>
             <FuelProductionToCapacityMultiplier>0.01</FuelProductionToCapacityMultiplier>
-            <PrimarySound>ArcBlockHydrogenEngine</PrimarySound>
+            <PrimarySound>GWDieselGen</PrimarySound>
 
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
@@ -2054,7 +2058,7 @@
                 </FuelInfo>
             </FuelInfos>
             <FuelProductionToCapacityMultiplier>0.01</FuelProductionToCapacityMultiplier>
-            <PrimarySound>ArcBlockHydrogenEngine</PrimarySound>
+            <PrimarySound>GWDieselGen</PrimarySound>
 
             <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
             <DamagedSound>ParticleWeapExpl</DamagedSound>
