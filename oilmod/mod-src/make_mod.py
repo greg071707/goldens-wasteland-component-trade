@@ -25,7 +25,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 VAN = os.path.join(HERE, "..", "vanilla")
 MOD = os.path.join(HERE, "..", "mod")
-VERSION = "0.5"
+VERSION = "0.6"
 ICONS_3D = os.path.join(HERE, "..", "models-src", "icons")   # renders made by models-src/design.py --icons
 
 CUBES = "".join(open(f, encoding="utf-8-sig").read() for f in sorted(glob.glob(os.path.join(VAN, "CubeBlocks", "*.sbc"))))
@@ -270,13 +270,17 @@ def shaft_generator(grid):
 
 HEATER_DESC = ("Fuel oil heater and purifier. Pulls Fuel Oil over conveyors (bottom port), heats and cleans it and sends it on "
                "(top port) to the Marine Diesel Engine. One heater feeds one full-load engine: %g kg of Fuel Oil per second.")
-ENGINE_DESC = ("Two-stroke marine diesel engine, the heart of an oil power plant. Takes heated fuel from a Fuel Oil Heater "
-               "(ports at the front: bottom and both sides) and turns its output shaft at the back; crossheads, crankshaft and "
-               "flywheel move while it runs. Connect a Shaft Generator straight onto the shaft flange, or run Drive Shafts to it.")
+ENGINE_DESC = ("V16 marine diesel engine, the heart of an oil power plant. Takes heated fuel from a Fuel Oil Heater "
+               "(ports at the front: bottom and both sides) and turns its output shaft at the back; all 16 crossheads, the camshaft, "
+               "both turbochargers, the damper and the flywheel move while it runs. Connect a Shaft Generator straight onto the shaft flange, or run Drive Shafts to it.")
 
 
 GEN_DESC = ("Shaft-driven generator. Put it on the Marine Diesel Engine's shaft flange (same floor level) or at the end of a Drive Shaft line. "
             "Gives %g MW at full load, the same as a large reactor.")
+
+
+V16_ORDER = (0, 4, 2, 6, 1, 5, 3, 7)
+V16_OFFSETS = [o / 8.0 for o in V16_ORDER] + [round((o / 8.0 + 1 / 16.0) % 1, 4) for o in V16_ORDER]   # PistonL0-7, PistonR0-7
 
 
 def engine_v5(grid):
@@ -297,7 +301,7 @@ def engine_v5(grid):
         d = tag(d, "AnimationSpeed", "2", add_after="FuelProductionToCapacityMultiplier")
         d = tag(d, "PistonAnimationMin", "-0.6" if grid == "Large" else "-0.12", add_after="AnimationSpeed")
         d = tag(d, "PistonAnimationMax", "0", add_after="PistonAnimationMin")
-        d = tag(d, "PistonAnimationOffsets", "".join("\n                <float>%g</float>" % (v / 6.0) for v in (0, 4, 2, 5, 1, 3)) + "\n            ",
+        d = tag(d, "PistonAnimationOffsets", "".join("\n                <float>%g</float>" % v for v in V16_OFFSETS) + "\n            ",
                 add_after="PistonAnimationMax")
         return d
     return f

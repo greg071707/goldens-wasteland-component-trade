@@ -386,18 +386,26 @@ def write_gwm(mesh, path, source="-", uv_scale=0.5):
         for ti, (a, b, c) in enumerate(T):
             tri = []
             UV = mesh.uv.get(mat, {})
+            fns = np.cross(P[b] - P[a], P[c] - P[a])
+            fl = np.linalg.norm(fns)
+            fns = fns / fl if fl > 1e-12 else np.asarray(N[a], float)
+            if fns @ (np.asarray(N[a]) + N[b] + N[c]) < 0:
+                fns = -fns
             for i in (a, b, c):
                 p, n = P[i], N[i]
                 if i in UV:
                     tri.append((p, n, UV[i]))
                     continue
-                ab = np.abs(n)
+                # planar UVs from the triangle's face direction, oriented like a viewer outside that face sees it:
+                # texture right = viewer's right, texture down (+v in DirectX) = world down on side faces
+                fn = fns
+                ab = np.abs(fn)
                 if ab[0] >= ab[1] and ab[0] >= ab[2]:
-                    uv = (p[2], p[1])
-                elif ab[1] >= ab[2]:
-                    uv = (p[0], p[2])
+                    uv = (-p[2] if fn[0] > 0 else p[2], -p[1])
+                elif ab[2] >= ab[1]:
+                    uv = (p[0] if fn[2] > 0 else -p[0], -p[1])
                 else:
-                    uv = (p[0], p[1])
+                    uv = (p[0], p[2] if fn[1] > 0 else -p[2])
                 tri.append((p, n, (uv[0] * uv_scale, uv[1] * uv_scale)))
             only = getattr(mesh, "single", {}).get((mat, ti))
             for side in ((only,) if only else (1, -1)):
@@ -684,8 +692,60 @@ def fix_coplanar(mesh, half=None, step=0.004, rounds=4):
         for k, v in shift.items():
             moved[k] = moved.get(k, 0) + v
     single = getattr(mesh, "single", {})
+    solid = _gid_tris(mesh)
     for ti, tj in _clash_pairs(mesh):
         for t in (ti, tj):
-            single[(t[1], t[2])] = 1 if (t[4] @ t[3]) > 0 else -1
+            side = _outward_side(solid.get(t[0]), t[5], t[3])
+            if side:                      # only when the primitive is closed and the side is certain
+                single[(t[1], t[2])] = side
     mesh.single = single
     return len(moved), len(single)
+
+
+def _gid_tris(mesh):
+    out = {}
+    for mat, (P, N, T) in mesh.parts.items():
+        g = mesh.tg.get(mat, [])
+        for k, (a, b, c) in enumerate(T):
+            gid = g[k] if k < len(g) else -1
+            if gid >= 0:
+                out.setdefault(gid, []).append((P[a], P[b], P[c]))
+    return {k: np.array(v, float) for k, v in out.items()}
+
+
+def _ray_hits(TR, o, d):
+    """Number of distinct hit distances of ray o + s*d (s > 0) with triangles TR (n,3,3)."""
+    e1 = TR[:, 1] - TR[:, 0]
+    e2 = TR[:, 2] - TR[:, 0]
+    pv = np.cross(d, e2)
+    det = np.einsum("ij,ij->i", e1, pv)
+    ok = np.abs(det) > 1e-12
+    inv = np.where(ok, 1.0 / np.where(ok, det, 1), 0)
+    tv = o - TR[:, 0]
+    u = np.einsum("ij,ij->i", tv, pv) * inv
+    qv = np.cross(tv, e1)
+    v = (qv @ d) * inv
+    s = np.einsum("ij,ij->i", e2, qv) * inv
+    hit = ok & (u >= -1e-7) & (v >= -1e-7) & (u + v <= 1 + 1e-7) & (s > 1e-5)
+    return len(set(np.round(s[hit], 4)))
+
+
+def _outward_side(TR, V, n):
+    """+1 if n points out of the closed primitive TR, -1 if into it, 0 if unsure (open or odd shape)."""
+    if TR is None:
+        return 0
+    votes = set()
+    rng = np.random.default_rng(1)
+    for w in ((1/3, 1/3, 1/3), (0.6, 0.2, 0.2), (0.2, 0.6, 0.2)):
+        c = w[0] * V[0] + w[1] * V[1] + w[2] * V[2]
+        d = n + rng.normal(0, 1e-3, 3)            # tiny tilt so rays don't run along edges
+        d = d / np.linalg.norm(d)
+        up = _ray_hits(TR, c + n * 1e-4, d) % 2
+        dn = _ray_hits(TR, c - n * 1e-4, -d) % 2
+        if up == 0 and dn == 1:
+            votes.add(1)
+        elif up == 1 and dn == 0:
+            votes.add(-1)
+        else:
+            return 0
+    return votes.pop() if len(votes) == 1 else 0
