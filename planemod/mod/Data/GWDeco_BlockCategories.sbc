@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <CategoryClasses>
+        <Category xsi:type="MyObjectBuilder_GuiBlockCategoryDefinition">
+            <Id>
+                <TypeId>GuiBlockCategoryDefinition</TypeId>
+                <SubtypeId />
+            </Id>
+            <DisplayName>GW Plane Parts (Decor)</DisplayName>
+            <Name>GW Plane Parts (Decor)</Name>
+            <StrictSearch>true</StrictSearch>
+            <ItemIds>
+                <string>Thrust/GWDeco_Prop2_S</string>
+                <string>Thrust/GWDeco_Prop3_S</string>
+                <string>Thrust/GWDeco_Prop4_S</string>
+                <string>Thrust/GWDeco_PusherProp3_S</string>
+                <string>Thrust/GWDeco_Radial_S</string>
+                <string>Thrust/GWDeco_MainRotor_S</string>
+                <string>Thrust/GWDeco_TailRotor_S</string>
+                <string>Thrust/GWDeco_Jet_S</string>
+                <string>Thrust/GWDeco_LiftFan_S</string>
+                <string>Thrust/GWDeco_Prop2_L</string>
+                <string>Thrust/GWDeco_Prop3_L</string>
+                <string>Thrust/GWDeco_Prop4_L</string>
+                <string>Thrust/GWDeco_PusherProp3_L</string>
+                <string>Thrust/GWDeco_Radial_L</string>
+                <string>Thrust/GWDeco_MainRotor_L</string>
+                <string>Thrust/GWDeco_TailRotor_L</string>
+                <string>Thrust/GWDeco_Jet_L</string>
+                <string>Thrust/GWDeco_LiftFan_L</string>
+            </ItemIds>
+        </Category>
+    </CategoryClasses>
+</Definitions>
