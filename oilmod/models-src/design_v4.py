@@ -507,8 +507,8 @@ def genset4(hx, hy, hz, kind):
     # exhaust manifold + turbo + silencer
     m.pipe(SOOT, [np.array([-0.55 * s, y0 + 0.85 * s, zcs[0]]), np.array([-0.75 * s, y0 + 0.85 * s, zcs[0]]), np.array([-0.75 * s, y0 + 0.85 * s, zcs[-1]]),
                   np.array([-0.75 * s, y0 + 1.4 * s, zr + 0.2 * s])], 0.08 * s, 0.2 * s, 10)
-    m.cyl(STEEL, STEEL, (-0.75 * s, y0 + 1.4 * s, zr + 0.2 * s), (0, 1, 0), 0.2 * s, 0.35 * s, 16)
-    m.cyl(SOOT, SOOT, (-0.75 * s, y0 + 1.75 * s, zr + 0.2 * s), (0, 1, 0), 0.06 * s, 0.25 * s, 10)
+    m.cyl(STEEL, STEEL, (-0.75 * s, y0 + 1.4 * s, zr + 0.2 * s), (0, 1, 0), 0.2 * s, 0.25 * s, 16)
+    m.cyl(SOOT, SOOT, (-0.75 * s, y0 + 1.65 * s, zr + 0.2 * s), (0, 1, 0), 0.06 * s, 0.12 * s, 10)
     # radiator at the front with its fan behind a guard
     rz = -hz * 0.92
     housing(m, (-hx * 0.9, y0, rz), (hx * 0.9, min(hy * 0.95, y0 + 1.9 * s), rz + 0.35 * s), 0.06 * s, PAINT, PANEL_D, faces="xy")
