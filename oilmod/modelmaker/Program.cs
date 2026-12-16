@@ -183,13 +183,16 @@ namespace OilModelMaker
             {
                 if (fi.FieldType == typeof(Matrix)) fi.SetValue(clone, m);
                 else if (fi.FieldType == typeof(string) && fi.Name.IndexOf("Name", StringComparison.OrdinalIgnoreCase) >= 0) fi.SetValue(clone, name);
-                else if (fi.FieldType == typeof(Dictionary<string, object>))
+                else if (typeof(IDictionary).IsAssignableFrom(fi.FieldType) && !fi.FieldType.IsInterface && !fi.FieldType.IsAbstract)
                 {
-                    var src = fi.GetValue(template) as Dictionary<string, object>;
-                    var cd = src == null ? new Dictionary<string, object>() : new Dictionary<string, object>(src);
                     Dictionary<string, object> add;
-                    if (ExtraData.TryGetValue(name, out add)) foreach (var kv in add) cd[kv.Key] = kv.Value;
+                    if (!ExtraData.TryGetValue(name, out add)) continue;      // ports keep the template's data as before
+                    var src = fi.GetValue(template) as IDictionary;
+                    var cd = (IDictionary)Activator.CreateInstance(fi.FieldType);
+                    if (src != null) foreach (DictionaryEntry de in src) if (!"highlight".Equals(de.Key)) cd[de.Key] = de.Value;
+                    foreach (var kv in add) cd[kv.Key] = kv.Value;
                     fi.SetValue(clone, cd);
+                    Console.WriteLine("  dummy " + name + " data field " + fi.Name + " (" + fi.FieldType.Name + "): " + string.Join(", ", add.Select(k => k.Key + "=" + k.Value)));
                 }
             }
             return clone;
