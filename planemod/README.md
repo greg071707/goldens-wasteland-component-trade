@@ -1,4 +1,4 @@
-# GW Plane Parts (decorative props, rotors and jets) v0.1
+# GW Plane Parts (decorative props, rotors and jets) v0.2
 
 Space Engineers block mod, data only (no scripts), so it works on Xbox and PC and on crossplay servers.
 
@@ -7,17 +7,20 @@ almost no power (0.000001 MW). Real thrusters still have to move your ship.** Th
 
 ## Blocks (small grid and large grid, 18 in all)
 
-| Block | Small grid | Large grid | Attach by |
-|---|---|---|---|
-| Propeller, 2 / 3 / 4 Blades | 1x1x2, 2.4-2.6 m disc | 1x1x1, 7.5-8 m disc | back plate (Front face) |
-| Pusher Propeller | 1x1x2, 2.4 m | 1x1x1, 7.5 m | back plate (Back face) |
-| Radial Engine with Propeller | 3x3x3, 3 m prop | 1x1x1, 6.5 m prop | firewall plate |
-| Helicopter Main Rotor (4 / 5 blades) | 1x1x3 mast, 9 m rotor | 1x1x2 mast, 26 m rotor | deck plate (sits on the roof) |
-| Helicopter Tail Rotor | 1x1x1, 1.6 m | 1x1x1, 5 m | either end plate |
-| Jet Engine (turbofan) | 3x3x7 | 1x1x3 | its sides, like a vanilla thruster |
-| VTOL Lift Fan | 3x3x1 | 1x1x1 | its sides |
+Every block takes **one block space** (1x1x1) on its grid. The model keeps its full size and reaches through the
+blocks around it (it is only decoration). Collision and build space are just that one block.
 
-Blades reach outside the block (like real props). Collision is only the block itself.
+| Block | Small grid size | Large grid size | Attach by |
+|---|---|---|---|
+| Propeller, 2 / 3 / 4 Blades | 2.4-2.6 m disc | 7.5-8 m disc | back of the housing (Front face) |
+| Pusher Propeller | 2.4 m | 7.5 m | back of the housing (Back face) |
+| Radial Engine with Propeller | 1.5 m cowl, 3 m prop | 2.5 m cowl, 6.5 m prop | firewall end |
+| Helicopter Main Rotor (4 / 5 blades) | 9 m rotor | 26 m rotor | mast foot (sits on the roof) |
+| Helicopter Tail Rotor | 1.6 m | 5 m | either end |
+| Jet Engine (turbofan) | 1.5 x 3.5 m | 2.5 x 7.5 m | any of its four sides (block = nacelle centre) |
+| VTOL Lift Fan | 1.5 m | 2.5 m | any of its four sides |
+
+Propellers have no base plate: the housing meets the block face directly.
 Find them in the G menu under **GW Plane Parts (Decor)**, or search "Decor".
 
 ## How the animation works

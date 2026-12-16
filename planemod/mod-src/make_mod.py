@@ -24,30 +24,30 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 MOD = os.path.join(HERE, "..", "mod")
 ICONS_3D = os.path.join(HERE, "..", "models-src", "icons")
-VERSION = "0.1"
+VERSION = "0.2"
 
 FORCE_N = 1.0                 # newtons: as close to zero as the game's thrust maths safely allows
 POWER_MW = 0.000001
 
 # name, grid, size, kind, display name
 BLOCKS = [
-    ("Prop2_S", "Small", (1, 1, 2), "prop", "Propeller, 2 Blades"),
-    ("Prop3_S", "Small", (1, 1, 2), "prop", "Propeller, 3 Blades"),
-    ("Prop4_S", "Small", (1, 1, 2), "prop", "Propeller, 4 Blades"),
-    ("PusherProp3_S", "Small", (1, 1, 2), "pusher", "Pusher Propeller"),
-    ("Radial_S", "Small", (3, 3, 3), "radial", "Radial Engine with Propeller"),
-    ("MainRotor_S", "Small", (1, 1, 3), "rotor", "Helicopter Main Rotor"),
+    ("Prop2_S", "Small", (1, 1, 1), "prop", "Propeller, 2 Blades"),
+    ("Prop3_S", "Small", (1, 1, 1), "prop", "Propeller, 3 Blades"),
+    ("Prop4_S", "Small", (1, 1, 1), "prop", "Propeller, 4 Blades"),
+    ("PusherProp3_S", "Small", (1, 1, 1), "pusher", "Pusher Propeller"),
+    ("Radial_S", "Small", (1, 1, 1), "radial", "Radial Engine with Propeller"),
+    ("MainRotor_S", "Small", (1, 1, 1), "rotor", "Helicopter Main Rotor"),
     ("TailRotor_S", "Small", (1, 1, 1), "tail", "Helicopter Tail Rotor"),
-    ("Jet_S", "Small", (3, 3, 7), "jet", "Jet Engine"),
-    ("LiftFan_S", "Small", (3, 3, 1), "fan", "VTOL Lift Fan"),
+    ("Jet_S", "Small", (1, 1, 1), "jet", "Jet Engine"),
+    ("LiftFan_S", "Small", (1, 1, 1), "fan", "VTOL Lift Fan"),
     ("Prop2_L", "Large", (1, 1, 1), "prop", "Propeller, 2 Blades"),
     ("Prop3_L", "Large", (1, 1, 1), "prop", "Propeller, 3 Blades"),
     ("Prop4_L", "Large", (1, 1, 1), "prop", "Propeller, 4 Blades"),
     ("PusherProp3_L", "Large", (1, 1, 1), "pusher", "Pusher Propeller"),
     ("Radial_L", "Large", (1, 1, 1), "radial", "Radial Engine with Propeller"),
-    ("MainRotor_L", "Large", (1, 1, 2), "rotor", "Helicopter Main Rotor"),
+    ("MainRotor_L", "Large", (1, 1, 1), "rotor", "Helicopter Main Rotor"),
     ("TailRotor_L", "Large", (1, 1, 1), "tail", "Helicopter Tail Rotor"),
-    ("Jet_L", "Large", (1, 1, 3), "jet", "Jet Engine"),
+    ("Jet_L", "Large", (1, 1, 1), "jet", "Jet Engine"),
     ("LiftFan_L", "Large", (1, 1, 1), "fan", "VTOL Lift Fan"),
 ]
 
@@ -90,14 +90,9 @@ def mounts(kind, size):
         return mp("Back", 0, 0, sx, sy, True)
     if kind == "tail":
         return mp("Front", 0, 0, sx, sy, True) + mp("Back", 0, 0, sx, sy)
-    if kind == "jet":                 # strip along the middle of each side, like a round nacelle
-        a, b = (1, 2) if sx == 3 else (0, 1)
-        z0, z1 = (1, sz - 1) if sz > 3 else (0.5, sz - 0.5)
-        return (mp("Top", a, z0, b, z1, True) + mp("Bottom", a, z0, b, z1) +
-                mp("Left", z0, a, z1, b) + mp("Right", z0, a, z1, b))
-    if kind == "fan":
-        return (mp("Left", 0, 0, sz, sy, True) + mp("Right", 0, 0, sz, sy) +
-                mp("Top", 0, 0, sx, sz) + mp("Bottom", 0, 0, sx, sz))
+    if kind in ("jet", "fan"):        # the nacelle/duct centre is the block: attach by any of its four sides
+        return (mp("Top", 0, 0, 1, 1, True) + mp("Bottom", 0, 0, 1, 1) +
+                mp("Left", 0, 0, 1, 1) + mp("Right", 0, 0, 1, 1))
     raise ValueError(kind)
 
 
@@ -112,7 +107,7 @@ def color(x, y, z, w):
     return "<X>%g</X><Y>%g</Y><Z>%g</Z><W>%g</W>" % (x, y, z, w)
 
 
-DECO_LINE = "DECORATION ONLY: adds zero propulsion (no real thrust) and uses almost no power. Real thrusters still move your ship."
+DECO_LINE = "DECORATION ONLY: adds zero propulsion (no real thrust) and uses almost no power. Real thrusters still move your ship. Takes one block; the blades/nacelle reach through the blocks around it."
 
 
 def block(name, grid, size, kind, disp):

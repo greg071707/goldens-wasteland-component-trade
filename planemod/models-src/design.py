@@ -158,14 +158,13 @@ def prop_tractor(nb, s, D, length, pusher=False, hub_r=None, pitch0=0.62, pitch1
     fixed = Mesh()
     # mounting flange on the -Z face, then a tapered gearbox housing up to the propeller
     zf = -L / 2
-    fixed.bevel_box(DARK, (-h * 0.96, -h * 0.96, zf), (h * 0.96, h * 0.96, zf + s * 0.08), s * 0.03)
-    fixed.frustum(PAINT, None, None, (0, 0, zf + s * 0.08), Z, h * 0.9, hub_r * 1.02, L - s * 0.28, 32)
-    bolt_ring(fixed, STEEL, zf + s * 0.08, h * 0.78, 8, s * 0.025)
+    # no base plate (Greg 2026-12-16): the housing itself meets the block face, closed with a dark cap
+    fixed.frustum(PAINT, DARK, None, (0, 0, zf), Z, h * 0.9, hub_r * 1.02, L - s * 0.2, 32)
     for k in range(4):                                       # cooling louvres on the housing
         a = math.pi / 4 + k * math.pi / 2
         d = np.array([math.cos(a), math.sin(a), 0])
         for j in range(3):
-            zz = zf + s * 0.2 + j * (L - s * 0.5) / 3
+            zz = zf + s * 0.12 + j * (L - s * 0.42) / 3
             rr = h * 0.9 + (hub_r - h * 0.9) * (zz - zf) / L
             fixed.obox(VDARK, d * rr * 0.98 + Z * zz, d * s * 0.012, np.cross(Z, d) * s * 0.07, Z * s * 0.03)
     zr = L / 2 - s * 0.2                                     # rotor plane
@@ -201,7 +200,7 @@ def radial_engine(s, size_xy, length, D, nb=3, ncyl=9):
     h = W / 2
     fixed = Mesh()
     zf = -L / 2
-    fixed.bevel_box(DARK, (-h * 0.97, -h * 0.97, zf), (h * 0.97, h * 0.97, zf + L * 0.06), W * 0.02)   # firewall plate
+    fixed.ring(DARK, (0, 0, zf + L * 0.06), Z, 0, h * 0.94 * 0.86, 40)                                     # firewall disc (no plate)
     ro = h * 0.94
     # cowling: tapered drum with a rolled lip, open at the front so the cylinders show
     fixed.frustum(PAINT, None, None, (0, 0, zf + L * 0.06), Z, ro * 0.86, ro, L * 0.62, 40)
@@ -391,24 +390,24 @@ def lift_fan(s, size_xy, depth):
 SM, LG = 0.5, 2.5
 BLOCKS = [
     # small grid
-    ("Prop2_S", "Small", lambda: prop_tractor(2, SM, 2.6, 2), (1, 1, 2)),
-    ("Prop3_S", "Small", lambda: prop_tractor(3, SM, 2.6, 2), (1, 1, 2)),
-    ("Prop4_S", "Small", lambda: prop_tractor(4, SM, 2.4, 2), (1, 1, 2)),
-    ("PusherProp3_S", "Small", lambda: prop_tractor(3, SM, 2.4, 2, pusher=True), (1, 1, 2)),
-    ("Radial_S", "Small", lambda: radial_engine(SM, 3, 3, 3.0), (3, 3, 3)),
-    ("MainRotor_S", "Small", lambda: main_rotor(SM, 3, 9.0, 4), (1, 1, 3)),
+    ("Prop2_S", "Small", lambda: prop_tractor(2, SM, 2.6, 2), (1, 1, 1)),
+    ("Prop3_S", "Small", lambda: prop_tractor(3, SM, 2.6, 2), (1, 1, 1)),
+    ("Prop4_S", "Small", lambda: prop_tractor(4, SM, 2.4, 2), (1, 1, 1)),
+    ("PusherProp3_S", "Small", lambda: prop_tractor(3, SM, 2.4, 2, pusher=True), (1, 1, 1)),
+    ("Radial_S", "Small", lambda: radial_engine(SM, 3, 3, 3.0), (1, 1, 1)),
+    ("MainRotor_S", "Small", lambda: main_rotor(SM, 3, 9.0, 4), (1, 1, 1)),
     ("TailRotor_S", "Small", lambda: tail_rotor(SM, 1.6, 2), (1, 1, 1)),
-    ("Jet_S", "Small", lambda: jet_engine(SM, 3, 7), (3, 3, 7)),
-    ("LiftFan_S", "Small", lambda: lift_fan(SM, 3, 1), (3, 3, 1)),
+    ("Jet_S", "Small", lambda: jet_engine(SM, 3, 7), (1, 1, 1)),
+    ("LiftFan_S", "Small", lambda: lift_fan(SM, 3, 1), (1, 1, 1)),
     # large grid
     ("Prop2_L", "Large", lambda: prop_tractor(2, LG, 8.0, 1, hub_r=0.7), (1, 1, 1)),
     ("Prop3_L", "Large", lambda: prop_tractor(3, LG, 8.0, 1, hub_r=0.7), (1, 1, 1)),
     ("Prop4_L", "Large", lambda: prop_tractor(4, LG, 7.5, 1, hub_r=0.7), (1, 1, 1)),
     ("PusherProp3_L", "Large", lambda: prop_tractor(3, LG, 7.5, 1, pusher=True, hub_r=0.7), (1, 1, 1)),
     ("Radial_L", "Large", lambda: radial_engine(LG, 1, 1, 6.5), (1, 1, 1)),
-    ("MainRotor_L", "Large", lambda: main_rotor(LG, 2, 26.0, 5), (1, 1, 2)),
+    ("MainRotor_L", "Large", lambda: main_rotor(LG, 2, 26.0, 5), (1, 1, 1)),
     ("TailRotor_L", "Large", lambda: tail_rotor(LG, 5.0, 3), (1, 1, 1)),
-    ("Jet_L", "Large", lambda: jet_engine(LG, 1, 3), (1, 1, 3)),
+    ("Jet_L", "Large", lambda: jet_engine(LG, 1, 3), (1, 1, 1)),
     ("LiftFan_L", "Large", lambda: lift_fan(LG, 1, 1), (1, 1, 1)),
 ]
 
@@ -442,6 +441,18 @@ def main():
         fixed, rotor, zr = build()
         base = "GWDeco_" + name
         cube = SM if grid == "Small" else LG
+        # every part takes a single block (Greg 2026-12-16); the model keeps its size and reaches through neighbours.
+        # Slide it so the face it mounts by sits on the block's face.
+        mn, mx = fixed.bounds()
+        dz = 0.0
+        if name.startswith(("Prop", "Radial", "MainRotor")):
+            dz = -cube / 2 - mn[2]
+        elif name.startswith("PusherProp"):
+            dz = cube / 2 - mx[2]
+        if dz:
+            fixed = fixed.transformed(None, (0, 0, dz))
+            fixed.dummies = []
+            zr += dz
         subpart_dummy(fixed, zr, base + "_Rotor")
         write_model(fixed, os.path.join(out, base + ".gwm"))
         write_gwm(rotor, os.path.join(out, base + "_Rotor.gwm"))
