@@ -1,4 +1,4 @@
-# GW Oil Industry (mod) — v0.5
+# GW Oil Industry (mod) — v0.6
 
 Crude oil as a new power source for Golden's Wasteland. Data-only mod (no scripts), so it works on Xbox and PC.
 Everything lives in the build menu under **GW Oil Industry**, with one G-menu slot per block family.
@@ -28,18 +28,19 @@ Crude Oil (mined like ice, solid ore)
 | Fuel Oil | Ore (so the engine pulls it over conveyors) | Distillation, Bitumen coking | Marine Diesel Engine fuel (0.25 MWh/kg) |
 | Naphtha | Ingot | Distillation | Plastic |
 | Bitumen | Ingot | Distillation | Coking in the tower: 10 kg → 3 Refined Diesel + 4 Fuel Oil + 2 Gravel |
-| Shaft Power | Gas (internal) | Marine Diesel Engine | Shaft Generator. 1 L = 1 MW for one second |
+| Shaft Power | Gas (internal) | Marine Diesel Engine | large, small (3x4x6) | V16 on a skid (since 0.6): closed crankcase with doors, two banks of 8 cylinders with the 16 crossheads + piston rods exposed (move), camshaft in an open trough in the V (turns), twin turbochargers with visible compressor wheels (turn), front damper and flywheel (turn), walkway with control stand | bottom + both sides at the front (from the heater), shaft flange at the back | Hydrogen-engine type since 0.5 so the parts move; passes the heater's output through to the Shaft Generator |
+| GW Caged Ladder | large, small (same size as the game's ladder) | Yellow stringers, knurled rungs, wall brackets, U-shaped safety cage | none | Ladder block (climbable, new in 0.6). Ladders drawn on other blocks were removed because only ladder blocks can be climbed |
 | Plastic | Component | Assembler, 3 Naphtha each | Pumps, thrusters, jet engines, marine engine, generators, cracker, jerry can |
 | Diesel | Gas | Diesel Pump | Diesel Tanks, Thrusters, Jet Engines, Generator, Jerry Can |
 | Diesel Jerry Can | Gas container (like a hydrogen bottle) | Assembler: 20 iron + 2 Plastic | Carry 150 L of Diesel by hand. Optional: nothing needs it |
 
-## Blocks (27)
+## Blocks (29)
 All models are our own (v0.4 redesign), built to look like real equipment rather than copies of the vanilla blocks.
 Conveyor ports use the game's own conveyor port shape (cut from the vanilla conveyor model), at least 2 per block.
 Build-menu icons are 3D renders of the models. Parts marked (moves) animate in game without scripts.
 | Block | Grids / sizes | Look | Ports | Game behaviour |
 |---|---|---|---|---|
-| Oil Distillation Tower | large | Fractionating column on a fired feed heater (burner ports), flue stack, finned overhead condenser, draw-off downcomers with valves, platforms, caged ladder; service wall on the back with 8 upgrade sockets | 2 bottom, 1 each side (all at the heater) | Refinery: only Crude Oil; Catalytic Crackers plug into the back |
+| Oil Distillation Tower | large | Fractionating column on a fired feed heater (burner ports), flue stack, finned overhead condenser, draw-off downcomers with valves, platforms; service wall on the back with 8 upgrade sockets | 2 bottom, 1 each side (all at the heater) | Refinery: only Crude Oil; Catalytic Crackers plug into the back |
 | Oil Field Still | large | Brick firebox with fire door, polished pot still + column, swan neck, worm-tub condenser, receiver drum, chimney | bottom, back | Cheap early still: 0.5 speed, 75% yield |
 | Catalytic Cracker | large (upgrade module) | Slim reactor + fat regenerator, U-bend riser, standpipe with slide valve, cyclone heads, catalyst hopper; two upgrade flanges on +X | none (upgrade modules don't use conveyors) | +15% output per kg, more power |
 | Diesel Pump | large, small | Fuel dispenser (display, nozzle holster, hose) in a frame with canopy light bar, plus transfer pump, finned motor and filter pot | large: top + bottom; small: bottom + back | Refined Diesel → Diesel; fills jerry cans |
@@ -74,6 +75,8 @@ Build-menu icons are 3D renders of the models. Parts marked (moves) animate in g
   0.001 MW for itself). Check that shaft power passes through its two flanges to the generator. If not, a plain conveyor works.
 - 0.5: Fuel Oil Heater -> Marine Engine -> Shaft Generator relies on the gas passing through the engine block (same as Drive Shafts).
   Players could pipe the heater straight to the generator; the engine is the themed, moving part (Greg chose this 2026-12-16).
+- 0.6: V16 pistons lean 30 degrees with their bank; the game moves pistons along their own up axis (checked in the decompiled
+  MyTranslationRecurringAnimator), so they should slide along the bank. Ladder climb uses the vanilla ladder's climb points.
 - Moving parts: spin axes, speeds and the valve-spring travel need a look in game (settings in `make_mod.py`: propeller() for
   thrusters/jets, AnimationSpeed / PistonAnimation* for generators and shafts).
 - All conveyor ports are placed by our script (v0.4 drops the vanilla models' port positions).
@@ -89,6 +92,9 @@ Made: Catalytic Cracker, Diesel Jet Engine, Diesel Jerry Can (optional), own mod
 that drives a separate Shaft Generator, directly or through Drive Shafts.
 2026-12-15: all models redone (v0.4): game-style conveyor ports, at least 2 per block, own designs instead of vanilla look-alikes,
 spinning / moving parts where the block type allows it without scripts.
+2026-12-16 (v0.6): textures upright (no more upside-down symbols), see-through panels fixed (they used a decal material),
+thruster/jet back ports were covered by a plate (now visible) and the big ones got a bottom port, V16 marine engine,
+GW Caged Ladder block (Greg chose it on a card: no jetpacks on the server).
 2026-12-16 (v0.5): flicker fix (overlapping faces), ports keep the game's texture layout, item drop models + 3D item icons,
 Fuel Oil Heater + open-frame engine with moving crossheads/crankshaft/flywheel.
 Plastic stays a plain component. Not making: pumpjack/derrick, asphalt blocks, silo, flare stack, plastic armor,
