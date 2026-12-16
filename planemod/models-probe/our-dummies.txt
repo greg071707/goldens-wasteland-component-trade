@@ -2,17 +2,17 @@ MODEL Models\GW\GWDeco_Jet_L.mwm bbox -1.1911 -1.1934 -3.75 1.1911 1.1911 3.7448
   DUMMY thruster_flame_01_nodamage M 1.425 0 0 0 1.425 0 0 0 3.75 0 0 -3.6 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_005;MaxHandle=22
   DUMMY subpart_Propeller M 1 0 0 0 1 0 0 0 1 0 0 3.21563 DATA UserProperties=LastPose = undefined
-;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_005;MaxHandle=22
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=22;file=GWDeco_Jet_L_Rotor
   MATERIALS Chrome, PaintedMetal_Colorable, PaintedMetal_VeryDark, PaintedMetal_Darker, Metal_Dull, BlackMetal
 MODEL Models\GW\GWDeco_Jet_S.mwm bbox -0.7146 -0.7161 -1.75 0.7146 0.7146 1.7469
   DUMMY thruster_flame_01_nodamage M 0.855 0 0 0 0.855 0 0 0 1.75 0 0 -1.68 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_005;MaxHandle=22
   DUMMY subpart_Propeller M 1 0 0 0 1 0 0 0 1 0 0 1.42938 DATA UserProperties=LastPose = undefined
-;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_005;MaxHandle=22
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=22;file=GWDeco_Jet_S_Rotor
   MATERIALS Chrome, PaintedMetal_Colorable, PaintedMetal_VeryDark, PaintedMetal_Darker, Metal_Dull, BlackMetal
 MODEL Models\GW\GWDeco_LiftFan_L.mwm bbox -1.2375 -1.2375 -1.25 1.2375 1.2375 1.2803
   DUMMY thruster_flame_01_nodamage M 1.04275 0 0 0 1.04275 0 0 0 0.01 0 0 -1.25 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_005;MaxHandle=22
   DUMMY subpart_Propeller M 1 0 0 0 1 0 0 0 1 0 0 0.3 DATA UserProperties=LastPose = undefined
-;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_005;MaxHandle=22
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=22;file=GWDeco_LiftFan_L_Rotor
   MATERIALS PaintedMetal_Colorable, PaintedMetal_Darker, PaintedMetal_VeryDark, Chrome, Metal_Dull
