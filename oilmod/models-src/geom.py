@@ -351,8 +351,13 @@ class Mesh:
 def write_gwm(mesh, path, source="-", uv_scale=0.5):
     """Write the text format read by oilmod/modelmaker. Every face is written double-sided."""
     lines = ["SOURCE " + source]
-    for name, r1, r2, r3, t in getattr(mesh, "dummies", []):
-        lines.append("DUMMY " + name + " " + " ".join("%.5f" % v for v in list(r1) + list(r2) + list(r3) + list(t)))
+    if getattr(mesh, "nosrcports", False):
+        lines.append("NOSRCPORTS")
+    for d in getattr(mesh, "dummies", []):
+        name, r1, r2, r3, t = d[:5]
+        data = d[5] if len(d) > 5 else {}
+        lines.append("DUMMY " + name + " " + " ".join("%.5f" % v for v in list(r1) + list(r2) + list(r3) + list(t)) +
+                     "".join(" %s=%s" % kv for kv in data.items()))
     vi = 0
     for mat, (P, N, T) in mesh.parts.items():
         lines.append("M " + mat)
@@ -492,3 +497,26 @@ def render_icon(mesh, colors, size=256, ss=3, yaw=-35.0, pitch=28.0, light=None)
     rgba = np.dstack([np.clip(img, 0, 1) * 255, alpha * 255]).astype(np.uint8)
     im = Image.fromarray(rgba, "RGBA").resize((size, size), Image.LANCZOS)
     return im
+
+
+def read_gwm(path):
+    """Load a .gwm text mesh (ours or a vanilla mesh dump) into a Mesh (single-sided as stored)."""
+    m = Mesh()
+    mat, V = None, []
+    for line in open(path, encoding="utf-8", errors="replace"):
+        p = line.split()
+        if not p:
+            continue
+        if p[0] == "M":
+            mat = p[1]
+        elif p[0] == "V":
+            V.append([float(x) for x in p[1:7]])
+        elif p[0] == "T":
+            a, b, c = (V[int(i)] for i in p[1:4])
+            P, N, T = m._part(mat)
+            i = len(P)
+            for v in (a, b, c):
+                P.append(np.array(v[:3]))
+                N.append(np.array(v[3:6]))
+            T.append((i, i + 1, i + 2))
+    return m

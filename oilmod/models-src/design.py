@@ -1139,6 +1139,26 @@ for _n_, _h_ in (("GWMarineEngine", (3.75, 5.0, 7.5)), ("GWShaftGenerator", (3.7
     BIG_HALF[_base + "Small" + ("3" if _three else "")] = tuple(v * 0.2 for v in _h_)
 
 
+exec(compile(open(os.path.join(HERE, "design_v4.py")).read(), os.path.join(HERE, "design_v4.py"), "exec"))
+
+
+def build(name):
+    """Run a model function: returns (mesh with ports+subpart dummies, src, [(subname, mesh)], preview mesh)."""
+    r = MODELS[name]()
+    mesh, src = r[0], r[1]
+    subs = r[2] if len(r) > 2 else []
+    if getattr(mesh, "ports", None):
+        finish(mesh, getattr(mesh, "small_scale", None))
+    full = Mesh().merge(mesh)
+    out = []
+    for sname, smesh, R, t in subs:
+        f = "GWOil_%s_%s" % (name, sname)
+        mesh.dummies.append(("subpart_" + sname, R[:, 0], R[:, 1], R[:, 2], t, {"file": f}))
+        full.merge(smesh, R, t)
+        out.append((f, smesh))
+    return mesh, src, out, full
+
+
 def main():
     args = sys.argv[1:]
     out = args[0] if args and not args[0].startswith("--") else os.path.join(HERE, "out")
@@ -1149,25 +1169,27 @@ def main():
     for name, fn in MODELS.items():
         if only and name not in only:
             continue
-        mesh, src = fn()
+        mesh, src, subs, full = build(name)
         nv = write_gwm(mesh, os.path.join(out, "GWOil_" + name + ".gwm"), src)
+        for f, smesh in subs:
+            write_gwm(smesh, os.path.join(out, f + ".gwm"), "-")
         line = "%-28s %6d tris %7d verts" % (name, mesh.tri_count(), nv)
         half = ext(src) if src != "-" else BIG_HALF.get(name)
         if half is not None:
             half = np.asarray(half, float)
-            mn, mx = mesh.bounds()
+            mn, mx = full.bounds()
             over = np.maximum(mx - half, -half - mn)
             line += "  overhang x%.2f y%.2f z%.2f" % tuple(over)
             for k, frac in enumerate((0.33, 0.66, 1.0)):
-                st = construction_stage(mesh, frac * 0.85 if k < 2 else 0.97, SCAFFOLD, half)
+                st = construction_stage(full, frac * 0.85 if k < 2 else 0.97, SCAFFOLD, half)
                 write_gwm(st, os.path.join(out, "GWOil_%s_C%d.gwm" % (name, k + 1)), src)
         print(line)
         if icons:
             os.makedirs(icons, exist_ok=True)
-            render_icon(mesh, ICON_COLORS, 256).save(os.path.join(icons, name + ".png"))
+            render_icon(full, ICON_COLORS, 256).save(os.path.join(icons, name + ".png"))
         if preview:
             os.makedirs(preview, exist_ok=True)
-            render_icon(mesh, ICON_COLORS, 512, 2).save(os.path.join(preview, name + ".png"))
+            render_icon(full, ICON_COLORS, 512, 2).save(os.path.join(preview, name + ".png"))
 
 
 if __name__ == "__main__":

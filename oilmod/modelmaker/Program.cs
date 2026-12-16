@@ -198,6 +198,8 @@ namespace OilModelMaker
                             dummyCache[source] = d;
                         }
                     }
+                    if (NoSrcPorts && d != null)
+                        d = d.Where(kv => !kv.Key.StartsWith("detector_conveyor", StringComparison.OrdinalIgnoreCase)).ToDictionary(kv => kv.Key, kv => kv.Value);
                     if (extra.Count > 0)
                     {
                         d = d == null ? new Dictionary<string, MyModelDummy>() : new Dictionary<string, MyModelDummy>(d);
@@ -212,6 +214,7 @@ namespace OilModelMaker
         }
 
         static MyModelDummy template;
+        static bool NoSrcPorts;
         static readonly Dictionary<string, Dictionary<string, object>> ExtraData = new Dictionary<string, Dictionary<string, object>>();
 
         // A new dummy = a copy of a real vanilla port dummy (so every field the exporter writes is filled), with our matrix.
@@ -247,6 +250,7 @@ namespace OilModelMaker
         {
             var mesh = new Mesh();
             ExtraData.Clear();
+            NoSrcPorts = false;
             source = "-";
             List<int> part = null;
             foreach (var raw in File.ReadLines(path))
@@ -257,6 +261,7 @@ namespace OilModelMaker
                 switch (p[0])
                 {
                     case "SOURCE": source = l.Substring(7).Trim(); break;
+                    case "NOSRCPORTS": NoSrcPorts = true; break;
                     case "DUMMY":
                         {
                             var v = p.Skip(2).Take(12).Select(x => float.Parse(x, Inv)).ToArray();
