@@ -88,8 +88,8 @@ def gas_id(sub):
 blocks, cat_ids, groups = [], [], {}
 
 
-def make(src, sub, name, desc, icon, pair, group, edits=(), comps=None, src_type=r"\w+"):
-    d = block(src, src_type)
+def make(src, sub, name, desc, icon, pair, group, edits=(), comps=None, src_type=r"\w+", src_def=None):
+    d = src_def or block(src, src_type)
     d = re.sub(r"<SubtypeId>[^<]*</SubtypeId>", "<SubtypeId>%s</SubtypeId>" % sub, d, count=1)
     d = tag(d, "DisplayName", name)
     d = tag(d, "Description", desc, add_after="DisplayName")
@@ -462,6 +462,23 @@ def write(name, body):
         f.write(HEAD + body + "</Definitions>\n")
 
 
+# ---- GW Caged Ladder (Ladder2 type: climbable; v0.6) -----------------------------------------------------------------
+# The big oil blocks collide as solid boxes, so ladders drawn on them can't be climbed; this block goes next to them.
+def _ladder_def(subtype_xml):
+    for m_ in re.finditer(r"<Definition\b.*?</Definition>", CUBES, re.S):
+        if "<TypeId>Ladder2</TypeId>" in m_.group(0) and subtype_xml in m_.group(0):
+            return m_.group(0).replace("<SubtypeId />", "<SubtypeId></SubtypeId>")
+    sys.exit("vanilla ladder not found: " + subtype_xml)
+
+
+LADDER_DESC = ("Climbable caged ladder in the oil equipment's safety yellow. Stack it up the side of a Distillation Tower, "
+               "Diesel Tank or Marine Engine to reach the top without a jetpack. Mounts on its back face.")
+make("", "GWCagedLadder", "GW Caged Ladder", LADDER_DESC, "GWCagedLadder", "GWCagedLadder", "GWLadders",
+     src_def=_ladder_def("<SubtypeId />"))
+make("", "GWCagedLadderSmall", "GW Caged Ladder", LADDER_DESC, "GWCagedLadderSmall", "GWCagedLadder", "GWLadders",
+     src_def=_ladder_def("<SubtypeId>LadderSmall</SubtypeId>"))
+
+
 write("GWOil_CubeBlocks.sbc", "    <CubeBlocks>\n        " + "\n        ".join(blocks) + "\n    </CubeBlocks>\n")
 
 ITEMS = {
@@ -810,6 +827,7 @@ GROUP_NAMES = {
     "GWDieselGenerators": ("Diesel Generators", "GWDieselGenerator"),
     "GWCatalyticCrackers": ("Catalytic Cracker", "GWCatalyticCracker"),
     "GWDieselJets": ("Diesel Jet Engines", "GWDieselJet"),
+    "GWLadders": ("GW Caged Ladder", "GWCagedLadder"),
 }
 cat = "\n".join("                <string>%s</string>" % i for i in cat_ids)
 vg = []
