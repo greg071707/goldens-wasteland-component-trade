@@ -1,28 +1,10 @@
 Materials found: 101
-mesh dump FAILED Models\Cubes\Large\conveyor.mwm: The given key was not present in the dictionary.
-  geometry asset: Models\Cubes\large\Conveyor_LOD0
-  type VRageRender.MyTransparentGeometryConstants : 
-  tags: Debug=String[][1], Dummies=Dictionary`2, RescaleFactor=Single, UseChannelTextures=Boolean, BoundingBox=BoundingBox, BoundingSphere=BoundingSphere, SwapWindingOrder=Boolean, Sections=List`1, ModelInfo=MyModelInfo, Animations=ModelAnimations, Bones=MyModelBone[][37], BoneMapping=Vector3I[][0], HavokCollisionGeometry=Byte[][0], PatternScale=Single, LODs=MyLODDescriptor[][3], FBXHash=Hash, XMLHash=Hash, GeometryDataAsset=String
-mesh dump FAILED Models\Cubes\Small\conveyor.mwm: The given key was not present in the dictionary.
-  geometry asset: Models\Cubes\small\Conveyor_LOD0
-  type VRageRender.MyTransparentGeometryConstants : 
-  tags: Debug=String[][1], Dummies=Dictionary`2, RescaleFactor=Single, UseChannelTextures=Boolean, BoundingBox=BoundingBox, BoundingSphere=BoundingSphere, SwapWindingOrder=Boolean, Sections=List`1, ModelInfo=MyModelInfo, Animations=ModelAnimations, Bones=MyModelBone[][22], BoneMapping=Vector3I[][0], HavokCollisionGeometry=Byte[][0], PatternScale=Single, LODs=MyLODDescriptor[][3], FBXHash=Hash, HKTHash=Hash, GeometryDataAsset=String
-mesh dump FAILED Models\Cubes\Small\conveyorConverter.mwm: The given key was not present in the dictionary.
-  geometry asset: Models\Cubes\small\ConveyorConverter_LOD0
-  type VRageRender.MyTransparentGeometryConstants : 
-  tags: Debug=String[][1], Dummies=Dictionary`2, RescaleFactor=Single, UseChannelTextures=Boolean, BoundingBox=BoundingBox, BoundingSphere=BoundingSphere, SwapWindingOrder=Boolean, Sections=List`1, ModelInfo=MyModelInfo, Animations=ModelAnimations, Bones=MyModelBone[][18], BoneMapping=Vector3I[][0], HavokCollisionGeometry=Byte[][4795], PatternScale=Single, LODs=MyLODDescriptor[][3], FBXHash=Hash, HKTHash=Hash, XMLHash=Hash, GeometryDataAsset=String
-mesh dump FAILED Models\Cubes\Large\ConveyorSorter.mwm: The given key was not present in the dictionary.
-  geometry asset: Models\Cubes\large\ConveyorSorter_LOD0
-  type VRageRender.MyTransparentGeometryConstants : 
-  tags: Debug=String[][1], Dummies=Dictionary`2, RescaleFactor=Single, UseChannelTextures=Boolean, BoundingBox=BoundingBox, BoundingSphere=BoundingSphere, SwapWindingOrder=Boolean, Sections=List`1, ModelInfo=MyModelInfo, Animations=ModelAnimations, Bones=MyModelBone[][37], BoneMapping=Vector3I[][0], HavokCollisionGeometry=Byte[][0], PatternScale=Single, LODs=MyLODDescriptor[][3], FBXHash=Hash, XMLHash=Hash, GeometryDataAsset=String
-mesh dump FAILED Models\Cubes\Large\HydrogenEngine.mwm: The given key was not present in the dictionary.
-  geometry asset: Models\Cubes\large\HydrogenEngine_LOD0
-  type VRageRender.MyTransparentGeometryConstants : 
-  tags: Debug=String[][1], Dummies=Dictionary`2, RescaleFactor=Single, UseChannelTextures=Boolean, BoundingBox=BoundingBox, BoundingSphere=BoundingSphere, SwapWindingOrder=Boolean, Sections=List`1, ModelInfo=MyModelInfo, Animations=ModelAnimations, Bones=MyModelBone[][79], BoneMapping=Vector3I[][0], HavokCollisionGeometry=Byte[][5411], PatternScale=Single, LODs=MyLODDescriptor[][3], FBXHash=Hash, HKTHash=Hash, XMLHash=Hash, GeometryDataAsset=String
-mesh dump FAILED Models\Cubes\Large\Refinery.mwm: The given key was not present in the dictionary.
-  geometry asset: Models\Cubes\large\Refinery_LOD0
-  type VRageRender.MyTransparentGeometryConstants : 
-  tags: Debug=String[][1], Dummies=Dictionary`2, RescaleFactor=Single, UseChannelTextures=Boolean, BoundingBox=BoundingBox, BoundingSphere=BoundingSphere, SwapWindingOrder=Boolean, Sections=List`1, ModelInfo=MyModelInfo, Animations=ModelAnimations, Bones=MyModelBone[][145], BoneMapping=Vector3I[][0], HavokCollisionGeometry=Byte[][12765], PatternScale=Single, LODs=MyLODDescriptor[][3], FBXHash=Hash, HKTHash=Hash, GeometryDataAsset=String
+mesh dump Models\Cubes\Large\conveyor.mwm 9532 tris
+mesh dump Models\Cubes\Small\conveyor.mwm 1748 tris
+mesh dump Models\Cubes\Small\conveyorConverter.mwm 2642 tris
+mesh dump Models\Cubes\Large\ConveyorSorter.mwm 7012 tris
+mesh dump Models\Cubes\Large\HydrogenEngine.mwm 45889 tris
+mesh dump Models\Cubes\Large\Refinery.mwm 36077 tris
 Exporter: Void ExportModelData(System.String, System.Collections.Generic.Dictionary`2[System.String,System.Object], Boolean) params filename,tagData,exportGeometry
 OK GWOil_GWCatalyticCracker            13284 verts   4428 tris 7 parts  havok      0 B  size {X:2.504 Y:2.45 Z:5}  512 KB
 OK GWOil_GWCatalyticCracker_C1          5844 verts   1948 tris 4 parts  havok      0 B  size {X:2.5 Y:0.87 Z:5}  256 KB
