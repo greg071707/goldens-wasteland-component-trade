@@ -75,28 +75,6 @@ def scaled4(m, s):
     return out
 
 
-def housing(m, mn, mx, bev, mat=PAINT, panel=PANEL, faces="xyz", margin=None):
-    """Bevelled box with recessed panel plates on its faces (the SE armour-panel look, our own layout)."""
-    mn, mx = np.asarray(mn, float), np.asarray(mx, float)
-    m.bevel_box(mat, mn, mx, bev)
-    size = mx - mn
-    mg = margin if margin is not None else bev * 1.4
-    for k, ch in enumerate("xyz"):
-        if ch not in faces:
-            continue
-        a, b = [j for j in range(3) if j != k]
-        if size[a] < mg * 3 or size[b] < mg * 3:
-            continue
-        for sgn in (-1, 1):
-            c = (mn + mx) / 2
-            c[k] = (mx[k] if sgn > 0 else mn[k]) + sgn * 0.004
-            ha = np.zeros(3); ha[a] = size[a] / 2 - mg
-            hb = np.zeros(3); hb[b] = size[b] / 2 - mg
-            hk = np.zeros(3); hk[k] = 0.006
-            m.obox(panel, c, ha, hb, hk)
-    return m
-
-
 def light(m, pos, normal, w=0.12, h=0.06):
     u, v, n = frame_axes(normal)
     pos = np.asarray(pos, float)
@@ -152,19 +130,28 @@ def sub(name, mesh, origin, axis=(0, 0, 1), up=None):
     return (name, mesh, np.column_stack([u, w, n]), np.asarray(origin, float))
 
 
+# v0.8 detail kit: plated housings (replaces the single inset panel), hatches, gauges, junction boxes, conduit, ...
+exec(compile(open(os.path.join(HERE, "design_kit.py")).read(), os.path.join(HERE, "design_kit.py"), "exec"))
+
+
 
 # ------------------------------------------------------------------------------------------- thrusters
 
-def holed_plate(m, mat, mn, mx, holes):
-    """Box mn..mx (a back plate on a Z face) with square openings for conveyor ports: holes = [(x, y, half)]."""
+def holed_plate(m, mat, mn, mx, holes, panel=None):
+    """Box mn..mx (a back plate on a Z face) with square openings for conveyor ports: holes = [(x, y, half)].
+    panel: plate the +Z face with recessed panels (their tops stay 2 mm inside mx, so nothing pokes out of the block)."""
     xs = sorted({mn[0], mx[0]} | {v for x, y, h in holes for v in (x - h, x + h) if mn[0] < v < mx[0]})
     ys = sorted({mn[1], mx[1]} | {v for x, y, h in holes for v in (y - h, y + h) if mn[1] < v < mx[1]})
+    top = mx[2] - (0.012 if panel else 0.0)
     for x0, x1 in zip(xs, xs[1:]):
         for y0, y1 in zip(ys, ys[1:]):
             cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
             if any(abs(cx - x) < h and abs(cy - y) < h for x, y, h in holes):
                 continue
-            m.box(mat, (x0, y0, mn[2]), (x1, y1, mx[2]))
+            m.box(mat, (x0, y0, mn[2]), (x1, y1, top))
+            if panel and min(x1 - x0, y1 - y0) > 0.05:
+                panel_grid(m, (cx, cy, mx[2] - 0.01), (1, 0, 0), (0, 1, 0), (0, 0, 1), (x1 - x0) / 2 - 0.012, (y1 - y0) / 2 - 0.012,
+                           panel, bolts=False)
     return m
 
 
@@ -195,16 +182,31 @@ def thruster4(hx, h, kind, sled, detail=1.0):
     pd = PORT_DEPTH[{"LL": "L", "LS": "L", "SL": "LS", "SS": "S"}[kind]]
     ybot = -hx * 0.52 if sled else (-hx + PORT_DEPTH["L" if kind == "LL" else "S"] + 0.01)
     xs = hx * 0.99 if sled else hx - PORT_DEPTH["L" if kind == "LL" else "S"] - 0.01   # side ports like the hydrogen thruster
-    housing(m, (-xs, ybot, zh), (xs, hx * 0.99, zb - pd - 0.01), bev)
+    ytop = hx * 0.99
+    housing(m, (-xs, ybot, zh), (xs, ytop, zb - pd - 0.01), bev, trim=VDARK if detail > 0.5 else None)
     bp = [(0, 0)]
-    holed_plate(m, DARK, (-hx * 0.97, max(ybot, -hx * 0.5) if sled else ybot + 0.02, zb - pd - 0.02), (hx * 0.97, hx * 0.97, zb - 0.005), back_holes(kind, bp))
+    holed_plate(m, DARK, (-hx * 0.97, max(ybot, -hx * 0.5) if sled else ybot + 0.02, zb - pd - 0.02), (hx * 0.97, hx * 0.97, zb - 0.005), back_holes(kind, bp),
+                SCR_D if detail > 0.5 else None)
+    zm = (zh + zb - pd) / 2
     if detail > 0.5:
         for sx in (-1, 1):
             if sled:
                 louvre(m, (sx * hx * 0.995, hx * 0.3, (zh + zb) / 2), (sx, 0, 0), (0, 1, 0), (zb - zh) * 0.7, hx * 0.5, 5, hx * 0.04)
             else:
                 louvre(m, (sx * (xs + 0.005), hx * 0.64, (zh + zb) / 2), (sx, 0, 0), (0, 1, 0), (zb - zh) * 0.7, hx * 0.26, 3, hx * 0.04)
-        light(m, (hx * 0.6, hx * 0.995, (zh + zb) / 2), (0, 1, 0), hx * 0.25, hx * 0.05)
+        # top: twin status light strips along the front edge, maker's plate, warning sign on each side
+        for sx in (-1, 1):
+            light_strip(m, (sx * xs * 0.25, ytop + 0.008, zh + bev * 1.6), (sx * xs * 0.8, ytop + 0.008, zh + bev * 1.6), (0, 1, 0), hx * 0.05)
+        nameplate(m, (0, ytop + 0.008, zm + (zb - zh) * 0.12), (0, 1, 0), (0, 0, -1), xs * 0.55, (zb - zh) * 0.18, seed=3)
+        if not sled:
+            for sx in (-1, 1):
+                warning_sign(m, (sx * (xs + 0.008), hx * 0.64 - hx * 0.3, zm), (sx, 0, 0), (0, 1, 0), hx * 0.16, "hot")
+                hatch(m, (sx * (xs + 0.008), -hx * 0.62, zm), (sx, 0, 0), (0, 1, 0), (zb - zh) * 0.5, hx * 0.32, hinge=-1)
+                jz = zh + (zb - zh) * 0.16
+                jbox(m, (sx * (xs + 0.008), ybot + hx * 0.16, jz), (sx, 0, 0), (0, 1, 0), hx * 0.12, hx * 0.1, hx * 0.05,
+                     to=[(sx * (xs + 0.008 + hx * 0.025), ybot + hx * 0.05, jz), (sx * (xs - hx * 0.03), ybot + hx * 0.05, jz)])
+        else:
+            warning_sign(m, (hx * 0.55, ytop + 0.008, zb - pd - (zb - zh) * 0.3), (0, 1, 0), (0, 0, -1), hx * 0.14, "hot")
     # duct with a window band showing the compressor
     zd0, zd1 = zh, -h * 0.12
     c = np.array([0, yc, 0])
@@ -228,11 +230,19 @@ def thruster4(hx, h, kind, sled, detail=1.0):
     zc0, zc1 = zd1, zd1 - h * 0.18
     m.cyl(DARK, DARK, c + [0, 0, zc0], (0, 0, -1), R * 0.7, zc0 - zc1, 32)
     if detail > 0.5:
+        zmf = zc0 - (zc0 - zc1) * 0.62                                                       # fuel manifold ring
+        m.torus_arc(STEEL, c + [0, 0, zmf], (0, 0, 1), (1, 0, 0), R * 0.93, R * 0.03, 2 * math.pi, 48, 8)
         for k in range(8):
             a = 2 * math.pi * (k + 0.5) / 8
             d = np.array([math.cos(a), math.sin(a), 0])
             m.cyl(STEEL, STEEL, c + d * R * 0.8 + [0, 0, zc0 + h * 0.02], (0, 0, -1), R * 0.12, zc0 - zc1 + h * 0.02, 14)
             m.cyl(YELLOW, None, c + d * R * 0.8 + [0, 0, (zc0 + zc1) / 2 + h * 0.02], (0, 0, -1), R * 0.125, h * 0.03, 14)
+            m.dome(STEEL, c + d * R * 0.8 + [0, 0, zc0 + h * 0.02], (0, 0, 1), R * 0.12, R * 0.05, 14, 3)   # can end caps
+            m.pipe(STEEL, [c + d * R * 0.93 + [0, 0, zmf], c + d * R * 0.93 + [0, 0, zc0 + h * 0.035], c + d * R * 0.84 + [0, 0, zc0 + h * 0.035]],
+                   R * 0.018, R * 0.04, 6)                                                    # injector feeds
+        a = math.radians(-90)                                                                # feed from the housing
+        m.pipe(STEEL, [np.array([0, -R * 0.93, zmf]) + c, np.array([0, -R * 1.12, zmf]) + c, np.array([0, -R * 1.12, zh - 0.01]) + c], R * 0.035, R * 0.08, 8)
+        flange(m, c + [0, -R * 1.12, (zmf + zh) / 2], (0, 0, 1), R * 0.035)
     # bell nozzle
     exit_r = hx * (0.9 if not sled else 0.66)
     z0, z1 = zc1, -h * 0.985
@@ -248,6 +258,19 @@ def thruster4(hx, h, kind, sled, detail=1.0):
     if detail > 0.5:
         for i in (3, 6):
             m.torus_arc(DARK, c + [0, 0, zs[i]], (0, 0, 1), (1, 0, 0), rs[i] * 1.01, exit_r * 0.035, 2 * math.pi, 40, 6)
+        nrib = 16                                                                            # cooling channel ribs on the bell
+        for k in range(nrib):
+            a = 2 * math.pi * k / nrib
+            d = np.array([math.cos(a), math.sin(a), 0])
+            for i in range(1, n):
+                pa = c + d * (rs[i] + R * 0.012) + [0, 0, zs[i]]
+                pb = c + d * (rs[i + 1] + R * 0.012) + [0, 0, zs[i + 1]]
+                m.beam(DARK, pa, pb, R * 0.022, R * 0.022, d)
+        for k in range(4):                                                                   # gimbal-style actuators
+            a = math.pi / 4 + k * math.pi / 2
+            d = np.array([math.cos(a), math.sin(a), 0])
+            actuator(m, c + d * R * 1.18 + [0, 0, zh - R * 0.04], c + d * (rs[4] + R * 0.07) + [0, 0, zs[4]], R * 0.045)
+            m.obox(DARK, c + d * (rs[4] + R * 0.035) + [0, 0, zs[4]], d * R * 0.04, np.cross([0, 0, 1], d) * R * 0.07, np.array([0, 0, R * 0.05]))
     # ports
     if kind == "LL":                       # same places as the game's large hydrogen thruster: back, bottom, both sides
         port(m, "L", (0, 0, zb), (0, 0, 1), True)
@@ -297,9 +320,16 @@ def jet4(hx, hz, kind, detail=1.0):
     pd = PORT_DEPTH[{"LL": "L", "LS": "L", "SL": "LS", "SS": "S"}[kind]]
     pdb = PORT_DEPTH[{"LL": "L", "LS": "L", "SL": "S", "SS": "S"}[kind]]
     xs = hx - pdb - 0.01 if kind in ("LL", "SL") else hx * 0.99
-    housing(m, (-xs, -hx + pdb + 0.01, zh), (xs, hx * 0.99, zb - pd - 0.01), bev)
+    ytop = hx * 0.99
+    housing(m, (-xs, -hx + pdb + 0.01, zh), (xs, ytop, zb - pd - 0.01), bev, trim=VDARK if detail > 0.5 else None)
     bp = [(0, 0)]
-    holed_plate(m, DARK, (-hx * 0.97, -hx + pdb + 0.03, zb - pd - 0.02), (hx * 0.97, hx * 0.97, zb - 0.005), back_holes(kind, bp))
+    holed_plate(m, DARK, (-hx * 0.97, -hx + pdb + 0.03, zb - pd - 0.02), (hx * 0.97, hx * 0.97, zb - 0.005), back_holes(kind, bp),
+                SCR_D if detail > 0.5 else None)
+    if detail > 0.5:
+        zm = (zh + zb - pd) / 2
+        for sx in (-1, 1):
+            light_strip(m, (sx * xs * 0.25, ytop + 0.008, zh + bev * 1.6), (sx * xs * 0.8, ytop + 0.008, zh + bev * 1.6), (0, 1, 0), hx * 0.05)
+        nameplate(m, (-xs * 0.35, ytop + 0.008, zm + (zb - zh) * 0.2), (0, 1, 0), (0, 0, -1), xs * 0.45, (zb - zh) * 0.12, seed=5)
     if detail > 0.5:
         for k in range(4):                                      # intake scoops on all four sides
             a = k * math.pi / 2
@@ -310,6 +340,10 @@ def jet4(hx, hz, kind, detail=1.0):
             m.obox(DARK, d * hx * 0.93 + np.array([0, 0, zc]), d * hx * 0.07, t * hx * 0.62, np.array([0, 0, (zb - zh) * 0.36]))
             louvre(m, d * hx * 1.0 + np.array([0, 0, zc]), d, (0, 0, 1), hx * 1.1, (zb - zh) * 0.62, 6, hx * 0.05)
         light(m, (hx * 0.55, hx * 0.995, zb - (zb - zh) * 0.12), (0, 1, 0), hx * 0.22, hx * 0.045)
+        if kind in ("LL", "SL"):                                 # side faces: hatch + warning sign above the side port
+            for sx in (-1, 1):
+                hatch(m, (sx * (xs + 0.008), hx * 0.62, zh + (zb - zh) * 0.3), (sx, 0, 0), (0, 1, 0), (zb - zh) * 0.32, hx * 0.36, hinge=1)
+                warning_sign(m, (sx * (xs + 0.008), -hx * 0.6, zh + (zb - zh) * 0.22), (sx, 0, 0), (0, 1, 0), hx * 0.15, "!")
     R = hx * 0.82
     zn, zx = zh, -hz * 0.66
     m.ring(VDARK, (0, 0, zn - 0.002), (0, 0, -1), R * 1.02, R * 1.18, 40)
@@ -325,6 +359,18 @@ def jet4(hx, hz, kind, detail=1.0):
     m.torus_arc(STEEL, (0, 0, zw1), (0, 0, 1), (1, 0, 0), R, R * 0.03, 2 * math.pi, 40, 6)
     m.cyl(PAINT, None, (0, 0, zw1), (0, 0, -1), R, zw1 - zx, 40)
     if detail > 0.5:
+        hazard_ring(m, (0, 0, zn), (0, 0, -1), R * 1.006, zn - zw0 - hz * 0.004, 20)            # intake danger band
+        for k in range(8):                                                                   # nacelle panel lines
+            a = 2 * math.pi * (k + 0.5) / 8
+            d = np.array([math.cos(a), math.sin(a), 0]); tg = np.array([-math.sin(a), math.cos(a), 0])
+            m.obox(VDARK, d * (R + 0.002) + [0, 0, (zw1 + zx) / 2], d * 0.006, tg * R * 0.012, np.array([0, 0, (zw1 - zx) / 2 - hz * 0.01]))
+        for sx in (-1, 1):                                                                   # nacelle access hatches
+            hatch(m, (sx * (R + R * 0.012), 0, zw1 - (zw1 - zx) * 0.5), (sx, 0, 0), (0, 0, -1), R * 0.42, (zw1 - zx) * 0.28, SCR, hinge=-1)
+        nact = 8                                                                             # nozzle petal actuators
+        for k in range(nact):
+            a = 2 * math.pi * k / nact
+            d = np.array([math.cos(a), math.sin(a), 0])
+            actuator(m, d * R * 1.03 + [0, 0, zx + hz * 0.09], d * (R * 0.9) + [0, 0, zx - (zx + hz * 0.985) * 0.45], R * 0.035)
         for z in np.linspace(zw1 - (zw1 - zx) * 0.25, zx + (zw1 - zx) * 0.15, 3):
             m.cyl(DARK, None, (0, 0, z), (0, 0, -1), R * 1.012, hz * 0.02, 40)
         m.cyl(YELLOW, None, (0, 0, zx + hz * 0.06), (0, 0, -1), R * 1.014, hz * 0.025, 40)
@@ -450,18 +496,39 @@ def shaft_generator4():
         z = zs1 if s > 0 else zs0
         m.frustum(DARK, DARK, None, (0, 0, z), (0, 0, s), R * 0.98, R * 0.7, 0.45, 48)
         m.bolts_ring(STEEL, (0, 0, z + s * 0.02), (0, 0, s), R * 0.92, 20, 0.07)
-    # top: air cooler with a spinning fan under a round guard
-    housing(m, (-1.9, R - 0.15, -2.4), (1.9, HY - 0.25, 2.4), 0.14, PAINT, PANEL)
-    m.cyl(VDARK, VDARK, (0, HY - 0.27, 0.6), (0, 1, 0), 1.25, 0.03, 32)
-    grille_disc(m, (0, HY - 0.2, 0.6), (0, 1, 0), 1.2, 10)
-    louvre(m, (0, R + 0.6, -2.405), (0, 0, -1), (0, 1, 0), 3.0, 0.7, 5, 0.05)
-    # +X terminal cabinet with status lights and cables
-    housing(m, (R + 0.05, -1.2, -1.4), (R + 0.95, 1.4, 1.4), 0.08, PAINT, PANEL_D)
+        for k in range(12):                                                                  # end-bell ribs
+            a = 2 * math.pi * (k + 0.5) / 12
+            d = np.array([math.cos(a), math.sin(a), 0])
+            m.beam(DARK, d * R * 0.97 + [0, 0, z + s * 0.03], d * R * 0.71 + [0, 0, z + s * 0.43], 0.07, 0.1, d)
+    # top: air cooler with a fan spinning in a shroud under a round guard
+    ct = HY - 0.5
+    housing(m, (-1.9, R - 0.15, -2.4), (1.9, ct, 2.4), 0.14, PAINT, PANEL)
+    m.tube(DARK, (0, ct, 0.6), (0, 1, 0), 1.3, 1.22, 0.37, 48)
+    m.cyl(VDARK, VDARK, (0, ct - 0.01, 0.6), (0, 1, 0), 1.22, 0.02, 48)
+    grille_disc(m, (0, ct + 0.37, 0.6), (0, 1, 0), 1.24, 10)
+    louvre(m, (0, R + 0.33, -2.405), (0, 0, -1), (0, 1, 0), 3.0, 0.8, 5, 0.05)
+    for sx in (-1, 1):
+        light_strip(m, (sx * 1.906, ct - 0.2, -2.0), (sx * 1.906, ct - 0.2, 2.0), (sx, 0, 0), 0.07)
+    beacon(m, (-1.45, ct, -1.95), (0, 1, 0), 0.14)
+    nameplate(m, (-1.0, ct + 0.006, -1.4), (0, 1, 0), (0, 0, -1), 0.9, 0.35, seed=21)
+    # +X terminal cabinet: status lights, doors, high-voltage sign, cables down to the skid
+    housing(m, (R + 0.05, -1.2, -1.4), (R + 0.95, 1.4, 1.4), 0.08, PAINT, PANEL_D, trim=VDARK)
     for i, y in enumerate((1.0, 0.75, 0.5)):
         light(m, (R + 0.955, y, -0.9), (1, 0, 0), 0.22, 0.08)
     hazard(m, (R + 0.96, -1.0, 0.3), (R + 0.96, -1.0, 1.2), (1, 0, 0), 0.12)
+    hatch(m, (R + 0.962, 0.42, 0.42), (1, 0, 0), (0, 1, 0), 0.9, 1.35, SCR, hinge=1)
+    warning_sign(m, (R + 0.962, -0.35, -0.9), (1, 0, 0), (0, 1, 0), 0.42, "bolt")
+    m.box(VDARK, (R + 0.2, -1.32, -1.3), (R + 1.0, -1.2, 1.3))                                # cable tray
     for z in (-0.8, 0.0, 0.8):
         m.pipe(RUBBER, [np.array([R + 0.5, -1.2, z]), np.array([R + 0.5, -2.2, z]), np.array([R + 0.9, -3.0, z]), np.array([R + 0.9, -HY + 0.5, z])], 0.1, 0.35, 8)
+        m.cyl(STEEL, STEEL, (R + 0.5, -1.36, z), (0, 1, 0), 0.14, 0.1, 12)                     # cable glands
+    # stator: maker's plate, RTD junction box with conduit, earthing boss
+    nameplate(m, (-R - 0.012, 0.0, -1.45), (-1, 0, 0), (0, 1, 0), 1.1, 0.42, seed=22)
+    jbox(m, (-R - 0.01, 0.0, 1.4), (-1, 0, 0), (0, 1, 0), 0.5, 0.55, 0.2,
+         to=[(-R - 0.1, -0.8, 1.4), (-2.3, -2.2, 1.4), (-2.3, -HY + 0.5, 1.4)])
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            lift_lug(m, (sx * 3.6, -HY + 0.25, sz * 3.2), (sx, 0, 0), (0, 0, 1), 0.2)
     # bearing pedestals + exposed couplings (spin) at both ends
     subs = []
     for s in (-1, 1):
@@ -469,6 +536,11 @@ def shaft_generator4():
         m.bevel_box(DARK, (-1.0, -HY + 0.5, zp - 0.35), (1.0, 0.2, zp + 0.35), 0.08)
         m.cyl(PAINT, PAINT, (0, 0, zp - 0.4), (0, 0, 1), 0.95, 0.8, 32)
         light(m, (0.7, 0.6, zp + s * 0.41), (0, 0, s), 0.12, 0.05)
+        jbox(m, (0.5, -2.2, zp + s * 0.352), (0, 0, s), (0, 1, 0), 0.32, 0.36, 0.12,
+             to=[(0.5, -2.9, zp + s * 0.41), (0.5, -2.9, zp + s * 0.6), (0.5, -HY + 0.5, zp + s * 0.6)])
+        warning_sign(m, (-0.55, -1.75, zp + s * 0.352), (0, 0, s), (0, 1, 0), 0.32, "!")
+        m.cyl(GLASS, GLASS, (-0.55, -0.62, zp + s * 0.35), (0, 0, s), 0.1, 0.02, 12)              # oil sight glass
+        m.torus_arc(CHROME, (-0.55, -0.62, zp + s * 0.37), (0, 0, 1), (1, 0, 0), 0.1, 0.018, 2 * math.pi, 12, 5)
         cp = Mesh()                                           # coupling + brake disc, local z out of the machine
         cp.cyl(STEEL, STEEL, (0, 0, -0.5), (0, 0, 1), 0.5, 1.0, 28)
         cp.cyl(SCR_D, SCR_D, (0, 0, 0.15), (0, 0, 1), 1.35, 0.12, 40)
@@ -482,7 +554,7 @@ def shaft_generator4():
         # brake caliper (static) clamping the disc
         m.bevel_box(YELLOW, (-0.25, 1.1, s * 4.15 - 0.2), (0.25, 1.55, s * 4.15 + 0.2), 0.05)
     fan = fan_rotor(1.1, 7)
-    subs.append(sub("PropellerFan", fan, (0, HY - 0.6, 0.6), (0, 1, 0)))
+    subs.append(sub("PropellerFan", fan, (0, ct + 0.19, 0.6), (0, 1, 0)))
     port(m, "L", (0, 0, -HZ), (0, 0, -1)); port(m, "L", (0, 0, HZ), (0, 0, 1))
     return m, subs
 
@@ -510,7 +582,16 @@ def drive_shaft4(cells):
     for z in np.linspace(zc0, zc1, 2 + 2 * cells):
         m.torus_arc(YELLOW, (0, 0, z), (0, 0, 1), (math.cos(math.radians(-20)), math.sin(math.radians(-20)), 0), 0.95, 0.035, math.radians(220), 16, 6)
     for sz in (-1, 1):                                                  # end bulkheads carry the ports
-        housing(m, (-1.2, -H + 0.02, HZ - 0.62 if sz > 0 else -HZ + 0.33), (1.2, H - 0.02, HZ - 0.33 if sz > 0 else -HZ + 0.62), 0.08, DARK, PANEL_D, faces="xy")
+        housing(m, (-1.2, -H + 0.02, HZ - 0.62 if sz > 0 else -HZ + 0.33), (1.2, H - 0.02, HZ - 0.33 if sz > 0 else -HZ + 0.62), 0.08, DARK, PANEL_D,
+                faces="xy" + ("-z" if sz > 0 else "+z"))
+        zi = sz * (HZ - 0.62) - sz * 0.006                              # inner face of the bulkhead
+        warning_sign(m, (-0.78, 0.72, zi), (0, 0, -sz), (0, 1, 0), 0.3, "!")
+        nameplate(m, (0.72, 0.82, zi), (0, 0, -sz), (0, 1, 0), 0.5, 0.2, lines=2, seed=40 + sz)
+    for sx in (-1, 1):                                                  # hazard edges along the base
+        hazard(m, (sx * 1.052, -H + 0.1, -HZ + 0.62), (sx * 1.052, -H + 0.1, HZ - 0.62), (sx, 0, 0), 0.1)
+    for z in zs:                                                        # bearing temperature sensors
+        jbox(m, (-0.81, -0.75, z), (-1, 0, 0), (0, 1, 0), 0.2, 0.22, 0.08, label=False,
+             to=[(-0.86, -1.0, z), (-0.86, -1.0, z + 0.5), (-0.86, -H + 0.2, z + 0.5)])
     sh = Mesh()
     L = 2 * HZ - 1.24
     sh.cyl(STEEL, None, (0, 0, -L / 2), (0, 0, 1), 0.38, L, 28)
@@ -529,10 +610,25 @@ def genset4(hx, hy, hz, kind):
     s = hx / 1.25
     pdb = PORT_DEPTH[kind]
     plinth(m, hx * 0.97, hz * 0.97, -hy + pdb + 0.005, 0.22 * s)
+    yp = -hy + pdb + 0.005 + 0.22 * s                                   # skid deck
     y0 = -hy + pdb + 0.3 * s
-    # engine block
+    # base frame rails + cross members between the skid deck and the machinery (it used to float above the skid)
+    for sx in (-1, 1):
+        m.box(DARK, (sx * 0.62 * s - 0.07 * s, yp, -hz * 0.92), (sx * 0.62 * s + 0.07 * s, y0, hz * 0.9))
+    for z in (-hz * 0.86, -hz * 0.42, hz * 0.05, hz * 0.45):
+        m.box(VDARK, (-0.55 * s, yp, z - 0.05 * s), (0.55 * s, y0 - 0.005, z + 0.05 * s))
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            lift_lug(m, (sx * hx * 0.97 * 1.0, yp - 0.11 * s, sz * hz * 0.62), (sx, 0, 0), (0, 0, 1), 0.12 * s)
+    for sz in (-1, 1):                                                  # forklift pockets
+        for sx in (-1, 1):
+            m.box(VDARK, (sx * 0.45 * hx - 0.16 * s, yp - 0.17 * s, sz * hz * 0.97 - 0.006 * sz), (sx * 0.45 * hx + 0.16 * s, yp - 0.05 * s, sz * hz * 0.97 + 0.004 * sz))
+    # engine block on rubber mounts
     zf, zr = -hz * 0.5, hz * 0.25
     housing(m, (-0.55 * s, y0, zf), (0.55 * s, y0 + 0.95 * s, zr), 0.08 * s, PAINT, PANEL)
+    for sx in (-1, 1):
+        for z in (zf + 0.2 * s, zr - 0.2 * s):
+            m.box(RUBBER, (sx * 0.55 * s - 0.04 * s, y0 - 0.002, z - 0.08 * s), (sx * 0.55 * s + 0.1 * s, y0 + 0.07 * s, z + 0.08 * s))
     m.bevel_box(DARK, (-0.45 * s, y0 + 0.95 * s, zf + 0.05 * s), (0.45 * s, y0 + 1.15 * s, zr - 0.05 * s), 0.04 * s)   # head
     m.box(SOOT, (-0.36 * s, y0 + 1.15 * s, zf + 0.1 * s), (0.36 * s, y0 + 1.17 * s, zr - 0.1 * s))
     ncyl = 4
@@ -546,37 +642,91 @@ def genset4(hx, hy, hz, kind):
                 pv.torus_arc(SHINY, (0, 0.02 * s + j * 0.035 * s, 0), (0, 1, 0), (1, 0, 0), 0.085 * s, 0.012 * s, 2 * math.pi, 10, 5)
             pv.box(DARK, (-0.04 * s, 0.16 * s, -0.12 * s), (0.04 * s, 0.2 * s, 0.12 * s))
             subs.append(("Piston%d%d" % (i, int(xo > 0)), pv, np.eye(3), np.array([xo, y0 + 1.17 * s, z])))
-    # exhaust manifold + turbo + silencer
+    # injection pump on +X with a steel line to every cylinder, oil filter, dipstick, maker's plate
+    ipc = np.array([0.66 * s, y0 + 0.55 * s, zf + 0.42 * s])
+    m.bevel_box(DARK, ipc - [0.08 * s, 0.22 * s, 0.22 * s], ipc + [0.08 * s, 0.22 * s, 0.22 * s], 0.025 * s)
+    for i, z in enumerate(zcs):
+        p0 = ipc + [0.0, 0.22 * s, (i - 1.5) * 0.09 * s]
+        m.pipe(STEEL, [p0, np.array([p0[0], y0 + 1.06 * s, p0[2]]), np.array([0.5 * s, y0 + 1.06 * s, z]), np.array([0.44 * s, y0 + 1.06 * s, z])],
+               0.012 * s, 0.05 * s, 6)
+    m.cyl(SCR_D, SCR_D, (0.66 * s, y0 + 0.08 * s, zf + 0.82 * s), (0, 1, 0), 0.09 * s, 0.3 * s, 16)            # oil filter
+    m.cyl(YELLOW, None, (0.66 * s, y0 + 0.28 * s, zf + 0.82 * s), (0, 1, 0), 0.093 * s, 0.03 * s, 16)
+    m.cyl(STEEL, None, (0.5 * s, y0 + 0.8 * s, zr - 0.12 * s), (0, 1, 0), 0.01 * s, 0.35 * s, 6)                 # dipstick
+    m.torus_arc(YELLOW, (0.5 * s, y0 + 1.19 * s, zr - 0.12 * s), (0, 0, 1), (1, 0, 0), 0.035 * s, 0.01 * s, 2 * math.pi, 10, 5)
+    nameplate(m, (0.552 * s, y0 + 0.6 * s, zf + 0.95 * s), (1, 0, 0), (0, 1, 0), 0.34 * s, 0.14 * s, seed=11)
+    m.ccyl(SCR_D, SCR_D, (-0.64 * s, y0 + 0.28 * s, zr - 0.5 * s), (0, 0, 1), 0.1 * s, 0.38 * s, 0.02 * s, 16)  # starter motor
+    jbox(m, (-0.555 * s, y0 + 0.45 * s, zf + 0.35 * s), (-1, 0, 0), (0, 1, 0), 0.2 * s, 0.16 * s, 0.07 * s)
+    # exhaust manifold + turbo + flex bellows + silencer with a rain flap
     m.pipe(SOOT, [np.array([-0.55 * s, y0 + 0.85 * s, zcs[0]]), np.array([-0.75 * s, y0 + 0.85 * s, zcs[0]]), np.array([-0.75 * s, y0 + 0.85 * s, zcs[-1]]),
                   np.array([-0.75 * s, y0 + 1.4 * s, zr + 0.2 * s])], 0.08 * s, 0.2 * s, 10)
+    for z in zcs[1:-1]:
+        m.pipe(SOOT, [np.array([-0.55 * s, y0 + 0.85 * s, z]), np.array([-0.67 * s, y0 + 0.85 * s, z])], 0.06 * s, None, 8)
+    for i in range(4):
+        m.torus_arc(STEEL, (-0.75 * s, y0 + (1.05 + i * 0.05) * s, zr + 0.2 * s - 0.0), (0, 1, 0), (1, 0, 0), 0.08 * s, 0.014 * s, 2 * math.pi, 12, 5)
     m.cyl(STEEL, STEEL, (-0.75 * s, y0 + 1.4 * s, zr + 0.2 * s), (0, 1, 0), 0.2 * s, 0.25 * s, 16)
+    m.torus_arc(DARK, (-0.75 * s, y0 + 1.47 * s, zr + 0.2 * s), (0, 1, 0), (1, 0, 0), 0.2 * s, 0.015 * s, 2 * math.pi, 16, 5)
+    m.torus_arc(DARK, (-0.75 * s, y0 + 1.58 * s, zr + 0.2 * s), (0, 1, 0), (1, 0, 0), 0.2 * s, 0.015 * s, 2 * math.pi, 16, 5)
     m.cyl(SOOT, SOOT, (-0.75 * s, y0 + 1.65 * s, zr + 0.2 * s), (0, 1, 0), 0.06 * s, 0.12 * s, 10)
-    # radiator at the front with its fan behind a guard
+    fl = np.array([-0.75 * s, y0 + 1.79 * s, zr + 0.2 * s])
+    m.obox(SOOT, fl + [0, 0.01 * s, 0.01 * s], np.array([0.07 * s, 0, 0]), np.array([0, math.cos(0.35), -math.sin(0.35)]) * 0.004 * s,
+           np.array([0, math.sin(0.35), math.cos(0.35)]) * 0.07 * s)
+    warning_sign(m, (-0.75 * s - 0.205 * s, y0 + 1.52 * s, zr + 0.2 * s), (-1, 0, 0), (0, 1, 0), 0.13 * s, "hot")
+    # radiator at the front: core behind a pusher fan in a shroud, filler cap, hoses to the engine
     rz = -hz * 0.92
-    housing(m, (-hx * 0.9, y0, rz), (hx * 0.9, min(hy * 0.95, y0 + 1.9 * s), rz + 0.35 * s), 0.06 * s, PAINT, PANEL_D, faces="xy")
-    fc = np.array([0, y0 + 0.9 * s, rz - 0.003])
-    m.cyl(VDARK, VDARK, fc + [0, 0, 0.02 * s], (0, 0, 1), 0.68 * s, 0.02 * s, 32)
-    grille_disc(m, fc, (0, 0, -1), 0.66 * s, 10)
-    subs.append(sub("PropellerFan", fan_rotor(0.6 * s, 6), fc + [0, 0, 0.12 * s], (0, 0, -1)))
-    # alternator at the back with an exposed cooling fan
-    m.cyl(PAINT, PAINT, (0, y0 + 0.5 * s, zr), (0, 0, 1), 0.5 * s, hz * 0.55, 32)
+    ry1 = min(hy * 0.95, y0 + 1.9 * s)
+    housing(m, (-hx * 0.9, y0, rz), (hx * 0.9, ry1, rz + 0.35 * s), 0.06 * s, PAINT, PANEL_D, faces="x+y")
+    fc = np.array([0, y0 + 0.9 * s, rz])
+    vent(m, fc + [0, 0, -0.001], (0, 0, -1), (0, 1, 0), hx * 1.6, (ry1 - y0) * 0.9, 9)
+    fs = 0.16 * s
+    m.tube(DARK, fc - [0, 0, fs], (0, 0, 1), 0.7 * s, 0.64 * s, fs, 40)
+    grille_disc(m, fc - [0, 0, fs + 0.01 * s], (0, 0, -1), 0.66 * s, 10)
+    subs.append(sub("PropellerFan", fan_rotor(0.6 * s, 6), fc - [0, 0, fs * 0.5], (0, 0, -1)))
+    m.cyl(STEEL, STEEL, (-0.65 * s, ry1, rz + 0.17 * s), (0, 1, 0), 0.06 * s, 0.06 * s, 12)
+    m.cyl(YELLOW, YELLOW, (-0.65 * s, ry1 + 0.06 * s, rz + 0.17 * s), (0, 1, 0), 0.08 * s, 0.035 * s, 12)
+    for sx, yy, ye in ((1, ry1 - 0.25 * s, y0 + 0.75 * s), (-1, y0 + 0.25 * s, y0 + 0.2 * s)):
+        m.pipe(RUBBER, [np.array([sx * 0.42 * s, yy, rz + 0.35 * s]), np.array([sx * 0.42 * s, yy, rz + 0.55 * s]),
+                        np.array([sx * 0.3 * s, ye, zf - 0.2 * s]), np.array([sx * 0.3 * s, ye, zf])], 0.06 * s, 0.12 * s, 10)
+    light_strip(m, (-hx * 0.75, ry1 + 0.006, rz + 0.06 * s), (hx * 0.4, ry1 + 0.006, rz + 0.06 * s), (0, 1, 0), 0.05 * s)
+    # alternator at the back with a terminal box, cables to the control box and a maker's plate
+    ac = np.array([0, y0 + 0.5 * s, zr])
+    m.cyl(PAINT, PAINT, ac, (0, 0, 1), 0.5 * s, hz * 0.55, 32)
     for z in np.linspace(zr + 0.1 * s, zr + hz * 0.5, 5):
         m.cyl(DARK, None, (0, y0 + 0.5 * s, z - 0.02 * s), (0, 0, 1), 0.53 * s, 0.04 * s, 32)
+    for sx in (-1, 1):
+        m.box(DARK, (sx * 0.38 * s - 0.08 * s, y0, zr + 0.15 * s), (sx * 0.38 * s + 0.08 * s, y0 + 0.2 * s, zr + hz * 0.5))   # feet
+    tb = np.array([0.0, y0 + 1.0 * s, zr + hz * 0.3])
+    jbox(m, tb - [0, 0.02 * s, 0], (0, 1, 0), (0, 0, 1), 0.36 * s, 0.3 * s, 0.16 * s, label=False)
+    cable_bundle(m, [tb + [0.18 * s, 0.07 * s, -0.05 * s], tb + [0.55 * s, 0.07 * s, -0.05 * s], np.array([0.75 * s, y0 + 0.92 * s, zr + 0.06 * s])],
+                 0.03 * s, 3)
+    nameplate(m, ac + [-0.502 * s, 0.05 * s, hz * 0.27], (-1, 0, 0), (0, 1, 0), hz * 0.2, 0.16 * s, seed=12)
+    warning_sign(m, ac + [-0.535 * s, -0.22 * s, hz * 0.11], (-1, 0, 0), (0, 1, 0), 0.15 * s, "bolt")
     if kind == "L":                                                     # rear bulkhead carrying the back port
-        housing(m, (-hx * 0.96, y0, hz - 0.62), (hx * 0.96, hy * 0.96, hz - 0.33), 0.06, PAINT, PANEL_D, faces="xy")
+        housing(m, (-hx * 0.96, y0, hz - 0.62), (hx * 0.96, hy * 0.96, hz - 0.33), 0.06, PAINT, PANEL_D, faces="xy-z")
+        warning_sign(m, (-hx * 0.55, hy * 0.55, hz - 0.62 - 0.004), (0, 0, -1), (0, 1, 0), 0.32, "bolt")
+        jbox(m, (hx * 0.55, hy * 0.5, hz - 0.62 - 0.004), (0, 0, -1), (0, 1, 0), 0.3, 0.36, 0.12,
+             to=[(hx * 0.55, y0 + 0.15, hz - 0.68), (hx * 0.55, y0 + 0.15, hz - 0.62)])
     else:
-        m.cyl(VDARK, VDARK, (0, y0 + 0.5 * s, zr + hz * 0.55), (0, 0, 1), 0.45 * s, 0.03 * s, 24)
-        grille_disc(m, (0, y0 + 0.5 * s, zr + hz * 0.58), (0, 0, 1), 0.42 * s, 8)
-        subs.append(sub("PropellerAlt", fan_rotor(0.38 * s, 9), (0, y0 + 0.5 * s, zr + hz * 0.54), (0, 0, 1)))
-    # control box + lights, with the engine's air intake on top: filter box and a fan drawing air in
-    housing(m, (0.62 * s, y0, zr - 0.6 * s), (hx * 0.95, y0 + 0.9 * s, zr + 0.1 * s), 0.04 * s, PAINT, PANEL_D)
+        ae = zr + hz * 0.55
+        m.tube(DARK, (0, y0 + 0.5 * s, ae), (0, 0, 1), 0.47 * s, 0.42 * s, 0.1 * s, 24)
+        grille_disc(m, (0, y0 + 0.5 * s, ae + 0.1 * s), (0, 0, 1), 0.42 * s, 8)
+        subs.append(sub("PropellerAlt", fan_rotor(0.38 * s, 9), (0, y0 + 0.5 * s, ae + 0.05 * s), (0, 0, 1)))
+    # control box: screen, gauges, status strip; the engine's air intake on top (filter can, fan in a shroud)
+    cb0, cb1 = np.array([0.62 * s, y0, zr - 0.6 * s]), np.array([hx * 0.95, y0 + 0.9 * s, zr + 0.1 * s])
+    housing(m, cb0, cb1, 0.04 * s, PAINT, PANEL_D)
+    screen(m, (cb1[0] + 0.004, y0 + 0.62 * s, zr - 0.25 * s), (1, 0, 0), (0, 1, 0), 0.4 * s, 0.24 * s, 4, seed=4)
+    for i, y in enumerate((0.62, 0.36)):
+        gauge2(m, ((cb0[0] + cb1[0]) / 2 + (i - 0.5) * 0.0, y0 + y * s, cb0[2] - 0.004), (0, 0, -1), 0.07 * s)
+    m.cyl(YELLOW, YELLOW, ((cb0[0] + cb1[0]) / 2, y0 + 0.16 * s, cb0[2] - 0.004), (0, 0, -1), 0.06 * s, 0.02 * s, 12)    # e-stop
+    m.cyl(MATTE, MATTE, ((cb0[0] + cb1[0]) / 2, y0 + 0.16 * s, cb0[2] - 0.024 * s), (0, 0, -1), 0.04 * s, 0.04 * s, 12)
+    light_strip(m, (cb1[0] + 0.004, y0 + 0.15 * s, zr - 0.5 * s), (cb1[0] + 0.004, y0 + 0.15 * s, zr), (1, 0, 0), 0.04 * s)
     ic = np.array([0.9 * s, y0 + 0.9 * s, zr - 0.25 * s])
-    m.cyl(DARK, DARK, ic, (0, 1, 0), 0.27 * s, 0.22 * s, 24)
-    m.tube(STEEL, ic + [0, 0.22 * s, 0], (0, 1, 0), 0.27 * s, 0.24 * s, 0.05 * s, 24)
-    grille_disc(m, ic + [0, 0.27 * s, 0], (0, 1, 0), 0.25 * s, 6)
+    m.cyl(DARK, DARK, ic, (0, 1, 0), 0.27 * s, 0.2 * s, 24)
+    m.cyl(YELLOW, None, ic + [0, 0.08 * s, 0], (0, 1, 0), 0.272 * s, 0.03 * s, 24)
+    m.tube(STEEL, ic + [0, 0.2 * s, 0], (0, 1, 0), 0.27 * s, 0.24 * s, 0.14 * s, 24)
+    grille_disc(m, ic + [0, 0.345 * s, 0], (0, 1, 0), 0.25 * s, 6)
     m.pipe(DARK, [ic + [-0.2 * s, 0.1 * s, 0], np.array([0.6 * s, y0 + 1.0 * s, zr - 0.25 * s])], 0.06 * s, None, 10)
-    subs.append(sub("PropellerIntake", fan_rotor(0.22 * s, 7), ic + [0, 0.17 * s, 0], (0, 1, 0), (0, 0, 1)))
-    light(m, (hx * 0.955, y0 + 0.7 * s, zr - 0.3 * s), (1, 0, 0), 0.12 * s, 0.05 * s)
+    subs.append(sub("PropellerIntake", fan_rotor(0.22 * s, 7), ic + [0, 0.27 * s, 0], (0, 1, 0), (0, 0, 1)))
+    light(m, (hx * 0.955, y0 + 0.7 * s, zr - 0.3 * s - 0.24 * s), (1, 0, 0), 0.12 * s, 0.05 * s)
     if kind == "L":
         port(m, "L", (0, -hy, 1.25), (0, -1, 0)); port(m, "L", (0, 0, hz), (0, 0, 1))
     else:
@@ -587,8 +737,16 @@ def genset4(hx, hy, hz, kind):
     return m, out
 
 
+def _scaled_build(fn, scale):
+    KIT["scale"] = scale
+    try:
+        return fn()
+    finally:
+        KIT["scale"] = 1.0
+
+
 def _gen(fn, small):
-    m, subs = fn()
+    m, subs = _scaled_build(fn, 0.2 if small else 1.0)
     if small:
         sm = scaled4(m, 0.2)
         sm.small_scale = None
@@ -733,13 +891,34 @@ def heater4():
     m.pipe(STEEL, [np.array([0.0, y0, -0.9]), sc + [-0.6, 0.3, -0.6] + [0.3, 0, 0.3]], 0.06, None, 10)
     valve(m, (0.5, y1 - 0.2, -0.4), (0, 1, 0), 0.07, (1, 0, 0))
     light(m, (hx - 0.12, y1 - 0.25, hz - 0.03), (0, 0, 1), 0.14, 0.05)
+    # frame cross-bracing on the back and the -X side
+    for a, b in (((-hx + 0.12, y0, hz - 0.12), (hx - 0.12, y1, hz - 0.12)), ((hx - 0.12, y0, hz - 0.12), (-hx + 0.12, y1, hz - 0.12)),
+                 ((-hx + 0.12, y0, -hz + 0.12), (-hx + 0.12, y1, hz - 0.12)), ((-hx + 0.12, y0, hz - 0.12), (-hx + 0.12, y1, -hz + 0.12))):
+        m.beam(DARK, a, b, 0.07, 0.07)
+    for a, b in (((-hx + 0.12, y0, hz - 0.12), (hx - 0.12, y0, hz - 0.12)), ((-hx + 0.12, y1, hz - 0.12), (hx - 0.12, y1, hz - 0.12))):
+        m.beam(DARK, a, b, 0.1, 0.1)
+    # relief valve + steam trap on the heater shell, control box on the front-left post, signs
+    rv = hc + [-0.4, 0.42, 0.0]
+    m.cyl(DARK, DARK, rv, (0, 1, 0), 0.07, 0.12, 12)
+    m.ccyl(STEEL, STEEL, rv + [0, 0.12, 0], (0, 1, 0), 0.06, 0.22, 0.015, 12)
+    m.beam(YELLOW, rv + [0, 0.3, 0], rv + [0.22, 0.26, 0], 0.025)
+    st = hc + [0.3, -0.62, -0.2]
+    m.bevel_box(SCR_D, st - [0.09, 0.07, 0.09], st + [0.09, 0.07, 0.09], 0.02)
+    m.pipe(STEEL, [hc + [0.3, -0.42, -0.2], st + [0, 0.07, 0]], 0.03, None, 8)
+    m.pipe(STEEL, [st - [0, 0.07, 0], st - [0, 0.25, 0], st + [0.45, -0.25, 0]], 0.03, 0.08, 8)
+    gauge(m, hc + [0.2, 0.25, -0.38], (0, 0, -1), 0.08)
+    cbx = np.array([-hx + 0.2, y0 + 1.0, -hz + 0.05])
+    jbox(m, cbx + [0.22, 0, 0], (0, 0, -1), (0, 1, 0), 0.36, 0.46, 0.12, to=[cbx + [0.22, -0.3, 0.06], cbx + [0.22, -0.3, 0.3], cbx + [0.22, -0.85, 0.3]])
+    screen(m, cbx + [0.22, 0.06, -0.125], (0, 0, -1), (0, 1, 0), 0.26, 0.18, 3, seed=9)
+    warning_sign(m, (hx - 0.12, y1 - 0.55, -hz + 0.05), (0, 0, -1), (0, 1, 0), 0.24, "hot")
+    nameplate(m, sc + [0, 0.28, -0.505], (0, 0, -1), (0, 1, 0), 0.4, 0.14, lines=2, seed=13)
     port(m, "L", (0, -hy, 0), (0, -1, 0)); port(m, "L", (0, hy, 0), (0, 1, 0))
     m.nosrcports = True
     return m, []
 
 
 def _heater(small):
-    m, subs = heater4()
+    m, subs = _scaled_build(heater4, 0.2 if small else 1.0)
     if small:
         sm = scaled4(m, 0.2)
         sm.ports = [("S", p * 0.2, n, l, u) for k, p, n, l, u in m.__dict__.get("ports", [])]
@@ -795,6 +974,7 @@ def v16_engine():
             m.bevel_box(DARK, (sx * 2.3 - 0.05, -2.6, z - 0.5), (sx * 2.3 + 0.05, -0.8, z + 0.5), 0.03)
             m.cyl(STEEL, STEEL, (sx * 2.34, -1.7, z), (sx, 0, 0), 0.2, 0.1, 16)
             m.bolts_ring(STEEL, (sx * 2.35, -1.7, z), (sx, 0, 0), 0.38, 8, 0.04)
+            grab_rail(m, (sx * 2.35, -2.38, z - 0.22), (sx * 2.35, -2.38, z + 0.22), (sx, 0, 0), 0.025, 0.07, STEEL)
     hazard(m, (-2.2, -3.05, -6.02), (2.2, -3.05, -6.02), (0, 0, -1), 0.1)
     # each bank: frame, deck, exposed crosshead guides, cylinder block, heads, rocker cover, exhaust manifold
     for s in (-1, 1):
@@ -808,6 +988,9 @@ def v16_engine():
         for z in np.linspace(z0 + 0.4, z1 - 0.4, 5):
             m.obox(STEEL, P(s, 5.16, 0, z), b * 0.02, p * 0.12, Z * 0.06)                   # cover bolts
         m.cyl(DARK, DARK, P(s, 4.75, 1.0, -6.2), Z, 0.32, 11.9, 24)                         # exhaust manifold
+        m.cyl(SHINY, SHINY, P(s, 4.2, -0.78, -5.6), Z, 0.06, 11.0, 10)                        # common-rail fuel line
+        for z in np.linspace(-5.4, 5.2, 6):
+            m.obox(DARK, P(s, 4.12, -0.7, z), b * 0.12, p * 0.1, Z * 0.05)                    # rail clamps
         for z in np.linspace(-6.0, 5.5, 8):
             m.cyl(STEEL, None, P(s, 4.75, 1.0, z), Z, 0.34, 0.08, 24)
         for zc in (-5.75, 5.75):
@@ -823,6 +1006,7 @@ def v16_engine():
             m.obox(DARK, P(s, 4.63, 0, z), b * 0.22, p * 0.62, Z * 0.6)                     # cylinder head
             m.bolts_ring(STEEL, P(s, 4.85, 0, z), b, 0.5, 8, 0.05)
             m.cyl(STEEL, STEEL, P(s, 4.7, -0.55, z + 0.25), -p, 0.07, 0.3, 8)               # injector
+            m.pipe(STEEL, [P(s, 4.2, -0.78, z + 0.25), P(s, 4.55, -0.86, z + 0.25), P(s, 4.7, -0.86, z + 0.25)], 0.022, 0.06, 6)
             m.pipe(DARK, [P(s, 4.63, 0.6, z), P(s, 4.7, 0.8, z)], 0.15, None, 12)   # exhaust branch
             light(m, P(s, 3.85, 0.62, z) + p * 0.004, p, 0.16, 0.05)
     # twin turbochargers at the front, in the V
@@ -906,6 +1090,30 @@ def v16_engine():
         subs.append(sub("PropellerIntake%s" % ("L" if sx < 0 else "R"), fan_rotor(0.66, 7), fc + [0, 0, 0.17], (0, 0, 1)))
     for sx in (-1, 1):
         m.pipe(PAINT, [np.array([sx * 0.95, 3.15, 5.4]), np.array([sx * 0.95, 3.15, 5.9])], 0.24, None, 14)
+    # starting-air bottles on the front port modules, piped to the gear case
+    for sx in (-1, 1):
+        bc = np.array([sx * 3.1, -2.55, -5.55])
+        m.cyl(SCR, None, bc, (0, 1, 0), 0.32, 1.9, 28)
+        m.dome(SCR, bc + [0, 1.9, 0], (0, 1, 0), 0.32, 0.22, 28, 5)
+        hazard_ring(m, bc + [0, 0.25, 0], (0, 1, 0), 0.325, 0.16, 12)
+        m.cyl(DARK, DARK, bc + [0, 2.1, 0], (0, 1, 0), 0.1, 0.16, 12)
+        m.handwheel(YELLOW, bc + [0, 2.32, 0], (0, 1, 0), 0.14)
+        for y in (0.6, 1.5):
+            m.torus_arc(DARK, bc + [0, y, 0], (0, 1, 0), (1, 0, 0), 0.335, 0.03, 2 * math.pi, 24, 5)
+        m.pipe(STEEL, [bc + [0, 2.15, 0], bc + [0, 2.15, -0.75], np.array([sx * 1.2, bc[1] + 2.15, -6.3]), np.array([sx * 1.2, 0.18, -6.3])], 0.05, 0.15, 8)
+    nameplate(m, (-3.14, -3.45, -7.425), (0, 0, -1), (0, 1, 0), 0.48, 0.34, seed=31)
+    nameplate(m, (0.0, 4.106, 6.5), (0, 1, 0), (0, 0, -1), 1.8, 0.55, lines=2, seed=32)
+    for sx in (-1, 1):
+        beacon(m, (sx * 1.55, 4.1, 6.2), (0, 1, 0), 0.13)
+        warning_sign(m, (sx * 1.205, ya + 0.6, HZ - 0.47), (sx, 0, 0), (0, 1, 0), 0.26, "!")
+    m.box(YELLOW, (3.68, -0.75, -5.0), (3.72, -0.4, 6.9))                                     # walkway kick plate
+    light_strip(m, (3.722, -0.6, -4.6), (3.722, -0.6, 6.5), (1, 0, 0), 0.07)
+    screen(m, (2.886, 0.42, -4.62), (-1, 0, 0), (0, 1, 0), 0.36, 0.3, 4, seed=7)
+    jbox(m, (-2.31, -1.05, -5.55), (-1, 0, 0), (0, 1, 0), 0.4, 0.5, 0.16,
+         to=[(-2.42, -2.5, -5.55), (-2.42, -2.95, -5.55), (-2.9, -2.95, -5.55)])
+    for sx in (-1, 1):
+        for z in (-4.0, 4.0):
+            lift_lug(m, (sx * 3.0, -4.55, z), (sx, 0, 0), (0, 0, 1), 0.22)
     # back: flywheel, output bulkhead with the shaft port
     housing(m, (-1.2, ya - 1.2, HZ - 0.62), (1.2, ya + 1.2, HZ - d), 0.08, DARK, PANEL_D, faces="xy")
     m.bevel_box(DARK, (-1.0, -HY + d, HZ - 0.7), (1.0, ya - 1.15, HZ - 0.4), 0.06)
@@ -990,6 +1198,18 @@ def tower4():
         m.cyl(DARK, DARK, p, (0, 0, -1), 0.36, 0.22, 20)
         m.bolts_ring(STEEL, p + [0, 0, -0.22], (0, 0, -1), 0.3, 10, 0.035)
         m.handwheel(YELLOW, p + [0, 0, -0.3], (0, 0, -1), 0.12)
+    for k in range(16):                                                                    # cladding seams
+        a = 2 * math.pi * (k + 0.5) / 16
+        d = np.array([math.cos(a), 0, math.sin(a)]); tg = np.array([-math.sin(a), 0, math.cos(a)])
+        m.obox(VDARK, cc + d * (R + 0.003) + [0, 0.85, 0], d * 0.005, tg * 0.014, np.array([0, 3.35, 0]))
+    nameplate(m, cc + [0, -0.72, -R - 0.012], (0, 0, -1), (0, 1, 0), 0.9, 0.3, seed=51)
+    for y in (-0.2, 2.9):                                                                    # level / temperature transmitters
+        jb = cc + [-math.sqrt(R * R - 0.35 ** 2) - 0.01, y, -0.35]
+        jbox(m, jb, (-1, 0, 0), (0, 1, 0), 0.26, 0.32, 0.13, to=[jb + [-0.08, -0.3, 0], jb + [-0.08, -2.35 - y + 0.05 + 0.3 - 0.3, 0]] if y < 0 else
+             [jb + [-0.08, -0.3, 0], jb + [-0.08, -0.9, 0]])
+    for sx in (-1, 1):                                                                       # flame signs on the heater roof edge
+        warning_sign(m, (sx * 1.65, -2.45, -HZ + 0.148), (0, 0, -1), (0, 1, 0), 0.22, "flame")
+    light_strip(m, (-1.0, -2.45, -HZ + 0.148), (1.0, -2.45, -HZ + 0.148), (0, 0, -1), 0.08)
     # draw-offs on +X dropping to the heater roof, each with a valve
     for k, y in enumerate((3.4, 2.0, 0.6, -0.8)):
         x = 1.95 - 0.12 * k
@@ -1078,6 +1298,24 @@ def field_still4():
     m.cyl(SOOT, None, (-0.95, -0.15, -0.95), (0, 1, 0), 0.16, 2.55, 14)
     m.cyl(VDARK, VDARK, (-0.95, 2.3, -0.95), (0, 1, 0), 0.2, 0.08, 14)
     light(m, (HX - 0.035, -0.5, -0.5), (1, 0, 0), 0.18, 0.06)
+    # fire door hinges + latch, flame sign, maker's plate, flanged joints, worm-tub water feed, receiver drain, rain cap
+    for y in (-1.6, -0.85):
+        m.cyl(DARK, DARK, (-0.6, y - 0.06, -HZ - 0.0), (0, 1, 0), 0.04, 0.12, 8)
+    m.beam(STEEL, (0.48, -1.35, -HZ - 0.04), (0.48, -1.1, -HZ - 0.04), 0.03)
+    for y in (-1.35, -1.1):
+        m.beam(STEEL, (0.48, y, -HZ + 0.01), (0.48, y, -HZ - 0.05), 0.025)
+    warning_sign(m, (0.85, -2.0, -HZ + 0.03), (0, 0, -1), (0, 1, 0), 0.26, "flame")
+    nameplate(m, (-0.78, -2.05, -HZ + 0.03), (0, 0, -1), (0, 1, 0), 0.5, 0.2, lines=2, seed=52)
+    flange(m, tc + [0, 1.75, 0], (0, 1, 0), 0.08)
+    flange(m, pc + [0, 2.22, 0], (0, 1, 0), 0.08)
+    m.pipe(STEEL, [tc + [0.45, 1.1, 0.0], tc + [0.62, 1.1, 0.0], tc + [0.62, 2.0, 0.0]], 0.04, 0.1, 8)
+    valve(m, tc + [0.62, 1.55, 0.0], (0, 1, 0), 0.05, (1, 0, 0))
+    m.pipe(STEEL, [rc + [0, -0.05, -0.36], rc + [0, -0.05, -0.55], rc + [0, -0.25, -0.55]], 0.035, 0.08, 8)
+    valve(m, rc + [0, -0.05, -0.47], (0, 0, -1), 0.04, (0, 1, 0))
+    m.frustum(VDARK, VDARK, None, (-0.95, 2.48, -0.95), (0, 1, 0), 0.3, 0.05, 0.16, 14)
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + 0.4
+        m.beam(DARK, (-0.95 + 0.18 * math.cos(a), 2.38, -0.95 + 0.18 * math.sin(a)), (-0.95 + 0.18 * math.cos(a), 2.5, -0.95 + 0.18 * math.sin(a)), 0.02)
     port(m, "L", (0, -HY, 0), (0, -1, 0)); port(m, "L", (0, -1.25, HZ), (0, 0, 1))
     m.nosrcports = True
     return m, src
@@ -1133,6 +1371,15 @@ def pump_station(m, hx, hy, hz, kind):
     valve(m, fc + [0, 1.35 * s, -0.3 * s], (0, 0, 1), 0.07 * s, (1, 0, 0))
     gauge(m, fc + [0.26 * s, 0.6 * s, 0], (1, 0, 0), 0.08 * s)
     light(m, (hx - 0.12 * s, y1 - 0.25 * s, hz - 0.03 * s), (0, 0, 1), 0.14 * s, 0.05 * s)
+    for sx in (-1, 1):                                                                     # crash bollards + post lights
+        bp = np.array([sx * 0.98 * s, y0, -1.0 * s])
+        m.ccyl(YELLOW, YELLOW, bp, (0, 1, 0), 0.07 * s, 0.85 * s, 0.015 * s, 16)
+        for y in (0.3, 0.6):
+            m.cyl(VDARK, None, bp + [0, y * s, 0], (0, 1, 0), 0.072 * s, 0.07 * s, 16)
+        light_strip(m, (sx * (hx - 0.12 * s), y0 + 1.0 * s, -hz + 0.12 * s - 0.074 * s), (sx * (hx - 0.12 * s), y1 - 0.3 * s, -hz + 0.12 * s - 0.074 * s),
+                    (0, 0, -1), 0.06 * s)
+    warning_sign(m, (-0.8 * s - 0.006, yc - 0.1 * s, -0.55 * s), (-1, 0, 0), (0, 1, 0), 0.3 * s, "flame")
+    nameplate(m, (0.0, yc - 0.85 * s, -0.955 * s), (0, 0, -1), (0, 1, 0), 0.7 * s, 0.22 * s, seed=61)
 
 
 def diesel_pump_l4():
@@ -1168,6 +1415,10 @@ def diesel_pump_s4():
     m.pipe(STEEL, [pc + [0.52, 0.18, 0], np.array([0.43, -0.42, 0.25])], 0.035, None, 8)
     gauge(m, (0.55, -0.3, 0.1), (0, 0, -1), 0.05)
     light(m, (0.36, 0.45, -0.25), (1, 0, 0), 0.08, 0.03)
+    light_strip(m, (-0.5, 0.606, -0.3), (0.3, 0.606, -0.3), (0, 1, 0), 0.03)
+    warning_sign(m, (-0.556, 0.1, -0.21), (-1, 0, 0), (0, 1, 0), 0.14, "flame")
+    for sx in (-1, 1):
+        m.ccyl(YELLOW, YELLOW, (sx * 0.65, -0.6, -0.4), (0, 1, 0), 0.035, 0.35, 0.008, 12)
     port(m, "S", (0, -hy, 0.25), (0, -1, 0)); port(m, "S", (0, 0, hz), (0, 0, 1))
     m.nosrcports = True
     return m, r"Models\Cubes\small\OxygenGenerator.mwm"
@@ -1207,6 +1458,50 @@ def storage_tank(dep_bottom, side_y, mh=1.12):
     m.box(YELLOW, (0.55, yb + 3.4, gz - 0.09), (0.8, yb + 3.55, gz + 0.09))
     m.bevel_box(VDARK, (-1.4, yb + 2.4, -R - 0.08), (-0.2, yb + 3.0, -R + 0.2), 0.03)                       # name plate
     m.box(YELLOW, (-1.32, yb + 2.48, -R - 0.09), (-0.28, yb + 2.56, -R - 0.08))
+    # shell plate seams (staggered per course), roof seams, anchor chairs round the base
+    courses = [yb + 0.3, yb + 2.0, yb + 3.7, yt - 0.12]
+    for ci, (ya_, yb2) in enumerate(zip(courses, courses[1:])):
+        for k in range(6):
+            a = 2 * math.pi * (k + 0.5 * (ci % 2)) / 6 + 0.26
+            d = np.array([math.cos(a), 0, math.sin(a)]); tg = np.array([-math.sin(a), 0, math.cos(a)])
+            m.obox(VDARK, d * (R + 0.003) + [0, (ya_ + yb2) / 2 + 0.07, 0], d * 0.005, tg * 0.014, np.array([0, (yb2 - ya_) / 2 - 0.1, 0]))
+    for k in range(12):
+        a = 2 * math.pi * k / 12 + 0.13
+        d = np.array([math.cos(a), 0, math.sin(a)])
+        p0 = d * (R + 0.02) + [0, yt + 0.01, 0]
+        p1 = d * 0.66 + [0, yt + 0.9 - 0.9 * (0.66 - 0.6) / (R + 0.05 - 0.6) + 0.01, 0]
+        m.beam(VDARK, p0, p1, 0.03, 0.012, np.array([0, 1.0, 0]) - d * 0.35)
+    for k in range(8):
+        a = 2 * math.pi * (k + 0.5) / 8
+        d = np.array([math.cos(a), 0, math.sin(a)]); tg = np.array([-math.sin(a), 0, math.cos(a)])
+        base = d * R + [0, yb + 0.3, 0]
+        for sg in (-1, 1):
+            gusset(m, DARK, base + tg * sg * 0.12, base + tg * sg * 0.12 + d * 0.28, base + tg * sg * 0.12 + [0, 0.42, 0], 0.035)
+        m.obox(DARK, base + d * 0.14 + [0, 0.43, 0], d * 0.15, tg * 0.16, np.array([0, 0.02, 0]))
+        m.cyl(STEEL, STEEL, base + d * 0.16 + [0, 0.45, 0], (0, 1, 0), 0.04, 0.05, 6, smooth=False)
+    # shell manway (+Z), roof hatch, foam chambers, flame sign, beacon
+    mw = np.array([0, -0.5 + (yb - (-3.42)), R - 0.05])
+    m.cyl(DARK, None, mw, (0, 0, 1), 0.36, 0.3, 28)
+    m.ccyl(SCR_D, SCR_D, mw + [0, 0, 0.3], (0, 0, 1), 0.46, 0.1, 0.02, 28)
+    m.bolts_ring(STEEL, mw + [0, 0, 0.4], (0, 0, 1), 0.4, 12, 0.035)
+    grab_rail(m, mw + [-0.18, 0.18, 0.4], mw + [0.18, 0.18, 0.4], (0, 0, 1), 0.02, 0.07, STEEL)
+    m.beam(DARK, mw + [0.46, 0, 0.35], mw + [0.62, 0, 0.0], 0.06)                                           # davit hinge
+    rh = np.array([1.3, 0, -1.3])
+    ry = yt + 0.9 * (R + 0.05 - math.hypot(rh[0], rh[2])) / (R + 0.05 - 0.6)
+    m.cyl(DARK, None, rh + [0, ry - 0.25, 0], (0, 1, 0), 0.3, 0.42, 20)
+    m.ccyl(SCR_D, SCR_D, rh + [0, ry + 0.17, 0], (0, 1, 0), 0.36, 0.08, 0.02, 20)
+    m.beam(STEEL, rh + [-0.12, ry + 0.3, 0], rh + [0.12, ry + 0.3, 0], 0.03)
+    for a in (math.radians(20), math.radians(160)):
+        d = np.array([math.cos(a), 0, math.sin(a)])
+        fc_ = d * (R + 0.18) + [0, yt - 0.35, 0]
+        m.bevel_box(SCR_D, fc_ - [0.2, 0.2, 0.2], fc_ + [0.2, 0.2, 0.2], 0.04)
+        m.pipe(STEEL, [fc_ - [0, 0.2, 0], d * (R + 0.18) + [0, yb + 0.6, 0], d * (R + 0.45) + [0, yb + 0.6, 0]], 0.06, 0.15, 8)
+        for y in np.linspace(yb + 1.2, yt - 0.9, 3):
+            m.obox(DARK, d * (R + 0.09) + [0, y, 0], d * 0.09, np.cross([0, 1, 0], d) * 0.07, np.array([0, 0.04, 0]))
+    sa = math.radians(-60)
+    sd = np.array([math.cos(sa), 0, math.sin(sa)])
+    warning_sign(m, sd * (R + 0.04) + [0, -0.4 + (yb - (-3.42)), 0], sd, (0, 1, 0), 0.75, "flame")
+    beacon(m, (0, yt + 1.02, 0), (0, 1, 0), 0.16)
     for sx in (-1, 1):                                                                                      # valve manifolds
         x0, x1 = sorted((sx * 2.75, sx * (H - 0.32)))
         housing(m, (x0, side_y - mh, -1.18), (x1, side_y + mh, 1.18), 0.08, PAINT, PANEL_D, faces="yz")
@@ -1227,7 +1522,7 @@ def tank_ll4():
 
 def tank_sl4():
     s = 1.25 / 3.75
-    m0 = storage_tank(0.21 / s, -1.0 / s, 0.85)
+    m0 = _scaled_build(lambda: storage_tank(0.21 / s, -1.0 / s, 0.85), s)
     m = m0.transformed(None, (0, 0, 0), s)
     m.ports = []
     port(m, "LS", (0, -1.25, 0), (0, -1, 0)); port(m, "S", (-1.25, -1.0, 0), (-1, 0, 0)); port(m, "S", (1.25, -1.0, 0), (1, 0, 0))
@@ -1262,6 +1557,15 @@ def day_tank(m, hx, hy, hz, kind):
     m.box(YELLOW, (gx - 0.07 * s, 0.25 * s, -gx - 0.07 * s), (gx + 0.07 * s, 0.33 * s, -gx + 0.07 * s))
     gauge(m, (0, L / 2 + 0.25 * s, -0.25 * s), (0, 0, -1), 0.1 * s)
     light(m, (hx - 0.03 * s + 0.004, hy - 0.8 * s, 0.0), (1, 0, 0), 0.2 * s, 0.07 * s)
+    ya_, yb_ = -hy + 0.6 * s, hy - 0.6 * s
+    for sx in (-1, 1):                                                                     # X-bracing on both sides
+        xx = sx * (hx - 0.1 * s)
+        m.beam(DARK, (xx, ya_, -hz + 0.1 * s), (xx, yb_, hz - 0.1 * s), 0.06 * s)
+        m.beam(DARK, (xx, ya_, hz - 0.1 * s), (xx, yb_, -hz + 0.1 * s), 0.06 * s)
+    warning_sign(m, (0, 0.55 * s, -r - 0.02 * s), (0, 0, -1), (0, 1, 0), 0.4 * s, "flame")
+    nameplate(m, (0, -0.15 * s, -r - 0.015 * s), (0, 0, -1), (0, 1, 0), 0.5 * s, 0.18 * s, lines=2, seed=71)
+    valve(m, (0, L / 2 + 0.7 * s, 0), (0, 1, 0), 0.07 * s, (1, 0, 0))
+    valve(m, (0, -L / 2 - 0.7 * s, 0), (0, 1, 0), 0.07 * s, (1, 0, 0))
 
 
 def tank_ls4():
@@ -1293,6 +1597,9 @@ def tank_ss4():
     gauge(m, (-0.12, r - 0.03, -0.08), (0, 1, 0), 0.035)
     for sx in (-1, 1):
         m.pipe(STEEL, [np.array([sx * 0.33, 0.0, 0]), np.array([sx * 0.36, -0.25, 0]), np.array([sx * 0.4, -0.25, 0])], 0.025, 0.05, 8)
+    nameplate(m, (0.0, 0.0, -r - 0.004), (0, 0, -1), (0, 1, 0), 0.2, 0.08, lines=2, seed=72)
+    for sx in (-1, 1):
+        warning_sign(m, (sx * (0.5 - d + 0.004), 0.12, -0.12), (sx, 0, 0), (0, 1, 0), 0.08, "flame")
     port(m, "S", (-0.5, -0.25, 0), (-1, 0, 0)); port(m, "S", (0.5, -0.25, 0), (1, 0, 0))
     m.nosrcports = True
     return m, r"Models\Cubes\small\HydrogenTankSmall.mwm"
@@ -1354,6 +1661,18 @@ def cracker4():
     gauge(m, rc + [-0.51, yb + 1.0, 0], (-1, 0, 0), 0.08)
     m.pipe(STEEL, [rc + [0.5, yb + 0.6, 0], np.array([0.85, yb + 0.6, rc[2]])], 0.08, None, 10)
     m.pipe(STEEL, [gc + [0.74, yb + 0.6, 0.15], np.array([0.85, yb + 0.6, gc[2] + 0.15])], 0.08, None, 10)
+    # signs, maker's plate, status strip on the service plate; transmitter box on the regenerator; riser flanges
+    warning_sign(m, (1.212, 0.5, 0.0), (1, 0, 0), (0, 1, 0), 0.3, "hot")
+    nameplate(m, (1.212, -0.72, 0.0), (1, 0, 0), (0, 1, 0), 0.6, 0.22, seed=81)
+    light_strip(m, (1.212, 0.88, -2.2), (1.212, 0.88, -1.9), (1, 0, 0), 0.06)
+    light_strip(m, (1.212, 0.88, 1.9), (1.212, 0.88, 2.2), (1, 0, 0), 0.06)
+    jbox(m, gc + [0.0, yb + 0.55, 0.755], (0, 0, 1), (0, 1, 0), 0.26, 0.3, 0.1,
+         to=[gc + [0.0, yb + 0.12, 0.85], gc + [0.9, yb + 0.12, 0.85], np.array([0.86, yb + 0.12, gc[2] + 0.85])])
+    flange(m, rc + [-0.1, yb + 1.85, 0.25], (0, 1, 0), 0.13)
+    flange(m, gc + [-0.1, yb + 1.55, -0.3], (0, 1, 0), 0.13)
+    for c in (rc, gc):
+        for y in (yb + 0.3,):
+            pass
     return m, src
 
 
