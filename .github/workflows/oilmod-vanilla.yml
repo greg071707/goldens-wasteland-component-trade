@@ -77,6 +77,24 @@ jobs:
           }
           Get-ChildItem $o | Select-Object Name, Length
           exit 0
+      - name: Decompile ladders and render animators
+        run: |
+          $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
+          $o = 'oilmod/vanilla/decomp2'
+          New-Item -ItemType Directory -Force $o | Out-Null
+          Get-ChildItem -Recurse 'se_ds/Content/Data/CubeBlocks' -Filter *.sbc | Where-Object { Select-String -Path $_.FullName -Quiet -Pattern '<TypeId>Ladder' } | ForEach-Object { Copy-Item $_.FullName "$o/" -Force }
+          Get-ChildItem -Recurse 'se_ds/Content/Models' -Filter *.mwm | Where-Object { $_.Name -match 'Ladder' } | ForEach-Object { $_.FullName.Substring((Resolve-Path 'se_ds/Content').Path.Length) } | Out-File "$o/ladder-models.txt"
+          foreach ($f in Get-ChildItem 'se_ds/DedicatedServer64' -Filter *.dll) {
+            $names = @()
+            try { $names = ilspycmd -l c $f.FullName 2>$null | Select-String 'Ladder|TranslationRecurringAnimator|MyRotationAnimator' | ForEach-Object { ($_.Line -split '\s+')[-1] } } catch {}
+            foreach ($n in $names) {
+              "$($f.Name) $n" | Out-File -Append "$o/types.txt"
+              try { ilspycmd -t $n $f.FullName | Out-File (Join-Path $o ($n.Split('.')[-1] + '.cs')) } catch {}
+            }
+          }
+          if (Test-Path sgproj) { Get-ChildItem -Recurse sgproj -Filter *.cs | Select-String -Pattern 'MyLadder|IsOnLadder|GetOnLadder' | Select-Object -First 200 | ForEach-Object { $_.Path.Substring((Resolve-Path sgproj).Path.Length) + ':' + $_.LineNumber + ': ' + $_.Line.Trim() } | Out-File "$o/ladder-usages.txt" }
+          Get-ChildItem $o | Select-Object Name, Length
+          exit 0
       - name: Commit
         run: |
           git config user.name "oilmod-bot"
