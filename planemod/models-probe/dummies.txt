@@ -1,0 +1,5 @@
+MODEL Models\Cubes\small\AtmosphericThrusterSmall.mwm bbox -0.25015 -0.25015 -0.65535 0.25015 0.25015 0.56229
+  DUMMY subpart_Propeller M -0.09116 0 0 0 -0.09116 0 0 0 0.09116 0 0 0.37749 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=195;file=AtmosphericThrusterSmallPropeller
+  DUMMY thruster_flame_04 M 0.31887 0 0 0 0.31887 0 0 0 0.31887 0 0 -0.50737 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=175
