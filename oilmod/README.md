@@ -1,4 +1,4 @@
-# GW Oil Industry (mod) — v0.6
+# GW Oil Industry (mod) — v0.7
 
 Crude oil as a new power source for Golden's Wasteland. Data-only mod (no scripts), so it works on Xbox and PC.
 Everything lives in the build menu under **GW Oil Industry**, with one G-menu slot per block family.
@@ -92,6 +92,10 @@ Made: Catalytic Cracker, Diesel Jet Engine, Diesel Jerry Can (optional), own mod
 that drives a separate Shaft Generator, directly or through Drive Shafts.
 2026-12-15: all models redone (v0.4): game-style conveyor ports, at least 2 per block, own designs instead of vanilla look-alikes,
 spinning / moving parts where the block type allows it without scripts.
+2026-12-16 (v0.7): thruster and jet conveyor ports in the hydrogen thruster's places (large: back, bottom, both sides;
+small-grid large: back + bottom + both sides), intake fans on the V16's charge-air cooler and the diesel generator's air intake,
+own synthesised sounds (sounds-src/make_sounds.py -> mod/Audio/GWOil, GWOil_Audio.sbc) for the engine, generators, shafts,
+tower/still, pump and heater. Refinery, gas generator, tank and upgrade blocks still can't animate without scripts.
 2026-12-16 (v0.6): textures upright (no more upside-down symbols), see-through panels fixed (they used a decal material),
 thruster/jet back ports were covered by a plate (now visible) and the big ones got a bottom port, V16 marine engine,
 GW Caged Ladder block (Greg chose it on a card: no jetpacks on the server).
