@@ -289,7 +289,7 @@ namespace GwCrashStop
             {
                 try
                 {
-                    var ctl = r.PilotSeat as IMyControllableEntity;
+                    var ctl = r.PilotSeat as VRage.Game.ModAPI.Interfaces.IMyControllableEntity;
                     if (ctl != null && !ctl.EnabledDamping) ctl.SwitchDamping();
                 }
                 catch (Exception e) { Log.Debug(e, "GwCrashStop: could not switch dampeners on."); }
