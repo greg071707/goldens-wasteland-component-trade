@@ -1,0 +1,24 @@
+> D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:762:  <data name="BlockPropertyDescription_SpaceBallFriction" xml:space="preserve">
+  D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:763:    <value>Friction</value>
+  D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:764:  </data>
+> D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:765:  <data name="BlockPropertyDescription_SpaceBallRestitution" xml:space="preserve">
+  D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:766:    <value>Restitution</value>
+  D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:767:  </data>
+> D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:768:  <data name="BlockPropertyDescription_SpaceBallVirtualMass" xml:space="preserve">
+  D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:769:    <value>Virtual mass</value>
+  D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:770:  </data>
+> D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:2218:  <data name="Description_VirtualMass" xml:space="preserve">
+  D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:2219:    <value>When enabled, this block adds artificial mass to the grid, increasing its response to natural gravity.</value>
+  D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:2220:  </data>
+> D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:2526:  <data name="Description_SpaceBall" xml:space="preserve">
+  D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:2527:    <value>This block uses a configurable mass setting to alter how grids react to natural gravity.</value>
+  D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:2528:  </data>
+> D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:3523:  <data name="DisplayName_Block_SpaceBall" xml:space="preserve">
+  D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:3524:    <value>Space Ball</value>
+  D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:3525:  </data>
+> D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:3571:  <data name="DisplayName_Block_VirtualMass" xml:space="preserve">
+  D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:3572:    <value>Artificial Mass</value>
+  D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:3573:  </data>
+> D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:7970:  <data name="TerminalTab_Info_VirtualMass" xml:space="preserve">
+  D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:7971:    <value>Artificial masses: </value>
+  D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\Content\Data\Localization\MyTexts.resx:7972:  </data>
