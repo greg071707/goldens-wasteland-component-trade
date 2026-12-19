@@ -1,0 +1,134 @@
+name: GwWater submarine research
+
+# Decompiles the game types the ballast tank work touches and dumps the vanilla Space Ball
+# definitions, then pushes the output to branch gwwater-sub-research-out.
+on:
+  workflow_dispatch:
+  push:
+    branches: [gwwater-sub]
+    paths: ['.github/workflows/research-gwwater-sub.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  research:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Cache key (monthly, follows game updates)
+        id: month
+        run: echo "key=$(Get-Date -Format yyyy-MM)" >> $env:GITHUB_OUTPUT
+
+      - name: Restore cached dedicated server
+        id: dscache
+        uses: actions/cache@v4
+        with:
+          path: se_ds
+          key: se-ds-full-${{ steps.month.outputs.key }}
+
+      - name: Download Space Engineers Dedicated Server
+        if: steps.dscache.outputs.cache-hit != 'true'
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds'
+          $exe = Join-Path $dir 'DedicatedServer64/SpaceEngineersDedicated.exe'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path $exe) { break }
+          }
+          if (-not (Test-Path $exe)) { throw "download failed" }
+          exit 0
+
+      - name: Save dedicated server cache now
+        if: steps.dscache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: se_ds
+          key: se-ds-full-${{ steps.month.outputs.key }}
+
+      - name: Decompile
+        run: |
+          $ErrorActionPreference = 'Continue'
+          dotnet tool install -g ilspycmd
+          $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
+          New-Item -ItemType Directory -Force research | Out-Null
+          $d = "se_ds/DedicatedServer64"
+          Get-ChildItem $d -Filter *.dll | Select-Object Name, Length | Out-File -Encoding utf8 research/dlls.txt
+          $pattern = 'SpaceBall|VirtualMass|MyAPIUtilities|MyTerminalControlSlider|IMyUtilities|IMyGridGroups'
+          $found = @()
+          foreach ($dll in @('Sandbox.Game','SpaceEngineers.Game','SpaceEngineers.ObjectBuilders','Sandbox.Common','VRage.Game')) {
+            $list = ilspycmd -l ci "$d/$dll.dll" 2>&1
+            $list | Out-File -Encoding utf8 "research/types-$dll.txt"
+            foreach ($line in $list) {
+              $s = "$line".Trim()
+              if ($s -match $pattern) {
+                $name = ($s -split ' ')[-1]
+                $found += ,@($dll, $name)
+              }
+            }
+          }
+          $found | ForEach-Object { "$($_[0]) $($_[1])" } | Out-File -Encoding utf8 research/found.txt
+          foreach ($f in $found) {
+            $safe = $f[1] -replace '[<>`]', '_'
+            ilspycmd -t $f[1] "$d/$($f[0]).dll" 2>&1 | Out-File -Encoding utf8 "research/$safe.cs"
+          }
+          # big classes: keep them whole, they are grepped later
+          foreach ($t in @('Sandbox.Game.MyVisualScriptLogicProvider')) {
+            ilspycmd -t $t "$d/Sandbox.Game.dll" 2>&1 | Out-File -Encoding utf8 "research/$t.cs"
+          }
+          Get-ChildItem research | Select-Object Name, Length | Format-Table -AutoSize | Out-String -Width 200
+          exit 0
+
+      - name: Dump vanilla Space Ball / artificial mass definitions
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $c = "se_ds/Content"
+          $out = "research/vanilla"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $sb = New-Object System.Text.StringBuilder
+          foreach ($f in Get-ChildItem "$c/Data" -Recurse -Filter *.sbc) {
+            $txt = Get-Content $f.FullName -Raw
+            if ($txt -notmatch 'SpaceBall|VirtualMass') { continue }
+            [void]$sb.AppendLine("===== $($f.FullName.Substring($c.Length))")
+            try {
+              [xml]$x = $txt
+              foreach ($n in $x.SelectNodes('//*[Id/TypeId]')) {
+                $tid = $n.SelectSingleNode('Id/TypeId').InnerText
+                $sid = $n.SelectSingleNode('Id/SubtypeId').InnerText
+                if ("$tid $sid" -match 'SpaceBall|VirtualMass') { [void]$sb.AppendLine($n.OuterXml) }
+              }
+              foreach ($n in $x.SelectNodes('//*[local-name()="Category" or local-name()="BlockVariantGroup"]')) {
+                if ($n.OuterXml -match 'SpaceBall|VirtualMass') { [void]$sb.AppendLine($n.OuterXml) }
+              }
+            } catch { [void]$sb.AppendLine("parse error: $_") }
+          }
+          $sb.ToString() | Out-File -Encoding utf8 "$out/definitions.xml"
+          # the block categories file whole (for the format)
+          Copy-Item "$c/Data/BlockCategories.sbc" $out -ErrorAction SilentlyContinue
+          Get-ChildItem "$c/Data" -Recurse -Filter '*VariantGroup*' | ForEach-Object { Copy-Item $_.FullName $out }
+          Select-String -Path "$c/Data/Localization/MyTexts.resx" -Pattern 'SpaceBall|VirtualMass|ArtificialMass' -Context 0,2 | ForEach-Object { $_.ToString() } | Out-File -Encoding utf8 "$out/texts.txt"
+          Get-ChildItem $c -Recurse -File | Where-Object { $_.Name -match 'SpaceBall|VirtualMass|ArtificialMass' } | ForEach-Object { "$($_.FullName.Substring($c.Length)) $($_.Length)" } | Out-File -Encoding utf8 "$out/files.txt"
+          Get-ChildItem $out | Select-Object Name, Length
+          exit 0
+
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      - name: Push results to branch gwwater-sub-research-out
+        run: |
+          cd repo
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan gwwater-sub-research-out
+          git rm -rq --cached .
+          Get-ChildItem -Force | Where-Object { $_.Name -ne '.git' } | Remove-Item -Recurse -Force
+          Copy-Item -Recurse ../research/* .
+          git add -A
+          git commit -qm "research output ${{ github.run_id }}"
+          git push -f origin gwwater-sub-research-out

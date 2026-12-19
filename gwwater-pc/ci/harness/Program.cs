@@ -1,0 +1,49 @@
+using System;
+using System.IO;
+using System.Reflection;
+using HarmonyLib;
+using Sandbox.Engine.Networking;
+using VRage.GameServices;
+
+namespace DsHarness
+{
+    public static class Program
+    {
+        [STAThread]
+        public static int Main(string[] args)
+        {
+            var dir = AppDomain.CurrentDomain.BaseDirectory;
+            var harmony = new Harmony("gwwater.ci.harness");
+            var target = typeof(MyWorkshop).GetMethod("DownloadWorldModsBlockingInternal", BindingFlags.Public | BindingFlags.Static);
+            if (target == null) { Console.WriteLine("HARNESS: target method not found"); return 2; }
+            harmony.Patch(target, prefix: new HarmonyMethod(typeof(Program).GetMethod(nameof(SkipDownload), BindingFlags.NonPublic | BindingFlags.Static)));
+            Console.WriteLine("HARNESS: patched " + target.Name);
+            // the server's lobby mod list wants workshop details for every mod; a local test mod has none
+            var dsBase = typeof(MyWorkshop).Assembly.GetType("Sandbox.Engine.Multiplayer.MyDedicatedServerBase");
+            var setter = dsBase == null ? null : AccessTools.PropertySetter(dsBase, "Mods");
+            if (setter != null)
+            {
+                harmony.Patch(setter, prefix: new HarmonyMethod(typeof(Program).GetMethod(nameof(SkipSetMods), BindingFlags.NonPublic | BindingFlags.Static)));
+                Console.WriteLine("HARNESS: patched MyDedicatedServerBase.Mods setter");
+            }
+            else Console.WriteLine("HARNESS: MyDedicatedServerBase.Mods setter not found");
+            var exe = Assembly.LoadFrom(Path.Combine(dir, "SpaceEngineersDedicated.exe"));
+            var main = exe.EntryPoint;
+            object ret = main.Invoke(null, main.GetParameters().Length == 0 ? null : new object[] { args });
+            return ret is int i ? i : 0;
+        }
+
+        private static bool SkipSetMods()
+        {
+            Console.WriteLine("HARNESS: skipping the server's mod list update (local test mod)");
+            return false;
+        }
+
+        private static bool SkipDownload(ref MyWorkshop.ResultData __result)
+        {
+            Console.WriteLine("HARNESS: skipping the workshop download (local test mod)");
+            __result = new MyWorkshop.ResultData(MyGameServiceCallResult.OK, false);
+            return false;
+        }
+    }
+}
