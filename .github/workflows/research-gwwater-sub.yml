@@ -67,8 +67,9 @@ jobs:
             $list | Out-File -Encoding utf8 "research/types-$dll.txt"
             foreach ($line in $list) {
               $s = "$line".Trim()
-              if ($s -match $pattern) {
-                $name = ($s -split ' ')[-1]
+              $name = ($s -split ' ')[-1]
+              # top-level types only: nested types come with their parent, and generated accessor names are too long for git
+              if ($s -match $pattern -and $name -notmatch '\+') {
                 $found += ,@($dll, $name)
               }
             }
@@ -123,6 +124,7 @@ jobs:
       - name: Push results to branch gwwater-sub-research-out
         run: |
           cd repo
+          git config core.longpaths true
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git checkout --orphan gwwater-sub-research-out
