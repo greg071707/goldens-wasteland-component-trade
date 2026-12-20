@@ -1,4 +1,4 @@
-name: GwWater 1.2 - build plugin, check scripts, dedicated server water + submarine test
+name: GwWater 1.3 - build plugin, check scripts, dedicated server water + submarine test
 
 on:
   workflow_dispatch:
@@ -96,6 +96,13 @@ jobs:
           robocopy repo/gwwater-pc/planetdata $planet /E /NFL /NDL /NJH /NJS | Out-Null
           robocopy repo/gwwater-pc/mod $planet /E /NFL /NDL /NJH /NJS | Out-Null
           robocopy repo/gwwater-pc/test (Join-Path $planet 'Data/Scripts/GwWater') *.cs /NFL /NDL /NJH /NJS | Out-Null
+          # 1.3: the 3x3x3 tanks and the propellers are built from this game version's own block files
+          # (the generated file and its report also go to the results branch, for the Ballast Tank mod upload)
+          New-Item -ItemType Directory -Force out | Out-Null
+          python -I repo/gwballast/tools/make_water_blocks.py se_ds/Content repo/gwballast/mod/Data/GW_WaterBlocks_Generated.sbc out/water-blocks-report.txt
+          $gen = $LASTEXITCODE
+          if (Test-Path repo/gwballast/mod/Data/GW_WaterBlocks_Generated.sbc) { Copy-Item repo/gwballast/mod/Data/GW_WaterBlocks_Generated.sbc out/ }
+          if ($gen -ne 0) { throw "make_water_blocks.py failed (see out/water-blocks-report.txt)" }
           robocopy repo/gwballast/mod $ballast /E /NFL /NDL /NJH /NJS | Out-Null
           $global:LASTEXITCODE = 0
           Get-ChildItem -Recurse $inst/Mods | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 300

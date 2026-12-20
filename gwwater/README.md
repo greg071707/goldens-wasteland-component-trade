@@ -1,4 +1,35 @@
-# GwWater 1.2 (Torch plugin)
+# GwWater 1.3 (Torch plugin)
+
+**New in 1.3: real submarine building rules** (needs GW Ballast Tank mod 1.1):
+
+- **Only Ballast Tanks make a ship float.** A hull, rover or wreck without working tanks sinks (`HullBuoyancy` 0;
+  set it to 2 for the old "everything floats"). Each tank lifts a fixed weight when it is under water:
+  1x1x1 large 40 t, **3x3x3 large 2,560 t (64x)**, 1x1x1 small 1 t, 3x3x3 small 64 t. A 3x3x3 tank takes 27 times
+  the space but lifts 64 times as much, so condensed builds win. The slider still means the same (0 blow,
+  100 normal, 140-160 hold depth, 200 dive), but never gives more than the tanks hold: a ship heavier than its
+  tanks sinks. A wrecked tank floods (shoot a sub's tanks to sink it); a switched-off tank keeps its air.
+- **Thrusters stop under water.** Hydrogen, ion and atmospheric thrusters below the surface are switched off by
+  the water and switched back on when they come out (only the ones the water switched off; the list is saved
+  in `Instance/GwWater-thrusters.txt` so a restart keeps it right). The pilot gets a short on-screen note.
+- **Electric propellers** (GW Ballast Tank mod 1.1) are the only thrusters that work under water. Near the sea
+  they only work in water (switched off above it). They are copies of the small atmospheric thruster (a fan, runs
+  on power) at 75% force with the vanilla atmosphere curve, so far from the sea they are only a weaker
+  atmospheric thruster and in space they do nothing (never a free electric space thruster).
+- The Submarine panel shows tank lift vs ship weight ("TOO HEAVY, add tanks") and propellers/thrusters.
+
+**Before you install 1.3 on the live server:** every ship sitting in the sea without Ballast Tanks will sink to
+the sea floor. Tell players first, or start with `!water set HullBuoyancy 2` and turn it to 0 later. Before
+removing the plugin for good, type `!water off` once so it switches every thruster it stopped back on.
+
+| 1.3 setting | Default | Meaning |
+|---|---|---|
+| `HullBuoyancy` | 0 | Lift of grids without working tanks (x weight). 0 = they sink |
+| `BallastLift` | `GW_BallastTankLarge=40, GW_BallastTank3x3Large=2560, GW_BallastTankSmall=1, GW_BallastTank3x3Small=64` | Tonnes each tank lifts |
+| `DefaultBallastLiftTonnes` | 40 | For tank subtypes not in the list |
+| `ThrustersWorkUnderwater` | false | true = thrusters keep working under water |
+| `PropellersNeedWater` | true | Propellers only work in water |
+| `PropellerSubtypes` | `GW_PropellerLarge, GW_PropellerSmall` | Blocks that count as propellers |
+
 
 **New in 1.2: safeguards for a busy Xbox server** (same water feel, same submarine numbers as 1.1):
 
@@ -20,8 +51,8 @@
 
 The ocean for Golden's Wasteland Season 4 ("GW Wasteland S4" planet, subtype `GWWastelandS4`).
 
-- Ships, rovers, debris, players and dropped items that go below sea level float back up.
-- Ships move with their normal thrusters. No propellers needed.
+- Players and dropped items that go below sea level float back up. Ships float only with Ballast Tanks (1.3).
+- Under water ships move with propellers (1.3); above the water their normal thrusters work.
 - Water drag slows everything down, so a boat comes to a stop when the thrusters stop, and boats right themselves.
 - **Submarines (new in 1.1):** with the **GW Ballast Tank** block mod, a tank's slider makes a ship float, hold
   depth or dive (see below).
@@ -36,8 +67,8 @@ ocean floor is about 900 to 1,000 m below it.
 
 ## Install / upgrade
 
-1. Take `GwWater-1.2.0-plugin.zip` (manifest.xml + GwWater.dll). Upload it, as it is, to the Torch server's
-   `Plugins` folder and delete the old GwWater zip. Same plugin GUID, so Torch replaces 1.0/1.1.
+1. Take `GwWater-1.3.0-plugin.zip` (manifest.xml + GwWater.dll). Upload it, as it is, to the Torch server's
+   `Plugins` folder and delete the old GwWater zip. Same plugin GUID, so Torch replaces 1.0-1.2.
 2. Add the **GW Ballast Tank** mod to the server's mod list if you want submarines.
 3. Restart. `Instance/GwWater.json` keeps your 1.0 settings; the new settings are added with their defaults.
 4. Optional: the planet 1.5.1 update cuts holes in the visible sea over the two mines and the chasm, so they no

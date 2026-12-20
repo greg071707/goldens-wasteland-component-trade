@@ -65,6 +65,14 @@ namespace DsHarness
             if (cmd == "on") { _active = true; Log("plugin host ON"); }
             else if (cmd == "off") { _active = false; _water.Engine.HideAllHud(); Log("plugin host OFF"); }
             else if (cmd == "status") Log("status: " + _water.StatusText() + " | zones: " + _water.Engine.ZonesText().Replace('\n', ' '));
+            else if (cmd.StartsWith("set ", StringComparison.Ordinal))
+            {
+                // "set <name> <value>": the test changes a plugin setting (1.3: test-size tank lift)
+                var parts = cmd.Substring(4).Split(new[] { ' ' }, 2);
+                var err = parts.Length == 2 ? _water.Engine.SetValue(parts[0], parts[1]) : "bad set";
+                if (err == null) _water.SettingsChanged(false);
+                Log("plugin host set " + cmd.Substring(4) + ": " + (err ?? "ok"));
+            }
         }
     }
 }

@@ -4,6 +4,9 @@
 //
 // Phase P: the plugin stand-in runs the water; the PC script must stand by (no double lift).
 // Phase S: the plugin stand-in is off; the PC script runs the water.
+// 1.3: only Ballast Tanks float a grid (a bare hull sinks), a tank lifts at most its BallastLift, a 3x3x3 tank
+//      lifts 64 times a 1x1x1 tank, thrusters stop under water and propellers only run in water. The phases use
+//      test-size tank lift (a 1x1x1 tank lifts 1,000 t) so the 1.2 float/dive/hold numbers still apply.
 // Phase L: like S, with lag protection forced on (grids updated every 4th tick with a 4x push), so a busy
 //          server's boats and submarines must still behave the same. Speeds there are 1 s averages.
 // In both: rafts float at the waterline, submarines with Ballast Tanks hold depth / dive / surface,
@@ -77,7 +80,12 @@ namespace GoldensWasteland.Water
                 return;
             }
             if (_t == 4 * Sec) { Setup(); return; }
-            if (_t == 5 * Sec) { MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|on"); return; }
+            if (_t == 5 * Sec)
+            {
+                MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|set BallastLift " + TestLift);
+                MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|on");
+                return;
+            }
             if (_t == 6 * Sec) { StartCalibration(); return; }
             if (_t == 8 * Sec) { StartPhaseP(); return; }
             if (_t == 49 * Sec) { EndPhase(); MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|status"); return; }
@@ -91,6 +99,9 @@ namespace GoldensWasteland.Water
             if (_phase == "S" && _t - _phaseStart == 6 * Sec) EngineChecksS();
             if (_phase == "S" && _t - _phaseStart == 3 * Sec) ShelterChecks();
             if (_phase == "L" && _t - _phaseStart == 6 * Sec) LagChecks();
+            if (_phase == "S" && _t - _phaseStart == 3 * Sec) ThrusterChecks(1);
+            if (_phase == "S" && _t - _phaseStart == 4 * Sec) ThrusterChecks(2);
+            if (_phase == "S" && _t - _phaseStart == 6 * Sec) ThrusterChecks(3);
         }
 
         // ------------------------------------------------------------------ setup and engine checks
@@ -176,6 +187,7 @@ namespace GoldensWasteland.Water
                   bad.ExtraDryZones.Count == 1 && bad.ExtraDryZones[0].RadiusMeters == 1000,
                   string.Format("bad settings are made safe: buoyancy {0}, linear drag {1}, sea level {2}, scan {3}, self-righting {4}, model {5}, items {6}, dry areas {7}",
                       bad.Buoyancy, bad.LinearDrag, bad.SeaLevelMeters, bad.ScanIntervalTicks, bad.SelfRighting, bad.SurfaceModel, bad.MaxFloatingItems, bad.ExtraDryZones.Count));
+            LiftChecks();
             var te = new WaterEngine();
             te.Settings.Clamp();
             string e1 = te.SetValue("Buoyancy", "NaN"), e2 = te.SetValue("LinearDrag", "Infinity"), e3 = te.SetValue("Buoyancy", "2.5");
@@ -184,6 +196,51 @@ namespace GoldensWasteland.Water
         }
 
         private static bool Near(double a, double b) { return Math.Abs(a - b) < 1e-6; }
+
+        // test-size tank lift (1,000 t for a 1x1x1 tank), so the test hulls behave like the 1.2 numbers
+        private const string TestLift = "GW_BallastTankLarge=1000,GW_BallastTank3x3Large=64000,GW_BallastTankSmall=50,GW_BallastTank3x3Small=3200";
+
+        private void LiftChecks()
+        {
+            // the shipped numbers: 3x3x3 = 64 x 1x1x1, both grid sizes; hulls without tanks sink
+            var d = new WaterSettings();
+            d.Clamp();
+            Check(Near(d.LiftKgOf("GW_BallastTank3x3Large"), 64 * d.LiftKgOf("GW_BallastTankLarge")) &&
+                  Near(d.LiftKgOf("GW_BallastTank3x3Small"), 64 * d.LiftKgOf("GW_BallastTankSmall")) &&
+                  Near(d.LiftKgOf("GW_BallastTankLarge"), 40000) && d.HullBuoyancy == 0,
+                  string.Format("default lift: large 1x1x1 {0:0} kg, 3x3x3 {1:0} kg, small 1x1x1 {2:0} kg, 3x3x3 {3:0} kg, hull {4}",
+                      d.LiftKgOf("GW_BallastTankLarge"), d.LiftKgOf("GW_BallastTank3x3Large"), d.LiftKgOf("GW_BallastTankSmall"),
+                      d.LiftKgOf("GW_BallastTank3x3Small"), d.HullBuoyancy));
+            // a 1.2 config (two tank types listed) gets the 3x3x3 tanks added; bad lift entries are dropped
+            var old = new WaterSettings { BallastSubtypes = new List<string> { "GW_BallastTankLarge", "GW_BallastTankSmall" },
+                                          BallastLift = new List<string> { "GW_BallastTankLarge=40", "junk", "X=NaN", "Y=-5" } };
+            old.Clamp();
+            Check(old.BallastSubtypes.Contains("GW_BallastTank3x3Large") && old.BallastSubtypes.Contains("GW_BallastTank3x3Small") && old.BallastLift.Count == 1,
+                  "1.2 config upgraded: subtypes " + string.Join(",", old.BallastSubtypes) + ", lift entries " + string.Join(",", old.BallastLift));
+            var te = new WaterEngine();
+            te.Settings.Clamp();
+            Check(te.SetValue("BallastLift", "GW_BallastTankLarge=abc") != null && te.SetValue("BallastLift", TestLift) == null &&
+                  Near(te.Settings.LiftKgOf("GW_BallastTankLarge"), 1e6), "set BallastLift checks every entry");
+
+            // the generated blocks are in the game
+            foreach (var sub in new[] { "GW_BallastTank3x3Large", "GW_BallastTank3x3Small" })
+            {
+                var def = Sandbox.Definitions.MyDefinitionManager.Static.GetCubeBlockDefinition(new MyDefinitionId(typeof(MyObjectBuilder_SpaceBall), sub));
+                Check(def != null && def.Size == new Vector3I(3, 3, 3), sub + " is loaded and 3x3x3: " + (def == null ? "missing" : def.Size.ToString()));
+            }
+            foreach (var sub in new[] { "GW_PropellerLarge", "GW_PropellerSmall" })
+            {
+                var def = Sandbox.Definitions.MyDefinitionManager.Static.GetCubeBlockDefinition(new MyDefinitionId(typeof(MyObjectBuilder_Thrust), sub)) as Sandbox.Definitions.MyThrustDefinition;
+                Check(def != null && def.ForceMagnitude > 0, sub + " is loaded: " + (def == null ? "missing" : "force " + def.ForceMagnitude + " N, type " + def.ThrusterType +
+                      ", size " + def.Size + ", power " + def.MaxPowerConsumption + " MW, influence " + def.MinPlanetaryInfluence + ".." + def.MaxPlanetaryInfluence +
+                      ", effectiveness " + def.EffectivenessAtMinInfluence + ".." + def.EffectivenessAtMaxInfluence));
+            }
+
+            // the phases use the test-size lift (the script's own settings; the plugin stand-in gets it at 5 s)
+            W.Engine.SetValue("BallastLift", TestLift);
+            W.Engine.Settings.Clamp();
+            W.Engine.Revision++;
+        }
 
         // ------------------------------------------------------------------ phases
 
@@ -203,7 +260,8 @@ namespace GoldensWasteland.Water
             var mine = _ocean.Zones[0];
             double floor = W.Engine.TerrainHeight(_ocean, mine.Dir);
             var mf = Vector3D.Normalize(Vector3D.Cross(mine.Dir, Vector3D.Up));
-            Spawn("P mine raft", _c + mine.Dir * (_ocean.SeaRadius + floor + 30), mf, mine.Dir, 3, 1, 3, false, -1, true, Expect.NoRise);
+            // (1.3: it has a Ballast Tank at 100, so it would float up if the mine had water in it)
+            Spawn("P mine raft", _c + mine.Dir * (_ocean.SeaRadius + floor + 30), mf, mine.Dir, 3, 1, 3, false, 100, true, Expect.NoRise);
         }
 
         private void StartPhaseS()
@@ -216,8 +274,18 @@ namespace GoldensWasteland.Water
             SpawnSub("S dive 180", o - _dir * 15 + _side * 180, 180, true, Expect.Sink);
             SpawnSub("S surface 100", o - _dir * 30 - _side * 90, 100, true, Expect.Surface);
             SpawnShelter("S shelter", o - _dir * 40 - _fwd * 120);
-            // a big heavy hull: one tank (1000 t) can only control part of it
-            Spawn("S heavy", o - _dir * 25 + _fwd * 150, _fwd, _dir, 9, 5, 9, false, 200, true, Expect.Sink, "LargeHeavyBlockArmorBlock");
+            // a big heavy hull (1,335 t): one tank (test size 1,000 t) cannot lift it, so it sinks
+            Spawn("S heavy", o - _dir * 25 + _fwd * 150, _fwd, _dir, 9, 5, 9, false, 100, true, Expect.Sink, "LargeHeavyBlockArmorBlock");
+            // 1.3: a hull without Ballast Tanks sinks
+            Spawn("S bare hull", o - _dir * 3 - _fwd * 200, _fwd, _dir, 5, 1, 7, false, -1, true, Expect.Sink);
+            // 1.3: thrusters and propellers, under water (sub holding depth) and in the air above the sea
+            _thrustUnder = BuildThrusterGrid("S thrusters under water", o - _dir * 20 - _side * 200);
+            _thrustAir = BuildThrusterGrid("S thrusters in the air", o + _dir * 200 - _side * 260);
+            // 1.3: a powered propeller really pushes a ship under water (battery + propeller beside a holding plate)
+            _propSub = BuildPropellerSub("S propeller sub", o - _dir * 20 - _side * 320);
+            // 1.3: the generated 3x3x3 tanks spawn as working blocks and float a ship (large and small grid)
+            SpawnSingle("S big tank large", o - _dir * 25 + _side * 300, MyCubeSize.Large, "GW_BallastTank3x3Large", Expect.Surface);
+            SpawnSingle("S big tank small", o - _dir * 10 + _side * 360, MyCubeSize.Small, "GW_BallastTank3x3Small", Expect.Surface);
         }
 
         private int _savedMaxGrids = 120;
@@ -236,6 +304,151 @@ namespace GoldensWasteland.Water
             SpawnSub("L blow 0", o - _dir * 30 - _side * 180, 0, true, Expect.FloatHigh);
         }
 
+        private IMyCubeGrid _thrustUnder, _thrustAir, _propSub;
+        private Vector3D _propStart;
+
+        // A 3 x 1 x 3 plate holding depth, with a battery on one side and a GW propeller on the other, both in the
+        // plate's own layer so the push goes through the middle of the ship.
+        private IMyCubeGrid BuildPropellerSub(string name, Vector3D pos)
+        {
+            var orient = new SerializableBlockOrientation(Base6Directions.Direction.Forward, Base6Directions.Direction.Up);
+            var extra = new List<MyObjectBuilder_CubeBlock>
+            {
+                new MyObjectBuilder_BatteryBlock { SubtypeName = "LargeBlockBatteryBlock", Min = new SerializableVector3I(-2, 0, 0), BlockOrientation = orient,
+                                                   Enabled = true, CurrentStoredPower = 3f, ProducerEnabled = true },
+                new MyObjectBuilder_Thrust { SubtypeName = "GW_PropellerLarge", Min = new SerializableVector3I(2, 0, 0), BlockOrientation = orient, Enabled = true },
+            };
+            var g = Build(name, pos, _fwd, _dir, 3, 1, 3, false, 150, true, "LargeBlockArmorBlock", false, extra);
+            if (g != null) _statics.Add(g); // closed with the phase
+            else _ok = false;
+            return g;
+        }
+
+        // A grid that is a single block (the 3x3x3 Ballast Tank at slider 100), watched like the other probes.
+        private void SpawnSingle(string name, Vector3D pos, MyCubeSize size, string subtype, Expect expect)
+        {
+            var ob = new MyObjectBuilder_CubeGrid
+            {
+                GridSizeEnum = size,
+                IsStatic = false,
+                PersistentFlags = MyPersistentEntityFlags2.InScene | MyPersistentEntityFlags2.Enabled,
+                PositionAndOrientation = new MyPositionAndOrientation(pos, _fwd, _dir),
+                DisplayName = "GWTEST " + name,
+            };
+            ob.CubeBlocks.Add(new MyObjectBuilder_SpaceBall
+            {
+                SubtypeName = subtype, Min = new SerializableVector3I(0, 0, 0),
+                BlockOrientation = new SerializableBlockOrientation(Base6Directions.Direction.Forward, Base6Directions.Direction.Up),
+                VirtualMass = 100, Enabled = true
+            });
+            MyAPIGateway.Entities.RemapObjectBuilder(ob);
+            var grid = MyAPIGateway.Entities.CreateFromObjectBuilderAndAdd(ob) as IMyCubeGrid;
+            var mg = grid as MyCubeGrid;
+            Log("spawned " + name + ": " + (grid == null ? "FAILED" : "ok, mass " + (grid.Physics == null ? 0 : grid.Physics.Mass) + " kg, blocks " + (mg == null ? -1 : mg.BlocksCount)));
+            Check(grid != null && mg != null && mg.BlocksCount == 1 && grid.Physics != null, name + ": the 3x3x3 tank spawns as a grid with physics");
+            if (grid == null) return;
+            string ocean;
+            _probes.Add(new Probe { Name = name, Grid = grid, Expect = expect, Phase = _phase, SpawnH = W.HeightAboveSea(pos, out ocean) });
+        }
+
+        private static IMyThrust PropellerOf(IMyCubeGrid g)
+        {
+            var mg = g as MyCubeGrid;
+            if (mg == null) return null;
+            foreach (var b in mg.GetFatBlocks())
+            {
+                var t = b as IMyThrust;
+                if (t != null && t.BlockDefinition.SubtypeName == "GW_PropellerLarge") return t;
+            }
+            return null;
+        }
+
+        // How far a grid moved across the sea (not up or down) since a point.
+        private Vector3D Flat(Vector3D from, Vector3D to)
+        {
+            var d = to - from;
+            var up = Vector3D.Normalize(to - _c);
+            return d - up * Vector3D.Dot(d, up);
+        }
+
+        // A 3 x 1 x 3 plate with a Ballast Tank (hold depth) and, on top, a vanilla ion thruster and a GW propeller.
+        private IMyCubeGrid BuildThrusterGrid(string name, Vector3D pos)
+        {
+            var orient = new SerializableBlockOrientation(Base6Directions.Direction.Forward, Base6Directions.Direction.Up);
+            var extra = new List<MyObjectBuilder_CubeBlock>
+            {
+                new MyObjectBuilder_Thrust { SubtypeName = "LargeBlockSmallThrust", Min = new SerializableVector3I(-1, 1, 0), BlockOrientation = orient, Enabled = true },
+                new MyObjectBuilder_Thrust { SubtypeName = "GW_PropellerLarge", Min = new SerializableVector3I(1, 1, 0), BlockOrientation = orient, Enabled = true },
+            };
+            var g = Build(name, pos, _fwd, _dir, 3, 1, 3, false, 150, true, "LargeBlockArmorBlock", false, extra);
+            if (g != null) _statics.Add(g); // closed with the phase
+            else _ok = false;
+            return g;
+        }
+
+        private static void ThrustersOf(IMyCubeGrid g, out IMyThrust normal, out IMyThrust prop)
+        {
+            normal = null; prop = null;
+            var mg = g as MyCubeGrid;
+            if (mg == null) return;
+            foreach (var b in mg.GetFatBlocks())
+            {
+                var t = b as IMyThrust;
+                if (t == null) continue;
+                if (t.BlockDefinition.SubtypeName == "GW_PropellerLarge") prop = t; else normal = t;
+            }
+        }
+
+        private void ThrusterChecks(int step)
+        {
+            var e = W.Engine;
+            IMyThrust un, up, an, ap;
+            ThrustersOf(_thrustUnder, out un, out up);
+            ThrustersOf(_thrustAir, out an, out ap);
+            if (un == null || up == null || an == null || ap == null) { Check(false, "thruster test grids have both blocks"); return; }
+            string h1, h2;
+            double hu = W.HeightAboveSea(un.GetPosition(), out h1), ha = W.HeightAboveSea(an.GetPosition(), out h2);
+            string what = string.Format("under water ({0:0} m): thruster {1}, propeller {2}; in the air ({3:0} m): thruster {4}, propeller {5}",
+                hu, un.Enabled ? "on" : "off", up.Enabled ? "on" : "off", ha, an.Enabled ? "on" : "off", ap.Enabled ? "on" : "off");
+            if (step == 1)
+            {
+                Check(hu < 0 && !un.Enabled && up.Enabled, "under water the thruster is switched off and the propeller runs: " + what);
+                Check(ha > 0 && an.Enabled && !ap.Enabled, "in the air the thruster runs and the propeller is switched off: " + what);
+                Check(e.ThrustersOffCount >= 2, "the water remembers what it switched off (" + e.ThrustersOffCount + ")");
+                e.Settings.ThrustersWorkUnderwater = true;   // admin allows thrusters under water: they come back on
+                var pp = PropellerOf(_propSub);
+                if (pp == null) Check(false, "propeller sub has its propeller");
+                else
+                {
+                    Check(pp.Enabled && pp.IsWorking, "under water the powered propeller is on and working (enabled " + pp.Enabled + ", working " + pp.IsWorking + ")");
+                    _propStart = _propSub.Physics.CenterOfMassWorld;
+                    pp.ThrustOverridePercentage = 1f;          // full ahead for 3 s
+                }
+            }
+            else if (step == 2)
+            {
+                Check(un.Enabled, "ThrustersWorkUnderwater on: the thruster under water is switched back on: " + what);
+                e.Settings.ThrustersWorkUnderwater = false;
+                an.Enabled = false;                          // a thruster the player switched off himself
+            }
+            else
+            {
+                Check(!un.Enabled, "ThrustersWorkUnderwater off again: switched off again: " + what);
+                Check(ha > 0 && !an.Enabled, "a thruster the player switched off is left off (still in the air): " + what);
+                var pp = PropellerOf(_propSub);
+                if (pp != null && _propSub.Physics != null)
+                {
+                    var com = _propSub.Physics.CenterOfMassWorld;
+                    double moved = Flat(_propStart, com).Length();
+                    string ph;
+                    double depth = W.HeightAboveSea(com, out ph);
+                    Check(moved > 3 && depth < -2, string.Format("a powered propeller pushes the ship under water: moved {0:0.0} m in 3 s at {1:0.0} m, {2:0.0} m/s, propeller {3}",
+                        moved, depth, _propSub.Physics.LinearVelocity.Length(), pp.IsWorking ? "working" : "NOT working"));
+                    pp.ThrustOverridePercentage = 0f;
+                }
+            }
+        }
+
         private void LagChecks()
         {
             var e = W.Engine;
@@ -252,14 +465,23 @@ namespace GoldensWasteland.Water
                 if (p.Phase != "S" || p.Grid == null) continue;
                 var bg = e.BallastOf(p.Grid);
                 if (p.Name == "S hold 150")
-                    Check(bg != null && bg.Working == 1 && Near2(bg.Authority, 1) && Near2(bg.Target, 1.0), "hold sub: 1 tank, full control, target lift 1.0: " + Describe(bg));
+                    Check(bg != null && bg.Working == 1 && Near2(bg.Authority, 1) && Near2(bg.Target, 1.0) && Near2(bg.CapFull, 1e6),
+                          "hold sub: 1 tank (test lift 1,000 t), target lift 1.0: " + Describe(bg));
+                if (p.Name == "S big tank large" || p.Name == "S big tank small")
+                {
+                    double want = p.Name.EndsWith("large") ? 64e6 : 3.2e6; // test-size lift of one 3x3x3 tank
+                    Check(bg != null && bg.Tanks == 1 && bg.Functional == 1 && Math.Abs(bg.CapFull - want) < 1,
+                          p.Name + ": the water sees one working 3x3x3 tank with its own lift (" + want / 1000 + " t test size): " + Describe(bg));
+                }
+                if (p.Name == "S bare hull")
+                    Check(bg != null && bg.Functional == 0 && bg.Target == 0, "bare hull: no tanks, no lift: " + Describe(bg));
                 if (p.Name == "S dive 180")
                     Check(bg != null && Near2(bg.Target, 0.5), "dive sub at 180: target lift 0.5: " + Describe(bg));
                 if (p.Name == "S heavy")
                 {
-                    double expectAuth = bg == null || bg.Mass <= 0 ? 0 : Math.Min(1, 1000000.0 / bg.Mass);
-                    Check(bg != null && bg.Mass > 1100000 && Near2(bg.Authority, expectAuth) && Math.Abs(bg.Target - (2.0 - 2.0 * expectAuth)) < 0.02,
-                          string.Format("heavy hull: tank controls only part of it (expect authority {0:0.00}, target {1:0.00}): {2}", expectAuth, 2.0 - 2.0 * expectAuth, Describe(bg)));
+                    double expectAuth = bg == null || bg.Mass <= 0 ? 0 : Math.Min(1, 1000000.0 / (2.0 * bg.Mass));
+                    Check(bg != null && bg.Mass > 1100000 && Near2(bg.CapFull, 1e6) && Near2(bg.Authority, expectAuth) && !bg.Holding,
+                          string.Format("heavy hull: the tank lifts 1,000 t of {0:0} t (expect authority {1:0.00}): {2}", bg == null ? 0 : bg.Mass / 1000, expectAuth, Describe(bg)));
                 }
             }
         }
@@ -269,8 +491,8 @@ namespace GoldensWasteland.Water
         private static string Describe(WaterEngine.BallastGroup bg)
         {
             if (bg == null) return "no ballast data";
-            return string.Format("tanks {0}/{1}, slider {2:0.0}, authority {3:0.000}, mass {4:0} kg, target {5:0.000}, current {6:0.000}, holding {7}, trim {8:0.0000}, tank virtual mass {9:0} kg",
-                bg.Working, bg.Tanks, bg.Slider, bg.Authority, bg.Mass, bg.Target, bg.Current, bg.Holding, bg.Trim, bg.VirtualKg);
+            return string.Format("tanks {0}/{1}, slider {2:0.0}, authority {3:0.000}, mass {4:0} kg, target {5:0.000}, current {6:0.000}, holding {7}, trim {8:0.0000}, tank virtual mass {9:0} kg, tank lift {10:0} kg (now {11:0})",
+                bg.Working, bg.Tanks, bg.Slider, bg.Authority, bg.Mass, bg.Target, bg.Current, bg.Holding, bg.Trim, bg.VirtualKg, bg.CapFull, bg.CapAvail);
         }
 
         private void Observe()
@@ -328,7 +550,10 @@ namespace GoldensWasteland.Water
                         }
                         break;
                     case Expect.Sink:
-                        if (p.Name == "S heavy") break; // only the engine numbers are checked for this one
+                        if (p.Name == "S heavy" || p.Name == "S bare hull")
+                        {
+                            Check(p.LastH < p.StartH - 20, "sinks (1.3: tanks too small or none): " + what); break;
+                        }
                         Check(p.LastH < p.StartH - 50 && p.LastV < -1.0, "dives: " + what); break;
                     case Expect.Surface:
                         Check(Math.Abs(p.LastH) < 1.5 && p.MaxAbsVLate < 0.4, "surfaces and floats: " + what);
@@ -436,7 +661,7 @@ namespace GoldensWasteland.Water
 
         private void SpawnRaft(string name, Vector3D pos, Expect expect)
         {
-            Spawn(name, pos, _fwd, _dir, 5, 1, 7, false, -1, true, expect);
+            Spawn(name, pos, _fwd, _dir, 5, 1, 7, false, 100, true, expect); // 1.3: a raft needs a Ballast Tank to float
         }
 
         // A closed 5 x 3 x 5 hull of light armour with one Ballast Tank in the middle.
@@ -450,7 +675,8 @@ namespace GoldensWasteland.Water
         {
             Spawn(name + " base", pos, _fwd, _dir, 7, 5, 7, true, -1, true, Expect.NoRise, "LargeBlockArmorBlock", true);
             // the loose block starts in the middle of the inside, 2.5 m above the inner floor: it must fall, not float up
-            Spawn(name + " loose block", pos, _fwd, _dir, 1, 1, 1, false, -1, true, Expect.NoRise);
+            // (1.3: the loose block is a Ballast Tank at 100, which would float up in open water)
+            Spawn(name + " loose block", pos, _fwd, _dir, 1, 1, 1, false, 100, true, Expect.NoRise);
         }
 
         private void Spawn(string name, Vector3D pos, Vector3D forward, Vector3D up, int sx, int sy, int sz, bool isStatic,
@@ -465,7 +691,7 @@ namespace GoldensWasteland.Water
         }
 
         private IMyCubeGrid Build(string name, Vector3D pos, Vector3D forward, Vector3D up, int sx, int sy, int sz, bool isStatic,
-                                  float slider, bool tankOn, string armor, bool hollow)
+                                  float slider, bool tankOn, string armor, bool hollow, List<MyObjectBuilder_CubeBlock> extra = null)
         {
             var ob = new MyObjectBuilder_CubeGrid
             {
@@ -495,6 +721,7 @@ namespace GoldensWasteland.Water
                         }
                         ob.CubeBlocks.Add(new MyObjectBuilder_CubeBlock { SubtypeName = armor, Min = at, BlockOrientation = orient });
                     }
+            if (extra != null) ob.CubeBlocks.AddRange(extra);
             MyAPIGateway.Entities.RemapObjectBuilder(ob);
             var grid = MyAPIGateway.Entities.CreateFromObjectBuilderAndAdd(ob) as IMyCubeGrid;
             Log("spawned " + name + ": " + (grid == null ? "FAILED" : "ok, mass " + (grid.Physics == null ? 0 : grid.Physics.Mass) + " kg, static " + isStatic));

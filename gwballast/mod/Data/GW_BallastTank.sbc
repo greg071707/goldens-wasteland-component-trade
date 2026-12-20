@@ -2,6 +2,8 @@
 <!-- GW Ballast Tank: a Space Ball block whose Virtual Mass slider sets a submarine's buoyancy.
      Data only (works on Xbox). The GwWater server plugin (or the PC water planet's script) reads the slider:
        0 = blow tanks (most lift), 100 = normal boat (default), 140-160 = hold depth, 200 = dive.
+     1.1: Ballast Tanks are the only blocks that make a ship float. The 3x3x3 tanks and the electric Propellers
+     are in GW_WaterBlocks_Generated.sbc (built from the game's own blocks by tools/make_water_blocks.py).
      Without GwWater it does nothing. -->
 <Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <CubeBlocks>
@@ -12,7 +14,7 @@
       </Id>
       <DisplayName>Ballast Tank</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
-      <Description>Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Turn it off to surface. One large tank controls up to 1,000 t of grid; bigger subs need more tanks. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
+      <Description>Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Lifts 40 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
       <CubeSize>Large</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -61,7 +63,7 @@
       </Id>
       <DisplayName>Ballast Tank</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
-      <Description>Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Turn it off to surface. One small tank controls up to 50 t of grid; bigger subs need more tanks. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
+      <Description>Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Lifts 1 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
       <CubeSize>Small</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -111,7 +113,9 @@
       <Description>Submarine ballast tank: its slider sets how much the grid floats (GwWater).</Description>
       <Blocks>
         <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTankLarge" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank3x3Large" />
         <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTankSmall" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank3x3Small" />
       </Blocks>
     </BlockVariantGroup>
   </BlockVariantGroups>
@@ -127,7 +131,11 @@
       <StrictSearch>true</StrictSearch>
       <ItemIds>
         <string>SpaceBall/GW_BallastTankLarge</string>
+        <string>SpaceBall/GW_BallastTank3x3Large</string>
         <string>SpaceBall/GW_BallastTankSmall</string>
+        <string>SpaceBall/GW_BallastTank3x3Small</string>
+        <string>Thrust/GW_PropellerLarge</string>
+        <string>Thrust/GW_PropellerSmall</string>
       </ItemIds>
     </Category>
   </CategoryClasses>

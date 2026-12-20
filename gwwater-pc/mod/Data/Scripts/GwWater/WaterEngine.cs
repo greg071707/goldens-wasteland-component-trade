@@ -25,7 +25,7 @@ namespace GoldensWasteland.Water
     // model, and calls Update() 60 times a second on the game thread.
     public class WaterEngine
     {
-        public const string Version = "1.2.0";
+        public const string Version = "1.3.0";
 
         // In-process message id shared by the plugin and the PC script, so they never both push things up.
         public const long ModMessageId = 4721347213L;
@@ -144,8 +144,15 @@ namespace GoldensWasteland.Water
         {
             public long RootId;
             public int Tanks, Working;
-            public double Slider = double.NaN;   // capacity-weighted tank setting, 0..200
-            public double Authority;              // 0..1: how much of the group the tanks can control
+            public double Slider = double.NaN;   // lift-weighted setting of the switched-on tanks, 0..200
+            public double Authority;              // 0..1: share of the wanted lift the tanks can give fully under water
+            public int Functional;                // tanks not wrecked (a wrecked tank is flooded: no lift)
+            public double CapFull;                // kg the tanks lift fully under water and blown
+            public double CapAvail;               // kg they lift right now (only the part of each tank under water counts)
+            public int CapTick = -1000;
+            public readonly List<BallastBlock> TankList = new List<BallastBlock>();
+            public readonly List<double> TankLift = new List<double>();   // kg, per tank
+            public readonly List<double> TankHeight = new List<double>(); // m, per tank (1x1x1 or 3x3x3)
             public double Mass;                   // kg, moving grids of the group
             public double Target, Current;        // lift as a multiple of weight
             public double VirtualKg;              // the tanks' own "virtual mass": the game pulls it down, the water cancels it
@@ -179,6 +186,7 @@ namespace GoldensWasteland.Water
         {
             public int BlocksCount = -1, Revision = -1, Stamp, Age;
             public readonly List<BallastBlock> Tanks = new List<BallastBlock>();
+            public readonly List<IMyThrust> Thrusters = new List<IMyThrust>();
         }
 
         private class HudState
@@ -189,7 +197,7 @@ namespace GoldensWasteland.Water
             public readonly string[] Lines = new string[HudLines];
         }
 
-        private const int HudLines = 5;
+        private const int HudLines = 6;
         private const string HudTitle = "Submarine";
 
         private int _tick, _scan, _seenRevision = -1, _hudStamp, _h2Timer;
@@ -216,11 +224,22 @@ namespace GoldensWasteland.Water
         private readonly double[] _cornerDepth = new double[8];
         private readonly string[] _lines = new string[HudLines];
         private static readonly List<BallastBlock> NoTanks = new List<BallastBlock>();
+        private static readonly List<IMyThrust> NoThrusters = new List<IMyThrust>();
         private readonly Func<IMyEntity, bool> _collect;
         private readonly Func<IMyVoxelBase, bool> _isPlanet = v => v is MyPlanet;
         private IMyCubeGrid _clientGrid;
 
         private bool _scanSoon, _attached;
+
+        // 1.3: thrusters the water switched off (block ids). The host saves them (SaveThrustersOff) so they are
+        // switched back on after a restart too; a thruster a player switched off himself is never touched.
+        private readonly HashSet<long> _thrustOff = new HashSet<long>();
+        private readonly HashSet<long> _thrustSeen = new HashSet<long>();
+        private readonly List<long> _thrustScratch = new List<long>();
+        private readonly Dictionary<long, int> _notifyGrid = new Dictionary<long, int>();   // grid id -> 1 thrusters, 2 propellers
+        private readonly Dictionary<long, int> _notifiedAt = new Dictionary<long, int>();   // player identity -> tick
+        public bool ThrustersDirty;
+        public int ThrustersOffCount { get { return _thrustOff.Count; } }
         private int _lastScan = int.MinValue / 2;
 
         public WaterEngine()
@@ -257,6 +276,7 @@ namespace GoldensWasteland.Water
             if (!Settings.Enabled || Suspended)
             {
                 if (_hud.Count > 0) HideAllHud();
+                if (_thrustOff.Count > 0 && IsServer) RestoreAllThrusters();
                 GridsInWater = SubsInWater = PlayersInWater = ItemsInWater = DryNow = 0;
                 _lastScan = _tick - 1000000;
                 return;
@@ -323,6 +343,7 @@ namespace GoldensWasteland.Water
             int playerStride = stride <= 1 ? 2 : 4;
             if (Settings.FloatPlayers && _tick % playerStride == 0) FloatPlayers(Dt * playerStride);
             if (IsServer && _tick % 60 == 30) UpdateHud();
+            if (IsServer && _tick % 30 == 15) ThrusterPass();
         }
 
         // ------------------------------------------------------------------ lag protection
@@ -724,9 +745,9 @@ namespace GoldensWasteland.Water
 
         private void ComputeBallast(BallastGroup bg, List<IMyCubeGrid> members)
         {
-            bg.Tanks = 0; bg.Working = 0;
-            double mass = 0, cap = 0, weighted = 0, vkg = 0;
-            bool unlimited = false;
+            bg.Tanks = 0; bg.Working = 0; bg.Functional = 0;
+            bg.TankList.Clear(); bg.TankLift.Clear(); bg.TankHeight.Clear();
+            double mass = 0, capFull = 0, capOn = 0, weighted = 0, vkg = 0;
             foreach (var g in members)
             {
                 if (g == null || g.MarkedForClose) continue;
@@ -738,34 +759,69 @@ namespace GoldensWasteland.Water
                     var t = tanks[i];
                     if (t == null || t.Closed || t.MarkedForClose || t.CubeGrid != g) continue;
                     bg.Tanks++;
-                    if (!t.IsWorking) continue;
+                    if (!t.IsFunctional) continue;           // wrecked: flooded, no lift (shoot a sub's tanks to sink it)
+                    bg.Functional++;
+                    double c = Settings.LiftKgOf(t.BlockDefinition.SubtypeName);
+                    capFull += c;
+                    bg.TankList.Add(t); bg.TankLift.Add(c); bg.TankHeight.Add(TankSize(t, g));
+                    if (!t.IsWorking) continue;              // switched off: valves shut, its slider is not used
                     bg.Working++;
                     vkg += Math.Max(0, ((IngameBallastBlock)t).VirtualMass);
-                    double c = (g.GridSizeEnum == MyCubeSize.Large ? Settings.BallastTonnesPerLargeTank : Settings.BallastTonnesPerSmallTank) * 1000.0;
-                    if (c <= 0) { unlimited = true; c = 1; }
-                    cap += c;
-                    weighted += c * SliderOf(t);
+                    double w = Math.Max(c, 1);
+                    capOn += w;
+                    weighted += w * SliderOf(t);
                 }
             }
             bg.Mass = mass;
             bg.VirtualKg = vkg;
-            double hull = Settings.Buoyancy;
-            if (bg.Working == 0 || cap <= 0)
+            bg.CapFull = capFull;
+            bg.CapTick = -1000;
+            if (bg.Functional == 0)
             {
                 bg.Slider = double.NaN;
-                bg.Authority = 0;
-                bg.Target = hull;
+                bg.Target = Settings.HullBuoyancy;   // no tanks: only the hull (0 by default = it sinks)
+            }
+            else if (bg.Working == 0)
+            {
+                bg.Slider = double.NaN;
+                bg.Target = Settings.Buoyancy;       // all tanks off: floats like a normal boat, if the tanks can lift it
             }
             else
             {
-                bg.Slider = weighted / cap;
-                bg.Authority = unlimited || mass <= 0 ? 1 : Math.Min(1, cap / mass);
-                bg.Target = hull + (MapSlider(bg.Slider) - hull) * bg.Authority;
+                bg.Slider = weighted / capOn;
+                bg.Target = MapSlider(bg.Slider);
             }
-            bool holding = bg.Working > 0 && bg.Authority >= 0.999 && bg.Slider >= HoldBandLow && bg.Slider <= HoldBandHigh;
+            double want = bg.Target * mass;
+            bg.Authority = bg.Functional == 0 ? 0 : (want <= 1 ? 1 : Math.Min(1, (capFull + Settings.HullBuoyancy * mass) / want));
+            // hold depth needs tanks that can carry the whole weight
+            bool holding = bg.Working > 0 && capFull + Settings.HullBuoyancy * mass >= mass &&
+                           bg.Slider >= HoldBandLow && bg.Slider <= HoldBandHigh;
             if (!holding) bg.Trim = 0;
             bg.Holding = holding;
             if (bg.Fresh) { bg.Current = bg.Target; bg.Fresh = false; }
+        }
+
+        // Height of a tank (m): 1x1x1 or 3x3x3 blocks of its grid.
+        private static double TankSize(BallastBlock t, IMyCubeGrid g)
+        {
+            var b = (IMyCubeBlock)t;
+            Vector3I d = b.Max - b.Min + Vector3I.One;
+            return Math.Max(1, Math.Max(d.X, Math.Max(d.Y, d.Z))) * g.GridSize;
+        }
+
+        // Lift the group's tanks give right now (kg): each tank counts for the part of it that is under water.
+        private double TankLiftNow(BallastGroup bg, Ocean o)
+        {
+            double sum = 0;
+            for (int i = 0; i < bg.TankList.Count; i++)
+            {
+                var t = bg.TankList[i];
+                if (t == null || t.Closed || t.MarkedForClose || !t.IsFunctional) continue;
+                double hh = bg.TankHeight[i];
+                double h = o.Height(t.GetPosition(), Surface);
+                sum += bg.TankLift[i] * MathHelper.Clamp((hh * 0.5 - h) / hh, 0, 1);
+            }
+            return sum;
         }
 
         // Slider (0..200) to lift as a multiple of weight. 100 (the block's default) = an ordinary boat.
@@ -808,15 +864,25 @@ namespace GoldensWasteland.Water
             tc.Stamp = _scan;
             if (tc.BlocksCount == mg.BlocksCount && tc.Revision == Revision && tc.Age++ < 10) return tc.Tanks;
             tc.Tanks.Clear();
+            tc.Thrusters.Clear();
             foreach (var b in mg.GetFatBlocks())
             {
                 var t = b as BallastBlock;
-                if (t != null && Contains(Settings.BallastSubtypes, t.BlockDefinition.SubtypeName)) tc.Tanks.Add(t);
+                if (t != null && Contains(Settings.BallastSubtypes, t.BlockDefinition.SubtypeName)) { tc.Tanks.Add(t); continue; }
+                var th = b as IMyThrust;
+                if (th != null) tc.Thrusters.Add(th);
             }
             tc.BlocksCount = mg.BlocksCount;
             tc.Revision = Revision;
             tc.Age = 0;
             return tc.Tanks;
+        }
+
+        private List<IMyThrust> ThrustersOf(IMyCubeGrid g)
+        {
+            TanksOf(g); // refreshes the cache
+            TankCache tc;
+            return _tankCache.TryGetValue(g.EntityId, out tc) ? tc.Thrusters : NoThrusters;
         }
 
         // The tank's slider as 0..200, whatever the block's maximum is.
@@ -939,8 +1005,18 @@ namespace GoldensWasteland.Water
                 factor += MathHelper.Clamp(bg.Trim - HoldTrimDamping * vUp, -HoldTrimMax, HoldTrimMax);
             }
 
-            // lift: the ballast tanks change how strong it is
-            float lift = (float)(mass * g * Math.Max(0, factor) * sub * steps);
+            // lift: the ballast tanks set how much is wanted, and can never give more than they hold (1.3).
+            // A grid without working tanks only has the hull's lift (HullBuoyancy, 0 by default: it sinks).
+            double capKg = 0;
+            if (bg != null && bg.Functional > 0)
+            {
+                if (_tick - bg.CapTick >= 6 || bg.CapTick > _tick) { bg.CapAvail = TankLiftNow(bg, o); bg.CapTick = _tick; }
+                capKg = bg.Mass > 0 ? bg.CapAvail * (mass / bg.Mass) : 0; // each grid of the group gets its share
+            }
+            double hullKg = Settings.HullBuoyancy * mass * sub;
+            double wantKg = mass * Math.Max(0, factor) * sub;
+            double liftKg = Math.Min(wantKg, capKg + hullKg);
+            float lift = (float)(liftKg * g * steps);
             float spread = (float)MathHelper.Clamp(Settings.SelfRighting, 0, 1);
             if (lift > 0)
             {
@@ -1158,12 +1234,169 @@ namespace GoldensWasteland.Water
             lines[3] = Math.Abs(vz) < 0.1 ? "Steady"
                 : string.Format(CultureInfo.InvariantCulture, vz > 0 ? "Rising {0:0.0} m/s" : "Sinking {0:0.0} m/s", Math.Abs(vz));
 
-            if (bg.Working == 0)
-                lines[4] = bg.Tanks + (bg.Tanks == 1 ? " tank, off or damaged: floating on the hull" : " tanks, all off or damaged: floating on the hull");
+            if (bg.Functional == 0)
+                lines[4] = bg.Tanks + (bg.Tanks == 1 ? " tank, wrecked: no lift, sinking" : " tanks, all wrecked: no lift, sinking");
             else
-                lines[4] = string.Format(CultureInfo.InvariantCulture, "{0} tank{1} working{2}, {3:0}% control{4}",
-                    bg.Working, bg.Working == 1 ? "" : "s", bg.Tanks > bg.Working ? " of " + bg.Tanks : "",
-                    bg.Authority * 100, bg.Authority < 0.995 ? ": add more tanks" : "");
+                lines[4] = string.Format(CultureInfo.InvariantCulture, "Tanks lift {0:0} t, ship {1:0} t{2}",
+                    bg.CapFull / 1000, bg.Mass / 1000,
+                    bg.CapFull < bg.Mass ? ": TOO HEAVY, add tanks" : (bg.Working < bg.Functional ? " (" + (bg.Functional - bg.Working) + " off)" : ""));
+            lines[5] = ThrusterLine(f.Grid);
+        }
+
+        // ------------------------------------------------------------------ thrusters and propellers (1.3)
+
+        public bool IsPropeller(IMyThrust t)
+        {
+            return t != null && Contains(Settings.PropellerSubtypes, t.BlockDefinition.SubtypeName);
+        }
+
+        // true when the water must keep this thruster switched off: a normal thruster under water, or a propeller
+        // out of the water.
+        private bool MustBeOff(IMyThrust t, bool underWater)
+        {
+            if (IsPropeller(t)) return Settings.PropellersNeedWater && !underWater;
+            return !Settings.ThrustersWorkUnderwater && underWater;
+        }
+
+        // Twice a second (server): switch thrusters off under water and propellers off out of it, and switch back
+        // on only the ones the water switched off.
+        private void ThrusterPass()
+        {
+            _thrustSeen.Clear();
+            _notifyGrid.Clear();
+            for (int i = 0; i < _grids.Count; i++)
+            {
+                var f = _grids[i];
+                if (f.Broken || f.Grid == null || f.Grid.MarkedForClose || f.Grid.Closed) continue;
+                var list = ThrustersOf(f.Grid);
+                for (int k = 0; k < list.Count; k++)
+                {
+                    var t = list[k];
+                    if (t == null || t.Closed || t.MarkedForClose || t.CubeGrid != f.Grid) continue;
+                    _thrustSeen.Add(t.EntityId);
+                    if (!t.IsFunctional) continue;
+                    bool under = f.Dry == null && f.Ocean.Height(t.GetPosition(), Surface) < 0;
+                    Apply(t, MustBeOff(t, under), f.Grid);
+                }
+            }
+            // thrusters switched off earlier on grids no longer near the sea (towed away, or loaded from a restart)
+            if (_thrustOff.Count > 0)
+            {
+                _thrustScratch.Clear();
+                foreach (var id in _thrustOff) if (!_thrustSeen.Contains(id)) _thrustScratch.Add(id);
+                int budget = 200;
+                foreach (var id in _thrustScratch)
+                {
+                    if (budget-- <= 0) break;
+                    IMyEntity e;
+                    var t = MyAPIGateway.Entities.TryGetEntityById(id, out e) ? e as IMyThrust : null;
+                    if (t == null || t.Closed || t.MarkedForClose) { _thrustOff.Remove(id); ThrustersDirty = true; continue; }
+                    var pos = t.GetPosition();
+                    var o = OceanAt(pos);
+                    bool under = o != null && o.Height(pos, Surface) < 0 && DryReason(o, pos, UpAt(pos, o), null) == null;
+                    Apply(t, MustBeOff(t, under), t.CubeGrid);
+                }
+            }
+            if (_notifyGrid.Count > 0) NotifyPilots();
+        }
+
+        private void Apply(IMyThrust t, bool off, IMyCubeGrid grid)
+        {
+            long id = t.EntityId;
+            if (off)
+            {
+                if (!t.Enabled) return;                 // already off (by us, or by the player: leave it)
+                if (_thrustOff.Count >= WaterSettings.MaxThrustersOff) return;
+                t.Enabled = false;
+                _thrustOff.Add(id);
+                ThrustersDirty = true;
+                if (grid != null)
+                {
+                    int flag = IsPropeller(t) ? 2 : 1, old;
+                    _notifyGrid.TryGetValue(grid.EntityId, out old);
+                    _notifyGrid[grid.EntityId] = old | flag;
+                }
+            }
+            else if (_thrustOff.Remove(id))
+            {
+                if (!t.Enabled) t.Enabled = true;
+                ThrustersDirty = true;
+            }
+        }
+
+        // Tell a seated pilot why his thrusters or propellers just stopped (at most every 20 s each).
+        private void NotifyPilots()
+        {
+            _players.Clear();
+            MyAPIGateway.Players.GetPlayers(_players);
+            foreach (var p in _players)
+            {
+                if (p == null || p.IsBot || p.Controller == null || p.Controller.ControlledEntity == null) continue;
+                var seat = p.Controller.ControlledEntity.Entity as IMyShipController;
+                if (seat == null || seat.CubeGrid == null) continue;
+                int flags;
+                if (!_notifyGrid.TryGetValue(seat.CubeGrid.EntityId, out flags)) continue;
+                int last;
+                if (_notifiedAt.TryGetValue(p.IdentityId, out last) && _tick - last < 1200) continue;
+                _notifiedAt[p.IdentityId] = _tick;
+                string msg = (flags & 1) != 0
+                    ? "Thrusters don't work under water: they switch back on above it. Use propellers to move under water."
+                    : "Propellers only work in water: they switch back on when they are under water.";
+                MyVisualScriptLogicProvider.ShowNotification(msg, 5000, "Red", p.IdentityId);
+            }
+            _players.Clear();
+            if (_notifiedAt.Count > 500) _notifiedAt.Clear();
+        }
+
+        // Switch back on every thruster the water switched off (water switched off, or this copy stands by).
+        public void RestoreAllThrusters()
+        {
+            foreach (var id in _thrustOff)
+            {
+                IMyEntity e;
+                var t = MyAPIGateway.Entities.TryGetEntityById(id, out e) ? e as IMyThrust : null;
+                if (t != null && !t.Closed && !t.MarkedForClose && !t.Enabled) t.Enabled = true;
+            }
+            _thrustOff.Clear();
+            ThrustersDirty = true;
+        }
+
+        // For the host to save and load the list (comma-separated block ids).
+        public string SaveThrustersOff()
+        {
+            ThrustersDirty = false;
+            var sb = new StringBuilder();
+            foreach (var id in _thrustOff) { if (sb.Length > 0) sb.Append(','); sb.Append(id.ToString(CultureInfo.InvariantCulture)); }
+            return sb.ToString();
+        }
+
+        public void LoadThrustersOff(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            foreach (var part in text.Split(','))
+            {
+                long id;
+                if (_thrustOff.Count >= WaterSettings.MaxThrustersOff) break;
+                if (long.TryParse(part.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out id) && id != 0) _thrustOff.Add(id);
+            }
+        }
+
+        // One line for the panel and "sub": thrusters stopped by the water and propellers working.
+        private string ThrusterLine(IMyCubeGrid grid)
+        {
+            if (grid == null) return "";
+            var list = ThrustersOf(grid);
+            int stopped = 0, props = 0, propsOn = 0;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var t = list[i];
+                if (t == null || t.Closed) continue;
+                if (IsPropeller(t)) { props++; if (t.IsWorking) propsOn++; }
+                else if (_thrustOff.Contains(t.EntityId)) stopped++;
+            }
+            if (props == 0 && stopped == 0) return "No propellers";
+            return string.Format(CultureInfo.InvariantCulture, "Propellers {0}/{1} on{2}", propsOn, props,
+                stopped > 0 ? ", " + stopped + " thruster" + (stopped == 1 ? "" : "s") + " off under water" : "");
         }
 
         // ------------------------------------------------------------------ text for chat commands
@@ -1193,6 +1426,7 @@ namespace GoldensWasteland.Water
             sb.AppendFormat(CultureInfo.InvariantCulture, "Sim speed {0:0.00}. ", _simRatio);
             if (Stride > 1) sb.Append("Lag protection: grids updated every ").Append(Stride).Append(" ticks (").Append(StrideWhy).Append("). ");
             else sb.Append("Grids updated every tick. ");
+            if (_thrustOff.Count > 0) sb.Append(_thrustOff.Count).Append(" thrusters/propellers switched off by the water. ");
             if (GridErrors > 0) sb.Append(GridErrors).Append(" grid errors skipped (see the log).");
             return sb.ToString().TrimEnd();
         }
@@ -1221,23 +1455,26 @@ namespace GoldensWasteland.Water
             if (f.Dry != null) sb.Append("out of the water (").Append(f.Dry).Append("). ");
             else if (f.InWater) sb.AppendFormat(CultureInfo.InvariantCulture, "{0:0}% under water. ", f.Submerged * 100);
             else sb.Append("above the water. ");
-            if (bg.Tanks == 0)
-                sb.Append("No ballast tanks: it floats on its hull (lift ").Append(Settings.Buoyancy.ToString("0.0#", CultureInfo.InvariantCulture)).Append(" x weight).");
+            if (bg.Functional == 0)
+                sb.Append(Settings.HullBuoyancy > 0
+                    ? "No working ballast tanks: it floats on its hull (lift " + Settings.HullBuoyancy.ToString("0.0#", CultureInfo.InvariantCulture) + " x weight)."
+                    : "No working ballast tanks: it sinks. Only Ballast Tanks make a ship float.");
             else
             {
-                sb.AppendFormat(CultureInfo.InvariantCulture, "{0} of {1} ballast tanks working, they control {2:0}% of {3:0} t. ",
-                    bg.Working, bg.Tanks, bg.Authority * 100, bg.Mass / 1000);
+                sb.AppendFormat(CultureInfo.InvariantCulture, "{0} of {1} ballast tanks switched on, {2} not wrecked. They lift {3:0} t, the ship weighs {4:0} t{5}. ",
+                    bg.Working, bg.Tanks, bg.Functional, bg.CapFull / 1000, bg.Mass / 1000, bg.CapFull < bg.Mass ? " (too heavy: add tanks)" : "");
                 if (!double.IsNaN(bg.Slider))
                     sb.AppendFormat(CultureInfo.InvariantCulture, "Slider {0:0} kg = {1}. ", bg.Slider, SliderMeaning(bg.Slider));
                 sb.AppendFormat(CultureInfo.InvariantCulture, "Lift {0:0.00} x weight (target {1:0.00}).", bg.Current, bg.Target);
             }
+            sb.Append(' ').Append(ThrusterLine(grid)).Append('.');
             return sb.ToString();
         }
 
         public static string SliderHelp()
         {
             return "Ballast Tank slider: 0 = blow tanks (most lift), 100 = normal boat, 140-160 = hold depth (trims itself), 200 = dive. " +
-                   "Turn the tanks off to surface.";
+                   "A 3x3x3 tank lifts 64 times a 1x1x1 tank. Only Ballast Tanks float a ship, thrusters stop under water: use propellers.";
         }
 
         public string ZonesText()
@@ -1306,16 +1543,18 @@ namespace GoldensWasteland.Water
                 "Enabled {0}, SeaLevelMeters {1}, Buoyancy {2}, SelfRighting {3}, LinearDrag {4}, QuadraticDrag {5}, VerticalDrag {6}, " +
                 "AngularDrag {7}, MinGridHeight {8}, MaxFloatingMassKg {9}, FloatPlayers {10}, PlayerBuoyancy {11}, PlayerDrag {12}, " +
                 "TopUpHydrogenInWater {13}, FloatItems {14}, MatchVisibleSurface {15}, ScanIntervalTicks {16}, DryUnderground {17}, " +
-                "DryInsideGrids {18}, UseBuiltInDryZones {19}, Ballast {20}, BallastChangePerSecond {21}, BallastTonnesPerLargeTank {22}, " +
-                "BallastTonnesPerSmallTank {23}, BallastExtraLift {24}, SubmarineHud {25}, Planets {26}, BallastSubtypes {27}, " +
-                "MaxGridsEveryTick {28}, DebrisMaxBlocks {29}, LowSimSpeed {30}, CostBudgetMs {31}, MaxFloatingItems {32}",
+                "DryInsideGrids {18}, UseBuiltInDryZones {19}, Ballast {20}, BallastChangePerSecond {21}, HullBuoyancy {22}, " +
+                "DefaultBallastLiftTonnes {23}, BallastExtraLift {24}, SubmarineHud {25}, Planets {26}, BallastSubtypes {27}, " +
+                "MaxGridsEveryTick {28}, DebrisMaxBlocks {29}, LowSimSpeed {30}, CostBudgetMs {31}, MaxFloatingItems {32}, " +
+                "BallastLift {33}, ThrustersWorkUnderwater {34}, PropellersNeedWater {35}, PropellerSubtypes {36}",
                 s.Enabled, s.SeaLevelMeters, s.Buoyancy, s.SelfRighting, s.LinearDrag, s.QuadraticDrag, s.VerticalDrag,
                 s.AngularDrag, s.MinGridHeight, s.MaxFloatingMassKg, s.FloatPlayers, s.PlayerBuoyancy, s.PlayerDrag,
                 s.TopUpHydrogenInWater, s.FloatItems, s.MatchVisibleSurface, s.ScanIntervalTicks, s.DryUnderground,
-                s.DryInsideGrids, s.UseBuiltInDryZones, s.Ballast, s.BallastChangePerSecond, s.BallastTonnesPerLargeTank,
-                s.BallastTonnesPerSmallTank, s.BallastExtraLift, s.SubmarineHud,
+                s.DryInsideGrids, s.UseBuiltInDryZones, s.Ballast, s.BallastChangePerSecond, s.HullBuoyancy,
+                s.DefaultBallastLiftTonnes, s.BallastExtraLift, s.SubmarineHud,
                 s.AllPlanets ? "*" : string.Join(",", s.Planets), string.Join(",", s.BallastSubtypes),
-                s.MaxGridsEveryTick, s.DebrisMaxBlocks, s.LowSimSpeed, s.CostBudgetMs, s.MaxFloatingItems);
+                s.MaxGridsEveryTick, s.DebrisMaxBlocks, s.LowSimSpeed, s.CostBudgetMs, s.MaxFloatingItems,
+                string.Join(",", s.BallastLift), s.ThrustersWorkUnderwater, s.PropellersNeedWater, string.Join(",", s.PropellerSubtypes));
         }
 
         // Changes one setting by name (no reflection, so it also works in a mod script).
@@ -1352,8 +1591,20 @@ namespace GoldensWasteland.Water
                 case "usebuiltindryzones": if (!isB) break; s.UseBuiltInDryZones = b; return null;
                 case "ballast": if (!isB) break; s.Ballast = b; return null;
                 case "ballastchangepersecond": if (!isD) break; s.BallastChangePerSecond = d; return null;
-                case "ballasttonnesperlargetank": if (!isD) break; s.BallastTonnesPerLargeTank = d; return null;
-                case "ballasttonnespersmalltank": if (!isD) break; s.BallastTonnesPerSmallTank = d; return null;
+                case "hullbuoyancy": if (!isD) break; s.HullBuoyancy = d; return null;
+                case "defaultballastlifttonnes": if (!isD) break; s.DefaultBallastLiftTonnes = d; return null;
+                case "thrustersworkunderwater": if (!isB) break; s.ThrustersWorkUnderwater = b; return null;
+                case "propellersneedwater": if (!isB) break; s.PropellersNeedWater = b; return null;
+                case "ballastlift":
+                    {
+                        var list = new List<string>(value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
+                        foreach (var x in list) { string n; double t; if (!WaterSettings.ParseLift(x, out n, out t)) return "Bad entry " + x + ": use Subtype=tonnes,Subtype=tonnes"; }
+                        s.BallastLift = list;
+                        return null;
+                    }
+                case "propellersubtypes":
+                    s.PropellerSubtypes = new List<string>(value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
+                    return null;
                 case "ballastextralift": if (!isD) break; s.BallastExtraLift = d; return null;
                 case "submarinehud": if (!isB) break; s.SubmarineHud = b; return null;
                 case "maxgridseverytick": if (!isI) break; s.MaxGridsEveryTick = i; return null;

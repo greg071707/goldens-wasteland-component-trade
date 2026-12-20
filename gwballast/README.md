@@ -1,4 +1,12 @@
-# GW Ballast Tank (submarines)
+# GW Ballast Tank (submarines) 1.1
+
+**1.1** adds the **3x3x3 Ballast Tank** (large and small grid, 64 times the lift of a 1x1x1 tank) and the electric
+**Propeller** (large and small grid, a 75% copy of the small atmospheric thruster with the vanilla atmosphere curve,
+so it does nothing in space), the only thruster that works under water with GwWater 1.3. With GwWater 1.3
+Ballast Tanks are the only blocks that make a ship float. Both new blocks use vanilla models only (data-only, Xbox
+friendly). They are written to `mod/Data/GW_WaterBlocks_Generated.sbc` by
+`python -I tools/make_water_blocks.py <Space Engineers Content folder> mod/Data/GW_WaterBlocks_Generated.sbc`
+(the CI test runs it against the dedicated server's Content); run it before `make_ballast_mod.py` packs the upload.
 
 A data-only block mod (works on Xbox, PlayStation and PC) that adds a **Ballast Tank** in large and small grid
 sizes. It is a copy of the vanilla Space Ball: same model, no power needed, a **Virtual Mass** slider in the

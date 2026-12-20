@@ -72,6 +72,7 @@ namespace GoldensWasteland.Water
             {
                 LoadSettings();
                 Engine.Settings = _own;
+                LoadThrusters();
             }
             else
             {
@@ -90,6 +91,7 @@ namespace GoldensWasteland.Water
         {
             _ready = false;
             try { if (_isServer) Engine.HideAllHud(); } catch (Exception) { }
+            try { if (_isServer) SaveThrusters(); } catch (Exception) { }
             try { Engine.Detach(); } catch (Exception) { }
             if (MyAPIGateway.Multiplayer != null)
                 MyAPIGateway.Multiplayer.UnregisterSecureMessageHandler(NetChannel, OnNetMessage);
@@ -162,6 +164,30 @@ namespace GoldensWasteland.Water
             SaveSettings();
         }
 
+        // 1.3: the thrusters the water switched off, so they come back on after a reload when out of the water
+        private const string ThrustersFile = "GwWater-thrusters.txt";
+
+        private void LoadThrusters()
+        {
+            try
+            {
+                if (!MyAPIGateway.Utilities.FileExistsInWorldStorage(ThrustersFile, typeof(WaterSession))) return;
+                using (var r = MyAPIGateway.Utilities.ReadFileInWorldStorage(ThrustersFile, typeof(WaterSession)))
+                    Engine.LoadThrustersOff(r.ReadToEnd());
+            }
+            catch (Exception e) { MyLog.Default.WriteLineAndConsole("GwWater (mod): could not read the thruster list: " + e.Message); }
+        }
+
+        private void SaveThrusters()
+        {
+            try
+            {
+                using (var w = MyAPIGateway.Utilities.WriteFileInWorldStorage(ThrustersFile, typeof(WaterSession)))
+                    w.Write(Engine.SaveThrustersOff());
+            }
+            catch (Exception e) { MyLog.Default.WriteLineAndConsole("GwWater (mod): could not save the thruster list: " + e.Message); }
+        }
+
         private void SaveSettings()
         {
             try
@@ -216,6 +242,7 @@ namespace GoldensWasteland.Water
                         MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, WaterEngine.ScriptTag + "|" + WaterEngine.Version + "|" + (PluginMode ? "standing-by" : "active"));
                 }
                 Engine.Update();
+                if (_isServer && _tick % 600 == 300 && Engine.ThrustersDirty) SaveThrusters();
             }
             catch (Exception e)
             {

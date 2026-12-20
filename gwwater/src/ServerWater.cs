@@ -87,9 +87,30 @@ namespace GwWater
 
         // ---------------------------------------------------------------- session
 
+        // 1.3: the thrusters the water switched off (block ids) are kept next to the config, so a restart can switch
+        // them back on when they come out of the water.
+        private string ThrustersPath { get { return ConfigPath == null ? null : Path.Combine(Path.GetDirectoryName(ConfigPath), "GwWater-thrusters.txt"); } }
+
+        private void LoadThrusters()
+        {
+            var path = ThrustersPath;
+            if (path == null || !File.Exists(path)) return;
+            try { Engine.LoadThrustersOff(File.ReadAllText(path)); }
+            catch (Exception e) { Warn("GwWater: could not read " + path + ": " + e.Message); }
+        }
+
+        public void SaveThrusters()
+        {
+            var path = ThrustersPath;
+            if (path == null) return;
+            try { File.WriteAllText(path, Engine.SaveThrustersOff()); }
+            catch (Exception e) { Warn("GwWater: could not save " + path + ": " + e.Message); }
+        }
+
         public void SessionLoaded()
         {
             LoadSurface();
+            LoadThrusters();
             if (MyAPIGateway.Utilities != null)
                 MyAPIGateway.Utilities.RegisterMessageHandler(WaterEngine.ModMessageId, OnModMessage);
             _tick = 0;
@@ -105,6 +126,7 @@ namespace GwWater
             if (!Loaded) return;
             Loaded = false;
             try { Engine.HideAllHud(); } catch (Exception) { }
+            try { SaveThrusters(); } catch (Exception) { }   // not switched back on: the saved world keeps them off
             try { Engine.Detach(); } catch (Exception) { }
             if (MyAPIGateway.Utilities != null)
                 MyAPIGateway.Utilities.UnregisterMessageHandler(WaterEngine.ModMessageId, OnModMessage);
@@ -141,6 +163,7 @@ namespace GwWater
                 // pause, because the script takes over while the plugin is quiet and must stand by again at once
                 if (_tick % 60 == 1 || _tick == _pausedUntil) SendSignal();
                 Engine.Update();
+                if (_tick % 600 == 300 && Engine.ThrustersDirty) SaveThrusters();
             }
             catch (Exception e)
             {

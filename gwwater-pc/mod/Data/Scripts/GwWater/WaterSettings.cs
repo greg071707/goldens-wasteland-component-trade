@@ -25,8 +25,13 @@ namespace GoldensWasteland.Water
         // Plugin only: the sea model, read from the server's Content folder (same triangles as the planet mod's copy).
         public string SurfaceModel = "Models/Environment/Sky/CloudSphere.mwm";
 
-        // Lift when a grid is fully under water, as a multiple of its weight. 2 = floats about half under.
+        // Lift of a grid with Ballast Tanks at slider 100 ("normal boat"), when fully under water, as a multiple of
+        // its weight (2 = floats about half under). The tanks can never give more than their own lift (BallastLift).
+        // Dropped items float with this too.
         public double Buoyancy = 2.0;
+        // 1.3: lift of a grid WITHOUT working Ballast Tanks (hull only), times its weight. 0 = only Ballast Tanks
+        // make things float: every other ship, rover and wreck sinks. 2 = the 1.2 behaviour (everything floats).
+        public double HullBuoyancy = 0;
         // 0..1. Share of the lift spread over the grid's corners (keeps boats upright).
         public double SelfRighting = 0.5;
         // Share of speed lost per second at full depth ...
@@ -76,9 +81,11 @@ namespace GoldensWasteland.Water
         public List<string> BallastSubtypes;
         // How fast the tanks fill or empty, in "times the grid's weight" per second.
         public double BallastChangePerSecond = 0.5;
-        // How much grid one working tank can control, in tonnes (0 = no limit). Big subs need more tanks.
-        public double BallastTonnesPerLargeTank = 1000;
-        public double BallastTonnesPerSmallTank = 50;
+        // 1.3: how much each tank can lift when it is fully under water and blown, in tonnes, as "Subtype=tonnes".
+        // A 3x3x3 tank lifts 64 times a 1x1x1 tank (27 times the space), so one big tank beats many small ones.
+        // A tank subtype that is not listed lifts DefaultBallastLiftTonnes.
+        public List<string> BallastLift;
+        public double DefaultBallastLiftTonnes = 40;
         // Extra lift (times the grid's weight) with the slider at 0 ("blow the tanks").
         public double BallastExtraLift = 1.0;
 
@@ -86,6 +93,15 @@ namespace GoldensWasteland.Water
         public bool SubmarineHud = true;
         // Players who switched that panel off ("!water hud off"), by Steam/Xbox id.
         public List<ulong> HudOff;
+
+        // ---- thrusters and propellers (new in 1.3)
+
+        // false: thrusters (hydrogen, ion, atmospheric) under water are switched off by the water and switched back
+        // on when they come out. Only propellers push a ship under water.
+        public bool ThrustersWorkUnderwater = false;
+        // Propeller blocks (electric thrusters from the GW Ballast Tank mod). They only work in water.
+        public List<string> PropellerSubtypes;
+        public bool PropellersNeedWater = true;
 
         // ---- performance and lag protection (new in 1.2)
 
@@ -104,11 +120,16 @@ namespace GoldensWasteland.Water
         public int MaxFloatingItems = 300;
 
         public static readonly string[] DefaultPlanets = { "GWWastelandS4" };
-        public static readonly string[] DefaultBallastSubtypes = { "GW_BallastTankLarge", "GW_BallastTankSmall" };
+        public static readonly string[] DefaultBallastSubtypes =
+            { "GW_BallastTankLarge", "GW_BallastTank3x3Large", "GW_BallastTankSmall", "GW_BallastTank3x3Small" };
+        public static readonly string[] DefaultBallastLift =
+            { "GW_BallastTankLarge=40", "GW_BallastTank3x3Large=2560", "GW_BallastTankSmall=1", "GW_BallastTank3x3Small=64" };
+        public static readonly string[] DefaultPropellerSubtypes = { "GW_PropellerLarge", "GW_PropellerSmall" };
 
         public const int MaxExtraDryZones = 64;
         public const int MaxListEntries = 32;
         public const int MaxHudOffEntries = 10000;
+        public const int MaxThrustersOff = 50000; // thrusters the water switched off are kept by the host, not here
 
         // Puts every setting back into a safe range. Bad values (typos in the json, NaN, Infinity, huge numbers)
         // could otherwise throw grids into space or crash the physics, so nothing is trusted as written.
@@ -118,6 +139,16 @@ namespace GoldensWasteland.Water
             Planets = Distinct(Planets);
             if (BallastSubtypes == null) BallastSubtypes = new List<string>(DefaultBallastSubtypes);
             BallastSubtypes = Distinct(BallastSubtypes);
+            // a 1.2 config lists only the two small tanks: add the new 3x3x3 tanks so they work after an upgrade
+            foreach (var d in DefaultBallastSubtypes)
+                if (!BallastSubtypes.Exists(x => x.Equals(d, StringComparison.OrdinalIgnoreCase)) && BallastSubtypes.Count < MaxListEntries)
+                    BallastSubtypes.Add(d);
+            if (BallastLift == null) BallastLift = new List<string>(DefaultBallastLift);
+            BallastLift = Distinct(BallastLift);
+            BallastLift.RemoveAll(x => { string n; double t; return !ParseLift(x, out n, out t); });
+            if (PropellerSubtypes == null) PropellerSubtypes = new List<string>(DefaultPropellerSubtypes);
+            PropellerSubtypes = Distinct(PropellerSubtypes);
+
             if (ExtraDryZones == null) ExtraDryZones = new List<DryZone>();
             ExtraDryZones.RemoveAll(z => z == null || !z.Sanitize());
             if (ExtraDryZones.Count > MaxExtraDryZones) ExtraDryZones.RemoveRange(MaxExtraDryZones, ExtraDryZones.Count - MaxExtraDryZones);
@@ -141,8 +172,8 @@ namespace GoldensWasteland.Water
             PlayerBuoyancy = Range(PlayerBuoyancy, 0, 5, 1.3);
             PlayerDrag = Range(PlayerDrag, 0, 20, 1.5);
             BallastChangePerSecond = Range(BallastChangePerSecond, 0.01, 100, 0.5);
-            BallastTonnesPerLargeTank = Range(BallastTonnesPerLargeTank, 0, 1e6, 1000);
-            BallastTonnesPerSmallTank = Range(BallastTonnesPerSmallTank, 0, 1e6, 50);
+            HullBuoyancy = Range(HullBuoyancy, 0, 10, 0);
+            DefaultBallastLiftTonnes = Range(DefaultBallastLiftTonnes, 0, 1e6, 40);
             BallastExtraLift = Range(BallastExtraLift, 0, 5, 1.0);
             MaxGridsEveryTick = Range(MaxGridsEveryTick, 0, 100000);
             DebrisMaxBlocks = Range(DebrisMaxBlocks, 0, 50);
@@ -165,6 +196,33 @@ namespace GoldensWasteland.Water
             if (v < min) return min;
             if (v > max) return max;
             return v;
+        }
+
+        // "Subtype=tonnes" -> name and tonnes (0 to 1,000,000). false when the entry is not usable.
+        public static bool ParseLift(string entry, out string subtype, out double tonnes)
+        {
+            subtype = null; tonnes = 0;
+            if (string.IsNullOrWhiteSpace(entry)) return false;
+            int eq = entry.IndexOf('=');
+            if (eq <= 0 || eq >= entry.Length - 1) return false;
+            subtype = entry.Substring(0, eq).Trim();
+            if (subtype.Length == 0) return false;
+            if (!double.TryParse(entry.Substring(eq + 1).Trim(), System.Globalization.NumberStyles.Float,
+                                 System.Globalization.CultureInfo.InvariantCulture, out tonnes)) return false;
+            if (double.IsNaN(tonnes) || double.IsInfinity(tonnes) || tonnes < 0 || tonnes > 1e6) return false;
+            return true;
+        }
+
+        // Lift of one tank of this subtype, in kg (fully under water, fully blown).
+        public double LiftKgOf(string subtype)
+        {
+            if (BallastLift != null && subtype != null)
+                foreach (var e in BallastLift)
+                {
+                    string n; double t;
+                    if (ParseLift(e, out n, out t) && n.Equals(subtype, StringComparison.OrdinalIgnoreCase)) return t * 1000.0;
+                }
+            return DefaultBallastLiftTonnes * 1000.0;
         }
 
         public bool AllPlanets
