@@ -3,8 +3,10 @@
 
 17 marine propeller designs x 5 cube sizes (1, 2, 3, 5, 7) x 2 grids = 170 thruster blocks.
 Balance: thrust and power depend ONLY on grid and size, never on the design.
-  large: ForceMagnitude = 160,000 N * n^3.25, MaxPowerConsumption = 0.4 MW * n^3
-  small: ForceMagnitude =  24,000 N * n^3.25, MaxPowerConsumption = 0.06 MW * n^3
+  m = box edge in large-grid cells (large: m = n, small: m = n / 5, since 5 small cells = 1 large cell)
+  ForceMagnitude = 160,000 N * m^3.25, MaxPowerConsumption = 0.4 MW * m^3
+  So two propellers in the same size box give the same thrust on either grid (small 5x5x5 = large 1x1x1):
+  no small-grid subgrid trick, and one big propeller beats many small ones.
 Atmospheric thruster type that needs a planet's atmosphere (never works in space); on Golden's Wasteland the GwWater
 plugin switches every GW_Propeller_* block off while it is out of water.
 
@@ -35,19 +37,24 @@ def sig(x, d=3):
     return round(x, -int(floor(log10(abs(x)))) + d - 1)
 
 
+def edge(g, n):
+    """Box edge in large-grid cells."""
+    return float(n) if g == "L" else n / 5.0
+
+
 def force(g, n):
-    return sig((160000.0 if g == "L" else 24000.0) * n ** 3.25)
+    return sig(160000.0 * edge(g, n) ** 3.25)
 
 
 def power(g, n):
-    return sig((0.4 if g == "L" else 0.06) * n ** 3)
+    return sig(0.4 * edge(g, n) ** 3)
 
 
 BASE_COMPONENTS = [("Construction", 10), ("MetalGrid", 4), ("LargeTube", 2), ("Motor", 8), ("SteelPlate", 20)]
 
 
 def components(g, n):
-    k = n ** 3 * (1.0 if g == "L" else 1.0 / 6.0)
+    k = edge(g, n) ** 3
     return [(c, max(1, int(round(v * k)))) for c, v in BASE_COMPONENTS]
 
 
@@ -142,9 +149,9 @@ def block(key, fam, disp, mount, g, n):
             <BuildTimeSeconds>%(bt)d</BuildTimeSeconds>
             <EdgeType>Light</EdgeType>
             <ResourceSinkGroup>Thrust</ResourceSinkGroup>
-            <ForceMagnitude>%(force)g</ForceMagnitude>
-            <MaxPowerConsumption>%(power)g</MaxPowerConsumption>
-            <MinPowerConsumption>%(minp)g</MinPowerConsumption>
+            <ForceMagnitude>%(force).0f</ForceMagnitude>
+            <MaxPowerConsumption>%(power).6f</MaxPowerConsumption>
+            <MinPowerConsumption>%(minp).7f</MinPowerConsumption>
             <SlowdownFactor>1</SlowdownFactor>
             <MinPlanetaryInfluence>0.3</MinPlanetaryInfluence>
             <MaxPlanetaryInfluence>1</MaxPlanetaryInfluence>

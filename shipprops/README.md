@@ -52,16 +52,18 @@ Space Engineers does not turn pods by itself: to steer with a pod, put it on a r
 
 ## Thrust, power and cost (all designs)
 
-Force = 160,000 N x n^3.25 (large) / 24,000 N x n^3.25 (small); power = 0.4 MW x n^3 (large) / 0.06 MW x n^3 (small).
-Bigger propellers are a bit more efficient per cube, so one big block beats a pile of 1x1x1 blocks.
+Force = 160,000 N x m^3.25 and power = 0.4 MW x m^3, where m is the box edge in large-grid cells (large: m = n;
+small: m = n / 5). Same box size, same thrust on either grid: a small-grid 5x5x5 equals a large-grid 1x1x1, so small-grid
+propellers on subgrids are no shortcut. Bigger propellers are a bit more efficient per cube, so one big block beats a
+pile of small ones.
 
 | Size | Large thrust | Large power | Small thrust | Small power | PCU | Large cost (Constr. / Grid / L.Tube / Motor / Plate) | Small cost |
 |---|---|---|---|---|---|---|---|
-| 1x1x1 | 160 kN | 0.4 MW | 24 kN | 0.06 MW | 35 | 10 / 4 / 2 / 8 / 20 | 2 / 1 / 1 / 1 / 3 |
-| 2x2x2 | 1.52 MN | 3.2 MW | 228 kN | 0.48 MW | 45 | 80 / 32 / 16 / 64 / 160 | 13 / 5 / 3 / 11 / 27 |
-| 3x3x3 | 5.69 MN | 10.8 MW | 853 kN | 1.62 MW | 55 | 270 / 108 / 54 / 216 / 540 | 45 / 18 / 9 / 36 / 90 |
-| 5x5x5 | 29.9 MN | 50 MW | 4.49 MN | 7.5 MW | 75 | 1250 / 500 / 250 / 1000 / 2500 | 208 / 83 / 42 / 167 / 417 |
-| 7x7x7 | 89.3 MN | 137 MW | 13.4 MN | 20.6 MW | 95 | 3430 / 1372 / 686 / 2744 / 6860 | 572 / 229 / 114 / 457 / 1143 |
+| 1x1x1 | 160 kN | 0.4 MW | 0.856 kN | 0.0032 MW | 35 | 10 / 4 / 2 / 8 / 20 | 1 / 1 / 1 / 1 / 1 |
+| 2x2x2 | 1.52 MN | 3.2 MW | 8.14 kN | 0.0256 MW | 45 | 80 / 32 / 16 / 64 / 160 | 1 / 1 / 1 / 1 / 1 |
+| 3x3x3 | 5.69 MN | 10.8 MW | 30.4 kN | 0.0864 MW | 55 | 270 / 108 / 54 / 216 / 540 | 2 / 1 / 1 / 2 / 4 |
+| 5x5x5 | 29.9 MN | 50 MW | 160 kN | 0.4 MW | 75 | 1250 / 500 / 250 / 1000 / 2500 | 10 / 4 / 2 / 8 / 20 |
+| 7x7x7 | 89.3 MN | 137 MW | 478 kN | 1.1 MW | 95 | 3430 / 1372 / 686 / 2744 / 6860 | 27 / 11 / 5 / 22 / 55 |
 
 Idle power is 1 % of full power. Thruster type is Atmospheric (MinPlanetaryInfluence 0.3, 0 % at that, 100 % at full
 atmosphere, needs atmosphere): never works in space. No flame, no flame damage.
@@ -69,7 +71,7 @@ atmosphere, needs atmosphere): never works in space. No flame, no flame damage.
 ## Limits and anti-abuse
 
 * Thrust per cube grows with size (n^3.25 for n^3 cubes): spamming 1x1x1 blocks gives *less* thrust per cube than
-  one big block, and every block costs PCU (25 + 10 per size step), components that scale with n^3, and power.
+  one big block, and every block costs PCU (25 + 10 per size step), components that scale with the box volume, and power.
 * Designs are pure cosmetics: no design is stronger, so there is nothing to min-max between designs.
 * Every block occupies its full n x n x n box (you cannot overlap them), and the model never reaches outside it.
 * Out of water they do nothing on Golden's Wasteland (GwWater), and nowhere in space.
