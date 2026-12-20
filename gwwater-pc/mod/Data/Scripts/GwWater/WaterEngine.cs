@@ -1245,9 +1245,16 @@ namespace GoldensWasteland.Water
 
         // ------------------------------------------------------------------ thrusters and propellers (1.3)
 
+        public const string PropellerPrefix = "GW_Propeller_";
+
         public bool IsPropeller(IMyThrust t)
         {
-            return t != null && Contains(Settings.PropellerSubtypes, t.BlockDefinition.SubtypeName);
+            if (t == null) return false;
+            string sub = t.BlockDefinition.SubtypeName;
+            // Every block of the GW Ship Propellers mod (GW_Propeller_<Design>_<grid><size>) counts as a propeller too,
+            // so new designs and sizes need no config change.
+            return Contains(Settings.PropellerSubtypes, sub)
+                || (sub != null && sub.StartsWith(PropellerPrefix, StringComparison.Ordinal));
         }
 
         // true when the water must keep this thruster switched off: a normal thruster under water, or a propeller
