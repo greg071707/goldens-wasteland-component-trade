@@ -208,8 +208,19 @@ namespace GwInstantProjector
         {
             if (identityId == 0) return true;   // console
             if (block.OwnerId == 0) return true;
+            if (block.OwnerId == identityId) return true;
+            // Faction members only. "Share with all" projectors also report FactionShare, but a stranger must not
+            // be able to start prints that spend the owner's cargo.
             var rel = block.GetUserRelationToOwner(identityId);
-            return rel == MyRelationsBetweenPlayerAndBlock.Owner || rel == MyRelationsBetweenPlayerAndBlock.FactionShare;
+            return rel == MyRelationsBetweenPlayerAndBlock.FactionShare && SameFaction(block.OwnerId, identityId);
+        }
+
+        public static bool SameFaction(long a, long b)
+        {
+            if (a == b) return true;
+            var fa = MySession.Static.Factions.TryGetPlayerFaction(a);
+            var fb = MySession.Static.Factions.TryGetPlayerFaction(b);
+            return fa != null && fb != null && fa.FactionId == fb.FactionId;
         }
 
         // Projectors on the same construct (rotors/pistons/hinges included), optionally filtered by name.

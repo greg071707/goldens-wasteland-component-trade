@@ -53,6 +53,9 @@ namespace GwInstantProjector
         private int _cooldownTicks;       // wait before starting the next scan cycle
         private int _idleTicks;
         private int _lastRemaining = int.MaxValue;
+        // Blocks this print placed or welded that are not finished yet (only when WaitForAllComponents is off,
+        // or when a repair ran short). A print is not "done" while any of these are unfinished.
+        private readonly HashSet<MySlimBlock> _unfinished = new HashSet<MySlimBlock>();
         private int _waitMsgTicks;
         private bool _cycleProgress;
         private int _cycleBlocked;        // buildable-looking blocks that failed for other reasons
@@ -84,8 +87,11 @@ namespace GwInstantProjector
             if (!Projector.Enabled || !Projector.IsWorking) { Stop("the projector was turned off or lost power"); return; }
             if (Projector.ProjectedGrid == null)
             {
-                // Vanilla projectors drop the projection by themselves when the last block is built.
-                Stop(_lastRemaining <= 1 && Placed + Welded > 0 ? "done" : "the projection was removed");
+                // Vanilla projectors drop the projection by themselves when the last block is placed. Frames
+                // that are placed but not welded yet still get finished before the print reports done.
+                bool wasFinishing = _lastRemaining <= 1 && Placed + Welded > 0;
+                if (wasFinishing && PruneUnfinished() > 0) { FinishFramesTick(ref actions); return; }
+                Stop(wasFinishing ? "done" : "the projection was removed");
                 return;
             }
             _lastRemaining = ((IMyProjector)Projector).RemainingBlocks;
@@ -106,7 +112,7 @@ namespace GwInstantProjector
 
             if (_storage == null || ++_storageAgeTicks > 300)
             {
-                _storage = Storage.Collect(Projector.CubeGrid, Owner, _cfg.UseDockedGridStorage);
+                _storage = Storage.Collect(Projector.CubeGrid, Owner, StartedBy, _cfg.UseDockedGridStorage);
                 _storageAgeTicks = 0;
             }
 
@@ -195,14 +201,17 @@ namespace GwInstantProjector
             if (_cycleWaiting == 0) LastWaiting = "";
             if (_cycleProgress) { _cooldownTicks = 0; return; }
 
-            if (IsComplete()) { Stop("done"); return; }
+            if (IsComplete() && PruneUnfinished() == 0) { Stop("done"); return; }
 
-            // Nothing happened in a full pass: wait 2 seconds and try again; tell the player why.
+            // Nothing happened in a full pass: wait 2 seconds, then scan the projection again from the start
+            // (clearing the list makes the next tick start a fresh pass); tell the player why.
             _cooldownTicks = 120;
+            _list.Clear();
+            _cursor = 0;
             if (_cycleWaiting > 0)
             {
                 var sb = new StringBuilder();
-                var storage = _storage ?? Storage.Collect(Projector.CubeGrid, Owner, _cfg.UseDockedGridStorage);
+                var storage = _storage ?? Storage.Collect(Projector.CubeGrid, Owner, StartedBy, _cfg.UseDockedGridStorage);
                 foreach (var kv in _cycleNeeds.OrderByDescending(k => k.Value))
                 {
                     var have = storage.Count(kv.Key);
@@ -270,12 +279,11 @@ namespace GwInstantProjector
             {
                 var state = MgpBridge.BlockState(Projector.EntityId, c.Subgrid, preview.Position);
                 builtGrid = MgpBridge.BuiltGrid(Projector.EntityId, c.Subgrid);
-                if (state == MgpBridge.StateBuildable) { buildable = true; existing = null; }
-                else if (state == MgpBridge.StateBeingBuilt && builtGrid != null)
-                {
-                    buildable = false;
-                    existing = builtGrid.GetCubeBlock(builtGrid.WorldToGridInteger(preview.CubeGrid.GridIntegerToWorld(preview.Position)));
-                }
+                // Look at the real grid first: MGP's state is refreshed in the background, so a block placed a
+                // moment ago can still be reported as Buildable.
+                existing = builtGrid?.GetCubeBlock(builtGrid.WorldToGridInteger(preview.CubeGrid.GridIntegerToWorld(preview.Position)));
+                if (existing != null) buildable = false;
+                else if (state == MgpBridge.StateBuildable) buildable = true;
                 else return false;
             }
             else
@@ -291,7 +299,8 @@ namespace GwInstantProjector
                 if (existing.BlockDefinition?.Id != def.Id) return false;
                 if (existing.IsFullIntegrity && existing.BuildLevelRatio >= 1f) return false;
                 var before = existing.BuildLevelRatio;
-                if (!WeldFromStorage(existing)) return false;
+                if (!WeldFromStorage(existing)) { TrackUnfinished(existing); return false; }
+                TrackUnfinished(existing);
                 Welded++;
                 used = Cost(preview) * Math.Max(0.1, 1.0 - before);
                 return true;
@@ -310,10 +319,13 @@ namespace GwInstantProjector
                 if (def.Components == null || def.Components.Length == 0 || _storage.Count(def.Components[0].Definition.Id) < 1) return false;
             }
 
-            if (_cfg.CheckFullPcu)
+            // World block and PCU limits, always (the game's BuildInternal does this too; CheckFullPcu only picks
+            // whether the full PCU or the construction-stage PCU is counted). DLC ownership is checked by
+            // MyCubeGrid.BuildBlockRequestInternal with the owner's Steam id.
             {
                 string failed;
-                var limit = MySession.Static.IsWithinWorldLimits(out failed, Owner, def.GetLimitType(), def.PCU, 1, builtGrid?.BlocksCount ?? 0);
+                var pcu = _cfg.CheckFullPcu ? def.PCU : MyCubeBlockDefinition.PCU_CONSTRUCTION_STAGE_COST;
+                var limit = MySession.Static.IsWithinWorldLimits(out failed, Owner, def.GetLimitType(), pcu, 1, builtGrid?.BlocksCount ?? 0);
                 if (limit != MySession.LimitResult.Passed) { _cycleBlocked++; return false; }
             }
 
@@ -323,6 +335,7 @@ namespace GwInstantProjector
             // The frame is placed for free by the game: charge its share of the components so the total is exact.
             ChargeFrame(placed, needs);
             WeldFromStorage(placed);
+            TrackUnfinished(placed);
             Placed++;
             used = Cost(preview);
             return true;
@@ -376,6 +389,8 @@ namespace GwInstantProjector
         private MySlimBlock PlaceMgp(Candidate c, MyCubeGrid builtGrid)
         {
             if (builtGrid == null) return null;
+            var cell = builtGrid.WorldToGridInteger(c.Preview.CubeGrid.GridIntegerToWorld(c.Preview.Position));
+            if (builtGrid.GetCubeBlock(cell) != null) return null;   // something is already there: not ours to charge for
             Projector.Build(c.Preview, Owner, Projector.EntityId, false, Owner);
             var grid = MgpBridge.BuiltGrid(Projector.EntityId, c.Subgrid) ?? builtGrid;
             var slim = grid.GetCubeBlock(grid.WorldToGridInteger(c.Preview.CubeGrid.GridIntegerToWorld(c.Preview.Position)));
@@ -445,6 +460,43 @@ namespace GwInstantProjector
             if (slim == null || slim.BlockDefinition?.Id != def.Id) return null;
             Projector.HideCube(preview);
             return slim;
+        }
+
+        private void TrackUnfinished(MySlimBlock b)
+        {
+            if (b == null) return;
+            if (b.IsFullIntegrity && b.BuildLevelRatio >= 1f) _unfinished.Remove(b);
+            else _unfinished.Add(b);
+        }
+
+        // Drops finished or removed blocks from the unfinished list, returns how many are left.
+        private int PruneUnfinished()
+        {
+            _unfinished.RemoveWhere(b => b == null || b.CubeGrid == null || b.CubeGrid.Closed ||
+                                         b.CubeGrid.GetCubeBlock(b.Position) != b || (b.IsFullIntegrity && b.BuildLevelRatio >= 1f));
+            return _unfinished.Count;
+        }
+
+        // After a vanilla projection is gone: weld the frames this print left unfinished, from storage.
+        private void FinishFramesTick(ref int actions)
+        {
+            _budget = Math.Min(_budget + 1.0 / 60.0, 2.0 + MaxCost());
+            if (++_idleTicks > _cfg.IdleStopSeconds * 60) { Stop("the projection is gone and " + _unfinished.Count + " placed blocks still need components" + (LastWaiting.Length > 0 ? " (" + LastWaiting + ")" : "")); return; }
+            if (_cooldownTicks > 0) { _cooldownTicks--; return; }
+            if (_storage == null || ++_storageAgeTicks > 300) { _storage = Storage.Collect(Projector.CubeGrid, Owner, StartedBy, _cfg.UseDockedGridStorage); _storageAgeTicks = 0; }
+            _cycleWaiting = 0;
+            _cycleNeeds.Clear();
+            bool progress = false;
+            foreach (var b in _unfinished.ToList())
+            {
+                if (actions <= 0) break;
+                var cost = _cfg.SecondsPerBlockLarge;
+                if (_budget < cost) break;
+                var before = b.Integrity;
+                if (WeldFromStorage(b) && b.Integrity > before) { _budget -= cost; actions--; progress = true; Welded++; _idleTicks = 0; }
+                TrackUnfinished(b);
+            }
+            if (!progress) _cooldownTicks = 120;
         }
 
         public string Describe()

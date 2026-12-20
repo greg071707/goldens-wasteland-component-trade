@@ -18,7 +18,7 @@ namespace GwInstantProjector
     {
         public readonly List<MyInventory> Inventories = new List<MyInventory>();
 
-        public static Storage Collect(MyCubeGrid grid, long owner, bool includeDocked)
+        public static Storage Collect(MyCubeGrid grid, long owner, long startedBy, bool includeDocked)
         {
             var s = new Storage();
             var grids = new List<MyCubeGrid>();
@@ -32,7 +32,9 @@ namespace GwInstantProjector
                 foreach (var fat in g.GetFatBlocks())
                 {
                     if (fat == null || fat.Closed || !fat.HasInventory) continue;
-                    if (!MayUse(fat, owner)) continue;
+                    // Both the projector owner and the player who started the print must be allowed to use it,
+                    // so nobody can spend cargo they could not open themselves.
+                    if (!MayUse(fat, owner) || (startedBy != 0 && startedBy != owner && !MayUse(fat, startedBy))) continue;
                     for (int i = 0; i < fat.InventoryCount; i++)
                     {
                         var inv = MyEntityExtensions.GetInventory(fat, i);
@@ -43,12 +45,13 @@ namespace GwInstantProjector
             return s;
         }
 
-        private static bool MayUse(MyCubeBlock block, long owner)
+        private static bool MayUse(MyCubeBlock block, long user)
         {
             if (block.IDModule == null || block.OwnerId == 0) return true;
-            var rel = block.GetUserRelationToOwner(owner);
-            return rel == MyRelationsBetweenPlayerAndBlock.Owner || rel == MyRelationsBetweenPlayerAndBlock.FactionShare
-                   || rel == MyRelationsBetweenPlayerAndBlock.NoOwnership;
+            var rel = block.GetUserRelationToOwner(user);
+            if (rel == MyRelationsBetweenPlayerAndBlock.Owner || rel == MyRelationsBetweenPlayerAndBlock.NoOwnership) return true;
+            // FactionShare is also what "share with all" blocks report, so require a real shared faction.
+            return rel == MyRelationsBetweenPlayerAndBlock.FactionShare && PrinterPlugin.SameFaction(block.OwnerId, user);
         }
 
         public int Count(MyDefinitionId id)
