@@ -1,0 +1,12 @@
+MODEL Models\GW\GW_Propeller_Screw4_L7.mwm bbox -3.675 -3.675 1.9232 3.675 3.675 8.75
+  DUMMY subpart_Propeller M 1 0 0 0 1 0 0 0 1 0 0 0 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=22;file=GW_Propeller_Screw4_L7_Rotor
+  MATERIALS PaintedMetal_Darker, PaintedMetal_Colorable, Metal_Dull
+MODEL Models\GW\GW_Propeller_VoithSchneider_L3.mwm bbox -3.7125 -3.525 -3.7125 3.7125 3.75 3.7125
+  DUMMY subpart_Propeller M 1 0 0 0 0 -1 0 1 0 0 3.3975 0 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=22;file=GW_Propeller_VoithSchneider_L3_Rotor
+  MATERIALS PaintedMetal_Darker, Metal_Dull, PaintedMetal_Colorable
+MODEL Models\GW\GW_Propeller_PaddleWheel_S2.mwm bbox -0.5 -0.487 -0.487 0.5 0.485 0.487
+  DUMMY subpart_Propeller M 0 1 0 0 0 1 1 0 0 0 0 0 DATA UserProperties=LastPose = undefined
+;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=22;file=GW_Propeller_PaddleWheel_S2_Rotor
+  MATERIALS PaintedMetal_Darker, PaintedMetal_Colorable, PaintedMetalScratched_Colorable
