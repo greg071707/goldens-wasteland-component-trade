@@ -1,0 +1,10 @@
+{
+  "Modules": {
+    "GwSolarNight": true,
+    "GwWater": false,
+    "GwCaves": false,
+    "GwVoxelRefill": false,
+    "GwSpiders": false
+  },
+  "SlowModuleMs": 8.0
+}

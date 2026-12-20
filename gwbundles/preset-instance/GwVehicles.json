@@ -1,0 +1,9 @@
+{
+  "Modules": {
+    "GwTracks": true,
+    "GwAiWheels": true,
+    "GwCrashStop": false,
+    "GwWheelStow": false
+  },
+  "SlowModuleMs": 8.0
+}

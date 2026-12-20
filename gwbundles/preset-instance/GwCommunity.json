@@ -1,0 +1,14 @@
+{
+  "Modules": {
+    "GwTrade": true,
+    "GwConquest": true,
+    "KillFeed": true,
+    "JoinLeaveNotifier": true,
+    "GwRaidTargets": true,
+    "GwRemote": true,
+    "GwStore": false,
+    "GwFactionIcons": false,
+    "GwLiveMap": false
+  },
+  "SlowModuleMs": 8.0
+}

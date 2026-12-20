@@ -1,0 +1,127 @@
+name: Build GW plugin bundles
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [gw-bundles]
+    paths:
+      - 'gwbundles/**'
+      - '.github/workflows/build-gwbundles.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache key (refreshes monthly to follow game updates)
+        id: month
+        run: echo "key=$(Get-Date -Format yyyy-MM)" >> $env:GITHUB_OUTPUT
+
+      - name: Restore cached game DLLs
+        id: secache
+        uses: actions/cache@v4
+        with:
+          path: deps/DedicatedServer64
+          key: se-ds-refs-${{ steps.month.outputs.key }}
+
+      - name: Download Space Engineers Dedicated Server (only for its DLLs)
+        if: steps.secache.outputs.cache-hit != 'true'
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds, deps/DedicatedServer64 | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds'
+          $dll = Join-Path $dir 'DedicatedServer64/Sandbox.Game.dll'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path $dll) { break }
+            Write-Host "SteamCMD try $i did not finish (exit $LASTEXITCODE), trying again..."
+          }
+          if (-not (Test-Path $dll)) { throw "Space Engineers Dedicated Server download failed" }
+          Copy-Item (Join-Path $dir 'DedicatedServer64/*.dll') deps/DedicatedServer64/
+          Remove-Item -Recurse -Force se_ds
+          exit 0
+
+      - name: Get Torch DLLs
+        run: |
+          New-Item -ItemType Directory -Force deps/torch | Out-Null
+          if (Test-Path gwbundles/deps-torch/Torch.dll) {
+            Write-Host "Using Torch DLLs committed in gwbundles/deps-torch"
+            Copy-Item gwbundles/deps-torch/*.dll deps/torch/
+            exit 0
+          }
+          Invoke-WebRequest https://build.torchapi.com/job/Torch/job/master/lastSuccessfulBuild/artifact/bin/torch-server.zip -OutFile torch.zip
+          Expand-Archive torch.zip -DestinationPath torch -Force
+          $t = Get-ChildItem torch -Recurse -Filter Torch.dll | Select-Object -First 1
+          if (-not $t) { throw "Torch.dll not found in torch-server.zip. Put Torch.dll, Torch.API.dll and NLog.dll in gwbundles/deps-torch instead." }
+          Copy-Item (Join-Path $t.DirectoryName '*.dll') deps/torch/
+
+      - name: Build all five bundles
+        run: |
+          $ok = $true
+          foreach ($b in 'GwAdmin','GwCommunity','GwCombat','GwVehicles','GwWorld') {
+            Write-Host "===== $b ====="
+            dotnet build "gwbundles/$b/$b.csproj" -c Release -o "out/$b" "-p:TorchDir=$PWD/deps/torch" "-p:SEBin=$PWD/deps/DedicatedServer64" 2>&1 | Tee-Object -FilePath "build-$b.log"
+            if ($LASTEXITCODE -ne 0) { $ok = $false; Write-Host "::error::$b failed to build" }
+          }
+          Select-String -Path build-*.log -Pattern ' error ' | ForEach-Object { $_.Line } | Sort-Object -Unique | Out-File errors.txt
+          if (-not $ok) { Get-Content errors.txt; exit 1 }
+
+      - name: Package bundles
+        run: |
+          foreach ($b in 'GwAdmin','GwCommunity','GwCombat','GwVehicles','GwWorld') {
+            New-Item -ItemType Directory -Force "pkg/$b" | Out-Null
+            Copy-Item "gwbundles/$b/manifest.xml" "pkg/$b/"
+            Copy-Item "out/$b/$b.dll" "pkg/$b/"
+          }
+          Get-ChildItem -Recurse pkg
+
+      - name: Push the built plugins to branch gw-bundles-dist
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          Copy-Item gwbundles/README.md pkg/
+          git checkout --orphan gw-bundles-dist
+          git rm -rf --cached . | Out-Null
+          git add pkg
+          git commit -m "GW bundles built from $env:GITHUB_SHA"
+          git push -f origin gw-bundles-dist
+
+      - name: Upload build errors
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-errors
+          path: |
+            errors.txt
+            build-*.log
+
+      # Each artifact IS a plugin folder: manifest.xml + <Bundle>.dll. Put it in Plugins/<Bundle>/.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GwAdmin
+          path: pkg/GwAdmin/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GwCommunity
+          path: pkg/GwCommunity/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GwCombat
+          path: pkg/GwCombat/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GwVehicles
+          path: pkg/GwVehicles/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GwWorld
+          path: pkg/GwWorld/

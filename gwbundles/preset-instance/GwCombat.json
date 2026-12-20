@@ -1,0 +1,13 @@
+{
+  "Modules": {
+    "GwWarheads": true,
+    "GwMissileSpeed": true,
+    "InterceptorCoordinator": true,
+    "GwGore": true,
+    "GwCollision": true,
+    "GwInfantry": true,
+    "GwHacking": false,
+    "GwArmor": false
+  },
+  "SlowModuleMs": 8.0
+}

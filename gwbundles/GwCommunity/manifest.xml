@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PluginManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Name>GwCommunity</Name>
+  <Guid>7b2e9d14-5a6c-4f83-b0d7-1e4c8a2f9b52</Guid>
+  <Repository>greg071707/goldens-wasteland-component-trade</Repository>
+  <Version>v1.0.0</Version>
+</PluginManifest>

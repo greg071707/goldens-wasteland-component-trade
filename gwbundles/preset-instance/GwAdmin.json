@@ -1,0 +1,18 @@
+{
+  "Modules": {
+    "AltitudeGunLock": true,
+    "GregsFixButton": true,
+    "GwOfflineProtection": true,
+    "GwPerfMonitor": true,
+    "GwNoSpacePod": true,
+    "FixBadNames": true,
+    "GwSetOwner": true,
+    "WastelandTools": true,
+    "GwAntiCheat": false,
+    "GwAdminBlocks": false,
+    "GwCleanup": false,
+    "GwDecoLimit": false,
+    "GwConcreteConvert": false
+  },
+  "SlowModuleMs": 8.0
+}

@@ -1,0 +1,230 @@
+using System;
+using System.Collections.Generic;
+
+namespace GoldensWasteland.Water
+{
+    // Water settings. The same class is used by the GwWater server plugin (saved as Instance/GwWater.json) and
+    // by the PC planet's mod script (saved in the world as Storage/<mod>/GwWater.xml), so both behave the same.
+    // Change them in game with "!water set <name> <value>" (plugin) or "/water set <name> <value>" (PC script).
+    //
+    // Lists start empty (null) on purpose: XML and JSON readers add to a list that already has items, which
+    // would double the defaults every restart. Clamp() fills in the defaults after loading.
+    public class WaterSettings
+    {
+        public bool Enabled = true;
+
+        // Planets that have an ocean (planet generator subtype). Empty list or "*" = every planet.
+        public List<string> Planets;
+
+        // Sea level in metres above the planet's base radius. GW Wasteland S4 has its coastline at 0 m,
+        // where the planet mod draws its water layer. If you change this, the visible water stays put.
+        public double SeaLevelMeters = 0;
+
+        // Float things on exactly the flat triangles the planet mod draws the sea with. Off = a perfect sphere.
+        public bool MatchVisibleSurface = true;
+        // Plugin only: the sea model, read from the server's Content folder (same triangles as the planet mod's copy).
+        public string SurfaceModel = "Models/Environment/Sky/CloudSphere.mwm";
+
+        // Lift when a grid is fully under water, as a multiple of its weight. 2 = floats about half under.
+        public double Buoyancy = 2.0;
+        // 0..1. Share of the lift spread over the grid's corners (keeps boats upright).
+        public double SelfRighting = 0.5;
+        // Share of speed lost per second at full depth ...
+        public double LinearDrag = 0.6;
+        // ... plus this much per m/s (fast boats top out around 15-20 m/s).
+        public double QuadraticDrag = 0.02;
+        // Extra damping on bobbing up and down.
+        public double VerticalDrag = 0.8;
+        // Share of spin lost per second.
+        public double AngularDrag = 1.5;
+        // Smallest height (m) used for a grid, so flat rafts don't bounce.
+        public double MinGridHeight = 2.5;
+        // Grids heavier than this (kg) sink. 0 = everything floats.
+        public double MaxFloatingMassKg = 0;
+
+        // Players float up and feel water drag.
+        public bool FloatPlayers = true;
+        public double PlayerBuoyancy = 1.3;
+        public double PlayerDrag = 1.5;
+        // Keep players' hydrogen full while they swim, so the jetpack never runs dry at sea.
+        public bool TopUpHydrogenInWater = false;
+
+        // Dropped items and ore float too.
+        public bool FloatItems = true;
+
+        // How often (game ticks, 60 = 1 s) the water looks for new things near the sea.
+        public int ScanIntervalTicks = 60;
+
+        // ---- where there is NO water
+
+        // The sea is one big sphere, so without this every hole below sea level would be full of water.
+        // Places below the planet's original ground (mine shafts, tunnels, bases dug into the sea floor) are dry.
+        public bool DryUnderground = true;
+        // Players, items and small grids inside a closed grid (a submarine, an underwater base) stay dry:
+        // they need a block of that grid above and below them.
+        public bool DryInsideGrids = true;
+        // Built-in dry areas for GW Wasteland S4: the two open-pit mines and the frozen-falls chasm go
+        // 1,750 m below sea level but are not connected to the sea.
+        public bool UseBuiltInDryZones = true;
+        // More dry areas (admins: "!water dryhere <radius>" adds one where you stand).
+        public List<DryZone> ExtraDryZones;
+
+        // ---- submarines: Ballast Tank blocks (Space Ball blocks from the GW Ballast Tank mod)
+
+        public bool Ballast = true;
+        // Block subtypes that work as ballast tanks.
+        public List<string> BallastSubtypes;
+        // How fast the tanks fill or empty, in "times the grid's weight" per second.
+        public double BallastChangePerSecond = 0.5;
+        // How much grid one working tank can control, in tonnes (0 = no limit). Big subs need more tanks.
+        public double BallastTonnesPerLargeTank = 1000;
+        public double BallastTonnesPerSmallTank = 50;
+        // Extra lift (times the grid's weight) with the slider at 0 ("blow the tanks").
+        public double BallastExtraLift = 1.0;
+
+        // A small "Submarine" panel (depth, ballast, rising/sinking) for pilots of grids with ballast tanks.
+        public bool SubmarineHud = true;
+        // Players who switched that panel off ("!water hud off"), by Steam/Xbox id.
+        public List<ulong> HudOff;
+
+        // ---- performance and lag protection (new in 1.2)
+
+        // Above this many grids in the water, grids are updated in turns (every 2nd, 3rd or 4th tick, each with a
+        // bigger step) so the cost stays flat. 0 = never.
+        public int MaxGridsEveryTick = 120;
+        // Loose debris (this many blocks or fewer and no cockpit or seat) is updated every 4th tick only.
+        // 0 = treat debris like any other grid.
+        public int DebrisMaxBlocks = 3;
+        // When the server's sim speed stays below this, the water updates half as often to help it recover.
+        // 0 = never.
+        public double LowSimSpeed = 0.6;
+        // Plugin only: when the water costs more than this (ms per tick, 5 s average) it updates less often. 0 = never.
+        public double CostBudgetMs = 1.5;
+        // At most this many dropped items float at once (the rest sink as usual). 0 = no items float.
+        public int MaxFloatingItems = 300;
+
+        public static readonly string[] DefaultPlanets = { "GWWastelandS4" };
+        public static readonly string[] DefaultBallastSubtypes = { "GW_BallastTankLarge", "GW_BallastTankSmall" };
+
+        public const int MaxExtraDryZones = 64;
+        public const int MaxListEntries = 32;
+        public const int MaxHudOffEntries = 10000;
+
+        // Puts every setting back into a safe range. Bad values (typos in the json, NaN, Infinity, huge numbers)
+        // could otherwise throw grids into space or crash the physics, so nothing is trusted as written.
+        public void Clamp()
+        {
+            if (Planets == null) Planets = new List<string>(DefaultPlanets);
+            Planets = Distinct(Planets);
+            if (BallastSubtypes == null) BallastSubtypes = new List<string>(DefaultBallastSubtypes);
+            BallastSubtypes = Distinct(BallastSubtypes);
+            if (ExtraDryZones == null) ExtraDryZones = new List<DryZone>();
+            ExtraDryZones.RemoveAll(z => z == null || !z.Sanitize());
+            if (ExtraDryZones.Count > MaxExtraDryZones) ExtraDryZones.RemoveRange(MaxExtraDryZones, ExtraDryZones.Count - MaxExtraDryZones);
+            if (HudOff == null) HudOff = new List<ulong>();
+            var seen = new HashSet<ulong>();
+            HudOff.RemoveAll(id => id == 0 || !seen.Add(id));
+            if (HudOff.Count > MaxHudOffEntries) HudOff.RemoveRange(0, HudOff.Count - MaxHudOffEntries);
+            if (string.IsNullOrWhiteSpace(SurfaceModel) || !SurfaceModel.EndsWith(".mwm", StringComparison.OrdinalIgnoreCase) || SurfaceModel.Contains(".."))
+                SurfaceModel = "Models/Environment/Sky/CloudSphere.mwm";
+
+            ScanIntervalTicks = Range(ScanIntervalTicks, 1, 600);
+            SeaLevelMeters = Range(SeaLevelMeters, -5000, 5000, 0);
+            Buoyancy = Range(Buoyancy, 0, 10, 2.0);
+            SelfRighting = Range(SelfRighting, 0, 1, 0.5);
+            LinearDrag = Range(LinearDrag, 0, 10, 0.6);
+            QuadraticDrag = Range(QuadraticDrag, 0, 1, 0.02);
+            VerticalDrag = Range(VerticalDrag, 0, 10, 0.8);
+            AngularDrag = Range(AngularDrag, 0, 10, 1.5);
+            MinGridHeight = Range(MinGridHeight, 0.5, 100, 2.5);
+            MaxFloatingMassKg = Range(MaxFloatingMassKg, 0, 1e10, 0);
+            PlayerBuoyancy = Range(PlayerBuoyancy, 0, 5, 1.3);
+            PlayerDrag = Range(PlayerDrag, 0, 20, 1.5);
+            BallastChangePerSecond = Range(BallastChangePerSecond, 0.01, 100, 0.5);
+            BallastTonnesPerLargeTank = Range(BallastTonnesPerLargeTank, 0, 1e6, 1000);
+            BallastTonnesPerSmallTank = Range(BallastTonnesPerSmallTank, 0, 1e6, 50);
+            BallastExtraLift = Range(BallastExtraLift, 0, 5, 1.0);
+            MaxGridsEveryTick = Range(MaxGridsEveryTick, 0, 100000);
+            DebrisMaxBlocks = Range(DebrisMaxBlocks, 0, 50);
+            LowSimSpeed = Range(LowSimSpeed, 0, 0.95, 0.6);
+            CostBudgetMs = Range(CostBudgetMs, 0, 50, 1.5);
+            MaxFloatingItems = Range(MaxFloatingItems, 0, 5000);
+        }
+
+        // A finite number inside [min, max]; NaN or Infinity becomes the default.
+        public static double Range(double v, double min, double max, double fallback)
+        {
+            if (double.IsNaN(v) || double.IsInfinity(v)) v = fallback;
+            if (v < min) return min;
+            if (v > max) return max;
+            return v;
+        }
+
+        public static int Range(int v, int min, int max)
+        {
+            if (v < min) return min;
+            if (v > max) return max;
+            return v;
+        }
+
+        public bool AllPlanets
+        {
+            get { return Planets == null || Planets.Count == 0 || Planets.Contains("*"); }
+        }
+
+        private static List<string> Distinct(List<string> list)
+        {
+            var result = new List<string>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var s in list)
+            {
+                if (string.IsNullOrWhiteSpace(s)) continue;
+                var t = s.Trim();
+                if (seen.Add(t)) result.Add(t);
+                if (result.Count >= MaxListEntries) break;
+            }
+            return result;
+        }
+    }
+
+    // A round area where the sea has no effect, as seen from the planet's centre.
+    // X, Y, Z: direction from the planet centre (any length). RadiusMeters: size at sea level.
+    // Probe (optional): a spot that must really be below sea level for the area to switch on, so a dry area
+    // never removes real sea if the planet is changed. Leave the probe at 0, 0, 0 to skip that check.
+    public class DryZone
+    {
+        public string Name = "";
+        public string Planet = "";   // planet generator subtype; empty = any planet
+        public double X, Y, Z;
+        public double RadiusMeters = 1000;
+        public double ProbeX, ProbeY, ProbeZ;
+        public double ProbeMaxHeight = -100; // the ground at the probe must be at least this far below sea level
+
+        // false when the area is unusable (no direction); otherwise puts its numbers into a safe range
+        public bool Sanitize()
+        {
+            X = WaterSettings.Range(X, -1e9, 1e9, 0);
+            Y = WaterSettings.Range(Y, -1e9, 1e9, 0);
+            Z = WaterSettings.Range(Z, -1e9, 1e9, 0);
+            if (X * X + Y * Y + Z * Z < 1e-12) return false;
+            RadiusMeters = WaterSettings.Range(RadiusMeters, 10, 50000, 1000);
+            ProbeX = WaterSettings.Range(ProbeX, -1e9, 1e9, 0);
+            ProbeY = WaterSettings.Range(ProbeY, -1e9, 1e9, 0);
+            ProbeZ = WaterSettings.Range(ProbeZ, -1e9, 1e9, 0);
+            ProbeMaxHeight = WaterSettings.Range(ProbeMaxHeight, -100000, 100000, -100);
+            if (Name == null) Name = "";
+            if (Name.Length > 64) Name = Name.Substring(0, 64);
+            if (Planet == null) Planet = "";
+            return true;
+        }
+
+        public DryZone Copy()
+        {
+            return new DryZone
+            {
+                Name = Name, Planet = Planet, X = X, Y = Y, Z = Z, RadiusMeters = RadiusMeters,
+                ProbeX = ProbeX, ProbeY = ProbeY, ProbeZ = ProbeZ, ProbeMaxHeight = ProbeMaxHeight
+            };
+        }
+    }
+}
