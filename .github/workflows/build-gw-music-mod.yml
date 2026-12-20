@@ -1,0 +1,47 @@
+name: Build GW Music mod
+
+# Runs when songs are added to or removed from gw-music-mod/songs/.
+# Artifact "GW-Music-mod" = the zip for mod.io. If the repo has the secret MODIO_TOKEN (a mod.io OAuth token with
+# write access) and the variable MODIO_MUSIC_MOD (the listing's mod id or @name, e.g. @gw-music), it is also
+# published to mod.io as a new version, so nobody has to upload it by hand.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gw-music-mod/**'
+      - '.github/workflows/build-gw-music-mod.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MODIO_TOKEN: ${{ secrets.MODIO_TOKEN }}
+      MOD: ${{ vars.MODIO_MUSIC_MOD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+
+      - name: Any songs?
+        id: songs
+        run: echo "n=$(find gw-music-mod/songs -type f ! -name '.gitkeep' | wc -l)" >> "$GITHUB_OUTPUT"
+
+      - name: Build mod
+        if: steps.songs.outputs.n != '0'
+        run: python3 gw-music-mod/build_music_mod.py "1.${{ github.run_number }}" out
+
+      - uses: actions/upload-artifact@v4
+        if: steps.songs.outputs.n != '0'
+        with:
+          name: GW-Music-mod
+          path: out/
+          if-no-files-found: error
+
+      - name: Publish to mod.io
+        if: steps.songs.outputs.n != '0' && env.MODIO_TOKEN != '' && env.MOD != ''
+        run: bash gw-music-mod/publish_modio.sh "$MOD" out/GW-Music-*.zip "1.${{ github.run_number }}" "Songs updated: $(ls gw-music-mod/songs | wc -l) song(s)."

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PluginManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Name>GwMusic</Name>
+  <Guid>cfd4e807-5d20-45fe-a4af-6155f30952ec</Guid>
+  <Repository></Repository>
+  <Version>v1.0.0</Version>
+</PluginManifest>
