@@ -1,9 +1,11 @@
 # GwCrashStop (Torch plugin)
 
-When the ship or rover you are **sitting in** crashes, it stops dead, together with everything attached to it
-(rotors, hinges, pistons, wheels, docked ships). On for every player by default. Each player can turn it off for themselves.
+If your game crashes, your connection drops, or you leave the server while **sitting in a ship or rover**, that grid
+stops dead, together with everything attached to it (rotors, hinges, pistons, wheels, docked ships). It is the same as an
+admin pressing **Stop** in the entity list: speed and spin go to zero. Nothing else is changed (no dampeners, overrides
+or block settings are touched).
 
-Runs only on the server. Xbox and PC players need nothing extra.
+On for every player by default. Each player can turn it off for themselves. Runs only on the server; Xbox and PC players need nothing extra.
 
 ## Players
 
@@ -13,24 +15,24 @@ Runs only on the server. Xbox and PC players need nothing extra.
 | `!crashstop off` | Turn it off for yourself (saved, stays off after restarts) |
 | `!crashstop on` | Turn it back on |
 
-Who decides: the pilot (anyone in a seat that can fly the ship). If nobody is in a pilot seat, a passenger who has it on decides.
+If someone else is still flying the same ship when you drop, it is not stopped.
 
-## What counts as a crash
+## How it works
 
-- The grid loses 10 m/s or more of speed in one game tick (1/60 s). Thrusters and dampeners can't brake that hard, only hitting something can.
-- Or: blocks take collision damage and the grid loses 3 m/s or more in that tick.
-- Never below 5 m/s, so parking, docking and gentle bumps do nothing.
+Every 10 ticks (1/6 s) the plugin notes which online players are seated and in which grid. When a seated player is gone
+from the online list, their grid gets stopped, and the stop is repeated for 3 s (`HoldSeconds`) so late network updates
+can't start it moving again. After that the ship behaves normally (gravity, its own dampeners, etc.).
 
-On a crash: speed and spin are set to zero and held there for 1.5 s, dampeners go on, thrust and gyro overrides are cleared,
-and the player gets a chat message. Then the same grid can't be stopped again for 5 s, so you can back away.
+Timing: when a game crashes, the server only finds out when the connection times out, which takes some seconds.
+The stop happens at that moment, the same moment the player disappears from the player list.
 
 ## Admin (Admin rank, or the Torch console)
 
 | Command | What |
 |---|---|
-| `!crashstop status` | On/off, how many players turned it off, stops since restart, cost per tick |
+| `!crashstop status` | On/off, how many players turned it off, stops since restart, the last one |
 | `!crashstop server on` / `off` | Whole-server switch |
-| `!crashstop set` | Lists settings. `!crashstop set SpeedDropTrigger 8` changes one live |
+| `!crashstop set` | Lists settings. `!crashstop set HoldSeconds 0` changes one live |
 | `!crashstop reload` | Re-reads `GwCrashStop.json` |
 
 ## Settings (`Instance/GwCrashStop.json`, made on first start)
@@ -38,28 +40,19 @@ and the player gets a chat message. Then the same grid can't be stopped again fo
 | Setting | Default | Meaning |
 |---|---|---|
 | `Enabled` | true | Whole-server switch |
-| `SpeedDropTrigger` | 10 | m/s lost in one tick that counts as a crash |
-| `UseCollisionDamage` | true | Also count collision damage plus a smaller drop |
-| `DamageSpeedDrop` | 3 | m/s lost in one tick needed together with collision damage |
-| `MinCrashSpeed` | 5 | Never trigger below this speed |
-| `HoldSeconds` | 1.5 | How long the grid is held still |
-| `CooldownSeconds` | 5 | Wait before the same grid can be stopped again |
-| `TurnOnDampeners` | true | Switch dampeners on after a crash |
-| `ClearThrustOverride` / `ClearGyroOverride` | true | Clear overrides so it doesn't fly off again |
-| `TellPlayer` | true | Chat message on a crash |
-| `MinBlocks` | 0 | Ignore grids with this many blocks or fewer |
-| `LargeGrids` / `SmallGrids` | true | Which grid sizes it works on |
+| `HoldSeconds` | 3 | Keep the grid stopped this long. 0 = stop once only, exactly like the entity list button |
+| `SkipIfSomeoneElseFlying` | true | Don't stop it if another online player is still piloting it |
+| `CheckEveryTicks` | 10 | How often it checks who is seated (60 = once a second) |
 
-Players who turned it off are kept in `Instance/GwCrashStop-players.json`.
+Players who turned it off are kept in `Instance/GwCrashStop-players.json`. The Torch log has a line for every stop.
 
 ## Install
 
 1. GitHub, Actions, "Build GwCrashStop plugin", newest run on branch `gwcrashstop`, Artifacts, `GwCrashStop`.
-2. Put `GwCrashStop.zip` (as it is) in the Torch server's `Plugins` folder.
+2. Put `GwCrashStop.zip` (as it is) in the Torch server's `Plugins` folder (replace the old one).
 3. Restart. Check the Torch log for `GwCrashStop running`.
 
 ## Test in game
 
-- Fly a small ship into a wall at 30+ m/s: it should stop dead and you get the chat message.
-- `!crashstop off`, crash again: it should bounce/keep going like normal.
-- Drive a rover fast over rough ground: it should NOT stop on bumps. If it does, raise `SpeedDropTrigger` (e.g. 15).
+- Fly a ship, then close the game with Alt+F4 (or pull the network): an admin should see the ship stop once the server drops you.
+- `!crashstop off`, do it again: the ship should keep going.

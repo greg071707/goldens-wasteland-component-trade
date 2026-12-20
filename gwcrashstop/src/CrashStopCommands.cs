@@ -10,7 +10,7 @@ namespace GwCrashStop
     // Admins:  !crashstop status | reload | server on | server off | set <name> <value>
     public class CrashStopCommands : CommandModule
     {
-        [Command("crashstop", "Stops your ship when you crash. !crashstop on | off")]
+        [Command("crashstop", "Stops your ship if your game crashes or you disconnect while seated. !crashstop on | off")]
         [Permission(MyPromoteLevel.None)]
         public void CrashStop()
         {
@@ -26,15 +26,15 @@ namespace GwCrashStop
                     if (player == null) { Context.Respond(Status(p)); return; }
                     Context.Respond("Crash stop is " + (p.IsOnFor(player.SteamUserId) ? "ON" : "OFF") + " for you."
                         + (p.Config.Enabled ? "" : " (Switched off server-wide right now.)")
-                        + " When the ship you sit in crashes, it stops dead. Use !crashstop on or !crashstop off.");
+                        + " If your game crashes or you disconnect while sitting in a ship, it stops dead. Use !crashstop on or !crashstop off.");
                     return;
                 case "on":
                 case "off":
                     if (player == null) { Context.Respond("Players use this in game. From the console use !crashstop server on|off."); return; }
                     p.SetFor(player.SteamUserId, arg == "on");
                     Context.Respond(arg == "on"
-                        ? "Crash stop ON: if the ship you sit in crashes, it stops."
-                        : "Crash stop OFF: your ship keeps moving after a crash. Turn it back on with !crashstop on");
+                        ? "Crash stop ON: if your game crashes or you disconnect while seated, your ship stops."
+                        : "Crash stop OFF: your ship keeps going if you disconnect. Turn it back on with !crashstop on");
                     return;
             }
 
@@ -65,10 +65,9 @@ namespace GwCrashStop
         {
             var c = p.Config;
             return "Crash stop: " + (c.Enabled ? "ON" : "OFF") + " server-wide. Players who turned it off: " + p.OptedOutCount
-                + ". Seated grids watched: " + p.WatchedCount + ", held now: " + p.HoldingCount
-                + ", stops since restart: " + p.StopsThisSession + ", cost " + p.LastCostMs.ToString("0.000") + " ms/tick."
-                + " Trigger: lose " + c.SpeedDropTrigger + " m/s in a tick" + (c.UseCollisionDamage ? " (or " + c.DamageSpeedDrop + " m/s with collision damage)" : "")
-                + ", above " + c.MinCrashSpeed + " m/s. Hold " + c.HoldSeconds + " s, cooldown " + c.CooldownSeconds + " s.";
+                + ". Seated players now: " + p.SeatedCount + ", grids held now: " + p.HoldingCount
+                + ", stops since restart: " + p.StopsThisSession + ", last: " + p.LastStop
+                + ". Hold " + c.HoldSeconds + " s.";
         }
 
         private static string Set(CrashStopPlugin p, string name, string value)

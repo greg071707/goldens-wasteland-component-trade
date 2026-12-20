@@ -8,36 +8,18 @@ namespace GwCrashStop
         // Master switch for the whole server.
         public bool Enabled = true;
 
-        // A crash = the grid you sit in loses at least this much speed (m/s) in one game tick (1/60 s).
-        // Thrusters and dampeners can't brake that hard; only hitting something can. 10 m/s in one tick = ~60 g.
-        public double SpeedDropTrigger = 10;
+        // When a player disconnects (game crash, lost connection, or leaving) while sitting in a grid, that grid and
+        // everything attached to it is stopped, like an admin pressing Stop in the entity list. Nothing else is changed:
+        // no dampeners, overrides or other block settings are touched.
+        // The stop is repeated for this many seconds, so late network updates or held thrust can't start it moving again.
+        // 0 = stop once only (exactly like the entity list button).
+        public double HoldSeconds = 3;
 
-        // Also a crash: the grid takes collision damage (blocks deform) AND loses at least this much speed in one tick
-        // AND was going at least MinCrashSpeed before. Catches slower crashes that still break blocks.
-        public bool UseCollisionDamage = true;
-        public double DamageSpeedDrop = 3;
+        // Don't stop a grid if another online player is still flying it (sitting in a seat that can control it).
+        public bool SkipIfSomeoneElseFlying = true;
 
-        // Never trigger below this speed (m/s), so parking, docking and bumping into things gently never freeze you.
-        public double MinCrashSpeed = 5;
-
-        // After a crash the grid (and everything attached: rotors, pistons, wheels, connectors) is held still for this long.
-        public double HoldSeconds = 1.5;
-        // After a hold ends, the same grid can't be stopped again for this long, so you can back away from the wall.
-        public double CooldownSeconds = 5;
-
-        // What else to do on a crash.
-        public bool TurnOnDampeners = true;
-        public bool ClearThrustOverride = true;
-        public bool ClearGyroOverride = true;
-
-        // Tell the player when their grid was stopped.
-        public bool TellPlayer = true;
-
-        // Grids with this many blocks or fewer are ignored (0 = no limit). E.g. 1 = ignore single-block grids.
-        public int MinBlocks = 0;
-        // Ignore large-grid or small-grid ships.
-        public bool LargeGrids = true;
-        public bool SmallGrids = true;
+        // How often to check who is online and seated, in game ticks (60 = 1 second).
+        public int CheckEveryTicks = 10;
     }
 
     // Instance/GwCrashStop-players.json: players who switched it off for themselves (default is ON for everyone).
