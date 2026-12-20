@@ -44,4 +44,6 @@ jobs:
 
       - name: Publish to mod.io
         if: steps.songs.outputs.n != '0' && env.MODIO_TOKEN != '' && env.MOD != ''
-        run: bash gw-music-mod/publish_modio.sh "$MOD" out/GW-Music-*.zip "1.${{ github.run_number }}" "Songs updated: $(ls gw-music-mod/songs | wc -l) song(s)."
+        run: |
+          n=$(find gw-music-mod/songs -type f ! -name '.gitkeep' | wc -l)
+          bash gw-music-mod/publish_modio.sh "$MOD" out/GW-Music-*.zip "1.${{ github.run_number }}" "Songs updated, $n song(s) in the mod."
