@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GW Ship Propellers showcase</title>
+<meta name="claude:search" content="Interactive 3D showcase of a Space Engineers ship propeller mod: ship screws, skewed and scimitar blades, Kort nozzle and pump-jet, contra-rotating screws, Z-drive and Azipod pods, tunnel bow thruster, rim drive, Voith-Schneider and paddle wheel in five cube sizes for small and large grid. Orbit each model, spin the rotor with the throttle, see the n x n x n block box and the thrust, power and cost per size.">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1620;--panel:#16222e;--ink:#e8eef4;--mut:#9db0c2;--acc:#f0b432;--line:#26384a}
+:root[data-theme=light]{color-scheme:light;--bg:#eef3f7;--panel:#ffffff;--ink:#101a24;--mut:#4d5e6e;--acc:#a8730a;--line:#d0dae3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Saira Condensed',Impact,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:14px}
+header{padding:22px 20px 12px;max-width:1240px;margin:auto}
+header p{margin:6px 0 0;color:var(--mut);max-width:70ch}
+.stage{position:relative;background:radial-gradient(ellipse at 50% 20%,#25405a,#07101a 75%);height:min(66vh,640px);min-height:380px}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#dfe8f0;font-weight:600;pointer-events:none}
+.hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;pointer-events:none}
+.hud>*{pointer-events:auto}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:rgba(10,16,24,.86);color:#e8eef4;border:1px solid #31465a;border-radius:10px;padding:6px 12px}
+.ctl label{font-size:14px}
+#rpm{font-size:14px;color:#f0b432;min-width:10ch}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ctl button{background:#1c2a38;color:#e8eef4;border-color:#31465a}
+.ctl button[aria-pressed=true]{background:#f0b432;color:#151005;border-color:#f0b432}
+input[type=range]{accent-color:#f0b432;width:160px;height:44px}
+.picker{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 20px 0;max-width:1240px;margin:auto}
+.picker button{flex:none;scroll-snap-align:start}
+.picker button[aria-pressed=true]{background:var(--acc);color:#151005;border-color:var(--acc)}
+.picker .lbl{flex:none;align-self:center;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.06em;width:64px}
+#sizes button{min-width:64px}
+main{max-width:1240px;margin:auto;padding:8px 20px 40px}
+.info{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 32px;padding:18px 0 28px;border-bottom:1px solid var(--line)}
+.info h3{font-size:32px}
+.info p{margin:8px 0 0;max-width:68ch}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;align-content:start}
+dt{color:var(--mut);font-size:14px}dd{margin:0;font-weight:600}
+.hl{color:var(--acc)}
+section{padding:28px 0;border-bottom:1px solid var(--line)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mut);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+td.n{font-variant-numeric:tabular-nums}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.steps div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.steps b{display:block;font-family:'Saira Condensed',sans-serif;font-size:21px}
+.steps span{color:var(--mut);font-size:14px}
+.note{color:var(--mut);font-size:14px;margin-top:14px}
+@media(max-width:760px){.info{grid-template-columns:minmax(0,1fr)}.stage{height:58vh}}
+</style>
+</head>
+<body>
+<header>
+  <h1>GW Ship Propellers</h1>
+  <p>Seventeen marine propeller designs for Space Engineers, each in five cube sizes for small and large grid. Every model stays inside its block box, and thrust depends only on size, never on the design. Drag to orbit, scroll or pinch to zoom, and move the throttle.</p>
+</header>
+<div class="stage">
+  <canvas id="cv" aria-label="3D model viewer"></canvas>
+  <div id="load">Loading 3D viewer…</div>
+  <div class="hud">
+    <div class="ctl"><button id="play" type="button">Pause</button><label for="thr">Throttle</label><input id="thr" type="range" min="0" max="100" value="0"><span id="rpm"></span></div>
+    <div class="ctl"><button id="gL" type="button" aria-pressed="true">Large grid</button><button id="gS" type="button" aria-pressed="false">Small grid</button><button id="blk" type="button" aria-pressed="true">Block box</button><button id="reset" type="button">Reset view</button></div>
+  </div>
+</div>
+<nav class="picker" id="fams" aria-label="Choose a family"></nav>
+<nav class="picker" id="designs" aria-label="Choose a design"></nav>
+<nav class="picker" id="sizes" aria-label="Choose a size"></nav>
+<main>
+  <div class="info" id="info"></div>
+  <section>
+    <h2>Same size, same thrust</h2>
+    <div class="tbl"><table id="bal"></table></div>
+    <p class="note">Force grows with n<sup>3.25</sup> while the block takes n<sup>3</sup> cubes, so one big propeller beats a pile of small ones. Power, components and PCU rise with size too. Idle power is 1 % of full power.</p>
+  </section>
+  <section>
+    <h2>In game</h2>
+    <div class="steps">
+      <div><b>Water only</b><span>On Golden's Wasteland the GwWater plugin switches every propeller off while it is out of water. They never work in space.</span></div>
+      <div><b>Electric</b><span>They run on ship power, like an atmospheric thruster, with no flame and no flame damage.</span></div>
+      <div><b>Spin</b><span>Idle while on; spins up to full speed while there is thrust demand its way. Big propellers turn slowly.</span></div>
+      <div><b>8 radial slots</b><span>One slot per family on the Xbox modded radial page: cycle the variants for design, size and grid.</span></div>
+    </div>
+    <p class="note">Only one part of a thruster can spin in Space Engineers: on the contra-rotating screws the rear screw turns and the front one stands still. Models are the real mod geometry from the build script; colours are simplified stand-ins for the in-game textures.</p>
+  </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtN = f => f >= 1e6 ? (f / 1e6).toLocaleString('en', {maximumFractionDigits: 2}) + ' MN' : (f / 1e3).toLocaleString('en', {maximumFractionDigits: 1}) + ' kN';
+const CNAME = {Construction:'Construction', MetalGrid:'Metal grid', LargeTube:'Large tube', Motor:'Motor', SteelPlate:'Steel plate'};
+let CAT = null, MATS = null, grid = 'L', fam = 'Screw', des = 'Screw4', size = 3;
+if (!window.THREE) { $('#load').textContent = 'The 3D library could not load.'; }
+else {
+const cv = $('#cv');
+const R = new THREE.WebGLRenderer({canvas: cv, antialias: true, alpha: true});
+R.setClearColor(0, 0); R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputEncoding = THREE.sRGBEncoding;
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(35, 1, 0.05, 500);
+const ctl = new THREE.OrbitControls(cam, cv); ctl.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xeaf4ff, 0x1c242c, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-6, 10, -8); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xbcd6ff, 0.45); fill.position.set(8, 3, 10); scene.add(fill);
+const water = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.MeshStandardMaterial({color: new THREE.Color(0x163049).convertSRGBToLinear(), roughness: 0.6, transparent: true, opacity: 0.8}));
+water.rotation.x = -Math.PI / 2; scene.add(water);
+const cache = {}, matCache = {};
+function mat(i) {
+  if (matCache[i]) return matCache[i];
+  const m = MATS[i]; const c = new THREE.Color(`rgb(${m.c[0]},${m.c[1]},${m.c[2]})`).convertSRGBToLinear();
+  return matCache[i] = new THREE.MeshStandardMaterial({color: c, metalness: Math.min(0.85, m.sp * 1.1), roughness: 0.75 - m.sp * 0.55, side: THREE.FrontSide, flatShading: true});
+}
+function geo(list, s) {
+  const g = new THREE.Group();
+  for (const p of list) {
+    const b = atob(p.v); const n = b.length / 2; const a = new Float32Array(n);
+    const dv = new DataView(new ArrayBuffer(b.length)); for (let i = 0; i < b.length; i++) dv.setUint8(i, b.charCodeAt(i));
+    for (let i = 0; i < n; i++) a[i] = dv.getInt16(i * 2, true) * s;
+    const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.BufferAttribute(a, 3)); ge.computeVertexNormals();
+    g.add(new THREE.Mesh(ge, mat(p.m)));
+  }
+  return g;
+}
+async function getJSON(u, label) {
+  $('#load').textContent = 'Loading ' + label + '…';
+  const r = await fetch(u); if (!r.ok) throw new Error(u);
+  return r.json();
+}
+let current = null, rotor = null, box = new THREE.Box3(), blockBox = null, spd = 0, ang = 0, lastKey = '';
+const D = id => CAT.designs.find(d => d.id === id);
+function pickers() {
+  $('#fams').innerHTML = '<span class="lbl">Family</span>' + CAT.families.map(f => `<button type="button" data-f="${f.id}" aria-pressed="${f.id === fam}">${esc(f.name)}</button>`).join('');
+  $('#designs').innerHTML = '<span class="lbl">Design</span>' + CAT.designs.filter(d => d.fam === fam).map(d => `<button type="button" data-d="${d.id}" aria-pressed="${d.id === des}">${esc(d.name)}</button>`).join('');
+  $('#sizes').innerHTML = '<span class="lbl">Size</span>' + CAT.sizes.map(n => `<button type="button" data-n="${n}" aria-pressed="${n === size}">${n}×${n}×${n}</button>`).join('');
+  $('#gS').setAttribute('aria-pressed', grid === 'S'); $('#gL').setAttribute('aria-pressed', grid === 'L');
+}
+function table() {
+  const rows = CAT.sizes.map(n => {
+    const L = CAT.stats.L[n], S = CAT.stats.S[n];
+    return `<tr${n === size ? ' class="hl"' : ''}><td>${n}×${n}×${n}</td><td class="n">${fmtN(L.force)}</td><td class="n">${L.power} MW</td><td class="n">${fmtN(S.force)}</td><td class="n">${S.power} MW</td><td class="n">${L.pcu}</td></tr>`;
+  }).join('');
+  $('#bal').innerHTML = `<thead><tr><th>Size</th><th>Large thrust</th><th>Large power</th><th>Small thrust</th><th>Small power</th><th>PCU</th></tr></thead><tbody>${rows}</tbody>`;
+}
+function info() {
+  const d = D(des), st = CAT.stats[grid][size], sp = st.spin[d.fam];
+  const edge = size * CAT.cell[grid];
+  $('#info').innerHTML = `<div><h3>${esc(d.name)} ${size}×${size}×${size}</h3><p>${esc(d.how)}</p>
+    <p class="note">Subtype <code>GW_Propeller_${esc(d.id)}_${grid}${size}</code>. Every design of this size and grid has exactly the same thrust and power.</p></div>
+    <dl><dt>Grid</dt><dd>${grid === 'L' ? 'Large' : 'Small'} grid, ${size}×${size}×${size} cubes (${edge} m box)</dd>
+    <dt>Thrust</dt><dd class="hl">${fmtN(st.force)}</dd><dt>Power</dt><dd>${st.power} MW full, ${(st.power / 100).toPrecision(3)} MW idle</dd>
+    <dt>PCU</dt><dd>${st.pcu}</dd><dt>Cost</dt><dd>${st.comp.map(c => c[1] + ' ' + CNAME[c[0]]).join(', ')}</dd>
+    <dt>Spin</dt><dd>${sp[1]} turns/s idle, ${sp[0]} full; up in ${sp[2]} s, down in ${sp[3]} s</dd></dl>`;
+}
+async function show() {
+  pickers(); table(); info();
+  const tag = CAT.stats[grid][size].tag, key = `GW_Propeller_${des}_${tag}`;
+  location.hash = `${des}-${grid}${size}`;
+  if (key === lastKey) return;
+  $('#load').style.display = 'grid';
+  try {
+    if (!MATS) MATS = await getJSON('m/materials.json', 'materials');
+    if (!cache[key]) cache[key] = await getJSON('m/' + key + '.json', D(des).name);
+    const d = cache[key];
+    if (current) scene.remove(current);
+    current = new THREE.Group(); current.add(geo(d.base, d.s));
+    const sub = d.subs[0], M = sub.R, t = sub.t;
+    const holder = new THREE.Group(); holder.matrixAutoUpdate = false;
+    holder.matrix.set(M[0], M[1], M[2], t[0], M[3], M[4], M[5], t[1], M[6], M[7], M[8], t[2], 0, 0, 0, 1);
+    rotor = geo(sub.p, d.s); holder.add(rotor); current.add(holder);
+    const c = d.cube; blockBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(c, c, c)), new THREE.LineBasicMaterial({color: 0xf0b432}));
+    blockBox.visible = $('#blk').getAttribute('aria-pressed') === 'true'; current.add(blockBox);
+    scene.add(current); frame(c); lastKey = key;
+    $('#load').style.display = 'none';
+  } catch (err) { $('#load').textContent = 'Could not load this model.'; }
+}
+function frame(c0) {
+  const r = c0 * 0.87;
+  water.position.set(0, -c0 / 2 - 0.005 * c0, 0); water.scale.setScalar(c0 * 1.4);
+  ctl.target.set(0, 0, 0);
+  const dist = r / Math.sin(cam.fov * Math.PI / 360) * 1.05;
+  cam.position.set(-0.6, 0.42, -0.72).normalize().multiplyScalar(dist);
+  cam.near = dist / 200; cam.far = dist * 20; cam.updateProjectionMatrix();
+}
+const ro = new ResizeObserver(() => { const w = cv.clientWidth, h = cv.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }); ro.observe(cv);
+let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, thr = 0, prev = performance.now();
+$('#play').textContent = playing ? 'Pause' : 'Play';
+$('#play').onclick = () => { playing = !playing; $('#play').textContent = playing ? 'Pause' : 'Play'; };
+$('#thr').oninput = e => { thr = e.target.value / 100; };
+$('#gS').onclick = () => { grid = 'S'; show(); };
+$('#gL').onclick = () => { grid = 'L'; show(); };
+$('#blk').onclick = () => { const on = $('#blk').getAttribute('aria-pressed') !== 'true'; $('#blk').setAttribute('aria-pressed', on); if (blockBox) blockBox.visible = on; };
+$('#reset').onclick = () => current && frame(cache[lastKey].cube);
+$('#fams').onclick = e => { const b = e.target.closest('button'); if (!b) return; fam = b.dataset.f; des = CAT.families.find(f => f.id === fam).icon; show(); };
+$('#designs').onclick = e => { const b = e.target.closest('button'); if (!b) return; des = b.dataset.d; show(); };
+$('#sizes').onclick = e => { const b = e.target.closest('button'); if (!b) return; size = +b.dataset.n; show(); };
+function loop(now) {
+  const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+  if (playing && rotor && CAT) {
+    const [full, idle, up, down] = CAT.stats[grid][size].spin[D(des).fam];
+    const target = (thr > 0.01 ? full : idle) * 2 * Math.PI;
+    const rate = full * 2 * Math.PI / (target > spd ? up : down);
+    spd += Math.sign(target - spd) * Math.min(Math.abs(target - spd), rate * dt);
+    ang -= spd * dt; rotor.rotation.z = ang;
+    $('#rpm').textContent = (spd / (2 * Math.PI)).toFixed(2) + ' turns/s';
+  }
+  ctl.update(); R.render(scene, cam); requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+function fromHash() {
+  const m = /^([A-Za-z0-9]+)-([LS])(\d)$/.exec(location.hash.slice(1));
+  if (m && D(m[1]) && CAT.sizes.includes(+m[3]) && CAT.grids.includes(m[2])) { des = m[1]; fam = D(des).fam; grid = m[2]; size = +m[3]; }
+}
+getJSON('m/catalog.json', 'catalogue').then(c => {
+  CAT = c; fromHash(); show();
+  addEventListener('hashchange', () => { const before = `${des}-${grid}${size}`; if (location.hash.slice(1) !== before) { fromHash(); show(); } });
+}).catch(() => { $('#load').textContent = 'Could not load the catalogue.'; });
+}
+}
+</script>
+</body>
+</html>
