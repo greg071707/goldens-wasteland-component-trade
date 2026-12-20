@@ -43,3 +43,12 @@ OFF and logs an error, so the two never both run. The mod then works exactly as 
 ## Changes in 0.1.1 (overnight review, Dec 7)
 
 - Hacking computers are found when they are placed, or when their grid appears (pasted, spawned, split off), through game events. The full scan of every block on the server now runs every `FullScanSeconds` (300) as a safety net instead of every 15 s, which saves game-thread time on a world with 1,400 grids.
+
+## Changes in 0.1.2 (review fixes)
+- Only true enemies can be hacked: never faction mates (even unshared blocks) or factions at peace.
+- Switched-off or unpowered blocks can be hacked too (powering down no longer makes a grid immune). Firewalls still need power to count.
+- The combat tag only applies while an owner of the target (or a faction mate) is online, so an attacker can't keep an offline base from getting offline protection.
+- If the GwOfflineProtection check errors, the grid is treated as protected.
+- The 1-computer-per-group limit now covers every grid linked by any chain of rotors, pistons, connectors or landing gear.
+- The mod script is skipped only for an exact match of mod 2955368 (no other mod can be caught by mistake).
+- `!hack` reports read a copy of the list, safe from the Torch console.

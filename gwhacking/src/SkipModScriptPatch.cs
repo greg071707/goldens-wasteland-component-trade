@@ -50,19 +50,23 @@ namespace GwHacking
             catch (Exception e) { Log.Warn(e, "GwHacking: mod check failed, loading the script as normal."); return true; }
         }
 
-        // True if the mod context's id, path or mod item names the given mod id.
+        // True only if this mod context IS the given mod: exact id, exact published file id,
+        // or a path whose file/folder name is exactly the id (e.g. .../cache/2955368.zip or .../2955368).
         private static bool Mentions(object mod, string id)
         {
-            foreach (var name in new[] { "ModId", "ModPath", "ModName", "ModScriptPath" })
-            {
-                var v = Get(mod, name) as string;
-                if (v != null && (v == id || v.Contains(id))) return true;
-            }
+            var mid = Get(mod, "ModId") as string;
+            if (mid != null && mid.Trim() == id) return true;
             var item = Get(mod, "ModItem");
             if (item != null)
             {
                 var pid = Get(item, "PublishedFileId");
                 if (pid != null && pid.ToString() == id) return true;
+            }
+            var path = Get(mod, "ModPath") as string;
+            if (!string.IsNullOrEmpty(path))
+            {
+                var name = System.IO.Path.GetFileName(path.TrimEnd('/', '\\'));
+                if (name == id || System.IO.Path.GetFileNameWithoutExtension(name) == id || name == id + ".sbm") return true;
             }
             return false;
         }
