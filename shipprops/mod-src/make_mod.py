@@ -26,7 +26,7 @@ import design as D  # noqa: E402
 
 MOD = os.path.join(HERE, "..", "mod")
 ICONS_3D = os.path.join(HERE, "..", "models-src", "icons")
-VERSION = "0.1"
+VERSION = "0.2"
 PREFIX = "GW_Propeller_"
 
 

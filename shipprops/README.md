@@ -1,4 +1,4 @@
-# GW Ship Propellers v0.1
+# GW Ship Propellers v0.2
 
 Space Engineers block mod for Golden's Wasteland, data only (no scripts), so it works on Xbox and PC and on crossplay
 servers. 17 marine propeller designs, each in 5 cube sizes (1x1x1, 2x2x2, 3x3x3, 5x5x5, 7x7x7) for large grid and for
