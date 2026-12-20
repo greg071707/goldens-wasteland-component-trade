@@ -37,6 +37,7 @@ namespace GwInstantProjector
 
         public readonly MyProjectorBase Projector;
         public readonly long StartedBy;      // identity id
+        public readonly long OwnerAtStart;
         public readonly string ProjectorName;
         public bool UsesMgp { get; private set; }
 
@@ -54,7 +55,7 @@ namespace GwInstantProjector
         private int _cooldownTicks;       // wait before starting the next scan cycle
         private int _idleTicks;
         private int _lastRemaining = int.MaxValue;
-        private int _placedSinceRead;     // blocks placed since _lastRemaining was read (up to 6 per tick)
+        private int _placedSinceChange;   // blocks placed since RemainingBlocks last changed (it is recounted every ~2 s)
         // Blocks this print placed or welded that are not finished yet (only when WaitForAllComponents is off,
         // or when a repair ran short). A print is not "done" while any of these are unfinished.
         private readonly HashSet<MySlimBlock> _unfinished = new HashSet<MySlimBlock>();
@@ -70,6 +71,7 @@ namespace GwInstantProjector
         {
             Projector = projector;
             StartedBy = startedBy;
+            OwnerAtStart = projector.OwnerId;
             ProjectorName = projector.CustomName?.ToString() ?? projector.DisplayNameText;
             _cfg = cfg;
         }
@@ -91,13 +93,14 @@ namespace GwInstantProjector
             {
                 // Vanilla projectors drop the projection by themselves when the last block is placed. Frames
                 // that are placed but not welded yet still get finished before the print reports done.
-                bool wasFinishing = _lastRemaining - _placedSinceRead <= 1 && Placed + Welded > 0;
-                if (wasFinishing && PruneUnfinished() > 0) { FinishFramesTick(ref actions); return; }
+                bool wasFinishing = _lastRemaining - _placedSinceChange <= 1 && Placed + Welded > 0;
+                // Frames this print placed are always finished before it stops.
+                if (PruneUnfinished() > 0) { FinishFramesTick(ref actions); return; }
                 Stop(wasFinishing ? "done" : "the projection was removed");
                 return;
             }
-            _lastRemaining = ((IMyProjector)Projector).RemainingBlocks;
-            _placedSinceRead = 0;
+            var remaining = ((IMyProjector)Projector).RemainingBlocks;
+            if (remaining != _lastRemaining) { _lastRemaining = remaining; _placedSinceChange = 0; }
 
             _budget = Math.Min(_budget + 1.0 / 60.0, 2.0 + MaxCost());
             if (_waitMsgTicks > 0) _waitMsgTicks--;
@@ -175,6 +178,13 @@ namespace GwInstantProjector
             _cycleNeeds.Clear();
 
             UsesMgp = _cfg.UseMultigridProjector && MgpBridge.Available && MgpBridge.SubgridCount(Projector.EntityId) > 0;
+            if (!UsesMgp && _cfg.UseMultigridProjector && MgpBridge.OwnsButNotReady(Projector.EntityId))
+            {
+                // Multigrid Projector handles this projector but hasn't scanned it yet. Building around it would
+                // skip its rotor/piston handling, so leave the list empty and try again in 2 seconds.
+                _storage = null;
+                return;
+            }
             var center = Projector.WorldMatrix.Translation;
             if (UsesMgp)
             {
@@ -323,6 +333,10 @@ namespace GwInstantProjector
                 if (def.Components == null || def.Components.Length == 0 || _storage.Count(def.Components[0].Definition.Id) < 1) return false;
             }
 
+            // No frames where welding is not allowed (a safe zone may allow building but not welding).
+            if (builtGrid == null || !MySessionComponentSafeZones.IsActionAllowed(builtGrid, MySafeZoneAction.Welding, 0L, MySession.Static.Players.TryGetSteamId(Owner)))
+            { _cycleBlocked++; return false; }
+
             // World block and PCU limits, always (the game's BuildInternal does this too; CheckFullPcu only picks
             // whether the full PCU or the construction-stage PCU is counted). DLC ownership is checked by
             // MyCubeGrid.BuildBlockRequestInternal with the owner's Steam id.
@@ -341,7 +355,7 @@ namespace GwInstantProjector
             WeldFromStorage(placed);
             TrackUnfinished(placed);
             Placed++;
-            _placedSinceRead++;
+            _placedSinceChange++;
             used = Cost(preview);
             return true;
         }

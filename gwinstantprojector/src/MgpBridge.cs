@@ -24,6 +24,7 @@ namespace GwInstantProjector
 
         private static object _api;
         private static MethodInfo _getSubgridCount, _getPreviewGrid, _getBuiltGrid, _getBlockState, _isSubgridComplete;
+        private static MethodInfo _tryFindProjection, _shouldUpdate;
         public static string Version { get; private set; }
         public static bool Available { get { return _api != null; } }
 
@@ -55,6 +56,11 @@ namespace GwInstantProjector
                     return;
                 }
                 Version = t.GetProperty("Version")?.GetValue(api) as string;
+                // Optional: lets us see that MGP owns a projection it has not scanned yet, and ask it to scan.
+                var projType = t.Assembly.GetType("MultigridProjector.Logic.MultigridProjection");
+                _tryFindProjection = projType?.GetMethod("TryFindProjectionByProjector", BindingFlags.Static | BindingFlags.Public, null,
+                    new[] { typeof(long), projType.MakeByRefType() }, null);
+                _shouldUpdate = projType?.GetMethod("ShouldUpdateProjection", BindingFlags.Instance | BindingFlags.Public);
                 _api = api;
                 Log.Info("Using Multigrid Projector API " + (Version ?? "?") + " (" + plugin.Name + ") for multi-grid prints.");
             }
@@ -70,6 +76,22 @@ namespace GwInstantProjector
             if (_api == null) return 0;
             try { return (int)_getSubgridCount.Invoke(_api, new object[] { projectorId }); }
             catch { return 0; }
+        }
+
+        // True when MGP has this projector's projection but has not scanned it yet (GetSubgridCount still 0).
+        // Asks MGP to scan it. The printer then waits instead of building around MGP.
+        public static bool OwnsButNotReady(long projectorId)
+        {
+            if (_api == null) return false;
+            if (_tryFindProjection == null) return true;   // can't tell: play safe and wait for MGP
+            try
+            {
+                var args = new object[] { projectorId, null };
+                if (!(bool)_tryFindProjection.Invoke(null, args) || args[1] == null) return false;
+                _shouldUpdate?.Invoke(args[1], null);
+                return true;
+            }
+            catch { return true; }
         }
 
         public static MyCubeGrid PreviewGrid(long projectorId, int index)

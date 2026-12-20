@@ -99,6 +99,8 @@ namespace GwInstantProjector
                 {
                     var why = Blocked(job.Projector, job.StartedBy);
                     if (why != null) job.Stop(why);
+                    else if (job.Projector.OwnerId != job.OwnerAtStart || !MayUse(job.Projector, job.StartedBy))
+                        job.Stop("the projector changed owner or you lost access to it");
                 }
                 if (!job.Finished) try { job.Tick(ref actions); }
                 catch (Exception e) { Log.Error(e, "Print job crashed"); job.Stop("an error (see server log)"); }
