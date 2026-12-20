@@ -42,6 +42,9 @@ namespace GoldensWasteland.Water
         public double VerticalDrag = 0.8;
         // Share of spin lost per second.
         public double AngularDrag = 1.5;
+        // 1.3: waves. Bobbing and rocking at the waterline die out this much faster (per second; strongest when half
+        // in the water, nothing deep under water or out of it). Turning on the spot is not slowed. 0 = off.
+        public double SurfaceDamping = 3.0;
         // Smallest height (m) used for a grid, so flat rafts don't bounce.
         public double MinGridHeight = 2.5;
         // Grids heavier than this (kg) sink. 0 = everything floats.
@@ -167,6 +170,7 @@ namespace GoldensWasteland.Water
             QuadraticDrag = Range(QuadraticDrag, 0, 1, 0.02);
             VerticalDrag = Range(VerticalDrag, 0, 10, 0.8);
             AngularDrag = Range(AngularDrag, 0, 10, 1.5);
+            SurfaceDamping = Range(SurfaceDamping, 0, 20, 3.0);
             MinGridHeight = Range(MinGridHeight, 0.5, 100, 2.5);
             MaxFloatingMassKg = Range(MaxFloatingMassKg, 0, 1e10, 0);
             PlayerBuoyancy = Range(PlayerBuoyancy, 0, 5, 1.3);

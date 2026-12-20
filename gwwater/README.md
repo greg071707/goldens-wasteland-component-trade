@@ -16,6 +16,10 @@
   on power) at 75% force with the vanilla atmosphere curve, so far from the sea they are only a weaker
   atmospheric thruster and in space they do nothing (never a free electric space thruster).
 - The Submarine panel shows tank lift vs ship weight ("TOO HEAVY, add tanks") and propellers/thrusters.
+- **Waves calm boats down.** Bobbing and rocking at the waterline now die out in 2-3 seconds instead of 10-20
+  (`SurfaceDamping`). It only works at the surface: dive and climb speeds under water and turning are unchanged.
+  Small light grids (a lone small-grid tank, a bit of debris) no longer rock forever, which also saves network
+  traffic.
 
 **Before you install 1.3 on the live server:** every ship sitting in the sea without Ballast Tanks will sink to
 the sea floor. Tell players first, or start with `!water set HullBuoyancy 2` and turn it to 0 later. Before
@@ -29,6 +33,7 @@ removing the plugin for good, type `!water off` once so it switches every thrust
 | `ThrustersWorkUnderwater` | false | true = thrusters keep working under water |
 | `PropellersNeedWater` | true | Propellers only work in water |
 | `PropellerSubtypes` | `GW_PropellerLarge, GW_PropellerSmall` | Blocks that count as propellers |
+| `SurfaceDamping` | 3 | How fast bobbing and rocking at the waterline die out (per second, 0 = off) |
 
 
 **New in 1.2: safeguards for a busy Xbox server** (same water feel, same submarine numbers as 1.1):
@@ -128,6 +133,7 @@ sinking, and tanks/% control. It updates once a second without sound.
 | `QuadraticDrag` | 0.02 | Extra drag per m/s. Ordinary boats top out around 15 to 20 m/s |
 | `VerticalDrag` | 0.8 | Extra damping on bobbing up and down |
 | `AngularDrag` | 1.5 | Share of spin lost per second |
+| `SurfaceDamping` | 3 | 1.3: extra damping of bobbing and rocking at the waterline (waves); none deep under water |
 | `MinGridHeight` | 2.5 | Smallest height used for flat rafts, so they don't bounce |
 | `MaxFloatingMassKg` | 0 | Grids heavier than this sink. 0 = everything floats |
 | `FloatPlayers` | true | Players float up and feel water drag |
@@ -155,7 +161,7 @@ sinking, and tanks/% control. It updates once a second without sound.
 | `MaxFloatingItems` | 300 | Most dropped items that float at once |
 
 Safe ranges (anything outside is pulled back in): Buoyancy 0-10, SelfRighting 0-1, LinearDrag/VerticalDrag/
-AngularDrag 0-10, QuadraticDrag 0-1, MinGridHeight 0.5-100, PlayerBuoyancy 0-5, PlayerDrag 0-20, SeaLevelMeters
+AngularDrag 0-10, SurfaceDamping 0-20, QuadraticDrag 0-1, MinGridHeight 0.5-100, PlayerBuoyancy 0-5, PlayerDrag 0-20, SeaLevelMeters
 -5000 to 5000, ScanIntervalTicks 1-600, BallastExtraLift 0-5, ballast tonnes 0-1,000,000.
 
 The built-in dry areas check themselves when a world loads: each is only switched on if the ground in the

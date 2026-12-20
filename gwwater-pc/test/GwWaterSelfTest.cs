@@ -178,19 +178,21 @@ namespace GoldensWasteland.Water
             var bad = new WaterSettings
             {
                 Buoyancy = double.NaN, LinearDrag = double.PositiveInfinity, SeaLevelMeters = 1e9, ScanIntervalTicks = 0,
-                SelfRighting = -3, SurfaceModel = "../../evil.mwm", MaxFloatingItems = -5,
+                SelfRighting = -3, SurfaceModel = "../../evil.mwm", MaxFloatingItems = -5, SurfaceDamping = double.NaN,
                 ExtraDryZones = new List<DryZone> { new DryZone(), new DryZone { X = 1, RadiusMeters = double.NaN } }
             };
             bad.Clamp();
             Check(bad.Buoyancy == 2.0 && bad.LinearDrag == 0.6 && bad.SeaLevelMeters == 5000 && bad.ScanIntervalTicks == 1 &&
                   bad.SelfRighting == 0 && bad.SurfaceModel == "Models/Environment/Sky/CloudSphere.mwm" && bad.MaxFloatingItems == 0 &&
-                  bad.ExtraDryZones.Count == 1 && bad.ExtraDryZones[0].RadiusMeters == 1000,
-                  string.Format("bad settings are made safe: buoyancy {0}, linear drag {1}, sea level {2}, scan {3}, self-righting {4}, model {5}, items {6}, dry areas {7}",
-                      bad.Buoyancy, bad.LinearDrag, bad.SeaLevelMeters, bad.ScanIntervalTicks, bad.SelfRighting, bad.SurfaceModel, bad.MaxFloatingItems, bad.ExtraDryZones.Count));
+                  bad.ExtraDryZones.Count == 1 && bad.ExtraDryZones[0].RadiusMeters == 1000 && bad.SurfaceDamping == 3.0,
+                  string.Format("bad settings are made safe: buoyancy {0}, linear drag {1}, sea level {2}, scan {3}, self-righting {4}, model {5}, items {6}, dry areas {7}, surface damping {8}",
+                      bad.Buoyancy, bad.LinearDrag, bad.SeaLevelMeters, bad.ScanIntervalTicks, bad.SelfRighting, bad.SurfaceModel, bad.MaxFloatingItems, bad.ExtraDryZones.Count, bad.SurfaceDamping));
             LiftChecks();
             var te = new WaterEngine();
             te.Settings.Clamp();
             string e1 = te.SetValue("Buoyancy", "NaN"), e2 = te.SetValue("LinearDrag", "Infinity"), e3 = te.SetValue("Buoyancy", "2.5");
+            Check(te.SetValue("SurfaceDamping", "4") == null && te.Settings.SurfaceDamping == 4 && te.ListSettings().Contains("SurfaceDamping 4"),
+                  "the 1.3 wave damping can be set and is listed (" + te.Settings.SurfaceDamping + ")");
             Check(e1 != null && e2 != null && e3 == null && te.Settings.Buoyancy == 2.5 && te.Settings.LinearDrag == 0.6,
                   "set refuses NaN and Infinity, takes a normal number (buoyancy " + te.Settings.Buoyancy + ", linear drag " + te.Settings.LinearDrag + ")");
         }
@@ -282,7 +284,7 @@ namespace GoldensWasteland.Water
             _thrustUnder = BuildThrusterGrid("S thrusters under water", o - _dir * 20 - _side * 200);
             _thrustAir = BuildThrusterGrid("S thrusters in the air", o + _dir * 200 - _side * 260);
             // 1.3: a powered propeller really pushes a ship under water (battery + propeller beside a holding plate)
-            _propSub = BuildPropellerSub("S propeller sub", o - _dir * 20 - _side * 320);
+            _propSub = BuildPropellerSub("S propeller sub", AtDepth(o - _side * 320, -25));
             // 1.3: the generated 3x3x3 tanks spawn as working blocks and float a ship (large and small grid)
             SpawnSingle("S big tank large", o - _dir * 25 + _side * 300, MyCubeSize.Large, "GW_BallastTank3x3Large", Expect.Surface);
             SpawnSingle("S big tank small", o - _dir * 10 + _side * 360, MyCubeSize.Small, "GW_BallastTank3x3Small", Expect.Surface);
@@ -306,9 +308,29 @@ namespace GoldensWasteland.Water
 
         private IMyCubeGrid _thrustUnder, _thrustAir, _propSub;
         private Vector3D _propStart;
+        private double _propStartDepth;
+
+        // The visible sea is a mesh of flat triangles, so a few hundred metres from "o" the real water can be several
+        // metres higher or lower (in the 1.3 run the propeller sub, put "20 m down", was only about 7 m deep).
+        // This moves a point straight up or down to the wanted depth under the real surface there.
+        private Vector3D AtDepth(Vector3D p, double depth)
+        {
+            string n;
+            double h = W.HeightAboveSea(p, out n);
+            if (double.IsNaN(h) || double.IsInfinity(h)) return p;
+            return p + Vector3D.Normalize(p - _c) * (depth - h);
+        }
+
+        // Degrees between a grid's own up and straight up.
+        private double TiltDeg(IMyCubeGrid g)
+        {
+            var up = Vector3D.Normalize(g.WorldMatrix.Translation - _c);
+            return Math.Acos(MathHelper.Clamp(Vector3D.Dot(g.WorldMatrix.Up, up), -1, 1)) * 180.0 / Math.PI;
+        }
 
         // A 3 x 1 x 3 plate holding depth, with a battery on one side and a GW propeller on the other, both in the
-        // plate's own layer so the push goes through the middle of the ship.
+        // plate's own layer and centred front to back, so the ship is balanced and the push goes through its middle
+        // (the 1.3 run had the propeller one block forward: the ship tipped nose up and drove itself to the surface).
         private IMyCubeGrid BuildPropellerSub(string name, Vector3D pos)
         {
             var orient = new SerializableBlockOrientation(Base6Directions.Direction.Forward, Base6Directions.Direction.Up);
@@ -316,7 +338,7 @@ namespace GoldensWasteland.Water
             {
                 new MyObjectBuilder_BatteryBlock { SubtypeName = "LargeBlockBatteryBlock", Min = new SerializableVector3I(-2, 0, 0), BlockOrientation = orient,
                                                    Enabled = true, CurrentStoredPower = 3f, ProducerEnabled = true },
-                new MyObjectBuilder_Thrust { SubtypeName = "GW_PropellerLarge", Min = new SerializableVector3I(2, 0, 0), BlockOrientation = orient, Enabled = true },
+                new MyObjectBuilder_Thrust { SubtypeName = "GW_PropellerLarge", Min = new SerializableVector3I(2, 0, -1), BlockOrientation = orient, Enabled = true },
             };
             var g = Build(name, pos, _fwd, _dir, 3, 1, 3, false, 150, true, "LargeBlockArmorBlock", false, extra);
             if (g != null) _statics.Add(g); // closed with the phase
@@ -345,6 +367,9 @@ namespace GoldensWasteland.Water
             var grid = MyAPIGateway.Entities.CreateFromObjectBuilderAndAdd(ob) as IMyCubeGrid;
             var mg = grid as MyCubeGrid;
             Log("spawned " + name + ": " + (grid == null ? "FAILED" : "ok, mass " + (grid.Physics == null ? 0 : grid.Physics.Mass) + " kg, blocks " + (mg == null ? -1 : mg.BlocksCount)));
+            if (grid != null && grid.Physics != null)
+                Log(string.Format("{0}: box {1}, centre of mass {2:0.00} m from the box centre ({3})", name, grid.LocalAABB.Size,
+                    (grid.Physics.CenterOfMassLocal - grid.LocalAABB.Center).Length(), grid.Physics.CenterOfMassLocal - grid.LocalAABB.Center));
             Check(grid != null && mg != null && mg.BlocksCount == 1 && grid.Physics != null, name + ": the 3x3x3 tank spawns as a grid with physics");
             if (grid == null) return;
             string ocean;
@@ -422,6 +447,9 @@ namespace GoldensWasteland.Water
                 {
                     Check(pp.Enabled && pp.IsWorking, "under water the powered propeller is on and working (enabled " + pp.Enabled + ", working " + pp.IsWorking + ")");
                     _propStart = _propSub.Physics.CenterOfMassWorld;
+                    string ph0;
+                    _propStartDepth = W.HeightAboveSea(_propStart, out ph0);
+                    Log(string.Format("propeller sub before the run: {0:0.0} m, tilt {1:0} deg, mass {2:0} kg", _propStartDepth, TiltDeg(_propSub), _propSub.Physics.Mass));
                     pp.ThrustOverridePercentage = 1f;          // full ahead for 3 s
                 }
             }
@@ -442,8 +470,10 @@ namespace GoldensWasteland.Water
                     double moved = Flat(_propStart, com).Length();
                     string ph;
                     double depth = W.HeightAboveSea(com, out ph);
-                    Check(moved > 3 && depth < -2, string.Format("a powered propeller pushes the ship under water: moved {0:0.0} m in 3 s at {1:0.0} m, {2:0.0} m/s, propeller {3}",
-                        moved, depth, _propSub.Physics.LinearVelocity.Length(), pp.IsWorking ? "working" : "NOT working"));
+                    // the sea is flat triangles, so 70 m of travel can change the depth by up to about 3 m
+                    Check(moved > 3 && depth < -5 && Math.Abs(depth - _propStartDepth) < 5,
+                        string.Format("a powered propeller pushes the ship under water: moved {0:0.0} m in 3 s, depth {1:0.0} m -> {2:0.0} m, {3:0.0} m/s, tilt {4:0} deg, propeller {5}",
+                        moved, _propStartDepth, depth, _propSub.Physics.LinearVelocity.Length(), TiltDeg(_propSub), pp.IsWorking ? "working" : "NOT working"));
                     pp.ThrustOverridePercentage = 0f;
                 }
             }
@@ -519,6 +549,9 @@ namespace GoldensWasteland.Water
                     p.MaxAbsVLate = Math.Max(p.MaxAbsVLate, Math.Abs(v));
                 }
                 p.LastH = h; p.LastV = v;
+                if (p.Name.StartsWith("S big tank") && since >= 4)
+                    Log(string.Format("diag {0} t={1}s: height {2:0.00} m, vertical {3:0.00} m/s, spin {4:0.00} rad/s, tilt {5:0} deg",
+                        p.Name, since, h, v, p.Grid.Physics.AngularVelocity.Length(), TiltDeg(p.Grid)));
                 if (since % 5 == 0 || since <= 3)
                     Log(string.Format("{0} t={1}s {2}: height {3:0.00} m, vertical {4:0.00} m/s{5}", _phase, since, p.Name, h, v,
                         e.Suspended ? "" : " | " + Describe(e.BallastOf(p.Grid)) + (e.DryReasonOf(p.Grid) != null ? " | dry: " + e.DryReasonOf(p.Grid) : "")));
