@@ -382,7 +382,7 @@ namespace GwHacking
         {
             if (owner == 0 || owner == hacker) return false;
             if (SameFaction(owner, hacker)) return false;
-            return MyIDModule.GetRelationPlayerPlayer(owner, hacker) == MyRelationsBetweenPlayerAndBlock.Enemies;
+            return MyIDModule.GetRelationPlayerPlayer(owner, hacker) == MyRelationsBetweenPlayers.Enemies;
         }
 
         // One active-computer slot per attacking side (faction, or player) per linked cluster of grids,
