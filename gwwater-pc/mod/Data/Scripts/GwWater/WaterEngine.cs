@@ -141,8 +141,11 @@ namespace GoldensWasteland.Water
             public double Authority;              // 0..1: how much of the group the tanks can control
             public double Mass;                   // kg, moving grids of the group
             public double Target, Current;        // lift as a multiple of weight
+            public double VirtualKg;              // the tanks' own "virtual mass": the game pulls it down, the water cancels it
+            public double Trim;                   // hold-depth trim (multiple of weight), only while holding
+            public bool Holding;                  // slider in the hold band and the tanks fully in control
             public bool Fresh = true;
-            public int ScanStamp = -1, AdvanceTick = -1;
+            public int ScanStamp = -1, AdvanceTick = -1, TrimTick = -1;
             public readonly HashSet<long> Members = new HashSet<long>();
         }
 
@@ -564,7 +567,7 @@ namespace GoldensWasteland.Water
         private void ComputeBallast(BallastGroup bg, List<IMyCubeGrid> members)
         {
             bg.Tanks = 0; bg.Working = 0;
-            double mass = 0, cap = 0, weighted = 0;
+            double mass = 0, cap = 0, weighted = 0, vkg = 0;
             bool unlimited = false;
             foreach (var g in members)
             {
@@ -579,6 +582,7 @@ namespace GoldensWasteland.Water
                     bg.Tanks++;
                     if (!t.IsWorking) continue;
                     bg.Working++;
+                    vkg += Math.Max(0, ((IngameBallastBlock)t).VirtualMass);
                     double c = (g.GridSizeEnum == MyCubeSize.Large ? Settings.BallastTonnesPerLargeTank : Settings.BallastTonnesPerSmallTank) * 1000.0;
                     if (c <= 0) { unlimited = true; c = 1; }
                     cap += c;
@@ -586,6 +590,7 @@ namespace GoldensWasteland.Water
                 }
             }
             bg.Mass = mass;
+            bg.VirtualKg = vkg;
             double hull = Settings.Buoyancy;
             if (bg.Working == 0 || cap <= 0)
             {
@@ -599,6 +604,9 @@ namespace GoldensWasteland.Water
                 bg.Authority = unlimited || mass <= 0 ? 1 : Math.Min(1, cap / mass);
                 bg.Target = hull + (MapSlider(bg.Slider) - hull) * bg.Authority;
             }
+            bool holding = bg.Working > 0 && bg.Authority >= 0.999 && bg.Slider >= HoldBandLow && bg.Slider <= HoldBandHigh;
+            if (!holding) bg.Trim = 0;
+            bg.Holding = holding;
             if (bg.Fresh) { bg.Current = bg.Target; bg.Fresh = false; }
         }
 
@@ -607,6 +615,11 @@ namespace GoldensWasteland.Water
         // 100 .. 140  less and less lift: the boat sits lower
         // 140 .. 160  exactly 1: neutral, the submarine holds its depth
         // 160 .. 200  less than 1: it sinks, faster the higher the slider (200 = no lift at all)
+        public const double HoldBandLow = 140, HoldBandHigh = 160;
+        // Hold-depth trim: while the slider is in the hold band the tanks trim themselves (up to +-HoldTrimMax of
+        // the weight) so the submarine stops rising or sinking, whatever cargo it carries.
+        private const double HoldTrimGain = 0.05, HoldTrimDamping = 0.05, HoldTrimMax = 0.15;
+
         public double MapSlider(double s)
         {
             double hull = Settings.Buoyancy;
@@ -749,8 +762,21 @@ namespace GoldensWasteland.Water
             Vector3 up = g > 0.01f ? -gravity / g : (Vector3)Vector3D.Normalize(com - o.Center);
             if (g < 0.01f) g = 9.81f;
 
+            Vector3 v = phys.LinearVelocity;
+            float vUp = Vector3.Dot(v, up);
+            if (bg != null && bg.Holding && Math.Abs(bg.Current - bg.Target) < 1e-6)
+            {
+                // hold depth: trim the lift until the submarine neither rises nor sinks
+                if (bg.TrimTick != _tick)
+                {
+                    bg.TrimTick = _tick;
+                    if (sub >= 0.999) bg.Trim = MathHelper.Clamp(bg.Trim - HoldTrimGain * vUp * Dt, -HoldTrimMax, HoldTrimMax);
+                }
+                factor += MathHelper.Clamp(bg.Trim - HoldTrimDamping * vUp, -HoldTrimMax, HoldTrimMax);
+            }
+
             // lift: the ballast tanks change how strong it is
-            float lift = (float)(mass * g * factor * sub);
+            float lift = (float)(mass * g * Math.Max(0, factor) * sub);
             float spread = (float)MathHelper.Clamp(Settings.SelfRighting, 0, 1);
             if (lift > 0)
             {
@@ -770,8 +796,21 @@ namespace GoldensWasteland.Water
                 }
             }
 
+            // the game pulls every working tank down with its "virtual mass" (the slider value in kg) as if it
+            // were real weight; in the water that would make the slider's effect depend on the hull size, so it is cancelled
+            if (bg != null && bg.Working > 0 && Settings.Ballast)
+            {
+                var tanks = TanksOf(grid);
+                for (int i = 0; i < tanks.Count; i++)
+                {
+                    var t = tanks[i];
+                    if (t == null || t.Closed || t.MarkedForClose || t.CubeGrid != grid || !t.IsWorking) continue;
+                    float vm = ((IngameBallastBlock)t).VirtualMass;
+                    if (vm > 0) phys.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, up * (float)(vm * g * sub), t.GetPosition(), null);
+                }
+            }
+
             // water drag: slows the grid down, more the faster it goes
-            Vector3 v = phys.LinearVelocity;
             float speed = v.Length();
             if (speed > 0.01f)
             {
@@ -941,9 +980,13 @@ namespace GoldensWasteland.Water
                 ? "Ballast: no working tanks"
                 : string.Format(CultureInfo.InvariantCulture, "Ballast {0:0} kg: {1}", bg.Slider, SliderMeaning(bg.Slider));
 
-            lines[2] = Math.Abs(bg.Target - bg.Current) > 0.005
-                ? string.Format(CultureInfo.InvariantCulture, "Lift {0:0.00} x weight, going to {1:0.00}", bg.Current, bg.Target)
-                : string.Format(CultureInfo.InvariantCulture, "Lift {0:0.00} x weight", bg.Current);
+            if (Math.Abs(bg.Target - bg.Current) > 0.005)
+                lines[2] = string.Format(CultureInfo.InvariantCulture, "Lift {0:0.00} x weight, going to {1:0.00}", bg.Current, bg.Target);
+            else if (bg.Holding)
+                lines[2] = string.Format(CultureInfo.InvariantCulture, "Lift {0:0.00} x weight, auto trim {1}{2:0.0}%",
+                    bg.Current + bg.Trim, bg.Trim >= 0 ? "+" : "-", Math.Abs(bg.Trim * 100));
+            else
+                lines[2] = string.Format(CultureInfo.InvariantCulture, "Lift {0:0.00} x weight", bg.Current);
 
             double vz = f.Grid.Physics != null ? Vector3D.Dot(f.Grid.Physics.LinearVelocity, up) : 0;
             lines[3] = Math.Abs(vz) < 0.1 ? "Steady"

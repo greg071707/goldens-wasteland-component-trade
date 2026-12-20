@@ -76,11 +76,13 @@ namespace GoldensWasteland.Water
             }
             if (_t == 4 * Sec) { Setup(); return; }
             if (_t == 5 * Sec) { MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|on"); return; }
+            if (_t == 6 * Sec) { StartCalibration(); return; }
             if (_t == 8 * Sec) { StartPhaseP(); return; }
             if (_t == 49 * Sec) { EndPhase(); MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|status"); return; }
             if (_t == 50 * Sec) { MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|off"); return; }
             if (_t == 54 * Sec) { StartPhaseS(); return; }
             if (_t == 95 * Sec) { EndPhase(); Finish(null); return; }
+            if (_calibStart >= 0) Calibrate();
             if (_phaseStart >= 0 && (_t - _phaseStart) % Sec == 0) Observe();
             if (_phase == "S" && _t - _phaseStart == 6 * Sec) EngineChecksS();
             if (_phase == "S" && _t - _phaseStart == 3 * Sec) ShelterChecks();
@@ -139,6 +141,17 @@ namespace GoldensWasteland.Water
             string why = e.DryReason(_ocean, inMine, mine.Dir, null);
             Check(why != null && why.Contains("mine"), string.Format("20 m above the floor of {0} (ground {1:0} m) is dry: {2}", mine.Name, mineFloor, why ?? "WET"));
             Check(mineFloor < -1500, string.Format("mine floor really is deep: {0:0} m", mineFloor));
+
+            // diagnostic: the planet's gravity from the centre outwards (natural gravity the water engine uses)
+            var gp = new System.Text.StringBuilder("gravity profile (natural g by distance from the centre):");
+            foreach (double r in new double[] { 57000, 58000, 58300, 59000, 59500, 59900, 59950, 60000, 60500, 61500, 63000, 63700, 64500 })
+            {
+                float itf;
+                gp.AppendFormat(" {0:0}m={1:0.0000}", r, MyAPIGateway.Physics.CalculateNaturalGravityAt(_c + _dir * r, out itf).Length());
+            }
+            gp.AppendFormat(" | planet min radius {0:0}, max radius {1:0}, surface gravity {2}, falloff {3}",
+                _planet.MinimumRadius, _planet.MaximumRadius, _planet.Generator.SurfaceGravity, _planet.Generator.GravityFalloffPower);
+            Log(gp.ToString());
 
             // the slider mapping
             Check(Near(e.MapSlider(0), 3.0) && Near(e.MapSlider(100), 2.0) && Near(e.MapSlider(150), 1.0) && Near(e.MapSlider(140), 1.0) &&
@@ -208,8 +221,8 @@ namespace GoldensWasteland.Water
         private static string Describe(WaterEngine.BallastGroup bg)
         {
             if (bg == null) return "no ballast data";
-            return string.Format("tanks {0}/{1}, slider {2:0.0}, authority {3:0.000}, mass {4:0} kg, target {5:0.000}, current {6:0.000}",
-                bg.Working, bg.Tanks, bg.Slider, bg.Authority, bg.Mass, bg.Target, bg.Current);
+            return string.Format("tanks {0}/{1}, slider {2:0.0}, authority {3:0.000}, mass {4:0} kg, target {5:0.000}, current {6:0.000}, holding {7}, trim {8:0.0000}, tank virtual mass {9:0} kg",
+                bg.Working, bg.Tanks, bg.Slider, bg.Authority, bg.Mass, bg.Target, bg.Current, bg.Holding, bg.Trim, bg.VirtualKg);
         }
 
         private void Observe()
@@ -253,7 +266,13 @@ namespace GoldensWasteland.Water
                     case Expect.Waterline:
                         Check(p.MinLate > -0.35 && p.MaxLate < 0.35 && p.MaxAbsVLate < 0.2, "floats at the waterline, no double lift: " + what); break;
                     case Expect.HoldDepth:
-                        Check(p.LastH < -15 && Math.Abs(p.LastH - p.H10) < 1.5 && p.MaxAbsVLate < 0.15, "holds its depth: " + what); break;
+                        Check(p.LastH < -15 && Math.Abs(p.LastH - p.H10) < 1.0 && p.MaxAbsVLate < 0.06, "holds its depth: " + what);
+                        if (!W.Engine.Suspended)
+                        {
+                            var hb = W.Engine.BallastOf(p.Grid);
+                            Check(hb != null && hb.Holding && Math.Abs(hb.Trim) < 0.06, "hold-depth auto trim stays small (under 6% of the weight): " + Describe(hb));
+                        }
+                        break;
                     case Expect.Sink:
                         if (p.Name == "S heavy") break; // only the engine numbers are checked for this one
                         Check(p.LastH < p.StartH - 50 && p.LastV < -1.0, "dives: " + what); break;
@@ -285,6 +304,79 @@ namespace GoldensWasteland.Water
             _done = true;
         }
 
+        // ------------------------------------------------------------------ calibration (diagnostic only)
+        // Identical small rafts 1,500 m up in the air, far from any water. Each tick the test pushes some of them up
+        // with exactly their weight in the ways the water engine does. A raft that still speeds up downwards shows a
+        // difference between the force the engine computes and what the game really applies.
+
+        private class Calib { public string Name; public IMyCubeGrid Grid; public int Mode; public double V1 = double.NaN; }
+        private readonly List<Calib> _calib = new List<Calib>();
+        private int _calibStart = -1;
+
+        private void StartCalibration()
+        {
+            _calibStart = _t;
+            var o = _c + _dir * (_seaR + 1500);
+            string[] names = { "free fall", "push m*g at COM", "push -m*gridGravity at COM", "push half at COM half at 8 corners",
+                               "push m*g without a position", "tank at 200 + push m*g at COM", "tank off + push m*g at COM" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                float slider = i == 5 || i == 6 ? 200 : -1;
+                var g = Build("C " + names[i], o + _side * (i - 3) * 70, _fwd, _dir, 3, 1, 3, false, slider, i != 6, "LargeBlockArmorBlock", false);
+                if (g != null) _calib.Add(new Calib { Name = names[i], Grid = g, Mode = i });
+            }
+        }
+
+        private void Calibrate()
+        {
+            int since = _t - _calibStart;
+            foreach (var c in _calib)
+            {
+                var grid = c.Grid;
+                if (grid == null || grid.Physics == null || grid.MarkedForClose) continue;
+                var phys = grid.Physics;
+                var com = phys.CenterOfMassWorld;
+                float itf;
+                Vector3 gn = MyAPIGateway.Physics.CalculateNaturalGravityAt(com, out itf);
+                float m = phys.Mass;
+                switch (c.Mode)
+                {
+                    case 1: case 5: case 6: phys.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, -gn * m, com, null); break;
+                    case 2: phys.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, -phys.Gravity * m, com, null); break;
+                    case 3:
+                        phys.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, -gn * m * 0.5f, com, null);
+                        var box = grid.LocalAABB;
+                        var wm = grid.WorldMatrix;
+                        for (int i = 0; i < 8; i++)
+                        {
+                            var local = new Vector3D((i & 1) == 0 ? box.Min.X : box.Max.X, (i & 2) == 0 ? box.Min.Y : box.Max.Y, (i & 4) == 0 ? box.Min.Z : box.Max.Z);
+                            phys.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, -gn * m * (0.5f / 8), Vector3D.Transform(local, wm), null);
+                        }
+                        break;
+                    case 4: phys.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, -gn * m, null, null); break;
+                }
+                if (since % Sec == 0)
+                {
+                    var up = Vector3D.Normalize(com - _c);
+                    double v = Vector3D.Dot(phys.LinearVelocity, up);
+                    int s = since / Sec;
+                    if (s == 1) c.V1 = v;
+                    Log(string.Format("C t={0}s {1}: vertical {2:0.0000} m/s, natural g {3:0.0000}, grid gravity {4:0.0000}, mass {5:0.0} kg, accel {6:0.0000}",
+                        s, c.Name, v, gn.Length(), phys.Gravity.Length(), m, Vector3D.Dot(phys.LinearAcceleration, up)));
+                    if (s == 6)
+                        Log(string.Format("C RESULT {0}: average vertical acceleration t=1..6 s = {1:0.0000} m/s2 (0 = the push cancels gravity exactly)",
+                            c.Name, (v - c.V1) / 5.0));
+                }
+            }
+            if (since >= 6 * Sec)
+            {
+                foreach (var c in _calib)
+                    if (c.Grid != null && !c.Grid.MarkedForClose) c.Grid.Close();
+                _calib.Clear();
+                _calibStart = -1;
+            }
+        }
+
         // ------------------------------------------------------------------ spawning
 
         private void SpawnRaft(string name, Vector3D pos, Expect expect)
@@ -308,6 +400,16 @@ namespace GoldensWasteland.Water
 
         private void Spawn(string name, Vector3D pos, Vector3D forward, Vector3D up, int sx, int sy, int sz, bool isStatic,
                            float slider, bool tankOn, Expect expect, string armor = "LargeBlockArmorBlock", bool hollow = false)
+        {
+            var grid = Build(name, pos, forward, up, sx, sy, sz, isStatic, slider, tankOn, armor, hollow);
+            if (grid == null) { _ok = false; return; }
+            if (!isStatic) _probes.Add(new Probe { Name = name, Grid = grid, Expect = expect, Phase = _phase });
+            else _statics.Add(grid);
+            if (hollow) _shelterCheck.Add(new ShelterCheck { Base = grid, Center = pos, Up = up, Phase = _phase });
+        }
+
+        private IMyCubeGrid Build(string name, Vector3D pos, Vector3D forward, Vector3D up, int sx, int sy, int sz, bool isStatic,
+                                  float slider, bool tankOn, string armor, bool hollow)
         {
             var ob = new MyObjectBuilder_CubeGrid
             {
@@ -340,10 +442,7 @@ namespace GoldensWasteland.Water
             MyAPIGateway.Entities.RemapObjectBuilder(ob);
             var grid = MyAPIGateway.Entities.CreateFromObjectBuilderAndAdd(ob) as IMyCubeGrid;
             Log("spawned " + name + ": " + (grid == null ? "FAILED" : "ok, mass " + (grid.Physics == null ? 0 : grid.Physics.Mass) + " kg, static " + isStatic));
-            if (grid == null) { _ok = false; return; }
-            if (!isStatic) _probes.Add(new Probe { Name = name, Grid = grid, Expect = expect, Phase = _phase });
-            else _statics.Add(grid);
-            if (hollow) _shelterCheck.Add(new ShelterCheck { Base = grid, Center = pos, Up = up, Phase = _phase });
+            return grid;
         }
 
         private readonly List<IMyCubeGrid> _statics = new List<IMyCubeGrid>();
