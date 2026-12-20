@@ -1,4 +1,4 @@
-name: GwWater 1.1 - build plugin, check scripts, dedicated server water + submarine test
+name: GwWater 1.2 - build plugin, check scripts, dedicated server water + submarine test
 
 on:
   workflow_dispatch:

@@ -30,6 +30,12 @@ namespace GwWater
         private readonly Stopwatch _watch = new Stopwatch();
         private double _msSum;
         private int _msCount, _tick, _scriptSeenTick = -100000, _signalRevision = -1;
+        // crash recovery (1.2): after an error the water pauses 10 s and tries again; after MaxFaults errors it
+        // stays off until "!water on". It is never switched off in GwWater.json, so a restart brings it back.
+        private const int MaxFaults = 5;
+        private int _faults, _pausedUntil = -1;
+        private bool _stoppedByErrors;
+        public string FaultText = "";
         private string _signal;
 
         public ServerWater()
@@ -58,8 +64,16 @@ namespace GwWater
         public void SaveConfig()
         {
             if (ConfigPath == null) return;
-            try { File.WriteAllText(ConfigPath, Serialize(Engine.Settings)); }
+            // a stop after repeated errors is for this run only: the file keeps the water on, so a restart brings it
+            // back even if another setting (or a player's "!water hud") is saved while it is stopped
+            bool stoppedByErrors = _stoppedByErrors && !Engine.Settings.Enabled;
+            try
+            {
+                if (stoppedByErrors) Engine.Settings.Enabled = true;
+                File.WriteAllText(ConfigPath, Serialize(Engine.Settings));
+            }
             catch (Exception e) { Warn("GwWater: could not save the config: " + e.Message); }
+            finally { if (stoppedByErrors) Engine.Settings.Enabled = false; }
         }
 
         // After a change: clamp, save, rebuild caches (and re-read the sea model if asked).
@@ -119,24 +133,42 @@ namespace GwWater
         {
             if (!Loaded || MyAPIGateway.Session == null) return;
             _tick++;
+            if (_tick < _pausedUntil) return;
             _watch.Restart();
             try
             {
-                // tell the PC water script (if the world has it) that this plugin does the water
-                if (_tick % 60 == 1) SendSignal();
+                // tell the PC water script (if the world has it) that this plugin does the water; also right after a
+                // pause, because the script takes over while the plugin is quiet and must stand by again at once
+                if (_tick % 60 == 1 || _tick == _pausedUntil) SendSignal();
                 Engine.Update();
             }
             catch (Exception e)
             {
-                Warn("GwWater: update failed, switching the water off until !water on: " + e);
-                Engine.Settings.Enabled = false;
-                SaveConfig();
+                _faults++;
+                if (_faults >= MaxFaults)
+                {
+                    Warn("GwWater: update failed " + _faults + " times, the water is off until an admin types !water on: " + e);
+                    FaultText = "Stopped after " + _faults + " errors (see the Torch log). !water on starts it again.";
+                    _stoppedByErrors = true;
+                    Engine.Settings.Enabled = false; // not saved as off (see SaveConfig): a restart turns it back on
+                    Engine.Revision++;               // the PC script and the clients hear that it is off
+                }
+                else
+                {
+                    Warn("GwWater: update failed (" + _faults + " of " + MaxFaults + "), pausing the water for 10 s: " + e);
+                    FaultText = _faults + " errors so far (see the Torch log).";
+                    _pausedUntil = _tick + 600;
+                }
             }
             finally
             {
                 _watch.Stop();
                 _msSum += _watch.Elapsed.TotalMilliseconds;
-                if (++_msCount >= 300) { AvgMs = _msSum / _msCount; _msSum = 0; _msCount = 0; }
+                if (++_msCount >= 300)
+                {
+                    AvgMs = _msSum / _msCount; _msSum = 0; _msCount = 0;
+                    Engine.ReportCost(AvgMs);
+                }
             }
         }
 
@@ -164,10 +196,13 @@ namespace GwWater
         {
             var text = Engine.StatusText() + " Cost " + AvgMs.ToString("0.000") + " ms per tick.";
             if (ScriptPresent) text += " The PC planet's water script is in this world and stands by (" + ScriptState + ").";
+            if (FaultText.Length > 0) text += " " + FaultText;
             return text;
         }
 
         // ---------------------------------------------------------------- helpers for commands
+
+        public void ResetFaults() { _faults = 0; _pausedUntil = -1; _stoppedByErrors = false; FaultText = ""; Engine.GridErrors = 0; }
 
         public string Hud(ulong steamId, long identityId, string onOff)
         {

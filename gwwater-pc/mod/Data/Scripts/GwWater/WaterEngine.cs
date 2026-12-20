@@ -25,7 +25,7 @@ namespace GoldensWasteland.Water
     // model, and calls Update() 60 times a second on the game thread.
     public class WaterEngine
     {
-        public const string Version = "1.1.0";
+        public const string Version = "1.2.0";
 
         // In-process message id shared by the plugin and the PC script, so they never both push things up.
         public const long ModMessageId = 4721347213L;
@@ -53,6 +53,13 @@ namespace GoldensWasteland.Water
 
         // numbers for status messages
         public int GridsInWater, SubsInWater, PlayersInWater, ItemsInWater, Candidates, DryNow;
+
+        // Lag protection (1.2): grids are updated every Stride ticks (1 = every tick). StrideWhy says why it is more.
+        public int Stride = 1;
+        public string StrideWhy = "";
+        public int GridErrors;
+        private double _simRatio = 1;
+        private int _costStep;
 
         // ------------------------------------------------------------------ built-in dry areas
 
@@ -157,6 +164,9 @@ namespace GoldensWasteland.Water
             public string Dry;          // null = real sea; else why it is dry
             public bool InWater;
             public double Submerged;
+            public bool Debris;         // a few loose blocks: updated less often
+            public bool Broken;         // threw an error: skipped until the next scan
+            public int Phase;           // fixed turn order under lag protection (from the entity id, so a rescan keeps it)
         }
 
         private struct ItemFloater
@@ -187,6 +197,8 @@ namespace GoldensWasteland.Water
         private readonly Dictionary<long, Ocean> _oceanById = new Dictionary<long, Ocean>();
         private readonly List<GridFloater> _grids = new List<GridFloater>();
         private readonly Dictionary<long, GridFloater> _floaterById = new Dictionary<long, GridFloater>();
+        // tick of each grid's last update: under lag protection the push covers exactly the ticks since then
+        private readonly Dictionary<long, int> _lastFloatTick = new Dictionary<long, int>();
         private readonly List<ItemFloater> _items = new List<ItemFloater>();
         private readonly List<bool> _itemDry = new List<bool>();
         private readonly List<IMyCubeGrid> _shelters = new List<IMyCubeGrid>();
@@ -264,11 +276,33 @@ namespace GoldensWasteland.Water
             }
             if (_oceans.Count == 0) return;
 
+            if (_tick % 60 == 0) UpdateStride();
+            int stride = Stride;
+
             int g = 0, subs = 0;
             for (int i = 0; i < _grids.Count; i++)
             {
                 var f = _grids[i];
-                if (FloatGrid(f))
+                if (f.Broken) continue;
+                // the tanks fill and empty every tick, whether or not the grid is updated this tick
+                if (f.Group != null && f.Group.AdvanceTick != _tick)
+                {
+                    f.Group.Current = Approach(f.Group.Current, f.Group.Target, Settings.BallastChangePerSecond * Dt);
+                    f.Group.AdvanceTick = _tick;
+                }
+                int s = f.Debris ? Math.Max(stride, 4) : stride;
+                if (s <= 1 || (f.Phase + _tick) % s == 0)
+                {
+                    try { FloatGrid(f, StepsSinceLast(f, s)); }
+                    catch (Exception e)
+                    {
+                        // one broken grid must never stop the water for everybody else
+                        f.Broken = true; f.InWater = false;
+                        if (++GridErrors <= 5)
+                            Log("GwWater: skipped a grid after an error (" + SafeName(f.Grid) + "): " + e.Message);
+                    }
+                }
+                if (f.InWater)
                 {
                     g++;
                     if (f.Group != null && f.Group.Working > 0) subs++;
@@ -276,14 +310,94 @@ namespace GoldensWasteland.Water
             }
             GridsInWater = g; SubsInWater = subs;
 
-            int it = 0;
-            if (IsServer && Settings.FloatItems)
+            if (IsServer && Settings.FloatItems && (stride <= 1 || _tick % 2 == 0))
+            {
+                int it = 0;
+                float itemStep = stride <= 1 ? Dt : Dt * 2;
                 for (int i = 0; i < _items.Count; i++)
-                    if (!_itemDry[i] && FloatSimple(_items[i].Entity, _items[i].Ocean, 0.5, Settings.Buoyancy, Settings.LinearDrag * 2, Dt)) it++;
-            ItemsInWater = it;
+                    if (!_itemDry[i] && FloatSimple(_items[i].Entity, _items[i].Ocean, 0.5, Settings.Buoyancy, Settings.LinearDrag * 2, itemStep)) it++;
+                ItemsInWater = it;
+            }
+            else if (!Settings.FloatItems) ItemsInWater = 0;
 
-            if (Settings.FloatPlayers && _tick % 2 == 0) FloatPlayers();
+            int playerStride = stride <= 1 ? 2 : 4;
+            if (Settings.FloatPlayers && _tick % playerStride == 0) FloatPlayers(Dt * playerStride);
             if (IsServer && _tick % 60 == 30) UpdateHud();
+        }
+
+        // ------------------------------------------------------------------ lag protection
+
+        // The host (plugin) reports its average cost every few seconds. Above the budget the water updates less
+        // often, one step at a time; well below it, it goes back to normal.
+        public void ReportCost(double avgMs)
+        {
+            if (Settings.CostBudgetMs <= 0) { _costStep = 0; return; }
+            if (avgMs > Settings.CostBudgetMs && _costStep < 3) _costStep++;
+            else if (avgMs < Settings.CostBudgetMs * 0.4 && _costStep > 0) _costStep--;
+        }
+
+        // How many ticks this grid's push must cover: the real time since its last update (the turn order shifts
+        // when the stride changes), or one turn when it was not updated lately.
+        private int StepsSinceLast(GridFloater f, int s)
+        {
+            long id = f.Grid.EntityId;
+            int last, steps = s;
+            if (_lastFloatTick.TryGetValue(id, out last))
+            {
+                int gap = _tick - last;
+                if (gap >= 1 && gap <= 2 * s) steps = gap;
+            }
+            _lastFloatTick[id] = _tick;
+            return steps;
+        }
+
+        private void UpdateStride()
+        {
+            if (!IsServer) { Stride = 1; StrideWhy = ""; return; }
+            float ratio = 1;
+            try { ratio = MyAPIGateway.Physics.SimulationRatio; } catch (Exception) { ratio = 1; }
+            if (float.IsNaN(ratio) || ratio <= 0) ratio = 1;
+            _simRatio = _simRatio * 0.7 + Math.Min(1.0, ratio) * 0.3; // smoothed: one slow second does not count
+
+            int stride = 1;
+            var why = new StringBuilder();
+            int max = Settings.MaxGridsEveryTick;
+            if (max > 0 && _grids.Count > max)
+            {
+                stride = (_grids.Count + max - 1) / max;
+                why.Append(_grids.Count).Append(" grids near the sea");
+            }
+            if (Settings.LowSimSpeed > 0 && _simRatio < Settings.LowSimSpeed)
+            {
+                stride *= 2;
+                if (why.Length > 0) why.Append(", ");
+                why.AppendFormat(CultureInfo.InvariantCulture, "sim speed {0:0.00}", _simRatio);
+            }
+            if (_costStep > 0)
+            {
+                stride += _costStep;
+                if (why.Length > 0) why.Append(", ");
+                why.Append("over the cost budget");
+            }
+            Stride = Math.Max(1, Math.Min(4, stride));
+            StrideWhy = Stride > 1 ? why.ToString() : "";
+        }
+
+        private static string SafeName(IMyCubeGrid g)
+        {
+            try { return g == null ? "?" : g.DisplayName + " " + g.EntityId; } catch (Exception) { return "?"; }
+        }
+
+        private static bool Finite(Vector3 v)
+        {
+            return !(float.IsNaN(v.X) || float.IsNaN(v.Y) || float.IsNaN(v.Z) ||
+                     float.IsInfinity(v.X) || float.IsInfinity(v.Y) || float.IsInfinity(v.Z));
+        }
+
+        private static bool Finite(Vector3D v)
+        {
+            return !(double.IsNaN(v.X) || double.IsNaN(v.Y) || double.IsNaN(v.Z) ||
+                     double.IsInfinity(v.X) || double.IsInfinity(v.Y) || double.IsInfinity(v.Z));
         }
 
         // ------------------------------------------------------------------ finding what is near the water
@@ -415,7 +529,7 @@ namespace GoldensWasteland.Water
                     if (g == null || g.MarkedForClose || g.Physics == null || g.IsStatic || !g.Physics.Enabled) continue;
                     var o = NearOcean(g, 150);
                     if (o == null) continue;
-                    var f = new GridFloater { Grid = g, Ocean = o };
+                    var f = new GridFloater { Grid = g, Ocean = o, Phase = (int)(g.EntityId & 0xFFFF) };
                     _grids.Add(f);
                     _floaterById[g.EntityId] = f;
                 }
@@ -441,6 +555,9 @@ namespace GoldensWasteland.Water
             _removeScratch.Clear();
             foreach (var kv in _tankCache) if (_scan - kv.Value.Stamp > 3) _removeScratch.Add(kv.Key);
             foreach (var id in _removeScratch) _tankCache.Remove(id);
+            _removeScratch.Clear();
+            foreach (var kv in _lastFloatTick) if (!_floaterById.ContainsKey(kv.Key)) _removeScratch.Add(kv.Key);
+            foreach (var id in _removeScratch) _lastFloatTick.Remove(id);
 
             Candidates = _grids.Count + _items.Count;
         }
@@ -455,16 +572,27 @@ namespace GoldensWasteland.Water
                 if (o == null) return;
                 _shelters.Add(grid);
                 if (!IsServer || grid.IsStatic || !e.Physics.Enabled) return;
-                var f = new GridFloater { Grid = grid, Ocean = o };
+                var f = new GridFloater { Grid = grid, Ocean = o, Debris = IsDebris(grid), Phase = (int)(grid.EntityId & 0xFFFF) };
                 _grids.Add(f);
                 _floaterById[grid.EntityId] = f;
                 return;
             }
-            if (IsServer && e is IMyFloatingObject && e.Physics.Enabled)
+            if (IsServer && e is IMyFloatingObject && e.Physics.Enabled && _items.Count < Settings.MaxFloatingItems)
             {
                 var o = NearOcean(e, 150);
                 if (o != null) _items.Add(new ItemFloater { Entity = e, Ocean = o });
             }
+        }
+
+        // A few loose blocks with no cockpit, seat or remote control: wreckage that only needs to bob about.
+        private bool IsDebris(IMyCubeGrid grid)
+        {
+            int max = Settings.DebrisMaxBlocks;
+            var mg = grid as MyCubeGrid;
+            if (max <= 0 || mg == null || mg.BlocksCount > max) return false;
+            foreach (var b in mg.GetFatBlocks())
+                if (b is IMyShipController) return false;
+            return true;
         }
 
         private static IMyCubeGrid ControlledGrid()
@@ -737,21 +865,16 @@ namespace GoldensWasteland.Water
 
         // ------------------------------------------------------------------ grids
 
-        private bool FloatGrid(GridFloater f)
+        // steps: how many ticks this update stands for (1 normally, up to 4 under lag protection). The forces are
+        // applied for one physics step, so they are scaled up to give the same push as "steps" normal updates.
+        private bool FloatGrid(GridFloater f, int steps)
         {
             var grid = f.Grid;
             var o = f.Ocean;
             var bg = f.Group;
-            double factor = Settings.Buoyancy;
-            if (bg != null)
-            {
-                if (bg.AdvanceTick != _tick)
-                {
-                    bg.Current = Approach(bg.Current, bg.Target, Settings.BallastChangePerSecond * Dt);
-                    bg.AdvanceTick = _tick;
-                }
-                factor = bg.Current;
-            }
+            if (steps < 1) steps = 1;
+            float dt = Dt * steps;
+            double factor = bg != null ? bg.Current : Settings.Buoyancy;
             f.InWater = false; f.Submerged = 0;
             if (grid.MarkedForClose || grid.Closed || grid.Physics == null || grid.IsStatic || !grid.Physics.Enabled) return false;
             if (f.Dry != null) return false;
@@ -760,11 +883,12 @@ namespace GoldensWasteland.Water
             if ((vol.Center - o.Center).Length() - vol.Radius > o.SeaRadius * 1.001) return false; // all of it above water
 
             float mass = phys.Mass;
-            if (mass <= 0) return false;
+            if (mass <= 0 || float.IsNaN(mass) || float.IsInfinity(mass)) return false;
             if (Settings.MaxFloatingMassKg > 0 && mass > Settings.MaxFloatingMassKg) return false;
 
             // the water plane under the grid, then how deep each of the 8 corners of the grid's box is
             Vector3D com = phys.CenterOfMassWorld;
+            if (!Finite(com)) return false;
             Vector3D plane; double planeOffset;
             o.Height(com, Surface, out plane, out planeOffset);
             var box = grid.LocalAABB;
@@ -795,6 +919,10 @@ namespace GoldensWasteland.Water
             // Read the velocity BEFORE adding any force: AddForce changes LinearVelocity at once, and drag worked out
             // from the pushed velocity fights the lift (that made a neutral submarine sink 0.19 m/s in the first test).
             Vector3 v = phys.LinearVelocity;
+            if (!Finite(v)) return false; // the game's physics already broke this grid: never feed it more
+            // Under lag protection the grid is pushed only every few ticks and falls freely in between, so the speed
+            // read now is the low point of that cycle. Drag and the hold trim use the cycle's average instead.
+            if (steps > 1) v += up * ((steps - 1) * 0.5f * g * Dt);
             float vUp = Vector3.Dot(v, up);
             if (bg != null && bg.Holding && Math.Abs(bg.Current - bg.Target) < 1e-6)
             {
@@ -802,15 +930,17 @@ namespace GoldensWasteland.Water
                 // a fast fall or climb is left to the drag so the trim does not overshoot.
                 if (bg.TrimTick != _tick)
                 {
+                    // time since the group was last trimmed (its grids may be updated on different ticks)
+                    int ticks = bg.TrimTick < 0 ? steps : Math.Max(1, Math.Min(8, _tick - bg.TrimTick));
                     bg.TrimTick = _tick;
                     if (sub >= 0.999 && Math.Abs(vUp) < 0.5f)
-                        bg.Trim = MathHelper.Clamp(bg.Trim - HoldTrimGain * vUp * Dt, -HoldTrimMax, HoldTrimMax);
+                        bg.Trim = MathHelper.Clamp(bg.Trim - HoldTrimGain * vUp * Dt * ticks, -HoldTrimMax, HoldTrimMax);
                 }
                 factor += MathHelper.Clamp(bg.Trim - HoldTrimDamping * vUp, -HoldTrimMax, HoldTrimMax);
             }
 
             // lift: the ballast tanks change how strong it is
-            float lift = (float)(mass * g * Math.Max(0, factor) * sub);
+            float lift = (float)(mass * g * Math.Max(0, factor) * sub * steps);
             float spread = (float)MathHelper.Clamp(Settings.SelfRighting, 0, 1);
             if (lift > 0)
             {
@@ -840,7 +970,7 @@ namespace GoldensWasteland.Water
                     var t = tanks[i];
                     if (t == null || t.Closed || t.MarkedForClose || t.CubeGrid != grid || !t.IsWorking) continue;
                     float vm = ((IngameBallastBlock)t).VirtualMass;
-                    if (vm > 0) phys.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, up * (float)(vm * g * sub), t.GetPosition(), null);
+                    if (vm > 0) phys.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, up * (float)(vm * g * sub * steps), t.GetPosition(), null);
                 }
             }
 
@@ -848,15 +978,15 @@ namespace GoldensWasteland.Water
             float speed = v.Length();
             if (speed > 0.01f)
             {
-                float k = (float)Math.Min(0.5, (Settings.LinearDrag + Settings.QuadraticDrag * speed) * sub * Dt);
+                float k = (float)Math.Min(0.5, (Settings.LinearDrag + Settings.QuadraticDrag * speed) * sub * dt);
                 float vert = Vector3.Dot(v, up);
-                float kv = (float)Math.Min(0.5, Settings.VerticalDrag * sub * Dt);
+                float kv = (float)Math.Min(0.5, Settings.VerticalDrag * sub * dt);
                 Vector3 dv = -v * k - up * vert * kv;
                 phys.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, dv * (mass / Dt), com, null);
             }
             Vector3 av = phys.AngularVelocity;
             if (av.LengthSquared() > 1e-6f)
-                phys.AngularVelocity = av * (float)(1 - Math.Min(0.5, Settings.AngularDrag * sub * Dt));
+                phys.AngularVelocity = av * (float)(1 - Math.Min(0.5, Settings.AngularDrag * sub * dt));
             f.InWater = true; f.Submerged = sub;
             return true;
         }
@@ -877,40 +1007,42 @@ namespace GoldensWasteland.Water
             if (g < 0.01f) return false;
             Vector3 up = -gravity / g;
             Vector3 v = e.Physics.LinearVelocity;
+            if (!Finite(v)) return false;
             v += up * (float)(g * buoyancy * sub * step);
             v *= (float)(1 - Math.Min(0.5, drag * sub * step));
             e.Physics.LinearVelocity = v;
             return true;
         }
 
-        private void FloatPlayers()
+        private void FloatPlayers(float step)
         {
             int n = 0;
-            bool topUp = IsServer && Settings.TopUpHydrogenInWater && (++_h2Timer % 60 == 0); // about every 2 s
+            bool topUp = false;
+            if (IsServer && Settings.TopUpHydrogenInWater && _tick - _h2Timer >= 120) { topUp = true; _h2Timer = _tick; } // about every 2 s
             if (IsServer)
             {
                 _players.Clear();
                 MyAPIGateway.Players.GetPlayers(_players);
                 foreach (var player in _players)
                 {
-                    if (player == null || !FloatCharacter(player.Character)) continue;
+                    if (player == null || !FloatCharacter(player.Character, step)) continue;
                     n++;
                     if (topUp) MyVisualScriptLogicProvider.SetPlayersHydrogenLevel(player.IdentityId, 1f);
                 }
                 _players.Clear();
             }
-            else if (MyAPIGateway.Session.Player != null && FloatCharacter(MyAPIGateway.Session.Player.Character)) n++;
+            else if (MyAPIGateway.Session.Player != null && FloatCharacter(MyAPIGateway.Session.Player.Character, step)) n++;
             PlayersInWater = n;
         }
 
-        private bool FloatCharacter(IMyCharacter c)
+        private bool FloatCharacter(IMyCharacter c, float step)
         {
             if (c == null || c.IsDead || c.MarkedForClose || c.Closed || c.Parent != null || c.Physics == null) return false;
             var pos = c.WorldAABB.Center;
             var o = OceanAt(pos);
             if (o == null || o.Height(pos, Surface) > 0.9) return false;
             if (DryReason(o, pos, UpAt(pos, o), null) != null) return false;
-            return FloatSimple(c, o, 0.9, Settings.PlayerBuoyancy, Settings.PlayerDrag, Dt * 2);
+            return FloatSimple(c, o, 0.9, Settings.PlayerBuoyancy, Settings.PlayerDrag, step);
         }
 
         // Height of a point above (+) or below (-) sea level, or NaN when no ocean planet is near.
@@ -1057,8 +1189,12 @@ namespace GoldensWasteland.Water
             }
             sb.AppendFormat(CultureInfo.InvariantCulture, "In water now: {0} grids ({1} with ballast tanks), {2} players, {3} items ({4} near the sea, {5} kept dry). ",
                 GridsInWater, SubsInWater, PlayersInWater, ItemsInWater, Candidates, DryNow);
-            sb.Append("Surface: ").Append(SurfaceInfo).Append('.');
-            return sb.ToString();
+            sb.Append("Surface: ").Append(SurfaceInfo).Append(". ");
+            sb.AppendFormat(CultureInfo.InvariantCulture, "Sim speed {0:0.00}. ", _simRatio);
+            if (Stride > 1) sb.Append("Lag protection: grids updated every ").Append(Stride).Append(" ticks (").Append(StrideWhy).Append("). ");
+            else sb.Append("Grids updated every tick. ");
+            if (GridErrors > 0) sb.Append(GridErrors).Append(" grid errors skipped (see the log).");
+            return sb.ToString().TrimEnd();
         }
 
         public string HereText(Vector3D pos)
@@ -1138,11 +1274,13 @@ namespace GoldensWasteland.Water
         {
             var o = OceanAt(pos);
             if (o == null) return "No ocean planet here.";
-            if (radius < 10 || radius > 50000) return "Radius must be 10 to 50000 m.";
+            if (!(radius >= 10 && radius <= 50000)) return "Radius must be 10 to 50000 m.";
+            if (Settings.ExtraDryZones.Count >= WaterSettings.MaxExtraDryZones)
+                return "There are already " + Settings.ExtraDryZones.Count + " extra dry areas (the most allowed). Remove one first.";
             var dir = Vector3D.Normalize(pos - o.Center);
             Settings.ExtraDryZones.Add(new DryZone
             {
-                Name = string.IsNullOrWhiteSpace(name) ? "dry area " + (Settings.ExtraDryZones.Count + 1) : name.Trim(),
+                Name = string.IsNullOrWhiteSpace(name) ? "dry area " + (Settings.ExtraDryZones.Count + 1) : (name.Trim().Length > 64 ? name.Trim().Substring(0, 64) : name.Trim()),
                 Planet = o.Name,
                 X = Math.Round(dir.X, 6), Y = Math.Round(dir.Y, 6), Z = Math.Round(dir.Z, 6),
                 RadiusMeters = radius
@@ -1169,13 +1307,15 @@ namespace GoldensWasteland.Water
                 "AngularDrag {7}, MinGridHeight {8}, MaxFloatingMassKg {9}, FloatPlayers {10}, PlayerBuoyancy {11}, PlayerDrag {12}, " +
                 "TopUpHydrogenInWater {13}, FloatItems {14}, MatchVisibleSurface {15}, ScanIntervalTicks {16}, DryUnderground {17}, " +
                 "DryInsideGrids {18}, UseBuiltInDryZones {19}, Ballast {20}, BallastChangePerSecond {21}, BallastTonnesPerLargeTank {22}, " +
-                "BallastTonnesPerSmallTank {23}, BallastExtraLift {24}, SubmarineHud {25}, Planets {26}, BallastSubtypes {27}",
+                "BallastTonnesPerSmallTank {23}, BallastExtraLift {24}, SubmarineHud {25}, Planets {26}, BallastSubtypes {27}, " +
+                "MaxGridsEveryTick {28}, DebrisMaxBlocks {29}, LowSimSpeed {30}, CostBudgetMs {31}, MaxFloatingItems {32}",
                 s.Enabled, s.SeaLevelMeters, s.Buoyancy, s.SelfRighting, s.LinearDrag, s.QuadraticDrag, s.VerticalDrag,
                 s.AngularDrag, s.MinGridHeight, s.MaxFloatingMassKg, s.FloatPlayers, s.PlayerBuoyancy, s.PlayerDrag,
                 s.TopUpHydrogenInWater, s.FloatItems, s.MatchVisibleSurface, s.ScanIntervalTicks, s.DryUnderground,
                 s.DryInsideGrids, s.UseBuiltInDryZones, s.Ballast, s.BallastChangePerSecond, s.BallastTonnesPerLargeTank,
                 s.BallastTonnesPerSmallTank, s.BallastExtraLift, s.SubmarineHud,
-                s.AllPlanets ? "*" : string.Join(",", s.Planets), string.Join(",", s.BallastSubtypes));
+                s.AllPlanets ? "*" : string.Join(",", s.Planets), string.Join(",", s.BallastSubtypes),
+                s.MaxGridsEveryTick, s.DebrisMaxBlocks, s.LowSimSpeed, s.CostBudgetMs, s.MaxFloatingItems);
         }
 
         // Changes one setting by name (no reflection, so it also works in a mod script).
@@ -1184,7 +1324,7 @@ namespace GoldensWasteland.Water
         {
             if (string.IsNullOrEmpty(name) || value == null) return "Use: set <name> <value>. " + ListSettings();
             double d; int i; bool b;
-            bool isD = double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out d);
+            bool isD = double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out d) && !double.IsNaN(d) && !double.IsInfinity(d);
             bool isI = int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out i);
             bool isB = ParseBool(value, out b);
             var s = Settings;
@@ -1216,6 +1356,11 @@ namespace GoldensWasteland.Water
                 case "ballasttonnespersmalltank": if (!isD) break; s.BallastTonnesPerSmallTank = d; return null;
                 case "ballastextralift": if (!isD) break; s.BallastExtraLift = d; return null;
                 case "submarinehud": if (!isB) break; s.SubmarineHud = b; return null;
+                case "maxgridseverytick": if (!isI) break; s.MaxGridsEveryTick = i; return null;
+                case "debrismaxblocks": if (!isI) break; s.DebrisMaxBlocks = i; return null;
+                case "lowsimspeed": if (!isD) break; s.LowSimSpeed = d; return null;
+                case "costbudgetms": if (!isD) break; s.CostBudgetMs = d; return null;
+                case "maxfloatingitems": if (!isI) break; s.MaxFloatingItems = i; return null;
                 case "planets":
                     s.Planets = new List<string>(value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
                     return null;

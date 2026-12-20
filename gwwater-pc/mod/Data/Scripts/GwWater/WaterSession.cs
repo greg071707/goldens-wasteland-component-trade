@@ -40,6 +40,7 @@ namespace GoldensWasteland.Water
         private string _pluginXml, _pluginVersion = "";
         private int _pluginSeenTick = -100000;
         private bool _isServer, _ready, _broken;
+        private int _faults, _pausedUntil = -1;
         private int _tick;
 
         // true on the server while the GwWater plugin runs the water; on clients, what the server told us
@@ -204,6 +205,7 @@ namespace GoldensWasteland.Water
         {
             if (!_ready || _broken || MyAPIGateway.Session == null) return;
             _tick++;
+            if (_tick < _pausedUntil) return;
             try
             {
                 if (_isServer)
@@ -217,10 +219,19 @@ namespace GoldensWasteland.Water
             }
             catch (Exception e)
             {
-                _broken = true;
-                MyLog.Default.WriteLineAndConsole("GwWater (mod): update failed, water switched off for this session: " + e);
-                if (!MyAPIGateway.Utilities.IsDedicated)
-                    MyAPIGateway.Utilities.ShowMessage("GwWater", "Water script error, water is off until the world is reloaded. Details are in the game log.");
+                // 1.2: pause 10 s and try again; only after 5 errors stay off (until "/water on" or a reload)
+                if (++_faults >= 5)
+                {
+                    _broken = true;
+                    MyLog.Default.WriteLineAndConsole("GwWater (mod): update failed 5 times, water switched off: " + e);
+                    if (!MyAPIGateway.Utilities.IsDedicated)
+                        MyAPIGateway.Utilities.ShowMessage("GwWater", "Water script error, water is off until /water on or a world reload. Details are in the game log.");
+                }
+                else
+                {
+                    _pausedUntil = _tick + 600;
+                    MyLog.Default.WriteLineAndConsole("GwWater (mod): update failed (" + _faults + " of 5), pausing 10 s: " + e);
+                }
             }
         }
 
@@ -343,9 +354,9 @@ namespace GoldensWasteland.Water
 
             switch (cmd)
             {
-                case "on": _own.Enabled = true; _broken = false; SettingsChanged(false); return "Water is ON.";
+                case "on": _own.Enabled = true; _broken = false; _faults = 0; _pausedUntil = -1; SettingsChanged(false); return "Water is ON.";
                 case "off": _own.Enabled = false; SettingsChanged(false); return "Water is OFF.";
-                case "reload": LoadSettings(); SettingsChanged(true); _broken = false; return "Settings reloaded. " + Engine.StatusText();
+                case "reload": LoadSettings(); SettingsChanged(true); _broken = false; _faults = 0; _pausedUntil = -1; return "Settings reloaded. " + Engine.StatusText();
                 case "sealevel":
                     double m;
                     if (parts.Length < 2 || !double.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out m))

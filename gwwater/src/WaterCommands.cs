@@ -10,6 +10,10 @@ namespace GwWater
     {
         private static ServerWater W { get { return WaterPlugin.Instance.Water; } }
 
+        // players' commands that write the settings file are limited to one every 3 s each (no disk spam)
+        private static readonly System.Collections.Generic.Dictionary<ulong, System.DateTime> LastHud =
+            new System.Collections.Generic.Dictionary<ulong, System.DateTime>();
+
         [Command("help", "Lists the water commands.")]
         [Permission(MyPromoteLevel.None)]
         public void Help()
@@ -51,6 +55,14 @@ namespace GwWater
         {
             var p = Context.Player;
             if (p == null) { Context.Respond("Run this in game."); return; }
+            if (!string.IsNullOrEmpty(onOff))
+            {
+                System.DateTime last;
+                var now = System.DateTime.UtcNow;
+                if (LastHud.TryGetValue(p.SteamUserId, out last) && (now - last).TotalSeconds < 3) { Context.Respond("Wait a moment and try again."); return; }
+                if (LastHud.Count > 2000) LastHud.Clear();
+                LastHud[p.SteamUserId] = now;
+            }
             Context.Respond(W.Hud(p.SteamUserId, p.IdentityId, onOff));
         }
 
@@ -58,9 +70,10 @@ namespace GwWater
         [Permission(MyPromoteLevel.Admin)]
         public void SeaLevel(double meters)
         {
+            if (double.IsNaN(meters) || double.IsInfinity(meters)) { Context.Respond("Give a number of metres, e.g. !water sealevel 0"); return; }
             W.Settings.SeaLevelMeters = meters;
             W.SettingsChanged(false);
-            Context.Respond("Sea level is now " + meters + " m. The visible water layer does not move with it.");
+            Context.Respond("Sea level is now " + W.Settings.SeaLevelMeters + " m (allowed -5000 to 5000). The visible water layer does not move with it.");
         }
 
         [Command("on", "Turns the water on.")]
@@ -73,6 +86,7 @@ namespace GwWater
 
         private void Switch(bool on)
         {
+            W.ResetFaults(); // an admin's own on/off is what counts (and "off" is saved as off)
             W.Settings.Enabled = on;
             W.SettingsChanged(false);
             Context.Respond("Water " + (on ? "ON" : "OFF") + ".");
@@ -87,13 +101,14 @@ namespace GwWater
             if (err != null) { Context.Respond(err); return; }
             W.SettingsChanged(name.Equals("MatchVisibleSurface", System.StringComparison.OrdinalIgnoreCase) ||
                               name.Equals("SurfaceModel", System.StringComparison.OrdinalIgnoreCase));
-            Context.Respond(name + " = " + value);
+            Context.Respond(name + " set. Values outside the safe range are pulled back into it. Now: " + W.Engine.ListSettings());
         }
 
         [Command("reload", "Reloads GwWater.json after editing it.")]
         [Permission(MyPromoteLevel.Admin)]
         public void Reload()
         {
+            W.ResetFaults(); // a reload is a fresh start: the file decides whether the water is on
             W.LoadConfig();
             W.SettingsChanged(true);
             Context.Respond("GwWater settings reloaded. " + W.StatusText());
@@ -112,7 +127,7 @@ namespace GwWater
         {
             var ch = Context.Player == null ? null : Context.Player.Character;
             if (ch == null) { Context.Respond("Run this in game while spawned."); return; }
-            var msg = W.Engine.AddDryZoneHere(ch.GetPosition(), radius, name);
+            var msg = W.Engine.AddDryZoneHere(ch.GetPosition(), radius, name ?? "");
             W.SettingsChanged(false);
             Context.Respond(msg);
         }

@@ -1,4 +1,22 @@
-# GwWater 1.1 (Torch plugin)
+# GwWater 1.2 (Torch plugin)
+
+**New in 1.2: safeguards for a busy Xbox server** (same water feel, same submarine numbers as 1.1):
+
+- **Bad settings can't break the server.** Every setting is pulled into a safe range when it is loaded or
+  changed (typos, NaN, Infinity or huge numbers in `GwWater.json` or `!water set` used to be able to throw ships
+  into space or crash physics). Extra dry areas are capped at 64.
+- **Lag protection.** When the server's sim speed stays under 0.6, when more than 120 grids sit near the sea, or
+  when the water costs more than 1.5 ms per tick, grids are updated in turns (every 2nd to 4th tick, with a
+  bigger push each time, so boats behave the same). It goes back to normal by itself. `!water status` shows it.
+- **Debris is cheap.** Loose wreckage (3 blocks or fewer, no cockpit or seat) is updated every 4th tick.
+- **Item cap.** At most 300 dropped items float at once; the rest sink like vanilla (no ore-pile lag at sea).
+- **Crash recovery.** One broken grid is skipped instead of stopping the water for everyone. If the whole update
+  fails, the water pauses 10 s and retries; after 5 failures it stays off until `!water on`, but it is never
+  switched off in `GwWater.json`, so a restart always brings the water back (1.1 saved it as off and left every
+  sub sinking after a restart).
+- **Grids already broken by the game's physics** (NaN speed) are left alone instead of being pushed further.
+- **Chat spam guard.** `!water hud on|off` (which writes the settings file) works once every 3 s per player.
+
 
 The ocean for Golden's Wasteland Season 4 ("GW Wasteland S4" planet, subtype `GWWastelandS4`).
 
@@ -18,15 +36,15 @@ ocean floor is about 900 to 1,000 m below it.
 
 ## Install / upgrade
 
-1. Take `GwWater-1.1.0-plugin.zip` (manifest.xml + GwWater.dll). Upload it, as it is, to the Torch server's
-   `Plugins` folder and delete the old GwWater zip. Same plugin GUID, so Torch replaces 1.0.
+1. Take `GwWater-1.2.0-plugin.zip` (manifest.xml + GwWater.dll). Upload it, as it is, to the Torch server's
+   `Plugins` folder and delete the old GwWater zip. Same plugin GUID, so Torch replaces 1.0/1.1.
 2. Add the **GW Ballast Tank** mod to the server's mod list if you want submarines.
 3. Restart. `Instance/GwWater.json` keeps your 1.0 settings; the new settings are added with their defaults.
 4. Optional: the planet 1.5.1 update cuts holes in the visible sea over the two mines and the chasm, so they no
    longer look flooded (the physics treats them as dry either way).
 
-Never run the 1.0 plugin together with the PC water planet's script: both would lift (double lift). 1.1 and the
-PC script (1.1) find each other: while this plugin runs, the script stands by.
+Never run the 1.0 plugin together with the PC water planet's script: both would lift (double lift). 1.1/1.2 and
+the PC script (1.1/1.2) find each other: while this plugin runs, the script stands by.
 
 ## Commands
 
@@ -99,6 +117,15 @@ sinking, and tanks/% control. It updates once a second without sound.
 | `BallastExtraLift` | 1.0 | Extra lift at slider 0 (on top of `Buoyancy`) |
 | `SubmarineHud` | true | Show the Submarine panel to seated pilots |
 | `HudOff` | [] | Players who turned the panel off (`!water hud off`) |
+| `MaxGridsEveryTick` | 120 | Above this many grids near the sea they are updated in turns (0 = never) |
+| `DebrisMaxBlocks` | 3 | Grids this small with no cockpit/seat count as debris, updated every 4th tick (0 = off) |
+| `LowSimSpeed` | 0.6 | Below this sim speed (smoothed) the water updates half as often (0 = never) |
+| `CostBudgetMs` | 1.5 | Above this cost per tick the water updates less often (0 = never) |
+| `MaxFloatingItems` | 300 | Most dropped items that float at once |
+
+Safe ranges (anything outside is pulled back in): Buoyancy 0-10, SelfRighting 0-1, LinearDrag/VerticalDrag/
+AngularDrag 0-10, QuadraticDrag 0-1, MinGridHeight 0.5-100, PlayerBuoyancy 0-5, PlayerDrag 0-20, SeaLevelMeters
+-5000 to 5000, ScanIntervalTicks 1-600, BallastExtraLift 0-5, ballast tonnes 0-1,000,000.
 
 The built-in dry areas check themselves when a world loads: each is only switched on if the ground in the
 middle of it really is far below sea level (the log says which are on), so they do nothing on other planets
@@ -127,7 +154,11 @@ and then with only the PC script:
 - submarines with one tank hold depth (slider 150), dive (180, 200), surface (100, tank off) and ride high (0),
 - a 1,335 t heavy-armour hull with one tank gets only 75% control,
 - a loose block inside a closed underwater base and a raft in the open-pit mine do not float up,
-- the three built-in dry areas switch on, ground 60 m under the sea floor is dry, open water is wet.
+- the three built-in dry areas switch on, ground 60 m under the sea floor is dry, open water is wet,
+- (1.2) with lag protection forced on (every 4th tick, `MaxGridsEveryTick` 1) the raft still sits at the
+  waterline and the submarines still hold depth, dive, surface and ride high,
+- (1.2) NaN, Infinity, huge or negative settings and path tricks in `SurfaceModel` are pulled into the safe range,
+  and `set` refuses NaN/Infinity.
 
 Results are pushed to the `gwwater-sub-ci-out` branch (`summary.txt`, full server log, the built plugin zip).
 

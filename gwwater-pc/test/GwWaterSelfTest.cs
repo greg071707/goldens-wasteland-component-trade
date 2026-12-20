@@ -4,6 +4,8 @@
 //
 // Phase P: the plugin stand-in runs the water; the PC script must stand by (no double lift).
 // Phase S: the plugin stand-in is off; the PC script runs the water.
+// Phase L: like S, with lag protection forced on (grids updated every 4th tick with a 4x push), so a busy
+//          server's boats and submarines must still behave the same. Speeds there are 1 s averages.
 // In both: rafts float at the waterline, submarines with Ballast Tanks hold depth / dive / surface,
 // a tank that is switched off floats, the open-pit mine is dry, a block inside a closed hull stays dry.
 using System;
@@ -41,7 +43,7 @@ namespace GoldensWasteland.Water
         private class Probe
         {
             public string Name; public IMyCubeGrid Grid; public Expect Expect; public string Phase;
-            public double SpawnH = double.NaN, StartH = double.NaN, H10 = double.NaN, LastH, LastV;
+            public double SpawnH = double.NaN, StartH = double.NaN, H10 = double.NaN, PrevH = double.NaN, LastH, LastV;
             public double MinLate = double.MaxValue, MaxLate = double.MinValue, MaxAbsVLate;
         }
 
@@ -81,11 +83,14 @@ namespace GoldensWasteland.Water
             if (_t == 49 * Sec) { EndPhase(); MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|status"); return; }
             if (_t == 50 * Sec) { MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|off"); return; }
             if (_t == 54 * Sec) { StartPhaseS(); return; }
-            if (_t == 95 * Sec) { EndPhase(); Finish(null); return; }
+            if (_t == 95 * Sec) { EndPhase(); return; }
+            if (_t == 96 * Sec) { StartPhaseL(); return; }
+            if (_t == 137 * Sec) { EndPhase(); W.Engine.Settings.MaxGridsEveryTick = _savedMaxGrids; Finish(null); return; }
             if (_calibStart >= 0) Calibrate();
             if (_phaseStart >= 0 && (_t - _phaseStart) % Sec == 0) Observe();
             if (_phase == "S" && _t - _phaseStart == 6 * Sec) EngineChecksS();
             if (_phase == "S" && _t - _phaseStart == 3 * Sec) ShelterChecks();
+            if (_phase == "L" && _t - _phaseStart == 6 * Sec) LagChecks();
         }
 
         // ------------------------------------------------------------------ setup and engine checks
@@ -157,6 +162,25 @@ namespace GoldensWasteland.Water
             Check(Near(e.MapSlider(0), 3.0) && Near(e.MapSlider(100), 2.0) && Near(e.MapSlider(150), 1.0) && Near(e.MapSlider(140), 1.0) &&
                   Near(e.MapSlider(160), 1.0) && Near(e.MapSlider(180), 0.5) && Near(e.MapSlider(200), 0.0) && Near(e.MapSlider(120), 1.5),
                   "slider mapping 0/100/120/140/150/160/180/200 -> 3/2/1.5/1/1/1/0.5/0");
+
+            // 1.2: bad settings are pulled into a safe range, and "set" refuses NaN / Infinity
+            var bad = new WaterSettings
+            {
+                Buoyancy = double.NaN, LinearDrag = double.PositiveInfinity, SeaLevelMeters = 1e9, ScanIntervalTicks = 0,
+                SelfRighting = -3, SurfaceModel = "../../evil.mwm", MaxFloatingItems = -5,
+                ExtraDryZones = new List<DryZone> { new DryZone(), new DryZone { X = 1, RadiusMeters = double.NaN } }
+            };
+            bad.Clamp();
+            Check(bad.Buoyancy == 2.0 && bad.LinearDrag == 0.6 && bad.SeaLevelMeters == 5000 && bad.ScanIntervalTicks == 1 &&
+                  bad.SelfRighting == 0 && bad.SurfaceModel == "Models/Environment/Sky/CloudSphere.mwm" && bad.MaxFloatingItems == 0 &&
+                  bad.ExtraDryZones.Count == 1 && bad.ExtraDryZones[0].RadiusMeters == 1000,
+                  string.Format("bad settings are made safe: buoyancy {0}, linear drag {1}, sea level {2}, scan {3}, self-righting {4}, model {5}, items {6}, dry areas {7}",
+                      bad.Buoyancy, bad.LinearDrag, bad.SeaLevelMeters, bad.ScanIntervalTicks, bad.SelfRighting, bad.SurfaceModel, bad.MaxFloatingItems, bad.ExtraDryZones.Count));
+            var te = new WaterEngine();
+            te.Settings.Clamp();
+            string e1 = te.SetValue("Buoyancy", "NaN"), e2 = te.SetValue("LinearDrag", "Infinity"), e3 = te.SetValue("Buoyancy", "2.5");
+            Check(e1 != null && e2 != null && e3 == null && te.Settings.Buoyancy == 2.5 && te.Settings.LinearDrag == 0.6,
+                  "set refuses NaN and Infinity, takes a normal number (buoyancy " + te.Settings.Buoyancy + ", linear drag " + te.Settings.LinearDrag + ")");
         }
 
         private static bool Near(double a, double b) { return Math.Abs(a - b) < 1e-6; }
@@ -194,6 +218,30 @@ namespace GoldensWasteland.Water
             SpawnShelter("S shelter", o - _dir * 40 - _fwd * 120);
             // a big heavy hull: one tank (1000 t) can only control part of it
             Spawn("S heavy", o - _dir * 25 + _fwd * 150, _fwd, _dir, 9, 5, 9, false, 200, true, Expect.Sink, "LargeHeavyBlockArmorBlock");
+        }
+
+        private int _savedMaxGrids = 120;
+
+        private void StartPhaseL()
+        {
+            // force lag protection: more than 1 grid near the sea = updated in turns (every 4th tick at most)
+            _savedMaxGrids = W.Engine.Settings.MaxGridsEveryTick;
+            W.Engine.Settings.MaxGridsEveryTick = 1;
+            _phase = "L"; _phaseStart = _t;
+            var o = _c + _dir * _seaR;
+            SpawnRaft("L raft", o - _dir * 8, Expect.Waterline);
+            SpawnSub("L hold 150", o - _dir * 30 + _side * 90, 150, true, Expect.HoldDepth);
+            SpawnSub("L dive 200", o - _dir * 15 + _side * 180, 200, true, Expect.Sink);
+            SpawnSub("L surface 100", o - _dir * 30 - _side * 90, 100, true, Expect.Surface);
+            SpawnSub("L blow 0", o - _dir * 30 - _side * 180, 0, true, Expect.FloatHigh);
+        }
+
+        private void LagChecks()
+        {
+            var e = W.Engine;
+            Check(e.Stride == 4 && e.StrideWhy.Contains("grids near the sea"),
+                  "lag protection on: grids updated every " + e.Stride + " ticks (" + e.StrideWhy + ")");
+            Check(e.StatusText().Contains("Lag protection"), "status shows the lag protection: " + e.StatusText());
         }
 
         private void EngineChecksS()
@@ -238,6 +286,9 @@ namespace GoldensWasteland.Water
                 double h = W.HeightAboveSea(com, out n);
                 var up = Vector3D.Normalize(com - _c);
                 double v = Vector3D.Dot(p.Grid.Physics.LinearVelocity, up);
+                // under lag protection the speed saw-tooths within each 4-tick turn: use the 1 s average there
+                if (_phase == "L") v = double.IsNaN(p.PrevH) ? v : h - p.PrevH;
+                p.PrevH = h;
                 if (double.IsNaN(p.StartH)) p.StartH = h;
                 if (since == 10) p.H10 = h;
                 if (since >= 30)

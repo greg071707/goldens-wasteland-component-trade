@@ -87,9 +87,31 @@ namespace GoldensWasteland.Water
         // Players who switched that panel off ("!water hud off"), by Steam/Xbox id.
         public List<ulong> HudOff;
 
+        // ---- performance and lag protection (new in 1.2)
+
+        // Above this many grids in the water, grids are updated in turns (every 2nd, 3rd or 4th tick, each with a
+        // bigger step) so the cost stays flat. 0 = never.
+        public int MaxGridsEveryTick = 120;
+        // Loose debris (this many blocks or fewer and no cockpit or seat) is updated every 4th tick only.
+        // 0 = treat debris like any other grid.
+        public int DebrisMaxBlocks = 3;
+        // When the server's sim speed stays below this, the water updates half as often to help it recover.
+        // 0 = never.
+        public double LowSimSpeed = 0.6;
+        // Plugin only: when the water costs more than this (ms per tick, 5 s average) it updates less often. 0 = never.
+        public double CostBudgetMs = 1.5;
+        // At most this many dropped items float at once (the rest sink as usual). 0 = no items float.
+        public int MaxFloatingItems = 300;
+
         public static readonly string[] DefaultPlanets = { "GWWastelandS4" };
         public static readonly string[] DefaultBallastSubtypes = { "GW_BallastTankLarge", "GW_BallastTankSmall" };
 
+        public const int MaxExtraDryZones = 64;
+        public const int MaxListEntries = 32;
+        public const int MaxHudOffEntries = 10000;
+
+        // Puts every setting back into a safe range. Bad values (typos in the json, NaN, Infinity, huge numbers)
+        // could otherwise throw grids into space or crash the physics, so nothing is trusted as written.
         public void Clamp()
         {
             if (Planets == null) Planets = new List<string>(DefaultPlanets);
@@ -97,30 +119,52 @@ namespace GoldensWasteland.Water
             if (BallastSubtypes == null) BallastSubtypes = new List<string>(DefaultBallastSubtypes);
             BallastSubtypes = Distinct(BallastSubtypes);
             if (ExtraDryZones == null) ExtraDryZones = new List<DryZone>();
-            ExtraDryZones.RemoveAll(z => z == null);
+            ExtraDryZones.RemoveAll(z => z == null || !z.Sanitize());
+            if (ExtraDryZones.Count > MaxExtraDryZones) ExtraDryZones.RemoveRange(MaxExtraDryZones, ExtraDryZones.Count - MaxExtraDryZones);
             if (HudOff == null) HudOff = new List<ulong>();
             var seen = new HashSet<ulong>();
-            HudOff.RemoveAll(id => !seen.Add(id));
-            if (SurfaceModel == null) SurfaceModel = "Models/Environment/Sky/CloudSphere.mwm";
+            HudOff.RemoveAll(id => id == 0 || !seen.Add(id));
+            if (HudOff.Count > MaxHudOffEntries) HudOff.RemoveRange(0, HudOff.Count - MaxHudOffEntries);
+            if (string.IsNullOrWhiteSpace(SurfaceModel) || !SurfaceModel.EndsWith(".mwm", StringComparison.OrdinalIgnoreCase) || SurfaceModel.Contains(".."))
+                SurfaceModel = "Models/Environment/Sky/CloudSphere.mwm";
 
-            if (ScanIntervalTicks < 1) ScanIntervalTicks = 1;
-            if (ScanIntervalTicks > 600) ScanIntervalTicks = 600;
-            if (Buoyancy < 0) Buoyancy = 0;
-            if (SelfRighting < 0) SelfRighting = 0;
-            if (SelfRighting > 1) SelfRighting = 1;
-            if (MinGridHeight < 0.5) MinGridHeight = 0.5;
-            if (LinearDrag < 0) LinearDrag = 0;
-            if (QuadraticDrag < 0) QuadraticDrag = 0;
-            if (VerticalDrag < 0) VerticalDrag = 0;
-            if (AngularDrag < 0) AngularDrag = 0;
-            if (PlayerBuoyancy < 0) PlayerBuoyancy = 0;
-            if (PlayerDrag < 0) PlayerDrag = 0;
-            if (BallastChangePerSecond < 0.01) BallastChangePerSecond = 0.01;
-            if (BallastChangePerSecond > 100) BallastChangePerSecond = 100;
-            if (BallastTonnesPerLargeTank < 0) BallastTonnesPerLargeTank = 0;
-            if (BallastTonnesPerSmallTank < 0) BallastTonnesPerSmallTank = 0;
-            if (BallastExtraLift < 0) BallastExtraLift = 0;
-            if (BallastExtraLift > 5) BallastExtraLift = 5;
+            ScanIntervalTicks = Range(ScanIntervalTicks, 1, 600);
+            SeaLevelMeters = Range(SeaLevelMeters, -5000, 5000, 0);
+            Buoyancy = Range(Buoyancy, 0, 10, 2.0);
+            SelfRighting = Range(SelfRighting, 0, 1, 0.5);
+            LinearDrag = Range(LinearDrag, 0, 10, 0.6);
+            QuadraticDrag = Range(QuadraticDrag, 0, 1, 0.02);
+            VerticalDrag = Range(VerticalDrag, 0, 10, 0.8);
+            AngularDrag = Range(AngularDrag, 0, 10, 1.5);
+            MinGridHeight = Range(MinGridHeight, 0.5, 100, 2.5);
+            MaxFloatingMassKg = Range(MaxFloatingMassKg, 0, 1e10, 0);
+            PlayerBuoyancy = Range(PlayerBuoyancy, 0, 5, 1.3);
+            PlayerDrag = Range(PlayerDrag, 0, 20, 1.5);
+            BallastChangePerSecond = Range(BallastChangePerSecond, 0.01, 100, 0.5);
+            BallastTonnesPerLargeTank = Range(BallastTonnesPerLargeTank, 0, 1e6, 1000);
+            BallastTonnesPerSmallTank = Range(BallastTonnesPerSmallTank, 0, 1e6, 50);
+            BallastExtraLift = Range(BallastExtraLift, 0, 5, 1.0);
+            MaxGridsEveryTick = Range(MaxGridsEveryTick, 0, 100000);
+            DebrisMaxBlocks = Range(DebrisMaxBlocks, 0, 50);
+            LowSimSpeed = Range(LowSimSpeed, 0, 0.95, 0.6);
+            CostBudgetMs = Range(CostBudgetMs, 0, 50, 1.5);
+            MaxFloatingItems = Range(MaxFloatingItems, 0, 5000);
+        }
+
+        // A finite number inside [min, max]; NaN or Infinity becomes the default.
+        public static double Range(double v, double min, double max, double fallback)
+        {
+            if (double.IsNaN(v) || double.IsInfinity(v)) v = fallback;
+            if (v < min) return min;
+            if (v > max) return max;
+            return v;
+        }
+
+        public static int Range(int v, int min, int max)
+        {
+            if (v < min) return min;
+            if (v > max) return max;
+            return v;
         }
 
         public bool AllPlanets
@@ -137,6 +181,7 @@ namespace GoldensWasteland.Water
                 if (string.IsNullOrWhiteSpace(s)) continue;
                 var t = s.Trim();
                 if (seen.Add(t)) result.Add(t);
+                if (result.Count >= MaxListEntries) break;
             }
             return result;
         }
@@ -154,6 +199,24 @@ namespace GoldensWasteland.Water
         public double RadiusMeters = 1000;
         public double ProbeX, ProbeY, ProbeZ;
         public double ProbeMaxHeight = -100; // the ground at the probe must be at least this far below sea level
+
+        // false when the area is unusable (no direction); otherwise puts its numbers into a safe range
+        public bool Sanitize()
+        {
+            X = WaterSettings.Range(X, -1e9, 1e9, 0);
+            Y = WaterSettings.Range(Y, -1e9, 1e9, 0);
+            Z = WaterSettings.Range(Z, -1e9, 1e9, 0);
+            if (X * X + Y * Y + Z * Z < 1e-12) return false;
+            RadiusMeters = WaterSettings.Range(RadiusMeters, 10, 50000, 1000);
+            ProbeX = WaterSettings.Range(ProbeX, -1e9, 1e9, 0);
+            ProbeY = WaterSettings.Range(ProbeY, -1e9, 1e9, 0);
+            ProbeZ = WaterSettings.Range(ProbeZ, -1e9, 1e9, 0);
+            ProbeMaxHeight = WaterSettings.Range(ProbeMaxHeight, -100000, 100000, -100);
+            if (Name == null) Name = "";
+            if (Name.Length > 64) Name = Name.Substring(0, 64);
+            if (Planet == null) Planet = "";
+            return true;
+        }
 
         public DryZone Copy()
         {
