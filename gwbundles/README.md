@@ -16,7 +16,7 @@ modules inside one plugin, so they share work instead of each doing it alone:
 | **GwAdmin** – staff tools, security, server health | AltitudeGunLock, GregsFixButton, GwOfflineProtection 2.0.4, GwPerfMonitor, GwNoSpacePod, FixBadNames, GwSetOwner, WastelandTools | GwAntiCheat, GwAdminBlocks, GwCleanup, GwDecoLimit, GwConcreteConvert |
 | **GwCommunity** – players, economy, events | GwTrade, GwConquest, KillFeed, JoinLeaveNotifier, GwRaidTargets, GwRemote | GwStore, GwFactionIcons, GwLiveMap |
 | **GwCombat** – weapons, missiles, infantry | GwWarheads, GwMissileSpeed, InterceptorCoordinator, GwGore, GwCollision, GwInfantry 1.11.9 | GwHacking, GwArmor |
-| **GwVehicles** | GwTracks, GwAiWheels | GwCrashStop, GwWheelStow |
+| **GwVehicles** | GwTracks, GwAiWheels, GwMultigridProjector (`!mgp`) | GwCrashStop, GwWheelStow |
 | **GwWorld** | GwSolarNight | GwWater 1.2, GwCaves, GwVoxelRefill, GwSpiders (Season 4) |
 
 **Not merged** (third-party, not ours to change, keep them as they are): Concealment, CrunchUtils, Essentials,

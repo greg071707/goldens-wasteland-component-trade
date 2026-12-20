@@ -81,6 +81,7 @@ jobs:
             New-Item -ItemType Directory -Force "pkg/$b" | Out-Null
             Copy-Item "gwbundles/$b/manifest.xml" "pkg/$b/"
             Copy-Item "out/$b/$b.dll" "pkg/$b/"
+            if (Test-Path "out/$b/0Harmony.dll") { Copy-Item "out/$b/0Harmony.dll" "pkg/$b/" }
           }
           Get-ChildItem -Recurse pkg
 

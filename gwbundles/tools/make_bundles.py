@@ -11,6 +11,7 @@ M = {
  'fixbadnames': ('FixBadNames','HOTFIX',None,'FixBadNames.FixBadNamesPlugin','Hotfix for bad names.'),
  'gwsetowner': ('GwSetOwner','Owner',None,'GwSetOwner.GwSetOwnerPlugin','!setowner for admins.'),
  'wastelandtools': ('WastelandTools','WastelandTools','WastelandTools.announce.txt','WastelandTools.WastelandToolsPlugin','!lagwhy, !food, starter rover/crate, help.'),
+ 'gweosbypass': ('GwEosBypass','Keen-Crossplay-Bypass',None,'GwEosBypass.EosBypassPlugin','EOS/crossplay player-limit bypass (1.0.4).'),
  'gwanticheat': ('GwAntiCheat','GwAntiCheat','GwAntiCheat.json','GwAntiCheat.AntiCheatPlugin','Catches flying/speed cheats (not installed yet).'),
  'gwadminblocks': ('GwAdminBlocks','GwAdminBlocks','GwAdminBlocks','GwAdminBlocks.AdminBlocksPlugin','Only staff can build admin-only blocks (Season 4).'),
  'gwcleanup': ('GwCleanup','GW Cleanup',None,'GwCleanup.CleanupPlugin','Debris cleanup and PvP lockdown (removed from server).'),
@@ -36,6 +37,7 @@ M = {
  'gwtracks': ('GwTracks','GW Tracks','GwTracks.json','GwTracks.Game.TracksPlugin','Tank tracks.'),
  'gwaiwheels': ('GwAiWheels','GwAiwheels','GwAiWheels.xml','GwAiWheels.GwAiWheelsPlugin','AI wheel driving.'),
  'gwcrashstop': ('GwCrashStop','GwCrashStop','GwCrashStop.json','GwCrashStop.CrashStopPlugin','Stops your grid on a crash (not installed).'),
+ 'gwmultigridprojector': ('GwMultigridProjector','MultigridProjectorTorch','MultigridProjector.cfg','MultigridProjectorServer.MultigridProjectorPlugin','Projectors build subgrids; !mgp copy/load.'),
  'gwwheelstow': ('GwWheelStow','GwWheelStow','GwWheelStow','GwWheelStow.WheelStowPlugin','Stows parked vehicles (not installed).'),
  'gwsolarnight': ('GwSolarNight','GW ore','GwSolarNight.xml','GwSolarNight.GwSolarNightPlugin','Solar at night.'),
  'gwwater': ('GwWater','GwWater','GwWater.json','GwWater.WaterPlugin','Season 4 ocean and submarines.'),
@@ -45,13 +47,13 @@ M = {
 }
 B = {
  'GwAdmin': ('Staff tools, security and server health','gwadmin','4f0a7c21-9b3e-4d6a-8e15-2c7b9d0e6a31',
-   ['altitude-gun-lock','gregsfixbutton','gwofflineprotection','gwperfmonitor','gwnospacepod','fixbadnames','gwsetowner','wastelandtools','gwanticheat','gwadminblocks','gwcleanup','gwdecolimit','gwconcreteconvert']),
+   ['altitude-gun-lock','gregsfixbutton','gwofflineprotection','gwperfmonitor','gwnospacepod','fixbadnames','gwsetowner','wastelandtools','gweosbypass','gwanticheat','gwadminblocks','gwcleanup','gwdecolimit','gwconcreteconvert']),
  'GwCommunity': ('Players, economy and events','gwcommunity','7b2e9d14-5a6c-4f83-b0d7-1e4c8a2f9b52',
    ['gwtrade','gwconquest','killfeed','joinleavenotifier','gwraidtargets','gwremote','gwstore','gwfactionicons','gwlivemap']),
  'GwCombat': ('Weapons, missiles, NPC infantry and damage','gwcombat','a5c7e3f9-6b21-4d84-9e0a-3f8b1c6d2e57',
    ['gwwarheads','gwmissilespeed','interceptorcoordinator','gwgore','gwcollision','gwinfantry','gwhacking','gwarmor']),
- 'GwVehicles': ('Tracks, AI wheels and vehicle helpers','gwvehicles','e9a4b2c7-1d58-4f3e-8b6a-0c2d7f9e4a16',
-   ['gwtracks','gwaiwheels','gwcrashstop','gwwheelstow']),
+ 'GwVehicles': ('Tracks, AI wheels, multigrid projector and vehicle helpers','gwvehicles','e9a4b2c7-1d58-4f3e-8b6a-0c2d7f9e4a16',
+   ['gwtracks','gwaiwheels','gwmultigridprojector','gwcrashstop','gwwheelstow']),
  'GwWorld': ('Planet and world: solar night, plus the Season 4 water, caves, ore refill and spiders','gwworld','c3d81f6a-2e47-4b95-9a0c-6f1e3b7d2c84',
    ['gwsolarnight','gwwater','gwcaves','gwvoxelrefill','gwspiders']),
 }
@@ -60,6 +62,14 @@ assert sorted(sum([b[3] for b in B.values()],[])) == sorted(M), set(M) ^ set(sum
 missing = [m for m in M if not os.path.isdir(os.path.join('modules', m))]
 if missing: print('left out (source not in this checkout):', ', '.join(missing))
 B = {b: (v[0], v[1], v[2], [m for m in v[3] if m not in missing]) for b, v in B.items()}
+# Extra build settings for bundles whose modules need them (GW Multigrid Projector uses Harmony and newer C#).
+EXTRA = {
+ 'GwAdmin': ('', '''    <PackageReference Include="Lib.Harmony" Version="2.4.2" />'''),
+ 'GwVehicles': ('''    <LangVersion>13</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);TORCH;TRACE</DefineConstants>''',
+  '''    <PackageReference Include="Lib.Harmony" Version="2.4.2" />'''),
+}
 tpl = open(os.path.join(os.path.dirname(__file__), 'bundle.csproj.tpl')).read()
 for b,(about,cat,guid,mods) in B.items():
     os.makedirs(b, exist_ok=True)
@@ -70,7 +80,7 @@ for b,(about,cat,guid,mods) in B.items():
         if os.path.isdir(rd):
             for f in sorted(os.listdir(rd)):
                 res += '    <EmbeddedResource Include="..\\modules\\%s\\res\\%s" LogicalName="%s" />\n' % (m, f, f)
-    open(f'{b}/{b}.csproj','w').write(tpl.replace('@NAME@', b).replace('@MODULES@', inc).replace('@RESOURCES@', res.rstrip('\n')))
+    open(f'{b}/{b}.csproj','w').write(tpl.replace('@NAME@', b).replace('@MODULES@', inc).replace('@RESOURCES@', res.rstrip('\n')).replace('@PROPS@', EXTRA.get(b,('',''))[0]).replace('@PACKAGES@', EXTRA.get(b,('',''))[1]))
     open(f'{b}/manifest.xml','w').write(f'''<?xml version="1.0" encoding="utf-8"?>
 <PluginManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Name>{b}</Name>

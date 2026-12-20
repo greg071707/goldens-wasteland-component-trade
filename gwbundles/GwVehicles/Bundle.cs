@@ -6,7 +6,7 @@ using VRage.Game.ModAPI;
 
 namespace GwBundles
 {
-    // GwVehicles: Tracks, AI wheels and vehicle helpers.
+    // GwVehicles: Tracks, AI wheels, multigrid projector and vehicle helpers.
     // One Torch plugin that runs these old plugins as modules sharing one world scan and one tick loop.
     public class GwVehiclesPlugin : BundleHost
     {
@@ -18,6 +18,7 @@ namespace GwBundles
         protected override IEnumerable<ModuleInfo> DefineModules()
         {
             yield return new ModuleInfo { Name = "GwTracks", OldFolder = "GW Tracks", Marker = "GwTracks.json", Namespace = "GwTracks", About = "Tank tracks.", Create = () => new global::GwTracks.Game.TracksPlugin() };
+            yield return new ModuleInfo { Name = "GwMultigridProjector", OldFolder = "MultigridProjectorTorch", Marker = "MultigridProjector.cfg", Namespace = "MultigridProjectorServer", About = "Projectors build subgrids; !mgp copy/load.", Create = () => new global::MultigridProjectorServer.MultigridProjectorPlugin() };
             yield return new ModuleInfo { Name = "GwCrashStop", OldFolder = "GwCrashStop", Marker = "GwCrashStop.json", Namespace = "GwCrashStop", About = "Stops your grid on a crash (not installed).", Create = () => new global::GwCrashStop.CrashStopPlugin() };
             yield return new ModuleInfo { Name = "GwWheelStow", OldFolder = "GwWheelStow", Marker = "GwWheelStow", Namespace = "GwWheelStow", About = "Stows parked vehicles (not installed).", Create = () => new global::GwWheelStow.WheelStowPlugin() };
         }

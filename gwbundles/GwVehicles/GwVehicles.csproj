@@ -8,6 +8,9 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <Version>1.0.0</Version>
     <LangVersion>10.0</LangVersion>
+    <LangVersion>13</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);TORCH;TRACE</DefineConstants>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <TorchDir Condition="'$(TorchDir)' == ''">$(MSBuildThisFileDirectory)..\..\deps\torch</TorchDir>
@@ -16,12 +19,14 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="Lib.Harmony" Version="2.4.2" />
   </ItemGroup>
 
   <ItemGroup>
     <Reference Include="$(TorchDir)\Torch.dll" Private="false" />
     <Reference Include="$(TorchDir)\Torch.API.dll" Private="false" />
     <Reference Include="$(TorchDir)\NLog.dll" Private="false" />
+    <Reference Include="$(TorchDir)\Torch.Server.exe" Private="false" Condition="Exists('$(TorchDir)\Torch.Server.exe')" />
     <Reference Include="$(TorchDir)\Newtonsoft.Json.dll" Private="false" />
     <Reference Include="$(SEBin)\Sandbox.*.dll" Private="false" />
     <Reference Include="$(SEBin)\SpaceEngineers.*.dll" Private="false" />
@@ -40,6 +45,7 @@
     <Compile Include="..\core\*.cs" />
     <Compile Include="Bundle.cs" />
     <Compile Include="..\modules\gwtracks\src\**\*.cs" />
+    <Compile Include="..\modules\gwmultigridprojector\src\**\*.cs" />
     <Compile Include="..\modules\gwcrashstop\src\**\*.cs" />
     <Compile Include="..\modules\gwwheelstow\src\**\*.cs" />
 

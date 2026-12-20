@@ -2,6 +2,7 @@
   "Modules": {
     "GwTracks": true,
     "GwAiWheels": true,
+    "GwMultigridProjector": true,
     "GwCrashStop": false,
     "GwWheelStow": false
   },
