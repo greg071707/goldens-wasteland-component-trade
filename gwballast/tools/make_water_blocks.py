@@ -166,11 +166,25 @@ def set_text(d, tag, value):
     e.text = value
 
 
+def pick_small_atmo(defs, cube_size):
+    """The vanilla small atmospheric thruster of this grid size (subtype LargeBlockSmallAtmosphericThrust /
+    SmallBlockSmallAtmosphericThrust in current versions); falls back to any non-DLC small atmospheric thruster."""
+    prefix = 'LargeBlock' if cube_size == 'Large' else 'SmallBlock'
+    for name in (prefix + 'SmallAtmosphericThrust', prefix + 'SmallAtmosphericThruster'):
+        if ('Thrust', name) in defs:
+            return name, defs[('Thrust', name)]
+    atmo = sorted((sub, d) for (typ, sub), d in defs.items()
+                  if typ == 'Thrust' and (d.findtext('ThrusterType') or '').strip() == 'Atmospheric'
+                  and (d.findtext('CubeSize') or '').strip() == cube_size and not is_dlc(d))
+    REPORT.append('%s grid atmospheric thrusters without DLC: %s' % (cube_size, [x[0] for x in atmo] or '-'))
+    small = [x for x in atmo if 'Small' in x[0][len(prefix):]]
+    if small:
+        return small[0]
+    fail('no vanilla small atmospheric thruster for %s grid' % cube_size)
+
+
 def make_propeller(defs, cube_size, subtype):
-    src_sub = 'LargeBlockSmallAtmosphericThruster' if cube_size == 'Large' else 'SmallBlockSmallAtmosphericThruster'
-    src = defs.get(('Thrust', src_sub))
-    if src is None:
-        fail('vanilla %s not found' % src_sub)
+    src_sub, src = pick_small_atmo(defs, cube_size)
     d = copy.deepcopy(src)
     d.find('Id/SubtypeId').text = subtype
     set_text(d, 'DisplayName', 'Propeller')
