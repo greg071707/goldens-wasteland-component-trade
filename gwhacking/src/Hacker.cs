@@ -153,7 +153,7 @@ namespace GwHacking
             if (_hackers.Count == 0) return;
 
             var online = new HashSet<long>(MySession.Static.Players.GetOnlinePlayers().Where(p => p != null && p.Identity != null).Select(p => p.Identity.IdentityId));
-            var activePerGroup = new Dictionary<long, int>();
+            var activePerGroup = new Dictionary<string, int>();
 
             var all = _hackers.Values.OrderBy(x => x.Block.EntityId).ToList();
             foreach (var h in all) if (now < h.NextTry) CountActive(h, activePerGroup);
@@ -170,11 +170,11 @@ namespace GwHacking
                 foreach (var k in _combatTagged.Where(kv => kv.Value < now.AddMinutes(-10)).Select(kv => kv.Key).ToList()) _combatTagged.Remove(k);
         }
 
-        private void CountActive(HackerInfo h, Dictionary<long, int> active)
+        private void CountActive(HackerInfo h, Dictionary<string, int> active)
         {
             if (h.State != HackState.Hacking && h.State != HackState.Success && h.State != HackState.NewTarget) return;
             if (h.Block == null || h.Block.Closed) return;
-            var key = GroupKey(h.Block.CubeGrid);
+            var key = SlotKey(h.Block);
             int n; active.TryGetValue(key, out n); active[key] = n + 1;
         }
 
@@ -197,7 +197,7 @@ namespace GwHacking
             foreach (var id in _hackers.Keys.Where(k => !seen.Contains(k)).ToList()) _hackers.Remove(id);
         }
 
-        private void Step(HackerInfo h, HackConfig cfg, HashSet<long> online, Dictionary<long, int> active, DateTime now)
+        private void Step(HackerInfo h, HackConfig cfg, HashSet<long> online, Dictionary<string, int> active, DateTime now)
         {
             var hb = h.Block;
             if (hb == null || hb.Closed || hb.MarkedForClose) { _hackers.Remove(hb == null ? 0 : hb.EntityId); return; }
@@ -209,12 +209,13 @@ namespace GwHacking
             if (cfg.RequireHackerOnline && !online.Contains(owner)) { SetOff(h, "Owner is offline"); return; }
             if (InSafeZone(hb.PositionComp.GetPosition())) { SetOff(h, "Inside a safe zone"); return; }
 
-            var key = GroupKey(hb.CubeGrid);
+            var key = SlotKey(hb);
             int used; active.TryGetValue(key, out used);
             if (used >= Math.Max(1, cfg.MaxActivePerGroup)) { SetOff(h, "Waiting: another hacking computer is already working on this grid"); return; }
 
-            // Everything this computer can reach: its own grid, plus grids joined by rotors/pistons/connectors and locked landing gear.
-            var grids = Reachable(hb.CubeGrid);
+            // What this computer can reach: its own grid's rotor/piston/connector group and grids its group is
+            // landing-gear-locked to (direct links only, not through a third party's hub).
+            var grids = Direct(hb.CubeGrid);
             var targets = new List<MySlimBlock>();
             MySlimBlock firewall = null;
             foreach (var g in grids)
@@ -275,8 +276,7 @@ namespace GwHacking
             var o = fat.OwnerId;
             if (o == 0 || o == hacker) return false;
             // Only real enemies: never a faction mate (whatever the block's share setting) or a faction at peace.
-            if (fat.GetUserRelationToOwner(hacker) != MyRelationsBetweenPlayerAndBlock.Enemies) return false;
-            if (SameFaction(o, hacker)) return false;
+            if (!IsEnemy(o, hacker)) return false;
             var type = fat.BlockDefinition.Id.TypeId.ToString();
             foreach (var t in cfg.NeverHackTypes)
                 if (!string.IsNullOrEmpty(t) && type.IndexOf(t, StringComparison.OrdinalIgnoreCase) >= 0) return false;
@@ -318,23 +318,31 @@ namespace GwHacking
         }
 
         private static MethodInfo _opCheck;
-        private static bool _opLooked;
+        private static bool _opLooked, _opBroken;
+        private static DateTime _opLastWarn = DateTime.MinValue;
         // GwOfflineProtection.OfflineProtectionPlugin.IsGridProtected(long) when that plugin is installed.
+        // Fails closed: if the plugin is there but can't be asked, every grid counts as protected.
         private static bool GwOfflineProtectionSays(long gridId)
         {
             try
             {
                 if (!_opLooked)
                 {
-                    _opLooked = true;
                     var t = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("GwOfflineProtection.OfflineProtectionPlugin", false)).FirstOrDefault(x => x != null);
                     if (t != null) _opCheck = t.GetMethod("IsGridProtected", BindingFlags.Static | BindingFlags.Public, null, new[] { typeof(long) }, null);
+                    _opBroken = t != null && _opCheck == null;
+                    _opLooked = true;
                     if (_opCheck != null) Log.Info("GwHacking: GwOfflineProtection found, its protected grids can't be hacked.");
-                    else if (t != null) Log.Warn("GwHacking: GwOfflineProtection is installed but has no IsGridProtected(long). Only its grid locks are respected.");
+                    else if (_opBroken) Log.Error("GwHacking: GwOfflineProtection is installed but has no IsGridProtected(long). No grid can be hacked until both plugins match.");
                 }
+                if (_opBroken) return true;
                 return _opCheck != null && (bool)_opCheck.Invoke(null, new object[] { gridId });
             }
-            catch (Exception e) { Log.Warn(e, "GwHacking: GwOfflineProtection check failed, treating grid as protected."); return true; }
+            catch (Exception e)
+            {
+                if ((DateTime.UtcNow - _opLastWarn).TotalSeconds > 60) { _opLastWarn = DateTime.UtcNow; Log.Warn(e, "GwHacking: GwOfflineProtection check failed, treating grids as protected."); }
+                return true;
+            }
         }
 
         private static bool Powered(MyCubeGrid g)
@@ -368,6 +376,35 @@ namespace GwHacking
             return f != null && f.Members.Keys.Any(online.Contains);
         }
 
+        // Decided by the two players and their factions, never by the block's share setting
+        // (so "share with all" can't make blocks immune, and unshared faction blocks are never hackable).
+        private static bool IsEnemy(long owner, long hacker)
+        {
+            if (owner == 0 || owner == hacker) return false;
+            if (SameFaction(owner, hacker)) return false;
+            return MyIDModule.GetRelationPlayerPlayer(owner, hacker) == MyRelationsBetweenPlayerAndBlock.Enemies;
+        }
+
+        // One active-computer slot per attacking side (faction, or player) per linked cluster of grids,
+        // so a defender's or a third party's computer can't hold the attacker's slot.
+        private static string SlotKey(MyFunctionalBlock hb)
+        {
+            var f = MySession.Static.Factions.TryGetPlayerFaction(hb.OwnerId);
+            return GroupKey(hb.CubeGrid) + ":" + (f != null ? "f" + f.FactionId : "p" + hb.OwnerId);
+        }
+
+        private static List<MyCubeGrid> Direct(MyCubeGrid g)
+        {
+            var set = new HashSet<MyCubeGrid> { g };
+            var list = new List<IMyCubeGrid>();
+            MyAPIGateway.GridGroups.GetGroup(g, GridLinkTypeEnum.Physical, list);
+            foreach (var x in list) { var m = x as MyCubeGrid; if (m != null && !m.Closed) set.Add(m); }
+            list.Clear();
+            MyAPIGateway.GridGroups.GetGroup(g, GridLinkTypeEnum.NoContactDamage, list);
+            foreach (var x in list) { var m = x as MyCubeGrid; if (m != null && !m.Closed) set.Add(m); }
+            return set.ToList();
+        }
+
         private static bool SameFaction(long a, long b)
         {
             var fa = MySession.Static.Factions.TryGetPlayerFaction(a);
@@ -381,7 +418,7 @@ namespace GwHacking
             var seen = new HashSet<MyCubeGrid> { g };
             var todo = new Queue<MyCubeGrid>(); todo.Enqueue(g);
             var list = new List<IMyCubeGrid>();
-            while (todo.Count > 0 && seen.Count < 500)
+            while (todo.Count > 0 && seen.Count < 20000)
             {
                 var cur = todo.Dequeue();
                 foreach (var kind in new[] { GridLinkTypeEnum.Physical, GridLinkTypeEnum.NoContactDamage })
@@ -420,7 +457,7 @@ namespace GwHacking
             // Only while a defender is online: it stops them logging off mid-hack, but can't be used to keep an
             // already-offline player's base from ever getting its protection.
             var owners = new HashSet<long>(target.CubeGrid.BigOwners ?? new List<long>()) { target.OwnerId };
-            if (!owners.Any(o => o != 0 && (online.Contains(o) || FactionMateOnline(o, online)))) return;
+            if (!owners.Any(o => IsEnemy(o, hacker.OwnerId) && (online.Contains(o) || FactionMateOnline(o, online)))) return;
             DateTime last;
             var gid = target.CubeGrid.EntityId;
             if (_combatTagged.TryGetValue(gid, out last) && (now - last).TotalSeconds < Math.Max(5, cfg.CombatTagSeconds)) return;

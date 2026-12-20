@@ -52,3 +52,8 @@ OFF and logs an error, so the two never both run. The mod then works exactly as 
 - The 1-computer-per-group limit now covers every grid linked by any chain of rotors, pistons, connectors or landing gear.
 - The mod script is skipped only for an exact match of mod 2955368 (no other mod can be caught by mistake).
 - `!hack` reports read a copy of the list, safe from the Torch console.
+- Second review: enemies are decided by player and faction, not the block's share setting ("share with all" no longer protects).
+- Targets are only grids directly linked to the hacking computer's grid (no reaching through a third party's hub).
+- The 1-computer limit is per attacking faction (or player) per linked cluster, so a defender's own computer can't block the attacker.
+- Combat tag only counts online enemy owners (an attacker who owns blocks on the target can't keep it unprotected).
+- If GwOfflineProtection is installed but can't be asked, nothing can be hacked (fail closed), with a warning at most once a minute.
