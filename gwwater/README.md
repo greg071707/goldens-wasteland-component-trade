@@ -1,40 +1,79 @@
-# GwWater (Torch plugin)
+# GwWater 1.1 (Torch plugin)
 
-A simple ocean for Golden's Wasteland Season 4 ("GW Wasteland S4" planet, subtype `GWWastelandS4`).
+The ocean for Golden's Wasteland Season 4 ("GW Wasteland S4" planet, subtype `GWWastelandS4`).
 
 - Ships, rovers, debris, players and dropped items that go below sea level float back up.
-- Ships move with their normal thrusters. No new blocks, no propellers.
-- Water drag slows everything down in the water, so a ship comes to a stop when the thrusters stop.
-- Runs only on the server. Xbox and PC players need nothing extra, because the server is in charge of
-  ship and player physics in Space Engineers multiplayer.
+- Ships move with their normal thrusters. No propellers needed.
+- Water drag slows everything down, so a boat comes to a stop when the thrusters stop, and boats right themselves.
+- **Submarines (new in 1.1):** with the **GW Ballast Tank** block mod, a tank's slider makes a ship float, hold
+  depth or dive (see below).
+- **Dry places (new in 1.1):** the two open-pit mines and the frozen-falls chasm (below sea level but not joined
+  to the ocean), anything below the original ground (dug tunnels, shafts and caves) and the inside of closed
+  hulls and underwater bases are dry: nothing floats there.
+- Runs only on the server. Xbox and PC players need nothing extra (the server is in charge of ship and player
+  physics in multiplayer). The Ballast Tank is a data-only block mod, so console players can build it.
 
-Sea level is the planet's coastline: 0 m on the GW Wasteland S4 height maps, which is the planet's
-base radius. The ocean floor is about 880 to 1000 m below it.
+Sea level is the planet's coastline: 0 m on the GW Wasteland S4 height maps (the planet's base radius). The
+ocean floor is about 900 to 1,000 m below it.
 
-## Install
+## Install / upgrade
 
-1. Download the `GwWater` artifact from the latest "Build GwWater plugin" run on the `gwwater` branch.
-2. Upload `GwWater.zip` (as it is, not unzipped) to the Torch server's `Plugins` folder.
-3. Restart. The first start writes `Instance/GwWater.json`.
+1. Take `GwWater-1.1.0-plugin.zip` (manifest.xml + GwWater.dll). Upload it, as it is, to the Torch server's
+   `Plugins` folder and delete the old GwWater zip. Same plugin GUID, so Torch replaces 1.0.
+2. Add the **GW Ballast Tank** mod to the server's mod list if you want submarines.
+3. Restart. `Instance/GwWater.json` keeps your 1.0 settings; the new settings are added with their defaults.
+4. Optional: the planet 1.5.1 update cuts holes in the visible sea over the two mines and the chasm, so they no
+   longer look flooded (the physics treats them as dry either way).
+
+Never run the 1.0 plugin together with the PC water planet's script: both would lift (double lift). 1.1 and the
+PC script (1.1) find each other: while this plugin runs, the script stands by.
 
 ## Commands
 
 | Command | Who | What |
 |---|---|---|
-| `!water here` | everyone | How high above (or deep under) sea level you are |
-| `!water status` | admin | On/off, what is floating, cost per tick |
+| `!water help` | everyone | Lists the commands |
+| `!water here` | everyone | How high above (or deep under) sea level you are, and whether the spot is dry |
+| `!water sub` | everyone | The ballast tanks of the grid you sit in: slider, lift, control |
+| `!water hud on` / `off` | everyone | Shows or hides your Submarine panel |
+| `!water status` | admin | On/off, what is floating, cost per tick, whether the PC script is in the world |
 | `!water sealevel <m>` | admin | Moves sea level (0 = coastline) |
 | `!water set <name> <value>` | admin | Changes a setting live, e.g. `!water set Buoyancy 2.5`. `!water set` alone lists them |
 | `!water on` / `!water off` | admin | Switches the water on or off |
 | `!water reload` | admin | Re-reads `GwWater.json` after editing it |
+| `!water dryzones` | admin | Lists the dry areas (built-in and extra) and whether each is on |
+| `!water dryhere <radius m> [name]` | admin | Adds a dry area centred where you stand (e.g. a new pit dug below sea level) |
+| `!water dryremove <n>` | admin | Removes extra dry area number n |
+
+## Submarines (GW Ballast Tank)
+
+| Slider | Meaning | Lift (x weight) |
+|---|---|---|
+| 0 | BLOW TANKS | 3.0 |
+| 100 (default) | NORMAL boat | 2.0 |
+| 140 to 160 | HOLD DEPTH, the tanks trim themselves (up to 15% of the weight) | 1.0 |
+| 200 | DIVE (full) | 0 |
+| tank off/damaged | floats on its hull | 2.0 |
+
+In between, the lift changes linearly (100 to 140: 2.0 down to 1.0; 160 to 200: 1.0 down to 0). The lift moves
+toward the new value at 0.5 x weight per second. All tanks of a ship (including grids joined by rotors, pistons
+or connectors) count together, weighted by size. One large tank controls 1,000 t, one small tank 50 t; a
+heavier ship only gets that share of the effect. The game pulls a working Space Ball down with its virtual mass;
+in water GwWater cancels that pull at each tank.
+
+Seated pilots see a "Submarine" panel (top right) with depth, sea floor below, slider meaning, lift, rising or
+sinking, and tanks/% control. It updates once a second without sound.
 
 ## Settings (`GwWater.json`)
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `Planets` | `["GWWastelandS4"]` | Planets that have the ocean. Empty = every planet |
+| `Enabled` | true | Water on/off |
+| `Planets` | `["GWWastelandS4"]` | Planets that have the ocean. Empty or `*` = every planet |
 | `SeaLevelMeters` | 0 | Sea level above the planet's base radius |
-| `Buoyancy` | 2.0 | Lift at full depth, times the grid's weight. 2 = floats half under water |
+| `MatchVisibleSurface` | true | Float on the triangles of the visible sea (see below) instead of a perfect sphere |
+| `SurfaceModel` | `Models/Environment/Sky/CloudSphere.mwm` | Model the visible sea is made of (read from the game's Content folder) |
+| `Buoyancy` | 2.0 | Lift at full depth, times the weight. 2 = floats half under water |
 | `SelfRighting` | 0.5 | Share of the lift spread over the grid's corners, which keeps boats upright |
 | `LinearDrag` | 0.6 | Share of speed lost per second at full depth |
 | `QuadraticDrag` | 0.02 | Extra drag per m/s. Ordinary boats top out around 15 to 20 m/s |
@@ -43,42 +82,63 @@ base radius. The ocean floor is about 880 to 1000 m below it.
 | `MinGridHeight` | 2.5 | Smallest height used for flat rafts, so they don't bounce |
 | `MaxFloatingMassKg` | 0 | Grids heavier than this sink. 0 = everything floats |
 | `FloatPlayers` | true | Players float up and feel water drag |
-| `PlayerBuoyancy` | 1.3 | Player lift, times their weight. Just above 1 = slow rise |
+| `PlayerBuoyancy` | 1.3 | Player lift, times their weight |
 | `PlayerDrag` | 1.5 | Water drag on players |
 | `TopUpHydrogenInWater` | false | Keep jetpack hydrogen full while in water |
 | `FloatItems` | true | Dropped items and ore float |
-| `ScanIntervalTicks` | 60 | How often it looks for new things near the sea (60 = once a second) |
+| `ScanIntervalTicks` | 60 | Regular look for things near the sea (new grids are also picked up within 5 ticks) |
+| `DryUnderground` | true | Below the original ground (dug tunnels, shafts, caves) is dry |
+| `DryInsideGrids` | true | Inside a closed hull or base (blocks above and below along "up") is dry |
+| `UseBuiltInDryZones` | true | The two open-pit mines and the frozen-falls chasm are dry |
+| `ExtraDryZones` | [] | More dry areas (`!water dryhere` adds them) |
+| `Ballast` | true | Ballast Tanks work |
+| `BallastSubtypes` | `GW_BallastTankLarge`, `GW_BallastTankSmall` | Space Ball subtypes that count as ballast tanks |
+| `BallastChangePerSecond` | 0.5 | How fast the lift follows the slider (x weight per second) |
+| `BallastTonnesPerLargeTank` | 1000 | Ship mass one large tank controls (0 = unlimited) |
+| `BallastTonnesPerSmallTank` | 50 | Same for a small tank |
+| `BallastExtraLift` | 1.0 | Extra lift at slider 0 (on top of `Buoyancy`) |
+| `SubmarineHud` | true | Show the Submarine panel to seated pilots |
+| `HudOff` | [] | Players who turned the panel off (`!water hud off`) |
+
+The built-in dry areas check themselves when a world loads: each is only switched on if the ground in the
+middle of it really is far below sea level (the log says which are on), so they do nothing on other planets
+or if the planet changes.
 
 ## How it works (cost)
 
-Once a second the plugin lists moving grids and items within 150 m of the sea surface. Each tick it
-works out how deep each one sits from the 8 corners of its bounding box, pushes it up in proportion
-(spread over the corners, so a tilted boat rights itself), and applies drag. That is a few dozen
-multiplications per grid, so even hundreds of boats cost a fraction of a millisecond.
-`!water status` shows the real cost.
+Once a second (and whenever a grid appears) the plugin lists moving grids and items within 150 m of the sea.
+Each tick it works out how deep each grid sits from the 8 corners of its bounding box, pushes it up (spread over
+the corners, so a tilted boat rights itself), and applies drag. Characters are handled every other tick. This
+costs a fraction of a millisecond even with many boats; `!water status` shows the real cost.
 
 Static grids (stations) are never moved.
 
-## Things to test in game
+The water engine (`WaterEngine.cs`, `WaterSettings.cs`, `SeaSurface.cs`) is shared word for word with the PC
+water planet's mod script (`gwwater-pc/mod/Data/Scripts/GwWater/`), so both behave the same.
 
-- Pilot a boat: it should float and slow to a stop. Server physics corrects the pilot's own
-  screen, so a slight wobble for the pilot is possible; other players see it smoothly.
-- Swim: a player in the water should drift up to the surface, with or without the jetpack.
-- Run `!water here` on a beach to check that 0 m matches the coastline.
+## Tested on a real dedicated server
 
-## The visible sea (planet mod 0.9)
+`.github/workflows/test-gwwater-sub.yml` builds this plugin, then starts a real Space Engineers dedicated server
+with the planet, the PC script, the Ballast Tank mod and a stand-in for this plugin (`gwwater-pc/ci/harness`)
+that runs the same engine code. The test (`gwwater-pc/test/GwWaterSelfTest.cs`) checks, with the plugin running
+and then with only the PC script:
 
-The water players see is part of the planet mod (GW Wasteland S4 0.9): a planet "cloud layer" at
-sea level, drawn with the game's own sky-sphere model and a murky sea texture. It is data only, so
-Xbox loads it.
+- a raft settles at the waterline (no double lift while both are present),
+- submarines with one tank hold depth (slider 150), dive (180, 200), surface (100, tank off) and ride high (0),
+- a 1,335 t heavy-armour hull with one tank gets only 75% control,
+- a loose block inside a closed underwater base and a raft in the open-pit mine do not float up,
+- the three built-in dry areas switch on, ground 60 m under the sea floor is dry, open water is wet.
 
-That sphere is made of about 4000 flat triangles, so the visible water sits up to ~150 m below a
-perfect sphere in the middle of each triangle (about 80 m on average on the 120 km planet). The plugin
-reads the same model (`Content/Models/Environment/Sky/CloudSphere.mwm` on the server) and floats things
-on exactly those triangles, so boats always sit on the water you see. The catch: in many places the sea
-starts at the edge of the shallow shelf instead of the 0 m coastline, leaving a strip of mudflat. The
-water is never above 0 m (at most +8 m), so no land or coastal base is flooded.
+Results are pushed to the `gwwater-sub-ci-out` branch (`summary.txt`, full server log, the built plugin zip).
 
-`SeaLevelMeters` must match the layer's `RelativeAltitude` in the planet mod
-(`RelativeAltitude = -1 + SeaLevelMeters / 700` on the 120 km planet). Leave both at their defaults
-unless you change them together.
+## Known limits
+
+- Console and PC pilots: the server moves the ship, so the pilot's own screen may wobble slightly as the server
+  corrects it. Other players see it smoothly. Not yet tried by a person on the live server.
+- The visible sea is one sphere at 0 m. In a shaft or tunnel dug below sea level on land, the water surface
+  still shows across the shaft at 0 m (the physics treats it as dry, so nothing floats there).
+- The visible sea is made of about 4,000 flat triangles, so it sits up to ~150 m below a perfect sphere in the
+  middle of each triangle (about 80 m on average). GwWater floats things on exactly those triangles, so boats
+  sit on the water you see; in places the sea starts at the edge of the shallow shelf instead of the coastline.
+- `SeaLevelMeters` must match the sea layer's `RelativeAltitude` in the planet mod. Leave both at their
+  defaults unless you change them together.

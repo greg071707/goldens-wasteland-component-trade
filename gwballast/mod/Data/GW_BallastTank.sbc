@@ -12,7 +12,7 @@
       </Id>
       <DisplayName>Ballast Tank</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
-      <Description>Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth, 200 = dive. Turn it off to surface. One large tank controls up to 1,000 t of grid; bigger subs need more tanks. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
+      <Description>Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Turn it off to surface. One large tank controls up to 1,000 t of grid; bigger subs need more tanks. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
       <CubeSize>Large</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -61,7 +61,7 @@
       </Id>
       <DisplayName>Ballast Tank</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
-      <Description>Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth, 200 = dive. Turn it off to surface. One small tank controls up to 50 t of grid; bigger subs need more tanks. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
+      <Description>Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Turn it off to surface. One small tank controls up to 50 t of grid; bigger subs need more tanks. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
       <CubeSize>Small</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>

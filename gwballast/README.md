@@ -1,0 +1,51 @@
+# GW Ballast Tank (submarines)
+
+A data-only block mod (works on Xbox, PlayStation and PC) that adds a **Ballast Tank** in large and small grid
+sizes. It is a copy of the vanilla Space Ball: same model, no power needed, a **Virtual Mass** slider in the
+terminal and +/- toolbar actions. The GwWater water (the Torch plugin on the server, or the PC water planet's
+mod script) reads that slider and changes how much the grid floats.
+
+Without GwWater the block does nothing useful (it is just a Space Ball with a different name).
+
+## The slider (0 to 200, shown in kg by the game)
+
+| Slider | Meaning | Lift (times the grid's weight) |
+|---|---|---|
+| 0 | BLOW TANKS: rises fast, rides high | 3.0 |
+| 1 to 99 | RISE: extra lift | 3.0 down to 2.0 |
+| **100** (default) | NORMAL: floats like any boat, half under water | 2.0 |
+| 101 to 139 | LESS LIFT: sits lower and lower | 2.0 down to 1.0 |
+| **140 to 160** | HOLD DEPTH: neutral; the tanks trim themselves (up to 15% of the weight) so the sub neither rises nor sinks | 1.0 |
+| 161 to 199 | DIVE: sinks, faster the higher | 1.0 down to 0 |
+| 200 | DIVE (full): no lift at all | 0 |
+| tank off / damaged | floats on its hull like a normal boat | 2.0 |
+
+The lift changes smoothly (0.5 x weight per second), like water being pumped. Several tanks on one ship (or
+on grids joined by rotors, pistons or connectors) are averaged by size.
+
+**Capacity.** One large tank controls up to 1,000 t of ship; one small tank up to 50 t. A heavier ship only
+gets part of the effect (the readout shows "% control"); add tanks. Both numbers are settings of the water.
+
+**Readout.** While seated in a grid with tanks in the water, players get a small "Submarine" panel (the game's
+quest log, top right): depth and sea floor below, slider meaning, lift, rising or sinking, tanks and % control.
+`!water hud off` (plugin) or `/water hud off` (PC planet) hides it for that player.
+
+The game itself also pulls each working Space Ball down with its "virtual mass" as if it were weight
+(that is how Space Balls react to gravity). In the water GwWater cancels that pull, so the slider means the
+same on a 2 t mini sub and on a 2,000 t one.
+
+## Files
+
+- `mod/Data/GW_BallastTank.sbc`: the two blocks, a block variant group and the "GW Submarine" G-menu category.
+- `mod/Textures/GUI/Icons/GW_BallastTank.dds`, `mod/thumb.jpg`, `mod/metadata.mod`: written by the tool.
+- `tools/make_ballast_mod.py <gwballast> <out> <version>`: draws the icon, thumbnail and mod.io logo and builds
+  `GW-Ballast-Tank-<version>-modio-upload.zip` (mod files at the zip root).
+
+Components: large 70 steel plates, 20 construction, 20 small tubes, 8 motors, 6 computers (small: 8/4/4/2/2).
+PCU 25. Not airtight.
+
+## Tested
+
+The GitHub workflow `test-gwwater-sub.yml` runs a real Space Engineers dedicated server with this mod, the
+GW Wasteland S4 planet and GwWater, spawns submarines with a tank at different settings and checks that they
+hold depth, dive, surface and ride high as the table says (both with the plugin and with the PC script).

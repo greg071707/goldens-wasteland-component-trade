@@ -1100,7 +1100,7 @@ namespace GoldensWasteland.Water
 
         public static string SliderHelp()
         {
-            return "Ballast Tank slider: 0 = blow tanks (most lift), 100 = normal boat, 140-160 = hold depth, 200 = dive. " +
+            return "Ballast Tank slider: 0 = blow tanks (most lift), 100 = normal boat, 140-160 = hold depth (trims itself), 200 = dive. " +
                    "Turn the tanks off to surface.";
         }
 
