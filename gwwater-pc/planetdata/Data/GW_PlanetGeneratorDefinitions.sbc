@@ -5,7 +5,7 @@
       <TypeId>PlanetGeneratorDefinition</TypeId>
       <SubtypeId>GWWastelandS4</SubtypeId>
     </Id>
-    <DisplayName>GW Wasteland S4 v0.9</DisplayName>
+    <DisplayName>GW Wasteland S4 v1.5</DisplayName>
     <Public>true</Public>
     <AllowSurfaceEconomyStations>false</AllowSurfaceEconomyStations>
     <AllowOrbitalEconomyStations>false</AllowOrbitalEconomyStations>
@@ -59,6 +59,14 @@
       <Material Material="GW_VolcanicAsh" Value="150" MaxDepth="3"/>
       <Material Material="GW_CooledLava" Value="160" MaxDepth="6"/>
       <Material Material="GW_TanDust" Value="170" MaxDepth="3"/>
+      <Material Material="GW_PinkSalt" Value="180" MaxDepth="3"/>
+      <Material Material="GW_BandRed" Value="185" MaxDepth="3"/>
+      <Material Material="GW_BandOchre" Value="190" MaxDepth="3"/>
+      <Material Material="GW_BandTeal" Value="195" MaxDepth="3"/>
+      <Material Material="GW_BandLavender" Value="200" MaxDepth="3"/>
+      <Material Material="GW_Sandstone" Value="205" MaxDepth="3"/>
+      <Material Material="GW_DuneSand" Value="210" MaxDepth="3"/>
+      <Material Material="GW_GlowRock" Value="215" MaxDepth="6"/>
     </CustomMaterialTable>
     <OreMappings>
       <Ore Value="1" Type="Ice_01" Start="2" Depth="12"/>
@@ -69,55 +77,59 @@
       <Ore Value="6" Type="Magnesium_01" Start="12" Depth="6"/>
       <Ore Value="7" Type="Silver_01" Start="18" Depth="6"/>
       <Ore Value="8" Type="Gold_01" Start="25" Depth="5"/>
-      <Ore Value="9" Type="Platinum_01" Start="25" Depth="5"/>
-      <Ore Value="10" Type="Uraninite_01" Start="18" Depth="5"/>
+      <Ore Value="9" Type="Platinum_01" Start="8" Depth="20"/>
+      <Ore Value="10" Type="Uraninite_01" Start="8" Depth="20"/>
       <Ore Value="11" Type="Ice_01" Start="6" Depth="12"/>
+      <Ore Value="12" Type="Uraninite_01" Start="0" Depth="4"/>
+      <Ore Value="13" Type="Uraninite_01" Start="2" Depth="45"/>
+      <Ore Value="14" Type="Platinum_01" Start="0" Depth="4"/>
+      <Ore Value="15" Type="Platinum_01" Start="2" Depth="45"/>
     </OreMappings>
     <SoundRules>
 			<SoundRule>
-				<Height Min="0" Max="0.42"/>
+				<Height Min="0.0" Max="0.3287"/>
 				<Latitude Min="55" Max="80"/>
 				<SunAngleFromZenith Min="0" Max="180"/>
 				<EnvironmentSound>AmbIcelandDay</EnvironmentSound>
 			</SoundRule>
 
 			<SoundRule>
-				<Height Min="0" Max="0.42"/>
+				<Height Min="0.0" Max="0.3287"/>
 				<Latitude Min="80" Max="90"/>
 				<SunAngleFromZenith Min="0" Max="180"/>
 				<EnvironmentSound>AmbPoleDay</EnvironmentSound>
 			</SoundRule>
 
 			<SoundRule>
-				<Height Min="0" Max="0.42"/>
+				<Height Min="0.0" Max="0.3287"/>
 				<Latitude Min="15" Max="55"/>
 				<SunAngleFromZenith Min="0" Max="90"/>
 				<EnvironmentSound>AmbForestDay</EnvironmentSound>
 			</SoundRule>
 
 			<SoundRule>
-				<Height Min="0" Max="0.42"/>
+				<Height Min="0.0" Max="0.3287"/>
 				<Latitude Min="15" Max="55"/>
 				<SunAngleFromZenith Min="90" Max="180"/>
 				<EnvironmentSound>AmbForestNight</EnvironmentSound>
 			</SoundRule>
 
 			<SoundRule>
-				<Height Min="0" Max="0.42"/>
+				<Height Min="0.0" Max="0.3287"/>
 				<Latitude Min="0" Max="15"/>
 				<SunAngleFromZenith Min="0" Max="90"/>
 				<EnvironmentSound>AmbDesertDay</EnvironmentSound>
 			</SoundRule>
 
 			<SoundRule>
-				<Height Min="0" Max="0.42"/>
+				<Height Min="0.0" Max="0.3287"/>
 				<Latitude Min="0" Max="15"/>
 				<SunAngleFromZenith Min="90" Max="180"/>
 				<EnvironmentSound>AmbDesertNight</EnvironmentSound>
 			</SoundRule>
 
 			<SoundRule>
-				<Height Min="0.42" Max="1"/>
+				<Height Min="0.3287" Max="1.0"/>
 				<Latitude Min="0" Max="90"/>
 				<SunAngleFromZenith Min="0" Max="180"/>
 				<EnvironmentSound>AmbHigh</EnvironmentSound>
@@ -136,7 +148,7 @@
           <Item TypeId="MyObjectBuilder_DestroyableItems" SubtypeId="GrassBushForestMedium" Density="0.3"/>
           <Item TypeId="MyObjectBuilder_DestroyableItems" SubtypeId="GrassFoliage" Density="0.3"/>
         </Items>
-        <Rule><Height Min="0.417" Max="1"/><Latitude Min="0" Max="90"/><Slope Min="0" Max="25"/></Rule>
+        <Rule><Height Min="0.3274" Max="1.0"/><Latitude Min="0" Max="90"/><Slope Min="0" Max="25"/></Rule>
       </Item>
       <!-- oasis edge (unchanged) -->
       <Item>
@@ -146,7 +158,7 @@
           <Item TypeId="MyObjectBuilder_Trees" SubtypeId="GrassOldForestEdge" Density="0.15"/>
           <Item TypeId="MyObjectBuilder_DestroyableItems" SubtypeId="GrassOldBushForestEdge" Density="0.2"/>
         </Items>
-        <Rule><Height Min="0.417" Max="1"/><Latitude Min="0" Max="90"/><Slope Min="0" Max="25"/></Rule>
+        <Rule><Height Min="0.3274" Max="1.0"/><Latitude Min="0" Max="90"/><Slope Min="0" Max="25"/></Rule>
       </Item>
       <!-- burnt land and volcanic ash: scattered dead trees (0.6: 0.12) -->
       <Item>
@@ -156,7 +168,7 @@
           <Item TypeId="MyObjectBuilder_Trees" SubtypeId="GWDeadTrees" Density="0.2"/>
           <Item TypeId="MyObjectBuilder_DestroyableItems" SubtypeId="GWDeadBushes" Density="0.12"/>
         </Items>
-        <Rule><Height Min="0.417" Max="1"/><Latitude Min="0" Max="90"/><Slope Min="0" Max="25"/></Rule>
+        <Rule><Height Min="0.3274" Max="1.0"/><Latitude Min="0" Max="90"/><Slope Min="0" Max="25"/></Rule>
       </Item>
       <!-- open wasteland: sparse dead trees everywhere (0.6: 0.04) -->
       <Item>
@@ -166,7 +178,7 @@
           <Item TypeId="MyObjectBuilder_Trees" SubtypeId="GWDeadTrees" Density="0.08"/>
           <Item TypeId="MyObjectBuilder_DestroyableItems" SubtypeId="GWDeadBushes" Density="0.08"/>
         </Items>
-        <Rule><Height Min="0.417" Max="1"/><Latitude Min="0" Max="90"/><Slope Min="0" Max="25"/></Rule>
+        <Rule><Height Min="0.3274" Max="1.0"/><Latitude Min="0" Max="90"/><Slope Min="0" Max="25"/></Rule>
       </Item>
       <!-- NEW: shattered dead woods, patches of dense burnt trunks (still below vanilla forests 0.4-0.6) -->
       <Item>
@@ -176,7 +188,36 @@
           <Item TypeId="MyObjectBuilder_Trees" SubtypeId="GWDeadTrees" Density="0.3"/>
           <Item TypeId="MyObjectBuilder_DestroyableItems" SubtypeId="GWDeadBushes" Density="0.1"/>
         </Items>
-        <Rule><Height Min="0.417" Max="1"/><Latitude Min="0" Max="90"/><Slope Min="0" Max="25"/></Rule>
+        <Rule><Height Min="0.3274" Max="1.0"/><Latitude Min="0" Max="90"/><Slope Min="0" Max="25"/></Rule>
+      </Item>
+      <!-- 1.0 dense dead forests (biome 60): thick stands of dead trees, few bushes -->
+      <Item>
+        <Biomes><Biome>60</Biome></Biomes>
+        <Materials><Material>GW_BurntGrass</Material><Material>GW_DeadGrass</Material><Material>GW_NoMansMud</Material><Material>GW_TanDust</Material></Materials>
+        <Items>
+          <Item TypeId="MyObjectBuilder_Trees" SubtypeId="GWDeadTrees" Density="0.45"/>
+          <Item TypeId="MyObjectBuilder_DestroyableItems" SubtypeId="GWDeadBushes" Density="0.1"/>
+        </Items>
+        <Rule><Height Min="0.3274" Max="1.0"/><Latitude Min="0" Max="90"/><Slope Min="0" Max="25"/></Rule>
+      </Item>
+      <!-- 1.5 Thornwalls (biome 70): impassable bands of dense dead forest -->
+      <Item>
+        <Biomes><Biome>70</Biome></Biomes>
+        <Materials><Material>GW_BurntGrass</Material><Material>GW_DeadGrass</Material></Materials>
+        <Items>
+          <Item TypeId="MyObjectBuilder_Trees" SubtypeId="GWWallTrees" Density="0.7"/>
+          <Item TypeId="MyObjectBuilder_DestroyableItems" SubtypeId="GWDeadBushes" Density="0.15"/>
+        </Items>
+        <Rule><Height Min="0.3274" Max="1.0"/><Latitude Min="0" Max="90"/><Slope Min="0" Max="35"/></Rule>
+      </Item>
+      <!-- 1.5 Titan Grove (biome 80): tall trees, widely spaced -->
+      <Item>
+        <Biomes><Biome>80</Biome></Biomes>
+        <Materials><Material>GW_OasisGrass</Material><Material>GW_DeadGrass</Material></Materials>
+        <Items>
+          <Item TypeId="MyObjectBuilder_Trees" SubtypeId="GWGroveTrees" Density="0.08"/>
+        </Items>
+        <Rule><Height Min="0.3274" Max="1.0"/><Latitude Min="0" Max="90"/><Slope Min="0" Max="25"/></Rule>
       </Item>
     </EnvironmentItems>
     <SurfaceGravity>1.0</SurfaceGravity>
@@ -188,8 +229,8 @@
     <Atmosphere>
       <Breathable>true</Breathable>
       <OxygenDensity>0.9</OxygenDensity>
-      <Density>1.0</Density>
-      <LimitAltitude>2.71429</LimitAltitude>
+      <Density>1.5</Density>
+      <LimitAltitude>3.243243</LimitAltitude>
       <MaxWindSpeed>60</MaxWindSpeed>
     </Atmosphere>
     <AtmosphereSettings>
@@ -204,10 +245,10 @@
 				<Y>62</Y>
 				<Z>150</Z>
 			</MieColorScattering>
-			<RayleighHeight>36</RayleighHeight>
-			<RayleighHeightSpace>15</RayleighHeightSpace>
-			<RayleighTransitionModifier>0.4</RayleighTransitionModifier>
-			<MieHeight>200</MieHeight>
+			<RayleighHeight>50</RayleighHeight>
+			<RayleighHeightSpace>45</RayleighHeightSpace>
+			<RayleighTransitionModifier>1.0</RayleighTransitionModifier>
+			<MieHeight>300</MieHeight>
 			<MieG>0.999832332</MieG>
 			<Intensity>6</Intensity>
 			<SeaLevelModifier>1.0</SeaLevelModifier>
@@ -229,7 +270,7 @@
 			<!-- GW sea surface: sea level (0 m on the height maps). Read by the GwWater server plugin. Never fades. -->
 			<CloudLayer>
 				<Model>Models/GW/GW_SeaSphere.mwm</Model>
-				<RelativeAltitude>-1</RelativeAltitude>
+				<RelativeAltitude>-1.0</RelativeAltitude>
 				<RotationAxis>
 					<X>0</X>
 					<Y>1</Y>
@@ -248,7 +289,7 @@
 				<Textures>
 					<Texture>Textures/Models/Environment/Sky/EarthFarClouds.dds</Texture>
 				</Textures>
-				<RelativeAltitude>0.9</RelativeAltitude>
+				<RelativeAltitude>-0.28108</RelativeAltitude>
 				<RotationAxis>
 					<X>-0.2</X>
 					<Y>1</Y>
@@ -268,7 +309,7 @@
 				<Textures>
 					<Texture>Textures/Models/Environment/Sky/Landsky_texture.dds</Texture>
 				</Textures>
-				<RelativeAltitude>1.0</RelativeAltitude>
+				<RelativeAltitude>-0.24324</RelativeAltitude>
 				<RotationAxis>
 					<X>0</X>
 					<Y>1</Y>
@@ -286,7 +327,7 @@
 				<Textures>
 					<Texture>Textures/Models/Environment/Sky/Landsky_texture.dds</Texture>
 				</Textures>
-				<RelativeAltitude>2.0</RelativeAltitude>
+				<RelativeAltitude>0.13514</RelativeAltitude>
 				<RotationAxis>
 					<X>0.2</X>
 					<Y>1</Y>
@@ -304,7 +345,7 @@
 				<Textures>
 					<Texture>Textures/Models/Environment/Sky/Landsky_texture.dds</Texture>
 				</Textures>
-				<RelativeAltitude>3.0</RelativeAltitude>
+				<RelativeAltitude>0.51351</RelativeAltitude>
 				<RotationAxis>
 					<X>-0.2</X>
 					<Y>1</Y>
@@ -379,7 +420,7 @@
         </Weathers>
       </WeatherGenerator>
     </WeatherGenerators>
-    <HillParams Min="-0.0166667" Max="0.0233333"/>
+    <HillParams Min="-0.03" Max="0.0616667"/>
     <MinimumSurfaceLayerDepth>5</MinimumSurfaceLayerDepth>
   </Definition>
 </Definitions>

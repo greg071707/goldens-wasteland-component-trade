@@ -1,0 +1,70 @@
+using System;
+using System.IO;
+using GoldensWasteland.Water;
+using GwWater;
+using Sandbox.Game.World;
+using Sandbox.ModAPI;
+using VRage.Utils;
+
+namespace DsHarness
+{
+    // CI ONLY. Plays the part of the GwWater Torch plugin inside the test server: the same ServerWater +
+    // WaterEngine code the plugin ships, driven by a patch on MySession.Update instead of Torch.
+    // The self-test script switches it on and off with in-game mod messages:
+    //   "GwWater.Ci|on"      start (the PC script must then stand by)
+    //   "GwWater.Ci|off"     stop  (the PC script takes over again)
+    //   "GwWater.Ci|status"  write the plugin's status line to the log
+    public static class CiHost
+    {
+        private static ServerWater _water;
+        private static bool _active;
+
+        private static void Log(string s) { MyLog.Default.WriteLineAndConsole("GWHOST " + s); }
+
+        // Postfix of MySession.Update: runs once per game tick on the game thread.
+        public static void Tick()
+        {
+            try
+            {
+                var session = MySession.Static;
+                if (session == null || !session.Ready || MyAPIGateway.Utilities == null)
+                {
+                    if (_water != null) { _water.SessionUnloading(); _water = null; _active = false; Log("session closed"); }
+                    return;
+                }
+                if (_water == null)
+                {
+                    _water = new ServerWater
+                    {
+                        ConfigPath = Path.Combine(Path.GetTempPath(), "GwWater-ci.xml"),
+                        Serialize = s => MyAPIGateway.Utilities.SerializeToXML(s),
+                        Deserialize = t => MyAPIGateway.Utilities.SerializeFromXML<WaterSettings>(t),
+                        Info = s => Log(s),
+                        Warn = s => Log("WARN " + s)
+                    };
+                    if (File.Exists(_water.ConfigPath)) File.Delete(_water.ConfigPath);
+                    _water.LoadConfig();
+                    _water.SessionLoaded();
+                    MyAPIGateway.Utilities.RegisterMessageHandler(WaterEngine.ModMessageId, OnMessage);
+                    Log("ready (inactive until the self-test switches it on), surface " + _water.Engine.SurfaceInfo);
+                }
+                if (_active) _water.Update();
+            }
+            catch (Exception e)
+            {
+                Log("ERROR " + e);
+                _active = false;
+            }
+        }
+
+        private static void OnMessage(object payload)
+        {
+            var s = payload as string;
+            if (s == null || !s.StartsWith("GwWater.Ci|", StringComparison.Ordinal) || _water == null) return;
+            var cmd = s.Substring("GwWater.Ci|".Length);
+            if (cmd == "on") { _active = true; Log("plugin host ON"); }
+            else if (cmd == "off") { _active = false; _water.Engine.HideAllHud(); Log("plugin host OFF"); }
+            else if (cmd == "status") Log("status: " + _water.StatusText() + " | zones: " + _water.Engine.ZonesText().Replace('\n', ' '));
+        }
+    }
+}

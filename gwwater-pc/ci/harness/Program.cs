@@ -3,7 +3,9 @@ using System.IO;
 using System.Reflection;
 using HarmonyLib;
 using Sandbox.Engine.Networking;
+using Sandbox.Game.World;
 using VRage.GameServices;
+using VRage.Library.Utils;
 
 namespace DsHarness
 {
@@ -27,10 +29,23 @@ namespace DsHarness
                 Console.WriteLine("HARNESS: patched MyDedicatedServerBase.Mods setter");
             }
             else Console.WriteLine("HARNESS: MyDedicatedServerBase.Mods setter not found");
+            // the GwWater plugin stand-in (CiHost) runs after every session update, like a Torch plugin
+            var update = AccessTools.Method(typeof(MySession), "Update", new[] { typeof(MyTimeSpan) });
+            if (update != null)
+            {
+                harmony.Patch(update, postfix: new HarmonyMethod(typeof(Program).GetMethod(nameof(AfterSessionUpdate), BindingFlags.NonPublic | BindingFlags.Static)));
+                Console.WriteLine("HARNESS: patched MySession.Update (GwWater plugin stand-in)");
+            }
+            else Console.WriteLine("HARNESS: MySession.Update(MyTimeSpan) not found, plugin stand-in OFF");
             var exe = Assembly.LoadFrom(Path.Combine(dir, "SpaceEngineersDedicated.exe"));
             var main = exe.EntryPoint;
             object ret = main.Invoke(null, main.GetParameters().Length == 0 ? null : new object[] { args });
             return ret is int i ? i : 0;
+        }
+
+        private static void AfterSessionUpdate()
+        {
+            CiHost.Tick();
         }
 
         private static bool SkipSetMods()

@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'gwwater/**'
+      - 'gwwater-pc/mod/Data/Scripts/GwWater/**'
       - '.github/workflows/build-gwwater.yml'
 
 permissions:

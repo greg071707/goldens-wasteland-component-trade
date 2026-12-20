@@ -14,11 +14,24 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <PackageReference Include="Lib.Harmony" Version="2.3.3" />
   </ItemGroup>
+  <PropertyGroup>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
   <ItemGroup>
-    <Reference Include="$(SEBin)\Sandbox.Game.dll" Private="false" />
-    <Reference Include="$(SEBin)\Sandbox.Common.dll" Private="false" />
-    <Reference Include="$(SEBin)\VRage.dll" Private="false" />
-    <Reference Include="$(SEBin)\VRage.Game.dll" Private="false" />
-    <Reference Include="$(SEBin)\VRage.Library.dll" Private="false" />
+    <Compile Include="*.cs" />
+    <!-- the GwWater plugin's server code (minus Torch) and the shared water engine -->
+    <Compile Include="..\..\..\gwwater\src\ServerWater.cs" Link="Plugin\ServerWater.cs" />
+    <Compile Include="..\..\mod\Data\Scripts\GwWater\WaterEngine.cs" Link="Shared\WaterEngine.cs" />
+    <Compile Include="..\..\mod\Data\Scripts\GwWater\WaterSettings.cs" Link="Shared\WaterSettings.cs" />
+    <Compile Include="..\..\mod\Data\Scripts\GwWater\SeaSurface.cs" Link="Shared\SeaSurface.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="$(SEBin)\Sandbox.*.dll" Private="false" />
+    <Reference Include="$(SEBin)\SpaceEngineers.*.dll" Private="false" />
+    <Reference Include="$(SEBin)\VRage*.dll" Private="false" />
+    <Reference Include="$(SEBin)\HavokWrapper.dll" Private="false" Condition="Exists('$(SEBin)\HavokWrapper.dll')" />
+    <Reference Include="$(SEBin)\ProtoBuf.Net*.dll" Private="false" />
+    <Reference Include="$(SEBin)\protobuf-net*.dll" Private="false" />
+    <Reference Include="$(SEBin)\System.Collections.Immutable.dll" Private="false" Condition="Exists('$(SEBin)\System.Collections.Immutable.dll')" />
   </ItemGroup>
 </Project>

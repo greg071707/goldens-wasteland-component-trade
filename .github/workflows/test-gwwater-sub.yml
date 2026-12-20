@@ -1,0 +1,190 @@
+name: GwWater 1.1 - build plugin, check scripts, dedicated server water + submarine test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [gwwater-sub]
+    paths:
+      - 'gwwater/**'
+      - 'gwwater-pc/**'
+      - 'gwballast/**'
+      - '.github/workflows/test-gwwater-sub.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 100
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+
+      - name: Cache key (monthly, follows game updates)
+        id: month
+        run: echo "key=$(Get-Date -Format yyyy-MM)" >> $env:GITHUB_OUTPUT
+
+      - name: Restore cached dedicated server
+        id: dscache
+        uses: actions/cache@v4
+        with:
+          path: se_ds
+          key: se-ds-full-${{ steps.month.outputs.key }}
+
+      - name: Download Space Engineers Dedicated Server
+        if: steps.dscache.outputs.cache-hit != 'true'
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds'
+          $exe = Join-Path $dir 'DedicatedServer64/SpaceEngineersDedicated.exe'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path $exe) { break }
+          }
+          if (-not (Test-Path $exe)) { throw "download failed" }
+          exit 0
+
+      - name: Save dedicated server cache now (so a failed test doesn't lose it)
+        if: steps.dscache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: se_ds
+          key: se-ds-full-${{ steps.month.outputs.key }}
+
+      - name: Get Torch DLLs (to build the plugin)
+        run: |
+          New-Item -ItemType Directory -Force deps/torch | Out-Null
+          Invoke-WebRequest https://build.torchapi.com/job/Torch/job/master/lastSuccessfulBuild/artifact/bin/torch-server.zip -OutFile torch.zip
+          Expand-Archive torch.zip -DestinationPath torch -Force
+          $t = Get-ChildItem torch -Recurse -Filter Torch.dll | Select-Object -First 1
+          if (-not $t) { throw "Torch.dll not found in torch-server.zip" }
+          Copy-Item (Join-Path $t.DirectoryName '*.dll') deps/torch/
+
+      - name: Build the GwWater plugin
+        run: |
+          dotnet build repo/gwwater/GwWater.csproj -c Release -o plugin_out "-p:TorchDir=$PWD/deps/torch" "-p:SEBin=$PWD/se_ds/DedicatedServer64"
+          New-Item -ItemType Directory -Force pkg | Out-Null
+          Copy-Item repo/gwwater/manifest.xml pkg/
+          Copy-Item plugin_out/GwWater.dll pkg/
+          New-Item -ItemType Directory -Force out | Out-Null
+          Compress-Archive -Path pkg/* -DestinationPath out/GwWater-plugin.zip -Force
+          Get-ChildItem pkg
+
+      - name: Type check the PC scripts (C# 6, game DLLs)
+        run: dotnet build repo/gwwater-pc/ci/ScriptCheck.csproj -c Release -o check_out "-p:SEBin=$PWD/se_ds/DedicatedServer64"
+
+      - name: Build the CI server harness (local mods + GwWater plugin stand-in)
+        run: |
+          dotnet build repo/gwwater-pc/ci/harness/DsHarness.csproj -c Release -o harness_out "-p:SEBin=$PWD/se_ds/DedicatedServer64"
+          Copy-Item harness_out/DsHarness.exe se_ds/DedicatedServer64/
+          Copy-Item harness_out/0Harmony.dll se_ds/DedicatedServer64/
+          Copy-Item se_ds/DedicatedServer64/SpaceEngineersDedicated.exe.config se_ds/DedicatedServer64/DsHarness.exe.config
+
+      - name: Set up a test server instance with the planet, the PC water script and the Ballast Tank mod
+        run: |
+          $inst = Join-Path $PWD 'inst'
+          $planet = Join-Path $inst 'Mods/GWWastelandPCTest'
+          $ballast = Join-Path $inst 'Mods/GWBallastTest'
+          New-Item -ItemType Directory -Force $planet, $ballast, (Join-Path $inst 'Saves') | Out-Null
+          robocopy repo/gwwater-pc/planetdata $planet /E /NFL /NDL /NJH /NJS | Out-Null
+          robocopy repo/gwwater-pc/mod $planet /E /NFL /NDL /NJH /NJS | Out-Null
+          robocopy repo/gwwater-pc/test (Join-Path $planet 'Data/Scripts/GwWater') *.cs /NFL /NDL /NJH /NJS | Out-Null
+          robocopy repo/gwballast/mod $ballast /E /NFL /NDL /NJH /NJS | Out-Null
+          $global:LASTEXITCODE = 0
+          Get-ChildItem -Recurse $inst/Mods | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 300
+
+          $worlds = Get-ChildItem se_ds/Content/CustomWorlds -Directory
+          $src = $worlds | Where-Object { $_.Name -match 'Empty' } | Select-Object -First 1
+          if (-not $src) { $src = $worlds | Select-Object -First 1 }
+          Write-Host "Using premade world: $($src.Name)"
+          $world = Join-Path $inst 'Saves/GWTest'
+          Copy-Item -Recurse $src.FullName $world
+          foreach ($f in @('Sandbox.sbc', 'Sandbox_config.sbc')) {
+            $sbc = Join-Path $world $f
+            if (-not (Test-Path $sbc)) { continue }
+            [xml]$x = Get-Content $sbc
+            $root = $x.DocumentElement
+            $mods = $root.SelectSingleNode('Mods')
+            if ($mods -eq $null) { $mods = $x.CreateElement('Mods'); $root.AppendChild($mods) | Out-Null }
+            $mods.RemoveAll()
+            foreach ($m in @(@('GWWastelandPCTest', 'GW Wasteland PC test'), @('GWBallastTest', 'GW Ballast Tank test'))) {
+              $mi = $x.CreateElement('ModItem'); $mi.SetAttribute('FriendlyName', $m[1])
+              $n = $x.CreateElement('Name'); $n.InnerText = $m[0]; $mi.AppendChild($n) | Out-Null
+              $p = $x.CreateElement('PublishedFileId'); $p.InnerText = '0'; $mi.AppendChild($p) | Out-Null
+              $sv = $x.CreateElement('PublishedServiceName'); $sv.InnerText = 'Steam'; $mi.AppendChild($sv) | Out-Null
+              $mods.AppendChild($mi) | Out-Null
+            }
+            $x.Save($sbc)
+            Select-String -Path $sbc -Pattern 'ModItem' -Context 0,3
+          }
+
+          @"
+          <?xml version="1.0"?>
+          <MyConfigDedicated xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+            <LoadWorld>$world</LoadWorld>
+            <IP>0.0.0.0</IP>
+            <SteamPort>8766</SteamPort>
+            <ServerPort>27016</ServerPort>
+            <ServerName>gwwater-ci</ServerName>
+            <WorldName>GWTest</WorldName>
+            <PauseGameWhenEmpty>false</PauseGameWhenEmpty>
+            <IgnoreLastSession>true</IgnoreLastSession>
+          </MyConfigDedicated>
+          "@.Trim() | Set-Content -Encoding utf8 (Join-Path $inst 'SpaceEngineers-Dedicated.cfg')
+
+      - name: Run the dedicated server until the test finishes
+        run: |
+          $inst = Join-Path $PWD 'inst'
+          $exe = Join-Path $PWD 'se_ds/DedicatedServer64/DsHarness.exe'
+          $proc = Start-Process -FilePath $exe -ArgumentList @('-console', '-ignorelastsession', '-path', "`"$inst`"") -WorkingDirectory (Split-Path $exe) -PassThru -RedirectStandardOutput stdout.txt
+          $deadline = (Get-Date).AddMinutes(18)
+          $done = $false
+          while ((Get-Date) -lt $deadline -and -not $proc.HasExited) {
+            Start-Sleep -Seconds 15
+            $log = Get-ChildItem $inst -Recurse -Filter '*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+            if ($log) {
+              $hits = Select-String -Path $log.FullName -Pattern 'GWTEST DONE' -ErrorAction SilentlyContinue
+              if ($hits) { $done = $true; break }
+            }
+          }
+          if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+          Start-Sleep -Seconds 5
+          New-Item -ItemType Directory -Force out | Out-Null
+          Get-ChildItem $inst -Recurse -Filter '*.log' | ForEach-Object { Copy-Item $_.FullName out/ }
+          if (Test-Path stdout.txt) { Copy-Item stdout.txt out/ }
+          Get-ChildItem $inst -Recurse -Include 'GwWater.xml' | ForEach-Object { Copy-Item $_.FullName out/ }
+          Get-ChildItem out
+          $all = Get-ChildItem out -Filter '*.log' | ForEach-Object { Get-Content $_.FullName }
+          $all | Select-String -Pattern 'GWTEST|GWHOST|GwWater|HARNESS|Compil|error CS|Script|whitelist|Prohibited|mods|Exception|Ballast|SpaceBall' | ForEach-Object { $_.Line } | Out-File -Encoding utf8 out/summary.txt
+          Get-Content out/summary.txt
+          "done=$done" | Out-File -Append -Encoding utf8 out/summary.txt
+          exit 0
+
+      - name: Publish results (and the built plugin) to branch gwwater-sub-ci-out
+        if: always()
+        run: |
+          if (-not (Test-Path out)) { New-Item -ItemType Directory -Force out | Out-Null; "no output" | Out-File out/summary.txt }
+          "${{ github.sha }}" | Out-File -Encoding utf8 out/commit.txt
+          cd repo
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git config core.longpaths true
+          git checkout --orphan gwwater-sub-ci-out
+          git rm -rq --cached .
+          Get-ChildItem -Force | Where-Object { $_.Name -ne '.git' } | Remove-Item -Recurse -Force
+          Copy-Item -Recurse ../out/* .
+          git add -A
+          git commit -qm "GwWater sub CI output ${{ github.run_id }}"
+          git push -f origin gwwater-sub-ci-out
+
+      - name: Pass or fail
+        run: |
+          $s = Get-Content out/summary.txt -Raw
+          if ($s -notmatch 'GWTEST RESULT PASS') { throw "Water test did not pass. See branch gwwater-sub-ci-out." }

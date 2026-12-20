@@ -1,0 +1,1172 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using Sandbox.Definitions;
+using Sandbox.Game;
+using Sandbox.Game.Entities;
+using Sandbox.ModAPI;
+using VRage.Game;
+using VRage.Game.Components;
+using VRage.Game.ModAPI;
+using VRage.ModAPI;
+using VRageMath;
+using BallastBlock = SpaceEngineers.Game.ModAPI.IMySpaceBall;
+using IngameBallastBlock = SpaceEngineers.Game.ModAPI.Ingame.IMySpaceBall;
+
+namespace GoldensWasteland.Water
+{
+    // The water itself: buoyancy, drag, dry places and submarine ballast tanks.
+    //
+    // One copy of this file is used by two programs:
+    //  - the GwWater Torch plugin (server only, works for Xbox players because the server moves every grid), and
+    //  - the PC planet's mod script (single player, PC servers, and each PC player's own ship for smooth motion).
+    // It only uses the mod API, so it compiles in both. The host program loads the settings, reads the sea
+    // model, and calls Update() 60 times a second on the game thread.
+    public class WaterEngine
+    {
+        public const string Version = "1.1.0";
+
+        // In-process message id shared by the plugin and the PC script, so they never both push things up.
+        public const long ModMessageId = 4721347213L;
+        public const string PluginTag = "GwWater.Plugin";
+        public const string ScriptTag = "GwWater.Script";
+
+        public const float Dt = 1f / 60f;
+
+        public WaterSettings Settings = new WaterSettings();
+        public SeaSurface Surface;
+        public string SurfaceInfo = "not loaded";
+
+        // true: float every grid, player and item (server or single player). false: a PC client that only
+        // predicts its own ship and character.
+        public bool IsServer = true;
+
+        // true: do nothing (the PC script steps aside when the server plugin is running).
+        public bool Suspended;
+        public string SuspendedWhy = "";
+
+        // Bump after changing Settings so cached planets, dry areas and tank lists are rebuilt.
+        public int Revision;
+
+        public Action<string> Log = delegate { };
+
+        // numbers for status messages
+        public int GridsInWater, SubsInWater, PlayersInWater, ItemsInWater, Candidates, DryNow;
+
+        // ------------------------------------------------------------------ built-in dry areas
+
+        // GW Wasteland S4 has three places below sea level that are not connected to the sea. Directions are
+        // from the planet centre (planet frame = world axes). The probe is the deepest spot of each pit.
+        public static readonly DryZone[] BuiltInDryZones =
+        {
+            new DryZone { Name = "Open-pit mine A", Planet = "GWWastelandS4", X = 0.29651, Y = -0.0002, Z = -0.95503, RadiusMeters = 4450,
+                          ProbeX = 0.30051, ProbeY = 0.01165, ProbeZ = -0.95371, ProbeMaxHeight = -100 },
+            new DryZone { Name = "Open-pit mine B", Planet = "GWWastelandS4", X = 0.86248, Y = -0.0002, Z = -0.50609, RadiusMeters = 4450,
+                          ProbeX = 0.86355, ProbeY = 0.01223, ProbeZ = -0.50412, ProbeMaxHeight = -100 },
+            new DryZone { Name = "Frozen falls chasm", Planet = "GWWastelandS4", X = 0.1811, Y = 0.9805, Z = 0.0763, RadiusMeters = 3750,
+                          ProbeX = 0.17815, ProbeY = 0.97769, ProbeZ = 0.11129, ProbeMaxHeight = -100 },
+        };
+
+        // ------------------------------------------------------------------ data
+
+        public class Ocean
+        {
+            public MyPlanet Planet;
+            public long Id;
+            public Vector3D Center;
+            public double SeaRadius;
+            public string Name;
+            public readonly List<Zone> Zones = new List<Zone>();
+
+            // Signed height of a point above the water (negative = under water), on the same flat
+            // triangles the players see. Also gives the local water plane.
+            public double Height(Vector3D p, SeaSurface surface, out Vector3D normal, out double planeOffset)
+            {
+                var rel = p - Center;
+                double r = rel.Length();
+                if (surface == null || r < 1)
+                {
+                    normal = r < 1 ? Vector3D.Up : rel / r;
+                    planeOffset = SeaRadius;
+                    return r - SeaRadius;
+                }
+                int hint = -1;
+                double d;
+                surface.PlaneAt(rel / r, ref hint, out normal, out d);
+                planeOffset = d * SeaRadius;
+                return Vector3D.Dot(normal, rel) - planeOffset;
+            }
+
+            public double Height(Vector3D p, SeaSurface surface)
+            {
+                Vector3D n; double off;
+                return Height(p, surface, out n, out off);
+            }
+
+            public Zone DryZoneAt(Vector3D p)
+            {
+                if (Zones.Count == 0) return null;
+                var d = p - Center;
+                double len = d.Length();
+                if (len < 1) return null;
+                d /= len;
+                for (int i = 0; i < Zones.Count; i++)
+                {
+                    var z = Zones[i];
+                    if (z.Active && Vector3D.Dot(d, z.Dir) >= z.CosLimit) return z;
+                }
+                return null;
+            }
+        }
+
+        public class Zone
+        {
+            public string Name;
+            public Vector3D Dir;
+            public double CosLimit;
+            public double RadiusMeters;
+            public bool Active;
+            public bool BuiltIn;
+            public int ExtraIndex = -1;
+            public double ProbeHeight = double.NaN;
+        }
+
+        // Grids joined by rotors, pistons, connectors or landing gear share one set of tanks.
+        public class BallastGroup
+        {
+            public long RootId;
+            public int Tanks, Working;
+            public double Slider = double.NaN;   // capacity-weighted tank setting, 0..200
+            public double Authority;              // 0..1: how much of the group the tanks can control
+            public double Mass;                   // kg, moving grids of the group
+            public double Target, Current;        // lift as a multiple of weight
+            public bool Fresh = true;
+            public int ScanStamp = -1, AdvanceTick = -1;
+            public readonly HashSet<long> Members = new HashSet<long>();
+        }
+
+        private class GridFloater
+        {
+            public IMyCubeGrid Grid;
+            public Ocean Ocean;
+            public BallastGroup Group;
+            public string Dry;          // null = real sea; else why it is dry
+            public bool InWater;
+            public double Submerged;
+        }
+
+        private struct ItemFloater
+        {
+            public IMyEntity Entity;
+            public Ocean Ocean;
+        }
+
+        private class TankCache
+        {
+            public int BlocksCount = -1, Revision = -1, Stamp, Age;
+            public readonly List<BallastBlock> Tanks = new List<BallastBlock>();
+        }
+
+        private class HudState
+        {
+            public bool Visible;
+            public long Seat;
+            public int Stamp;
+            public readonly string[] Lines = new string[HudLines];
+        }
+
+        private const int HudLines = 5;
+        private const string HudTitle = "Submarine";
+
+        private int _tick, _scan, _seenRevision = -1, _hudStamp, _h2Timer;
+        private readonly List<Ocean> _oceans = new List<Ocean>();
+        private readonly Dictionary<long, Ocean> _oceanById = new Dictionary<long, Ocean>();
+        private readonly List<GridFloater> _grids = new List<GridFloater>();
+        private readonly Dictionary<long, GridFloater> _floaterById = new Dictionary<long, GridFloater>();
+        private readonly List<ItemFloater> _items = new List<ItemFloater>();
+        private readonly List<bool> _itemDry = new List<bool>();
+        private readonly List<IMyCubeGrid> _shelters = new List<IMyCubeGrid>();
+        private readonly Dictionary<long, BallastGroup> _groups = new Dictionary<long, BallastGroup>();
+        private readonly Dictionary<long, TankCache> _tankCache = new Dictionary<long, TankCache>();
+        private readonly Dictionary<string, double> _maxMass = new Dictionary<string, double>();
+        private readonly Dictionary<long, HudState> _hud = new Dictionary<long, HudState>();
+        private readonly List<IMyPlayer> _players = new List<IMyPlayer>();
+        private readonly List<IMyVoxelBase> _voxels = new List<IMyVoxelBase>();
+        private readonly HashSet<IMyEntity> _scratch = new HashSet<IMyEntity>();
+        private readonly List<IMyCubeGrid> _groupScratch = new List<IMyCubeGrid>();
+        private readonly List<long> _removeScratch = new List<long>();
+        private readonly HashSet<long> _seenScratch = new HashSet<long>();
+        private readonly Vector3D[] _corners = new Vector3D[8];
+        private readonly double[] _cornerDepth = new double[8];
+        private readonly string[] _lines = new string[HudLines];
+        private static readonly List<BallastBlock> NoTanks = new List<BallastBlock>();
+        private readonly Func<IMyEntity, bool> _collect;
+        private readonly Func<IMyVoxelBase, bool> _isPlanet = v => v is MyPlanet;
+        private IMyCubeGrid _clientGrid;
+
+        public WaterEngine()
+        {
+            _collect = e => { Collect(e); return false; };
+        }
+
+        // ------------------------------------------------------------------ update (game thread)
+
+        public void Update()
+        {
+            if (Settings == null) return;
+            if (!Settings.Enabled || Suspended)
+            {
+                if (_hud.Count > 0) HideAllHud();
+                GridsInWater = SubsInWater = PlayersInWater = ItemsInWater = DryNow = 0;
+                _tick = 0;
+                return;
+            }
+            if (_seenRevision != Revision)
+            {
+                _seenRevision = Revision;
+                _oceanById.Clear(); _tankCache.Clear(); _maxMass.Clear();
+                _tick = 0;
+            }
+            if (_tick++ % Settings.ScanIntervalTicks == 0) Scan();
+            if (_oceans.Count == 0) return;
+
+            int g = 0, subs = 0;
+            for (int i = 0; i < _grids.Count; i++)
+            {
+                var f = _grids[i];
+                if (FloatGrid(f))
+                {
+                    g++;
+                    if (f.Group != null && f.Group.Working > 0) subs++;
+                }
+            }
+            GridsInWater = g; SubsInWater = subs;
+
+            int it = 0;
+            if (IsServer && Settings.FloatItems)
+                for (int i = 0; i < _items.Count; i++)
+                    if (!_itemDry[i] && FloatSimple(_items[i].Entity, _items[i].Ocean, 0.5, Settings.Buoyancy, Settings.LinearDrag * 2, Dt)) it++;
+            ItemsInWater = it;
+
+            if (Settings.FloatPlayers && _tick % 2 == 0) FloatPlayers();
+            if (IsServer && _tick % 60 == 30) UpdateHud();
+        }
+
+        // ------------------------------------------------------------------ finding what is near the water
+
+        private void RefreshOceans()
+        {
+            _oceans.Clear();
+            _seenScratch.Clear();
+            _voxels.Clear();
+            if (MyAPIGateway.Session == null || MyAPIGateway.Session.VoxelMaps == null) return;
+            MyAPIGateway.Session.VoxelMaps.GetInstances(_voxels, _isPlanet);
+            foreach (var v in _voxels)
+            {
+                var planet = v as MyPlanet;
+                if (planet == null || planet.MarkedForClose || planet.Closed || planet.Generator == null) continue;
+                var sub = planet.Generator.Id.SubtypeName;
+                if (!Settings.AllPlanets && !Contains(Settings.Planets, sub)) continue;
+                Ocean o;
+                if (!_oceanById.TryGetValue(planet.EntityId, out o))
+                {
+                    o = BuildOcean(planet, sub);
+                    _oceanById[planet.EntityId] = o;
+                }
+                o.Center = planet.PositionComp.GetPosition();
+                _oceans.Add(o);
+                _seenScratch.Add(planet.EntityId);
+            }
+            _voxels.Clear();
+            if (_oceanById.Count > _oceans.Count)
+            {
+                _removeScratch.Clear();
+                foreach (var id in _oceanById.Keys) if (!_seenScratch.Contains(id)) _removeScratch.Add(id);
+                foreach (var id in _removeScratch) _oceanById.Remove(id);
+            }
+        }
+
+        private Ocean BuildOcean(MyPlanet planet, string sub)
+        {
+            var o = new Ocean
+            {
+                Planet = planet,
+                Id = planet.EntityId,
+                Center = planet.PositionComp.GetPosition(),
+                SeaRadius = planet.AverageRadius + Settings.SeaLevelMeters,
+                Name = sub
+            };
+            if (Settings.UseBuiltInDryZones)
+                foreach (var z in BuiltInDryZones) AddZone(o, z, true, -1);
+            for (int i = 0; i < Settings.ExtraDryZones.Count; i++) AddZone(o, Settings.ExtraDryZones[i], false, i);
+            int on = 0;
+            foreach (var z in o.Zones) if (z.Active) on++;
+            if (o.Zones.Count > 0)
+                Log("GwWater: " + sub + ": " + on + " of " + o.Zones.Count + " dry areas on. " + ZoneSummary(o));
+            return o;
+        }
+
+        private void AddZone(Ocean o, DryZone z, bool builtIn, int index)
+        {
+            if (z == null) return;
+            if (!string.IsNullOrEmpty(z.Planet) && !z.Planet.Equals(o.Name, StringComparison.OrdinalIgnoreCase)) return;
+            var dir = new Vector3D(z.X, z.Y, z.Z);
+            if (dir.LengthSquared() < 1e-12) return;
+            dir.Normalize();
+            double angle = Math.Min(Math.PI, Math.Max(0, z.RadiusMeters) / Math.Max(1, o.SeaRadius));
+            var zone = new Zone
+            {
+                Name = string.IsNullOrEmpty(z.Name) ? (builtIn ? "dry area" : "extra dry area " + (index + 1)) : z.Name,
+                Dir = dir,
+                CosLimit = Math.Cos(angle),
+                RadiusMeters = z.RadiusMeters,
+                BuiltIn = builtIn,
+                ExtraIndex = index,
+                Active = true
+            };
+            var probe = new Vector3D(z.ProbeX, z.ProbeY, z.ProbeZ);
+            if (probe.LengthSquared() > 1e-12)
+            {
+                probe.Normalize();
+                zone.ProbeHeight = TerrainHeight(o, probe);
+                // only remove water where the ground really is below sea level: never cover real sea
+                zone.Active = zone.ProbeHeight <= z.ProbeMaxHeight;
+            }
+            o.Zones.Add(zone);
+        }
+
+        // Height of the planet's original ground (before any digging) straight above/below a direction,
+        // relative to sea level, in metres.
+        public double TerrainHeight(Ocean o, Vector3D dir)
+        {
+            double h = 0;
+            for (int i = 0; i < 10; i++)
+            {
+                var s = o.Planet.GetClosestSurfacePointGlobal(o.Center + dir * (o.SeaRadius + h));
+                double nh = (s - o.Center).Length() - o.SeaRadius;
+                if (Math.Abs(nh - h) < 0.5) return nh;
+                h = nh;
+            }
+            return h;
+        }
+
+        // A point at least 2 m below the planet's original ground: a mine shaft, a tunnel or a dug-in base. No sea there.
+        public bool IsUnderground(Ocean o, Vector3D p)
+        {
+            var s = o.Planet.GetClosestSurfacePointGlobal(p);
+            return (p - o.Center).Length() < (s - o.Center).Length() - 2.0;
+        }
+
+        public void Scan()
+        {
+            _scan++;
+            RefreshOceans();
+            _grids.Clear(); _items.Clear(); _itemDry.Clear(); _shelters.Clear(); _floaterById.Clear();
+            DryNow = 0;
+            if (_oceans.Count == 0) { Candidates = 0; return; }
+
+            _clientGrid = IsServer ? null : ControlledGrid();
+            _scratch.Clear();
+            MyAPIGateway.Entities.GetEntities(_scratch, _collect);
+            _scratch.Clear();
+
+            if (!IsServer && _clientGrid != null)
+            {
+                // a client predicts its own ship and anything joined to it by rotors, pistons or hinges
+                _groupScratch.Clear();
+                MyAPIGateway.GridGroups.GetGroup(_clientGrid, GridLinkTypeEnum.Mechanical, _groupScratch);
+                if (_groupScratch.Count == 0) _groupScratch.Add(_clientGrid);
+                foreach (var g in _groupScratch)
+                {
+                    if (g == null || g.MarkedForClose || g.Physics == null || g.IsStatic || !g.Physics.Enabled) continue;
+                    var o = NearOcean(g, 150);
+                    if (o == null) continue;
+                    var f = new GridFloater { Grid = g, Ocean = o };
+                    _grids.Add(f);
+                    _floaterById[g.EntityId] = f;
+                }
+            }
+
+            for (int i = 0; i < _grids.Count; i++) PrepareGrid(_grids[i]);
+
+            if (IsServer)
+                for (int i = 0; i < _items.Count; i++)
+                {
+                    var e = _items[i].Entity;
+                    var o = _items[i].Ocean;
+                    var pos = e.WorldAABB.Center;
+                    bool dry = o.Height(pos, Surface) < 0.5 && DryReason(o, pos, UpAt(pos, o), null) != null;
+                    _itemDry.Add(dry);
+                    if (dry) DryNow++;
+                }
+
+            // forget groups and tank lists not seen for a while
+            _removeScratch.Clear();
+            foreach (var kv in _groups) if (_scan - kv.Value.ScanStamp > 3) _removeScratch.Add(kv.Key);
+            foreach (var id in _removeScratch) _groups.Remove(id);
+            _removeScratch.Clear();
+            foreach (var kv in _tankCache) if (_scan - kv.Value.Stamp > 3) _removeScratch.Add(kv.Key);
+            foreach (var id in _removeScratch) _tankCache.Remove(id);
+
+            Candidates = _grids.Count + _items.Count;
+        }
+
+        private void Collect(IMyEntity e)
+        {
+            if (e == null || e.MarkedForClose || e.Closed || e.Physics == null) return;
+            var grid = e as IMyCubeGrid;
+            if (grid != null)
+            {
+                var o = NearOcean(e, 150);
+                if (o == null) return;
+                _shelters.Add(grid);
+                if (!IsServer || grid.IsStatic || !e.Physics.Enabled) return;
+                var f = new GridFloater { Grid = grid, Ocean = o };
+                _grids.Add(f);
+                _floaterById[grid.EntityId] = f;
+                return;
+            }
+            if (IsServer && e is IMyFloatingObject && e.Physics.Enabled)
+            {
+                var o = NearOcean(e, 150);
+                if (o != null) _items.Add(new ItemFloater { Entity = e, Ocean = o });
+            }
+        }
+
+        private static IMyCubeGrid ControlledGrid()
+        {
+            if (MyAPIGateway.Session == null) return null;
+            var ctrl = MyAPIGateway.Session.ControlledObject;
+            if (ctrl == null || ctrl.Entity == null) return null;
+            var block = ctrl.Entity as IMyCubeBlock;
+            return block != null ? block.CubeGrid : null;
+        }
+
+        private Ocean NearOcean(IMyEntity e, double margin)
+        {
+            var vol = e.WorldVolume;
+            for (int i = 0; i < _oceans.Count; i++)
+            {
+                var o = _oceans[i];
+                double d = (vol.Center - o.Center).Length();
+                if (d - vol.Radius < o.SeaRadius * 1.001 + margin && d > o.SeaRadius - 3000) return o;
+            }
+            return null;
+        }
+
+        public Ocean OceanAt(Vector3D pos)
+        {
+            if (_oceans.Count == 0) RefreshOceans();
+            Ocean best = null; double bestD = double.MaxValue;
+            for (int i = 0; i < _oceans.Count; i++)
+            {
+                var o = _oceans[i];
+                double d = Math.Abs((pos - o.Center).Length() - o.SeaRadius);
+                if (d < bestD) { bestD = d; best = o; }
+            }
+            return best;
+        }
+
+        public static Vector3D UpAt(Vector3D pos, Ocean o)
+        {
+            float interference;
+            Vector3 gravity = MyAPIGateway.Physics.CalculateNaturalGravityAt(pos, out interference);
+            float g = gravity.Length();
+            if (g > 0.01f) return -gravity / g;
+            var r = pos - o.Center;
+            double len = r.Length();
+            return len > 1 ? r / len : Vector3D.Up;
+        }
+
+        // ------------------------------------------------------------------ dry places
+
+        // Why a point under the sea surface is dry, or null when it is real sea.
+        public string DryReason(Ocean o, Vector3D p, Vector3D up, HashSet<long> ignoreGrids)
+        {
+            var z = o.DryZoneAt(p);
+            if (z != null) return z.Name + " (dry area)";
+            if (Settings.DryUnderground && IsUnderground(o, p)) return "underground";
+            if (Settings.DryInsideGrids)
+            {
+                var g = ShelterAt(p, up, ignoreGrids);
+                if (g != null) return "inside " + g.DisplayName;
+            }
+            return null;
+        }
+
+        public IMyCubeGrid ShelterAt(Vector3D p, Vector3D up, HashSet<long> ignoreGrids)
+        {
+            for (int i = 0; i < _shelters.Count; i++)
+            {
+                var g = _shelters[i];
+                if (g == null || g.MarkedForClose || g.Closed) continue;
+                if (ignoreGrids != null && ignoreGrids.Contains(g.EntityId)) continue;
+                if (g.WorldAABB.Contains(p) == ContainmentType.Disjoint) continue;
+                if (Encloses(g, p, up)) return g;
+            }
+            return null;
+        }
+
+        // True when the grid has a block above and below the point (within 20 m), or a block right there.
+        public static bool Encloses(IMyCubeGrid g, Vector3D p, Vector3D up)
+        {
+            Vector3I c = g.WorldToGridInteger(p);
+            if (g.CubeExists(c)) return true;
+            var m = g.WorldMatrix;
+            double du = Vector3D.Dot(m.Up, up), dr = Vector3D.Dot(m.Right, up), db = Vector3D.Dot(m.Backward, up);
+            Vector3I step;
+            if (Math.Abs(du) >= Math.Abs(dr) && Math.Abs(du) >= Math.Abs(db)) step = du > 0 ? Vector3I.Up : Vector3I.Down;
+            else if (Math.Abs(dr) >= Math.Abs(db)) step = dr > 0 ? Vector3I.Right : Vector3I.Left;
+            else step = db > 0 ? Vector3I.Backward : Vector3I.Forward;
+            int n = g.GridSizeEnum == MyCubeSize.Large ? 8 : 40;
+            bool roof = false;
+            for (int k = 1; k <= n; k++)
+                if (g.CubeExists(c + step * k)) { roof = true; break; }
+            if (!roof) return false;
+            for (int k = 1; k <= n; k++)
+                if (g.CubeExists(c - step * k)) return true;
+            return false;
+        }
+
+        // ------------------------------------------------------------------ ballast tanks
+
+        private void PrepareGrid(GridFloater f)
+        {
+            var grid = f.Grid;
+            _groupScratch.Clear();
+            MyAPIGateway.GridGroups.GetGroup(grid, GridLinkTypeEnum.Physical, _groupScratch);
+            if (_groupScratch.Count == 0) _groupScratch.Add(grid);
+            long root = grid.EntityId;
+            foreach (var g in _groupScratch) if (g != null && g.EntityId < root) root = g.EntityId;
+
+            BallastGroup bg;
+            if (!_groups.TryGetValue(root, out bg)) { bg = new BallastGroup { RootId = root }; _groups[root] = bg; }
+            if (bg.ScanStamp != _scan)
+            {
+                bg.ScanStamp = _scan;
+                bg.Members.Clear();
+                foreach (var g in _groupScratch) if (g != null) bg.Members.Add(g.EntityId);
+                ComputeBallast(bg, _groupScratch);
+            }
+            f.Group = bg;
+
+            f.Dry = null;
+            if (grid.Physics == null) return;
+            var com = grid.Physics.CenterOfMassWorld;
+            if (f.Ocean.Height(com, Surface) < 1.0)
+            {
+                f.Dry = DryReason(f.Ocean, com, UpAt(com, f.Ocean), bg.Members);
+                if (f.Dry != null) DryNow++;
+            }
+        }
+
+        private void ComputeBallast(BallastGroup bg, List<IMyCubeGrid> members)
+        {
+            bg.Tanks = 0; bg.Working = 0;
+            double mass = 0, cap = 0, weighted = 0;
+            bool unlimited = false;
+            foreach (var g in members)
+            {
+                if (g == null || g.MarkedForClose) continue;
+                if (g.Physics != null && !g.IsStatic) mass += g.Physics.Mass;
+                if (!Settings.Ballast) continue;
+                var tanks = TanksOf(g);
+                for (int i = 0; i < tanks.Count; i++)
+                {
+                    var t = tanks[i];
+                    if (t == null || t.Closed || t.MarkedForClose || t.CubeGrid != g) continue;
+                    bg.Tanks++;
+                    if (!t.IsWorking) continue;
+                    bg.Working++;
+                    double c = (g.GridSizeEnum == MyCubeSize.Large ? Settings.BallastTonnesPerLargeTank : Settings.BallastTonnesPerSmallTank) * 1000.0;
+                    if (c <= 0) { unlimited = true; c = 1; }
+                    cap += c;
+                    weighted += c * SliderOf(t);
+                }
+            }
+            bg.Mass = mass;
+            double hull = Settings.Buoyancy;
+            if (bg.Working == 0 || cap <= 0)
+            {
+                bg.Slider = double.NaN;
+                bg.Authority = 0;
+                bg.Target = hull;
+            }
+            else
+            {
+                bg.Slider = weighted / cap;
+                bg.Authority = unlimited || mass <= 0 ? 1 : Math.Min(1, cap / mass);
+                bg.Target = hull + (MapSlider(bg.Slider) - hull) * bg.Authority;
+            }
+            if (bg.Fresh) { bg.Current = bg.Target; bg.Fresh = false; }
+        }
+
+        // Slider (0..200) to lift as a multiple of weight. 100 (the block's default) = an ordinary boat.
+        //   0 .. 100  more lift than normal, up to +BallastExtraLift at 0 ("blow the tanks")
+        // 100 .. 140  less and less lift: the boat sits lower
+        // 140 .. 160  exactly 1: neutral, the submarine holds its depth
+        // 160 .. 200  less than 1: it sinks, faster the higher the slider (200 = no lift at all)
+        public double MapSlider(double s)
+        {
+            double hull = Settings.Buoyancy;
+            if (s <= 100) return hull + (100 - s) / 100.0 * Settings.BallastExtraLift;
+            if (s < 140) return hull + (s - 100) / 40.0 * (1 - hull);
+            if (s <= 160) return 1;
+            return Math.Max(0, 1 - (s - 160) / 40.0);
+        }
+
+        public static string SliderMeaning(double s)
+        {
+            if (double.IsNaN(s)) return "no working tanks";
+            if (s < 1) return "BLOW TANKS (most lift)";
+            if (s < 99.5) return "RISE (extra lift)";
+            if (s <= 100.5) return "NORMAL (floats like a boat)";
+            if (s < 140) return "LESS LIFT (sits lower)";
+            if (s <= 160) return "HOLD DEPTH";
+            if (s < 199.5) return "DIVE";
+            return "DIVE (full)";
+        }
+
+        private List<BallastBlock> TanksOf(IMyCubeGrid g)
+        {
+            var mg = g as MyCubeGrid;
+            if (mg == null) return NoTanks;
+            TankCache tc;
+            if (!_tankCache.TryGetValue(g.EntityId, out tc)) { tc = new TankCache(); _tankCache[g.EntityId] = tc; }
+            tc.Stamp = _scan;
+            if (tc.BlocksCount == mg.BlocksCount && tc.Revision == Revision && tc.Age++ < 10) return tc.Tanks;
+            tc.Tanks.Clear();
+            foreach (var b in mg.GetFatBlocks())
+            {
+                var t = b as BallastBlock;
+                if (t != null && Contains(Settings.BallastSubtypes, t.BlockDefinition.SubtypeName)) tc.Tanks.Add(t);
+            }
+            tc.BlocksCount = mg.BlocksCount;
+            tc.Revision = Revision;
+            tc.Age = 0;
+            return tc.Tanks;
+        }
+
+        // The tank's slider as 0..200, whatever the block's maximum is.
+        private double SliderOf(BallastBlock t)
+        {
+            double max;
+            var sub = t.BlockDefinition.SubtypeName ?? "";
+            if (!_maxMass.TryGetValue(sub, out max))
+            {
+                max = 200;
+                var def = MyDefinitionManager.Static.GetCubeBlockDefinition(t.BlockDefinition) as MySpaceBallDefinition;
+                if (def != null && def.MaxVirtualMass > 0) max = def.MaxVirtualMass;
+                _maxMass[sub] = max;
+            }
+            double v = ((IngameBallastBlock)t).VirtualMass;
+            return MathHelper.Clamp(v / max * 200.0, 0, 200);
+        }
+
+        // Ballast state of the group a grid belongs to, or null when the grid is not near the sea.
+        public BallastGroup BallastOf(IMyCubeGrid grid)
+        {
+            if (grid == null) return null;
+            GridFloater f;
+            return _floaterById.TryGetValue(grid.EntityId, out f) ? f.Group : null;
+        }
+
+        // Where the water does nothing for this grid right now (null = real sea or not in water).
+        public string DryReasonOf(IMyCubeGrid grid)
+        {
+            GridFloater f;
+            return grid != null && _floaterById.TryGetValue(grid.EntityId, out f) ? f.Dry : null;
+        }
+
+        public bool IsInWater(IMyCubeGrid grid)
+        {
+            GridFloater f;
+            return grid != null && _floaterById.TryGetValue(grid.EntityId, out f) && f.InWater;
+        }
+
+        private static double Approach(double cur, double target, double step)
+        {
+            if (cur < target) return Math.Min(target, cur + step);
+            if (cur > target) return Math.Max(target, cur - step);
+            return cur;
+        }
+
+        // ------------------------------------------------------------------ grids
+
+        private bool FloatGrid(GridFloater f)
+        {
+            var grid = f.Grid;
+            var o = f.Ocean;
+            var bg = f.Group;
+            double factor = Settings.Buoyancy;
+            if (bg != null)
+            {
+                if (bg.AdvanceTick != _tick)
+                {
+                    bg.Current = Approach(bg.Current, bg.Target, Settings.BallastChangePerSecond * Dt);
+                    bg.AdvanceTick = _tick;
+                }
+                factor = bg.Current;
+            }
+            f.InWater = false; f.Submerged = 0;
+            if (grid.MarkedForClose || grid.Closed || grid.Physics == null || grid.IsStatic || !grid.Physics.Enabled) return false;
+            if (f.Dry != null) return false;
+            var phys = grid.Physics;
+            var vol = grid.WorldVolume;
+            if ((vol.Center - o.Center).Length() - vol.Radius > o.SeaRadius * 1.001) return false; // all of it above water
+
+            float mass = phys.Mass;
+            if (mass <= 0) return false;
+            if (Settings.MaxFloatingMassKg > 0 && mass > Settings.MaxFloatingMassKg) return false;
+
+            // the water plane under the grid, then how deep each of the 8 corners of the grid's box is
+            Vector3D com = phys.CenterOfMassWorld;
+            Vector3D plane; double planeOffset;
+            o.Height(com, Surface, out plane, out planeOffset);
+            var box = grid.LocalAABB;
+            var wm = grid.WorldMatrix;
+            double dMin = double.MaxValue, dMax = double.MinValue;
+            for (int i = 0; i < 8; i++)
+            {
+                var local = new Vector3D((i & 1) == 0 ? box.Min.X : box.Max.X,
+                                         (i & 2) == 0 ? box.Min.Y : box.Max.Y,
+                                         (i & 4) == 0 ? box.Min.Z : box.Max.Z);
+                Vector3D w = Vector3D.Transform(local, wm);
+                _corners[i] = w;
+                double depth = planeOffset - Vector3D.Dot(plane, w - o.Center); // + = under water
+                _cornerDepth[i] = depth;
+                if (depth < dMin) dMin = depth;
+                if (depth > dMax) dMax = depth;
+            }
+            double height = Math.Max(dMax - dMin, Settings.MinGridHeight);
+            double sub = MathHelper.Clamp(dMax / height, 0, 1);
+            if (sub <= 0) return false;
+
+            float interference;
+            Vector3 gravity = MyAPIGateway.Physics.CalculateNaturalGravityAt(com, out interference);
+            float g = gravity.Length();
+            Vector3 up = g > 0.01f ? -gravity / g : (Vector3)Vector3D.Normalize(com - o.Center);
+            if (g < 0.01f) g = 9.81f;
+
+            // lift: the ballast tanks change how strong it is
+            float lift = (float)(mass * g * factor * sub);
+            float spread = (float)MathHelper.Clamp(Settings.SelfRighting, 0, 1);
+            if (lift > 0)
+            {
+                if (spread < 1)
+                    phys.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, up * lift * (1 - spread), com, null);
+                if (spread > 0)
+                {
+                    double wSum = 0;
+                    for (int i = 0; i < 8; i++) wSum += MathHelper.Clamp(_cornerDepth[i] / height, 0, 1);
+                    if (wSum > 1e-6)
+                        for (int i = 0; i < 8; i++)
+                        {
+                            double w = MathHelper.Clamp(_cornerDepth[i] / height, 0, 1);
+                            if (w <= 0) continue;
+                            phys.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, up * (float)(lift * spread * w / wSum), _corners[i], null);
+                        }
+                }
+            }
+
+            // water drag: slows the grid down, more the faster it goes
+            Vector3 v = phys.LinearVelocity;
+            float speed = v.Length();
+            if (speed > 0.01f)
+            {
+                float k = (float)Math.Min(0.5, (Settings.LinearDrag + Settings.QuadraticDrag * speed) * sub * Dt);
+                float vert = Vector3.Dot(v, up);
+                float kv = (float)Math.Min(0.5, Settings.VerticalDrag * sub * Dt);
+                Vector3 dv = -v * k - up * vert * kv;
+                phys.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, dv * (mass / Dt), com, null);
+            }
+            Vector3 av = phys.AngularVelocity;
+            if (av.LengthSquared() > 1e-6f)
+                phys.AngularVelocity = av * (float)(1 - Math.Min(0.5, Settings.AngularDrag * sub * Dt));
+            f.InWater = true; f.Submerged = sub;
+            return true;
+        }
+
+        // ------------------------------------------------------------------ small things: items, players
+
+        // Pushes a small entity up and slows it down by changing its speed directly. halfHeight in metres.
+        private bool FloatSimple(IMyEntity e, Ocean o, double halfHeight, double buoyancy, double drag, float step)
+        {
+            if (e.MarkedForClose || e.Closed || e.Physics == null || !e.Physics.Enabled) return false;
+            Vector3D pos = e.WorldAABB.Center;
+            double h = o.Height(pos, Surface);
+            double sub = MathHelper.Clamp((halfHeight - h) / (2 * halfHeight), 0, 1);
+            if (sub <= 0) return false;
+            float interference;
+            Vector3 gravity = MyAPIGateway.Physics.CalculateNaturalGravityAt(pos, out interference);
+            float g = gravity.Length();
+            if (g < 0.01f) return false;
+            Vector3 up = -gravity / g;
+            Vector3 v = e.Physics.LinearVelocity;
+            v += up * (float)(g * buoyancy * sub * step);
+            v *= (float)(1 - Math.Min(0.5, drag * sub * step));
+            e.Physics.LinearVelocity = v;
+            return true;
+        }
+
+        private void FloatPlayers()
+        {
+            int n = 0;
+            bool topUp = IsServer && Settings.TopUpHydrogenInWater && (++_h2Timer % 60 == 0); // about every 2 s
+            if (IsServer)
+            {
+                _players.Clear();
+                MyAPIGateway.Players.GetPlayers(_players);
+                foreach (var player in _players)
+                {
+                    if (player == null || !FloatCharacter(player.Character)) continue;
+                    n++;
+                    if (topUp) MyVisualScriptLogicProvider.SetPlayersHydrogenLevel(player.IdentityId, 1f);
+                }
+                _players.Clear();
+            }
+            else if (MyAPIGateway.Session.Player != null && FloatCharacter(MyAPIGateway.Session.Player.Character)) n++;
+            PlayersInWater = n;
+        }
+
+        private bool FloatCharacter(IMyCharacter c)
+        {
+            if (c == null || c.IsDead || c.MarkedForClose || c.Closed || c.Parent != null || c.Physics == null) return false;
+            var pos = c.WorldAABB.Center;
+            var o = OceanAt(pos);
+            if (o == null || o.Height(pos, Surface) > 0.9) return false;
+            if (DryReason(o, pos, UpAt(pos, o), null) != null) return false;
+            return FloatSimple(c, o, 0.9, Settings.PlayerBuoyancy, Settings.PlayerDrag, Dt * 2);
+        }
+
+        // Height of a point above (+) or below (-) sea level, or NaN when no ocean planet is near.
+        public double HeightAboveSea(Vector3D pos, out string planet)
+        {
+            var o = OceanAt(pos);
+            planet = o == null ? null : o.Name;
+            if (o == null) return double.NaN;
+            return o.Height(pos, Surface);
+        }
+
+        // ------------------------------------------------------------------ submarine panel (server)
+
+        private void UpdateHud()
+        {
+            _hudStamp++;
+            if (Settings.SubmarineHud && Settings.Ballast)
+            {
+                _players.Clear();
+                MyAPIGateway.Players.GetPlayers(_players);
+                foreach (var p in _players)
+                {
+                    if (p == null || p.IsBot || p.Controller == null || p.Controller.ControlledEntity == null) continue;
+                    if (Settings.HudOff.Contains(p.SteamUserId)) continue;
+                    var seat = p.Controller.ControlledEntity.Entity as IMyShipController;
+                    if (seat == null || seat.CubeGrid == null) continue;
+                    GridFloater f;
+                    if (!_floaterById.TryGetValue(seat.CubeGrid.EntityId, out f) || f.Group == null || f.Group.Tanks == 0) continue;
+                    FillHudLines(f, seat, _lines);
+                    ShowHud(p.IdentityId, seat.EntityId, _lines);
+                }
+                _players.Clear();
+            }
+            if (_hud.Count == 0) return;
+            _removeScratch.Clear();
+            foreach (var kv in _hud) if (kv.Value.Stamp != _hudStamp) _removeScratch.Add(kv.Key);
+            foreach (var id in _removeScratch)
+            {
+                if (_hud[id].Visible) MyVisualScriptLogicProvider.SetQuestlog(false, "", id);
+                _hud.Remove(id);
+            }
+        }
+
+        private void ShowHud(long identityId, long seatId, string[] lines)
+        {
+            HudState s;
+            if (!_hud.TryGetValue(identityId, out s)) { s = new HudState(); _hud[identityId] = s; }
+            s.Stamp = _hudStamp;
+            if (!s.Visible || s.Seat != seatId)
+            {
+                MyVisualScriptLogicProvider.SetQuestlog(true, HudTitle, identityId);
+                for (int i = 0; i < HudLines; i++)
+                {
+                    MyVisualScriptLogicProvider.AddQuestlogDetail(lines[i], false, false, identityId);
+                    s.Lines[i] = lines[i];
+                }
+                s.Visible = true;
+                s.Seat = seatId;
+                return;
+            }
+            for (int i = 0; i < HudLines; i++)
+                if (s.Lines[i] != lines[i])
+                {
+                    MyVisualScriptLogicProvider.ReplaceQuestlogDetail(i, lines[i], false, identityId);
+                    s.Lines[i] = lines[i];
+                }
+        }
+
+        public void HideAllHud()
+        {
+            foreach (var kv in _hud)
+                if (kv.Value.Visible) MyVisualScriptLogicProvider.SetQuestlog(false, "", kv.Key);
+            _hud.Clear();
+        }
+
+        // Forget the panel state for one player so it is drawn again from scratch (after "!water hud on").
+        public void ResetHud(long identityId)
+        {
+            HudState s;
+            if (!_hud.TryGetValue(identityId, out s)) return;
+            if (s.Visible) MyVisualScriptLogicProvider.SetQuestlog(false, "", identityId);
+            _hud.Remove(identityId);
+        }
+
+        private void FillHudLines(GridFloater f, IMyShipController seat, string[] lines)
+        {
+            var o = f.Ocean;
+            var bg = f.Group;
+            var pos = seat.GetPosition();
+            double h = o.Height(pos, Surface);
+            var up = UpAt(pos, o);
+            if (f.Dry != null) lines[0] = "Out of the water: " + f.Dry;
+            else if (h < 0)
+            {
+                double floorBelow = (pos - o.Center).Length() - o.SeaRadius - TerrainHeight(o, Vector3D.Normalize(pos - o.Center));
+                lines[0] = string.Format(CultureInfo.InvariantCulture, "Depth {0:0} m, sea floor {1:0} m below", -h, Math.Max(0, floorBelow));
+            }
+            else lines[0] = "Surfaced";
+
+            lines[1] = double.IsNaN(bg.Slider)
+                ? "Ballast: no working tanks"
+                : string.Format(CultureInfo.InvariantCulture, "Ballast {0:0} kg: {1}", bg.Slider, SliderMeaning(bg.Slider));
+
+            lines[2] = Math.Abs(bg.Target - bg.Current) > 0.005
+                ? string.Format(CultureInfo.InvariantCulture, "Lift {0:0.00} x weight, going to {1:0.00}", bg.Current, bg.Target)
+                : string.Format(CultureInfo.InvariantCulture, "Lift {0:0.00} x weight", bg.Current);
+
+            double vz = f.Grid.Physics != null ? Vector3D.Dot(f.Grid.Physics.LinearVelocity, up) : 0;
+            lines[3] = Math.Abs(vz) < 0.1 ? "Steady"
+                : string.Format(CultureInfo.InvariantCulture, vz > 0 ? "Rising {0:0.0} m/s" : "Sinking {0:0.0} m/s", Math.Abs(vz));
+
+            if (bg.Working == 0)
+                lines[4] = bg.Tanks + (bg.Tanks == 1 ? " tank, off or damaged: floating on the hull" : " tanks, all off or damaged: floating on the hull");
+            else
+                lines[4] = string.Format(CultureInfo.InvariantCulture, "{0} tank{1} working{2}, {3:0}% control{4}",
+                    bg.Working, bg.Working == 1 ? "" : "s", bg.Tanks > bg.Working ? " of " + bg.Tanks : "",
+                    bg.Authority * 100, bg.Authority < 0.995 ? ": add more tanks" : "");
+        }
+
+        // ------------------------------------------------------------------ text for chat commands
+
+        public string StatusText()
+        {
+            var sb = new StringBuilder();
+            sb.Append("Water ").Append(Settings.Enabled ? (Suspended ? "standing by (" + SuspendedWhy + ")" : "ON") : "OFF").Append(". ");
+            if (_oceans.Count == 0) sb.Append("No ocean planet loaded. ");
+            else
+            {
+                sb.Append("Oceans: ");
+                for (int i = 0; i < _oceans.Count; i++)
+                {
+                    var o = _oceans[i];
+                    int on = 0;
+                    foreach (var z in o.Zones) if (z.Active) on++;
+                    if (i > 0) sb.Append(", ");
+                    sb.Append(o.Name);
+                    if (o.Zones.Count > 0) sb.Append(" (dry areas ").Append(on).Append(" of ").Append(o.Zones.Count).Append(" on)");
+                }
+                sb.Append(". ");
+            }
+            sb.AppendFormat(CultureInfo.InvariantCulture, "In water now: {0} grids ({1} with ballast tanks), {2} players, {3} items ({4} near the sea, {5} kept dry). ",
+                GridsInWater, SubsInWater, PlayersInWater, ItemsInWater, Candidates, DryNow);
+            sb.Append("Surface: ").Append(SurfaceInfo).Append('.');
+            return sb.ToString();
+        }
+
+        public string HereText(Vector3D pos)
+        {
+            var o = OceanAt(pos);
+            if (o == null) return "No ocean planet here.";
+            double h = o.Height(pos, Surface);
+            if (Math.Abs(h) > 50000) return "You are far from the sea of " + o.Name + ".";
+            if (h >= 0) return string.Format(CultureInfo.InvariantCulture, "{0:0.0} m above sea level ({1}).", h, o.Name);
+            var dry = DryReason(o, pos, UpAt(pos, o), null);
+            if (dry != null) return string.Format(CultureInfo.InvariantCulture, "{0:0.0} m below sea level, but dry here: {1}.", -h, dry);
+            return string.Format(CultureInfo.InvariantCulture, "{0:0.0} m under water ({1}).", -h, o.Name);
+        }
+
+        public string SubText(IMyCubeGrid grid)
+        {
+            if (grid == null) return "Sit in your submarine's cockpit first.";
+            GridFloater f;
+            if (!_floaterById.TryGetValue(grid.EntityId, out f)) return grid.DisplayName + " is not near the sea.";
+            var bg = f.Group;
+            if (bg == null) return grid.DisplayName + ": no data yet, try again in a second.";
+            var sb = new StringBuilder();
+            sb.Append(grid.DisplayName).Append(": ");
+            if (f.Dry != null) sb.Append("out of the water (").Append(f.Dry).Append("). ");
+            else if (f.InWater) sb.AppendFormat(CultureInfo.InvariantCulture, "{0:0}% under water. ", f.Submerged * 100);
+            else sb.Append("above the water. ");
+            if (bg.Tanks == 0)
+                sb.Append("No ballast tanks: it floats on its hull (lift ").Append(Settings.Buoyancy.ToString("0.0#", CultureInfo.InvariantCulture)).Append(" x weight).");
+            else
+            {
+                sb.AppendFormat(CultureInfo.InvariantCulture, "{0} of {1} ballast tanks working, they control {2:0}% of {3:0} t. ",
+                    bg.Working, bg.Tanks, bg.Authority * 100, bg.Mass / 1000);
+                if (!double.IsNaN(bg.Slider))
+                    sb.AppendFormat(CultureInfo.InvariantCulture, "Slider {0:0} kg = {1}. ", bg.Slider, SliderMeaning(bg.Slider));
+                sb.AppendFormat(CultureInfo.InvariantCulture, "Lift {0:0.00} x weight (target {1:0.00}).", bg.Current, bg.Target);
+            }
+            return sb.ToString();
+        }
+
+        public static string SliderHelp()
+        {
+            return "Ballast Tank slider: 0 = blow tanks (most lift), 100 = normal boat, 140-160 = hold depth, 200 = dive. " +
+                   "Turn the tanks off to surface.";
+        }
+
+        public string ZonesText()
+        {
+            if (_oceans.Count == 0) RefreshOceans();
+            var sb = new StringBuilder();
+            foreach (var o in _oceans)
+            {
+                sb.Append(o.Name).Append(": ").Append(o.Zones.Count == 0 ? "no dry areas." : ZoneSummary(o)).Append('\n');
+            }
+            if (sb.Length == 0) sb.Append("No ocean planet loaded.");
+            sb.Append("Extra dry areas in the settings: ").Append(Settings.ExtraDryZones.Count).Append(". Built-in areas: ")
+              .Append(Settings.UseBuiltInDryZones ? "on" : "off").Append('.');
+            return sb.ToString();
+        }
+
+        private static string ZoneSummary(Ocean o)
+        {
+            var sb = new StringBuilder();
+            foreach (var z in o.Zones)
+            {
+                if (sb.Length > 0) sb.Append("; ");
+                sb.Append(z.BuiltIn ? "" : "#" + (z.ExtraIndex + 1) + " ").Append(z.Name).Append(' ')
+                  .Append(z.Active ? "ON" : "OFF").AppendFormat(CultureInfo.InvariantCulture, " (radius {0:0} m", z.RadiusMeters);
+                if (!double.IsNaN(z.ProbeHeight))
+                    sb.AppendFormat(CultureInfo.InvariantCulture, ", ground {0:0} m", z.ProbeHeight);
+                sb.Append(')');
+            }
+            return sb.ToString();
+        }
+
+        // Adds a dry area centred where the admin stands. The host saves the settings and bumps Revision.
+        public string AddDryZoneHere(Vector3D pos, double radius, string name)
+        {
+            var o = OceanAt(pos);
+            if (o == null) return "No ocean planet here.";
+            if (radius < 10 || radius > 50000) return "Radius must be 10 to 50000 m.";
+            var dir = Vector3D.Normalize(pos - o.Center);
+            Settings.ExtraDryZones.Add(new DryZone
+            {
+                Name = string.IsNullOrWhiteSpace(name) ? "dry area " + (Settings.ExtraDryZones.Count + 1) : name.Trim(),
+                Planet = o.Name,
+                X = Math.Round(dir.X, 6), Y = Math.Round(dir.Y, 6), Z = Math.Round(dir.Z, 6),
+                RadiusMeters = radius
+            });
+            return string.Format(CultureInfo.InvariantCulture, "Added dry area #{0} ({1:0} m radius) on {2}. Nothing floats inside it.",
+                Settings.ExtraDryZones.Count, radius, o.Name);
+        }
+
+        public string RemoveDryZone(int number)
+        {
+            if (number < 1 || number > Settings.ExtraDryZones.Count)
+                return "There is no extra dry area #" + number + ". There are " + Settings.ExtraDryZones.Count + ".";
+            var z = Settings.ExtraDryZones[number - 1];
+            Settings.ExtraDryZones.RemoveAt(number - 1);
+            return "Removed dry area #" + number + " (" + z.Name + ").";
+        }
+
+        public string ListSettings()
+        {
+            var s = Settings;
+            var c = CultureInfo.InvariantCulture;
+            return string.Format(c,
+                "Enabled {0}, SeaLevelMeters {1}, Buoyancy {2}, SelfRighting {3}, LinearDrag {4}, QuadraticDrag {5}, VerticalDrag {6}, " +
+                "AngularDrag {7}, MinGridHeight {8}, MaxFloatingMassKg {9}, FloatPlayers {10}, PlayerBuoyancy {11}, PlayerDrag {12}, " +
+                "TopUpHydrogenInWater {13}, FloatItems {14}, MatchVisibleSurface {15}, ScanIntervalTicks {16}, DryUnderground {17}, " +
+                "DryInsideGrids {18}, UseBuiltInDryZones {19}, Ballast {20}, BallastChangePerSecond {21}, BallastTonnesPerLargeTank {22}, " +
+                "BallastTonnesPerSmallTank {23}, BallastExtraLift {24}, SubmarineHud {25}, Planets {26}, BallastSubtypes {27}",
+                s.Enabled, s.SeaLevelMeters, s.Buoyancy, s.SelfRighting, s.LinearDrag, s.QuadraticDrag, s.VerticalDrag,
+                s.AngularDrag, s.MinGridHeight, s.MaxFloatingMassKg, s.FloatPlayers, s.PlayerBuoyancy, s.PlayerDrag,
+                s.TopUpHydrogenInWater, s.FloatItems, s.MatchVisibleSurface, s.ScanIntervalTicks, s.DryUnderground,
+                s.DryInsideGrids, s.UseBuiltInDryZones, s.Ballast, s.BallastChangePerSecond, s.BallastTonnesPerLargeTank,
+                s.BallastTonnesPerSmallTank, s.BallastExtraLift, s.SubmarineHud,
+                s.AllPlanets ? "*" : string.Join(",", s.Planets), string.Join(",", s.BallastSubtypes));
+        }
+
+        // Changes one setting by name (no reflection, so it also works in a mod script).
+        // Returns null when done, else an error. The host clamps, saves and bumps Revision.
+        public string SetValue(string name, string value)
+        {
+            if (string.IsNullOrEmpty(name) || value == null) return "Use: set <name> <value>. " + ListSettings();
+            double d; int i; bool b;
+            bool isD = double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out d);
+            bool isI = int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out i);
+            bool isB = ParseBool(value, out b);
+            var s = Settings;
+            switch (name.ToLowerInvariant())
+            {
+                case "enabled": if (!isB) break; s.Enabled = b; return null;
+                case "sealevelmeters": if (!isD) break; s.SeaLevelMeters = d; return null;
+                case "buoyancy": if (!isD) break; s.Buoyancy = d; return null;
+                case "selfrighting": if (!isD) break; s.SelfRighting = d; return null;
+                case "lineardrag": if (!isD) break; s.LinearDrag = d; return null;
+                case "quadraticdrag": if (!isD) break; s.QuadraticDrag = d; return null;
+                case "verticaldrag": if (!isD) break; s.VerticalDrag = d; return null;
+                case "angulardrag": if (!isD) break; s.AngularDrag = d; return null;
+                case "mingridheight": if (!isD) break; s.MinGridHeight = d; return null;
+                case "maxfloatingmasskg": if (!isD) break; s.MaxFloatingMassKg = d; return null;
+                case "floatplayers": if (!isB) break; s.FloatPlayers = b; return null;
+                case "playerbuoyancy": if (!isD) break; s.PlayerBuoyancy = d; return null;
+                case "playerdrag": if (!isD) break; s.PlayerDrag = d; return null;
+                case "topuphydrogeninwater": if (!isB) break; s.TopUpHydrogenInWater = b; return null;
+                case "floatitems": if (!isB) break; s.FloatItems = b; return null;
+                case "matchvisiblesurface": if (!isB) break; s.MatchVisibleSurface = b; return null;
+                case "scanintervalticks": if (!isI) break; s.ScanIntervalTicks = i; return null;
+                case "dryunderground": if (!isB) break; s.DryUnderground = b; return null;
+                case "dryinsidegrids": if (!isB) break; s.DryInsideGrids = b; return null;
+                case "usebuiltindryzones": if (!isB) break; s.UseBuiltInDryZones = b; return null;
+                case "ballast": if (!isB) break; s.Ballast = b; return null;
+                case "ballastchangepersecond": if (!isD) break; s.BallastChangePerSecond = d; return null;
+                case "ballasttonnesperlargetank": if (!isD) break; s.BallastTonnesPerLargeTank = d; return null;
+                case "ballasttonnespersmalltank": if (!isD) break; s.BallastTonnesPerSmallTank = d; return null;
+                case "ballastextralift": if (!isD) break; s.BallastExtraLift = d; return null;
+                case "submarinehud": if (!isB) break; s.SubmarineHud = b; return null;
+                case "planets":
+                    s.Planets = new List<string>(value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
+                    return null;
+                case "ballastsubtypes":
+                    s.BallastSubtypes = new List<string>(value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
+                    return null;
+                default:
+                    return "Unknown setting " + name + ". " + ListSettings();
+            }
+            return "Bad value for " + name + ": " + value;
+        }
+
+        public static bool ParseBool(string v, out bool b)
+        {
+            b = false;
+            if (v == null) return false;
+            var t = v.Trim().ToLowerInvariant();
+            if (t == "1" || t == "true" || t == "on" || t == "yes") { b = true; return true; }
+            if (t == "0" || t == "false" || t == "off" || t == "no") { b = false; return true; }
+            return false;
+        }
+
+        private static bool Contains(List<string> list, string s)
+        {
+            if (list == null || s == null) return false;
+            for (int i = 0; i < list.Count; i++)
+                if (string.Equals(list[i], s, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+    }
+}

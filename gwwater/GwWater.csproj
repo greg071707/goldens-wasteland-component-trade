@@ -5,10 +5,11 @@
     <PlatformTarget>x64</PlatformTarget>
     <AssemblyName>GwWater</AssemblyName>
     <RootNamespace>GwWater</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <LangVersion>7.3</LangVersion>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <TorchDir Condition="'$(TorchDir)' == ''">$(MSBuildThisFileDirectory)..\deps\torch</TorchDir>
     <SEBin Condition="'$(SEBin)' == ''">$(MSBuildThisFileDirectory)..\deps\DedicatedServer64</SEBin>
   </PropertyGroup>
@@ -33,6 +34,14 @@
     <Reference Include="PresentationFramework" />
     <Reference Include="WindowsBase" />
     <Reference Include="System.Xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="src\*.cs" />
+    <!-- the water itself is shared with the PC planet's mod script (one copy of the code) -->
+    <Compile Include="..\gwwater-pc\mod\Data\Scripts\GwWater\WaterEngine.cs" Link="Shared\WaterEngine.cs" />
+    <Compile Include="..\gwwater-pc\mod\Data\Scripts\GwWater\WaterSettings.cs" Link="Shared\WaterSettings.cs" />
+    <Compile Include="..\gwwater-pc\mod\Data\Scripts\GwWater\SeaSurface.cs" Link="Shared\SeaSurface.cs" />
   </ItemGroup>
 
   <ItemGroup>

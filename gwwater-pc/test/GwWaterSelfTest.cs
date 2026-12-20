@@ -1,7 +1,14 @@
-// CI ONLY. Never shipped. Spawns the GW planet and a few test boats on a dedicated server and checks
-// that they float on the visible sea. Results go to the game log as lines starting with "GWTEST".
+// CI ONLY. Never shipped. Runs on a dedicated server with the GW planet (test copy), the PC water script and
+// the GW Ballast Tank mod loaded, plus a stand-in for the GwWater server plugin (see ci/harness/CiHost.cs).
+// Results go to the game log as lines starting with "GWTEST".
+//
+// Phase P: the plugin stand-in runs the water; the PC script must stand by (no double lift).
+// Phase S: the plugin stand-in is off; the PC script runs the water.
+// In both: rafts float at the waterline, submarines with Ballast Tanks hold depth / dive / surface,
+// a tank that is switched off floats, the open-pit mine is dry, a block inside a closed hull stays dry.
 using System;
 using System.Collections.Generic;
+using Sandbox.Common.ObjectBuilders;
 using Sandbox.Game.Entities;
 using Sandbox.ModAPI;
 using VRage;
@@ -18,21 +25,33 @@ namespace GoldensWasteland.Water
     [MySessionComponentDescriptor(MyUpdateOrder.AfterSimulation)]
     public class GwWaterSelfTest : MySessionComponentBase
     {
+        private const int Sec = 60;
         private int _t;
         private MyPlanet _planet;
-        private Vector3D _dir, _c;
-        private int _spawnTick = -1;
-        private readonly List<Boat> _boats = new List<Boat>();
-        private bool _done;
+        private WaterEngine.Ocean _ocean;
+        private Vector3D _dir, _c, _fwd, _side;
+        private double _seaR, _floorDepth;
+        private bool _done, _ok = true;
+        private readonly List<Probe> _probes = new List<Probe>();
+        private int _phaseStart = -1;
+        private string _phase = "";
 
-        private class Boat
+        private enum Expect { Waterline, HoldDepth, Sink, Surface, FloatHigh, NoRise }
+
+        private class Probe
         {
-            public string Name; public IMyCubeGrid Grid; public double StartHeight;
-            public double MinH = double.MaxValue, MaxH = double.MinValue;
-            public double LastH; public double LastV;
+            public string Name; public IMyCubeGrid Grid; public Expect Expect; public string Phase;
+            public double StartH = double.NaN, H10 = double.NaN, LastH, LastV;
+            public double MinLate = double.MaxValue, MaxLate = double.MinValue, MaxAbsVLate;
         }
 
         private static void Log(string s) { MyLog.Default.WriteLineAndConsole("GWTEST " + s); }
+
+        private void Check(bool pass, string what)
+        {
+            Log((pass ? "PASS " : "FAIL ") + what);
+            if (!pass) _ok = false;
+        }
 
         public override void UpdateAfterSimulation()
         {
@@ -42,108 +61,307 @@ namespace GoldensWasteland.Water
             catch (Exception e) { Log("RESULT FAIL exception " + e); Log("DONE"); _done = true; }
         }
 
+        private static WaterSession W { get { return WaterSession.Instance; } }
+
         private void Step()
         {
-            var w = WaterSession.Instance;
-            if (_t == 60)
+            if (_t == 1 * Sec)
             {
-                Log("water session " + (w == null ? "MISSING" : "present") + ", surface " + (w == null ? "-" : w.SurfaceInfo));
+                Log("water session " + (W == null ? "MISSING" : "present, version " + WaterEngine.Version) + ", surface " + (W == null ? "-" : W.SurfaceInfo));
                 var p = MyAPIGateway.Session.VoxelMaps.SpawnPlanet("GWWastelandS4", 120000f, 4242, Vector3D.Zero);
                 _planet = p as MyPlanet;
                 Log("spawned planet: " + (_planet == null ? "NULL" : _planet.Generator.Id.SubtypeName + " avg radius " + _planet.AverageRadius));
-                if (_planet == null || w == null) { Log("RESULT FAIL setup"); Log("DONE"); _done = true; }
+                if (_planet == null || W == null) Finish("setup");
                 return;
             }
-            if (_t == 240)
-            {
-                // a spot well out at sea: sea floor at least 300 m below the water
-                _c = _planet.PositionComp.GetPosition(); // planet centre (SpawnPlanet's position is its corner)
-                Log("planet centre " + _c);
-                var rnd = new Random(7);
-                double bestDepth = 0;
-                for (int i = 0; i < 400; i++)
-                {
-                    var d = Vector3D.Normalize(new Vector3D(rnd.NextDouble() * 2 - 1, rnd.NextDouble() * 2 - 1, rnd.NextDouble() * 2 - 1));
-                    var ground = _planet.GetClosestSurfacePointGlobal(_c + d * _planet.AverageRadius);
-                    double depth = _planet.AverageRadius - (ground - _c).Length();
-                    if (depth > bestDepth) { bestDepth = depth; _dir = d; }
-                    if (depth > 500) break;
-                }
-                Log(string.Format("test spot dir {0} sea floor {1:0} m below 0 m", _dir, bestDepth));
-                if (bestDepth < 100) { Log("RESULT FAIL no ocean found"); Log("DONE"); _done = true; return; }
+            if (_t == 4 * Sec) { Setup(); return; }
+            if (_t == 5 * Sec) { MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|on"); return; }
+            if (_t == 8 * Sec) { StartPhaseP(); return; }
+            if (_t == 49 * Sec) { EndPhase(); MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|status"); return; }
+            if (_t == 50 * Sec) { MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|off"); return; }
+            if (_t == 54 * Sec) { StartPhaseS(); return; }
+            if (_t == 95 * Sec) { EndPhase(); Finish(null); return; }
+            if (_phaseStart >= 0 && (_t - _phaseStart) % Sec == 0) Observe();
+            if (_phase == "S" && _t - _phaseStart == 6 * Sec) EngineChecksS();
+            if (_phase == "S" && _t - _phaseStart == 3 * Sec) ShelterChecks();
+        }
 
-                // where the visible water is right there
-                string name;
-                double h0 = w.HeightAboveSea(_c + _dir * _planet.AverageRadius, out name);
-                double seaR = _planet.AverageRadius - h0; // water radius along _dir (approx, h is along the plane normal)
-                Log(string.Format("visible water at r={0:0.0} ({1:0.0} m below the 0 m sphere)", seaR, _planet.AverageRadius - seaR));
+        // ------------------------------------------------------------------ setup and engine checks
 
-                var fwd = Vector3D.Normalize(Vector3D.Cross(_dir, Math.Abs(_dir.X) < 0.9 ? Vector3D.Right : Vector3D.Up));
-                var side = Vector3D.Cross(fwd, _dir);
-                Spawn("sunk8m", _c + _dir * (seaR - 8), fwd, _dir);
-                Spawn("drop40m", _c + _dir * (seaR + 40) + side * 60, fwd, _dir);
-                Spawn("tilted", _c + _dir * (seaR - 2) - side * 60, Vector3D.Normalize(fwd + _dir * 0.6), Vector3D.Normalize(_dir - fwd * 0.6));
-                _spawnTick = _t;
-                return;
-            }
-            if (_spawnTick < 0) return;
-            int since = _t - _spawnTick;
-            if (since % 60 == 0)
+        private void Setup()
+        {
+            _c = _planet.PositionComp.GetPosition();
+            var e = W.Engine;
+            _ocean = e.OceanAt(_c + Vector3D.Up * _planet.AverageRadius);
+            if (_ocean == null) { Finish("no ocean"); return; }
+            Log("planet centre " + _c + ", dry areas: " + e.ZonesText().Replace('\n', ' '));
+
+            int active = 0;
+            foreach (var z in _ocean.Zones)
             {
-                foreach (var b in _boats)
-                {
-                    if (b.Grid == null || b.Grid.Physics == null) { Log(b.Name + " has no physics"); continue; }
-                    string n;
-                    var com = b.Grid.Physics.CenterOfMassWorld;
-                    double h = w.HeightAboveSea(com, out n);
-                    var up = Vector3D.Normalize(com - _planet.PositionComp.GetPosition());
-                    double v = Vector3D.Dot(b.Grid.Physics.LinearVelocity, up);
-                    double tilt = MathHelper.ToDegrees(Math.Acos(MathHelper.Clamp(Vector3D.Dot(b.Grid.WorldMatrix.Up, up), -1, 1)));
-                    if (since >= 1200) { b.MinH = Math.Min(b.MinH, h); b.MaxH = Math.Max(b.MaxH, h); }
-                    b.LastH = h; b.LastV = v;
-                    Log(string.Format("t={0}s {1}: height {2:0.00} m, vertical speed {3:0.00} m/s, tilt {4:0} deg, speed {5:0.00}", since / 60, b.Name, h, v, tilt, b.Grid.Physics.LinearVelocity.Length()));
-                }
-                Log(string.Format("status: grids in water {0}, candidates {1}", w.GridsInWater, w.Candidates));
+                if (!z.BuiltIn) continue;
+                if (z.Active) active++;
+                Check(z.Active && z.ProbeHeight < -1500, string.Format("built-in dry area {0}: on={1}, ground at probe {2:0} m (expect < -1500)", z.Name, z.Active, z.ProbeHeight));
             }
-            if (since >= 2400)
+            Check(active == 3, "3 built-in dry areas on (got " + active + ")");
+
+            // a spot well out at sea: sea floor at least 700 m below the water
+            var rnd = new Random(7);
+            double best = 0;
+            for (int i = 0; i < 600; i++)
             {
-                bool ok = true;
-                foreach (var b in _boats)
+                var d = Vector3D.Normalize(new Vector3D(rnd.NextDouble() * 2 - 1, rnd.NextDouble() * 2 - 1, rnd.NextDouble() * 2 - 1));
+                double depth = -e.TerrainHeight(_ocean, d);
+                if (depth > best) { best = depth; _dir = d; }
+                if (depth > 800) break;
+            }
+            _floorDepth = best;
+            Log(string.Format("test spot dir {0}, sea floor {1:0} m below 0 m", _dir, best));
+            if (best < 400) { Finish("no deep ocean found"); return; }
+            string name;
+            double h0 = W.HeightAboveSea(_c + _dir * _planet.AverageRadius, out name);
+            _seaR = _planet.AverageRadius - h0;
+            Log(string.Format("visible water at r={0:0.0} ({1:0.0} m below the 0 m sphere)", _seaR, _planet.AverageRadius - _seaR));
+            _fwd = Vector3D.Normalize(Vector3D.Cross(_dir, Math.Abs(_dir.X) < 0.9 ? Vector3D.Right : Vector3D.Up));
+            _side = Vector3D.Cross(_fwd, _dir);
+
+            // underground = dry; open water above the sea floor = wet
+            var below = _c + _dir * (_planet.AverageRadius - best - 60);
+            var above = _c + _dir * (_planet.AverageRadius - best + 60);
+            Check(e.IsUnderground(_ocean, below), "60 m under the sea floor counts as underground (dry)");
+            Check(!e.IsUnderground(_ocean, above), "60 m above the sea floor is open water");
+            Check(e.DryReason(_ocean, above, _dir, null) == null, "open water is wet: " + (e.DryReason(_ocean, above, _dir, null) ?? "wet"));
+
+            // inside the open-pit mine (20 m above its floor) = dry area
+            var mine = _ocean.Zones[0];
+            double mineFloor = e.TerrainHeight(_ocean, mine.Dir);
+            var inMine = _c + mine.Dir * (_ocean.SeaRadius + mineFloor + 20);
+            string why = e.DryReason(_ocean, inMine, mine.Dir, null);
+            Check(why != null && why.Contains("mine"), string.Format("20 m above the floor of {0} (ground {1:0} m) is dry: {2}", mine.Name, mineFloor, why ?? "WET"));
+            Check(mineFloor < -1500, string.Format("mine floor really is deep: {0:0} m", mineFloor));
+
+            // the slider mapping
+            Check(Near(e.MapSlider(0), 3.0) && Near(e.MapSlider(100), 2.0) && Near(e.MapSlider(150), 1.0) && Near(e.MapSlider(140), 1.0) &&
+                  Near(e.MapSlider(160), 1.0) && Near(e.MapSlider(180), 0.5) && Near(e.MapSlider(200), 0.0) && Near(e.MapSlider(120), 1.5),
+                  "slider mapping 0/100/120/140/150/160/180/200 -> 3/2/1.5/1/1/1/0.5/0");
+        }
+
+        private static bool Near(double a, double b) { return Math.Abs(a - b) < 1e-6; }
+
+        // ------------------------------------------------------------------ phases
+
+        private void StartPhaseP()
+        {
+            Check(W.PluginMode && W.Engine.Suspended, "phase P: PC script stands by while the plugin runs (pluginMode=" + W.PluginMode + ", suspended=" + W.Engine.Suspended + ")");
+            _phase = "P"; _phaseStart = _t;
+            var o = _c + _dir * _seaR;
+            SpawnRaft("P raft", o - _dir * 8, Expect.Waterline);
+            SpawnSub("P hold 150", o - _dir * 30 + _side * 90, 150, true, Expect.HoldDepth);
+            SpawnSub("P dive 200", o - _dir * 15 + _side * 180, 200, true, Expect.Sink);
+            SpawnSub("P surface 100", o - _dir * 30 - _side * 90, 100, true, Expect.Surface);
+            SpawnSub("P blow 0", o - _dir * 30 - _side * 180, 0, true, Expect.FloatHigh);
+            SpawnSub("P tank off", o - _dir * 15 + _fwd * 90, 200, false, Expect.Surface);
+            SpawnShelter("P shelter", o - _dir * 40 - _fwd * 120);
+            // a raft in the open-pit mine, 30 m above its floor: must fall, not float up 1,700 m
+            var mine = _ocean.Zones[0];
+            double floor = W.Engine.TerrainHeight(_ocean, mine.Dir);
+            var mf = Vector3D.Normalize(Vector3D.Cross(mine.Dir, Vector3D.Up));
+            Spawn("P mine raft", _c + mine.Dir * (_ocean.SeaRadius + floor + 30), mf, mine.Dir, 3, 1, 3, false, -1, true, Expect.NoRise);
+        }
+
+        private void StartPhaseS()
+        {
+            Check(!W.PluginMode && !W.Engine.Suspended, "phase S: PC script runs the water again after the plugin stops (pluginMode=" + W.PluginMode + ", suspended=" + W.Engine.Suspended + ")");
+            _phase = "S"; _phaseStart = _t;
+            var o = _c + _dir * _seaR;
+            SpawnRaft("S raft", o - _dir * 8, Expect.Waterline);
+            SpawnSub("S hold 150", o - _dir * 30 + _side * 90, 150, true, Expect.HoldDepth);
+            SpawnSub("S dive 180", o - _dir * 15 + _side * 180, 180, true, Expect.Sink);
+            SpawnSub("S surface 100", o - _dir * 30 - _side * 90, 100, true, Expect.Surface);
+            SpawnShelter("S shelter", o - _dir * 40 - _fwd * 120);
+            // a big heavy hull: one tank (1000 t) can only control part of it
+            Spawn("S heavy", o - _dir * 25 + _fwd * 150, _fwd, _dir, 9, 5, 9, false, 200, true, Expect.Sink, "LargeHeavyBlockArmorBlock");
+        }
+
+        private void EngineChecksS()
+        {
+            var e = W.Engine;
+            foreach (var p in _probes)
+            {
+                if (p.Phase != "S" || p.Grid == null) continue;
+                var bg = e.BallastOf(p.Grid);
+                if (p.Name == "S hold 150")
+                    Check(bg != null && bg.Working == 1 && Near2(bg.Authority, 1) && Near2(bg.Target, 1.0), "hold sub: 1 tank, full control, target lift 1.0: " + Describe(bg));
+                if (p.Name == "S dive 180")
+                    Check(bg != null && Near2(bg.Target, 0.5), "dive sub at 180: target lift 0.5: " + Describe(bg));
+                if (p.Name == "S heavy")
                 {
-                    // floating = centre of mass within a few metres of the visible water and not moving up/down
-                    bool pass = b.Grid != null && b.MinH > -6 && b.MaxH < 6 && Math.Abs(b.LastV) < 1.0;
-                    Log(string.Format("{0}: {1} (height {2:0.00}..{3:0.00} m over the last 20 s, vertical speed {4:0.00})", b.Name, pass ? "PASS" : "FAIL", b.MinH, b.MaxH, b.LastV));
-                    ok &= pass;
+                    double expectAuth = bg == null || bg.Mass <= 0 ? 0 : Math.Min(1, 1000000.0 / bg.Mass);
+                    Check(bg != null && bg.Mass > 1100000 && Near2(bg.Authority, expectAuth) && Math.Abs(bg.Target - (2.0 - 2.0 * expectAuth)) < 0.02,
+                          string.Format("heavy hull: tank controls only part of it (expect authority {0:0.00}, target {1:0.00}): {2}", expectAuth, 2.0 - 2.0 * expectAuth, Describe(bg)));
                 }
-                Log("RESULT " + (ok ? "PASS" : "FAIL"));
-                Log("DONE");
-                _done = true;
             }
         }
 
-        // A 5 x 1 x 7 raft of large light armour blocks.
-        private void Spawn(string name, Vector3D pos, Vector3D forward, Vector3D up)
+        private static bool Near2(double a, double b) { return Math.Abs(a - b) < 0.02; }
+
+        private static string Describe(WaterEngine.BallastGroup bg)
+        {
+            if (bg == null) return "no ballast data";
+            return string.Format("tanks {0}/{1}, slider {2:0.0}, authority {3:0.000}, mass {4:0} kg, target {5:0.000}, current {6:0.000}",
+                bg.Working, bg.Tanks, bg.Slider, bg.Authority, bg.Mass, bg.Target, bg.Current);
+        }
+
+        private void Observe()
+        {
+            int since = (_t - _phaseStart) / Sec;
+            var e = W.Engine;
+            foreach (var p in _probes)
+            {
+                if (p.Phase != _phase) continue;
+                if (p.Grid == null || p.Grid.Physics == null || p.Grid.MarkedForClose) { Log(p.Name + ": gone"); continue; }
+                var com = p.Grid.Physics.CenterOfMassWorld;
+                string n;
+                double h = W.HeightAboveSea(com, out n);
+                var up = Vector3D.Normalize(com - _c);
+                double v = Vector3D.Dot(p.Grid.Physics.LinearVelocity, up);
+                if (double.IsNaN(p.StartH)) p.StartH = h;
+                if (since == 10) p.H10 = h;
+                if (since >= 30)
+                {
+                    p.MinLate = Math.Min(p.MinLate, h); p.MaxLate = Math.Max(p.MaxLate, h);
+                    p.MaxAbsVLate = Math.Max(p.MaxAbsVLate, Math.Abs(v));
+                }
+                p.LastH = h; p.LastV = v;
+                if (since % 5 == 0 || since <= 3)
+                    Log(string.Format("{0} t={1}s {2}: height {3:0.00} m, vertical {4:0.00} m/s{5}", _phase, since, p.Name, h, v,
+                        e.Suspended ? "" : " | " + Describe(e.BallastOf(p.Grid)) + (e.DryReasonOf(p.Grid) != null ? " | dry: " + e.DryReasonOf(p.Grid) : "")));
+            }
+            if (since % 10 == 0) Log(string.Format("{0} t={1}s script engine: {2}", _phase, since, e.StatusText()));
+        }
+
+        private void EndPhase()
+        {
+            double surf = double.NaN, blow = double.NaN;
+            foreach (var p in _probes)
+            {
+                if (p.Phase != _phase) continue;
+                string what = string.Format("{0}: start {1:0.0} m, at 10 s {2:0.0} m, end {3:0.00} m (last 10 s {4:0.00}..{5:0.00}), vertical {6:0.00} m/s",
+                    p.Name, p.StartH, p.H10, p.LastH, p.MinLate, p.MaxLate, p.LastV);
+                switch (p.Expect)
+                {
+                    case Expect.Waterline:
+                        Check(p.MinLate > -0.35 && p.MaxLate < 0.35 && p.MaxAbsVLate < 0.2, "floats at the waterline, no double lift: " + what); break;
+                    case Expect.HoldDepth:
+                        Check(p.LastH < -15 && Math.Abs(p.LastH - p.H10) < 1.5 && p.MaxAbsVLate < 0.15, "holds its depth: " + what); break;
+                    case Expect.Sink:
+                        if (p.Name == "S heavy") break; // only the engine numbers are checked for this one
+                        Check(p.LastH < p.StartH - 50 && p.LastV < -1.0, "dives: " + what); break;
+                    case Expect.Surface:
+                        Check(Math.Abs(p.LastH) < 1.5 && p.MaxAbsVLate < 0.4, "surfaces and floats: " + what);
+                        if (p.Name.Contains("surface")) surf = p.LastH;
+                        break;
+                    case Expect.FloatHigh:
+                        Check(p.LastH > 0.5 && p.LastH < 2.5, "blown tanks float higher: " + what); blow = p.LastH; break;
+                    case Expect.NoRise:
+                        Check(p.LastH < p.StartH + 1.0 && (!p.Name.Contains("mine") || p.LastH < -1000), "stays dry (does not float up): " + what); break;
+                }
+            }
+            if (!double.IsNaN(surf) && !double.IsNaN(blow))
+                Check(blow > surf + 0.5, string.Format("blown tanks ride higher than normal ({0:0.00} vs {1:0.00} m)", blow, surf));
+            foreach (var p in _probes)
+                if (p.Phase == _phase && p.Grid != null && !p.Grid.MarkedForClose) p.Grid.Close();
+            foreach (var g in _statics)
+                if (g != null && !g.MarkedForClose) g.Close();
+            _statics.Clear();
+            _phaseStart = -1;
+        }
+
+        private void Finish(string setupFailure)
+        {
+            if (setupFailure != null) { Log("FAIL setup: " + setupFailure); _ok = false; }
+            Log("RESULT " + (_ok ? "PASS" : "FAIL"));
+            Log("DONE");
+            _done = true;
+        }
+
+        // ------------------------------------------------------------------ spawning
+
+        private void SpawnRaft(string name, Vector3D pos, Expect expect)
+        {
+            Spawn(name, pos, _fwd, _dir, 5, 1, 7, false, -1, true, expect);
+        }
+
+        // A closed 5 x 3 x 5 hull of light armour with one Ballast Tank in the middle.
+        private void SpawnSub(string name, Vector3D pos, float slider, bool tankOn, Expect expect)
+        {
+            Spawn(name, pos, _fwd, _dir, 5, 3, 5, false, slider, tankOn, expect);
+        }
+
+        // A static hollow 7 x 5 x 7 box (an underwater base) with a loose armour block inside.
+        private void SpawnShelter(string name, Vector3D pos)
+        {
+            Spawn(name + " base", pos, _fwd, _dir, 7, 5, 7, true, -1, true, Expect.NoRise, "LargeBlockArmorBlock", true);
+            // the loose block starts in the middle of the inside, 2.5 m above the inner floor: it must fall, not float up
+            Spawn(name + " loose block", pos, _fwd, _dir, 1, 1, 1, false, -1, true, Expect.NoRise);
+        }
+
+        private void Spawn(string name, Vector3D pos, Vector3D forward, Vector3D up, int sx, int sy, int sz, bool isStatic,
+                           float slider, bool tankOn, Expect expect, string armor = "LargeBlockArmorBlock", bool hollow = false)
         {
             var ob = new MyObjectBuilder_CubeGrid
             {
                 GridSizeEnum = MyCubeSize.Large,
-                IsStatic = false,
+                IsStatic = isStatic,
                 PersistentFlags = MyPersistentEntityFlags2.InScene | MyPersistentEntityFlags2.Enabled,
                 PositionAndOrientation = new MyPositionAndOrientation(pos, forward, up),
                 DisplayName = "GWTEST " + name,
             };
-            for (int x = -2; x <= 2; x++)
-                for (int z = -3; z <= 3; z++)
-                    ob.CubeBlocks.Add(new MyObjectBuilder_CubeBlock
+            int hx = sx / 2, hy = sy / 2, hz = sz / 2;
+            for (int x = -hx; x <= hx; x++)
+                for (int y = -hy; y <= hy; y++)
+                    for (int z = -hz; z <= hz; z++)
                     {
-                        SubtypeName = "LargeBlockArmorBlock",
-                        Min = new SerializableVector3I(x, 0, z),
-                        BlockOrientation = new SerializableBlockOrientation(Base6Directions.Direction.Forward, Base6Directions.Direction.Up),
-                    });
+                        bool shell = x == -hx || x == hx || y == -hy || y == hy || z == -hz || z == hz;
+                        if (hollow && !shell) continue;
+                        var at = new SerializableVector3I(x, y, z);
+                        var orient = new SerializableBlockOrientation(Base6Directions.Direction.Forward, Base6Directions.Direction.Up);
+                        if (slider >= 0 && x == 0 && y == 0 && z == 0)
+                        {
+                            ob.CubeBlocks.Add(new MyObjectBuilder_SpaceBall
+                            {
+                                SubtypeName = "GW_BallastTankLarge", Min = at, BlockOrientation = orient,
+                                VirtualMass = slider, Enabled = tankOn
+                            });
+                            continue;
+                        }
+                        ob.CubeBlocks.Add(new MyObjectBuilder_CubeBlock { SubtypeName = armor, Min = at, BlockOrientation = orient });
+                    }
             MyAPIGateway.Entities.RemapObjectBuilder(ob);
             var grid = MyAPIGateway.Entities.CreateFromObjectBuilderAndAdd(ob) as IMyCubeGrid;
-            Log("spawned " + name + ": " + (grid == null ? "FAILED" : "ok, mass " + (grid.Physics == null ? 0 : grid.Physics.Mass) + " kg"));
-            _boats.Add(new Boat { Name = name, Grid = grid });
+            Log("spawned " + name + ": " + (grid == null ? "FAILED" : "ok, mass " + (grid.Physics == null ? 0 : grid.Physics.Mass) + " kg, static " + isStatic));
+            if (grid == null) { _ok = false; return; }
+            if (!isStatic) _probes.Add(new Probe { Name = name, Grid = grid, Expect = expect, Phase = _phase });
+            else _statics.Add(grid);
+            if (hollow) _shelterCheck.Add(new ShelterCheck { Base = grid, Center = pos, Up = up, Phase = _phase });
+        }
+
+        private readonly List<IMyCubeGrid> _statics = new List<IMyCubeGrid>();
+        private class ShelterCheck { public IMyCubeGrid Base; public Vector3D Center, Up; public string Phase; public bool Done; }
+        private readonly List<ShelterCheck> _shelterCheck = new List<ShelterCheck>();
+
+        private void ShelterChecks()
+        {
+            var e = W.Engine;
+            foreach (var sc in _shelterCheck)
+            {
+                if (sc.Done || sc.Phase != "S") continue;
+                sc.Done = true;
+                var inside = e.ShelterAt(sc.Center, sc.Up, null);
+                var outside = e.ShelterAt(sc.Center + sc.Up * 40, sc.Up, null);
+                Check(inside != null, "inside the closed base counts as dry: " + (inside == null ? "no" : inside.DisplayName));
+                Check(outside == null, "40 m above the base is open water: " + (outside == null ? "yes" : "no, " + outside.DisplayName));
+            }
         }
     }
 }
