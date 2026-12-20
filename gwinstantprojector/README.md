@@ -1,4 +1,4 @@
-# GW Instant Projector (Torch plugin)
+# GW Instant Projector (Torch plugin) v0.1.3
 
 Press a **Weld** button and the projector builds its blueprint block by block, taking the components out of
 the grid's own cargo. No welders needed. Server-side only, so it works for PC and Xbox players with no client mod.
@@ -34,8 +34,12 @@ What it does and doesn't do:
 - It also finishes unfinished blocks and repairs damaged blocks that are part of the blueprint.
 - It stops when the blueprint is done, when the projector is turned off or loses power, when the projection is
   removed, on Stop, or after 10 minutes with nothing to build.
-- Normal rules still apply: block and PCU limits (full PCU of each block), safe zones, DLC blocks, ownership.
-  Blocks belong to the projector's owner. You need access to the projector (owner or faction-shared).
+- Normal rules still apply: block and PCU limits (full PCU of each block), safe zones (no building or welding
+  where a safe zone forbids it), DLC blocks, ownership. Blocks belong to the projector's owner.
+- Who can start a print: the projector's owner, or a member of the owner's faction. "Share with all" is not enough.
+  Components only come from cargo that both the owner and the player who pressed Weld could open.
+- It never prints onto a grid that offline protection or the PvP lockdown has locked, or onto a grid owned by
+  someone outside your faction. A print stops if the projector changes owner (hacked) or you lose access.
 - Speed: 0.5 s per large-grid block, 0.2 s per small-grid block, more for blocks that fill several cubes
   (up to 8x). All configurable.
 
@@ -101,3 +105,12 @@ Admin chat: `!weld list`, `!weld stopall`, `!weld reload`.
   so the cost is exactly the block's component list.
 - Button presses come from `MyVisualScriptLogicProvider.ButtonPressedTerminalName`, which the game raises on the
   server with the presser's identity.
+
+## Review history
+
+- 0.1.0 (Dec 13): first build.
+- 0.1.1 to 0.1.3 (Dec 20): three rounds of the Claude Code review agent (high effort). Fixed: a print that waited for
+  components never resumed; multigrid prints could charge twice for one block; strangers could start prints on
+  "share with all" projectors and spend private cargo; limits skipped when CheckFullPcu was off; "done" too early
+  or too late around unfinished frames; safe-zone welding rule; MGP not scanned yet; projector hacked mid-print.
+  Also Dec 14 (another thread): no printing onto protected/locked grids or someone else's grid.
