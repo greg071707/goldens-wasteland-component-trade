@@ -49,7 +49,7 @@ namespace GwInstantProjector
                 _getBuiltGrid = t.GetMethod("GetBuiltGrid", f);
                 _getBlockState = t.GetMethod("GetBlockState", f);
                 _isSubgridComplete = t.GetMethod("IsSubgridComplete", f);
-                if (_getSubgridCount == null || _getPreviewGrid == null || _getBuiltGrid == null || _getBlockState == null)
+                if (_getSubgridCount == null || _getPreviewGrid == null || _getBuiltGrid == null || _getBlockState == null || _isSubgridComplete == null)
                 {
                     Log.Warn("Multigrid Projector API is missing methods: single-grid printing only.");
                     return;
@@ -92,7 +92,6 @@ namespace GwInstantProjector
 
         public static bool IsSubgridComplete(long projectorId, int index)
         {
-            if (_isSubgridComplete == null) return false;
             try { return (bool)_isSubgridComplete.Invoke(_api, new object[] { projectorId, index }); }
             catch { return false; }
         }

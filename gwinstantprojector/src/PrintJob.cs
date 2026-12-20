@@ -14,6 +14,7 @@ using Sandbox.Game.World;
 using Sandbox.ModAPI;
 using VRage;
 using VRage.Game;
+using VRage.Game.ObjectBuilders.Components;
 using VRage.ModAPI;
 using VRage.ObjectBuilders;
 using VRage.Utils;
@@ -53,6 +54,7 @@ namespace GwInstantProjector
         private int _cooldownTicks;       // wait before starting the next scan cycle
         private int _idleTicks;
         private int _lastRemaining = int.MaxValue;
+        private int _placedSinceRead;     // blocks placed since _lastRemaining was read (up to 6 per tick)
         // Blocks this print placed or welded that are not finished yet (only when WaitForAllComponents is off,
         // or when a repair ran short). A print is not "done" while any of these are unfinished.
         private readonly HashSet<MySlimBlock> _unfinished = new HashSet<MySlimBlock>();
@@ -89,12 +91,13 @@ namespace GwInstantProjector
             {
                 // Vanilla projectors drop the projection by themselves when the last block is placed. Frames
                 // that are placed but not welded yet still get finished before the print reports done.
-                bool wasFinishing = _lastRemaining <= 1 && Placed + Welded > 0;
+                bool wasFinishing = _lastRemaining - _placedSinceRead <= 1 && Placed + Welded > 0;
                 if (wasFinishing && PruneUnfinished() > 0) { FinishFramesTick(ref actions); return; }
                 Stop(wasFinishing ? "done" : "the projection was removed");
                 return;
             }
             _lastRemaining = ((IMyProjector)Projector).RemainingBlocks;
+            _placedSinceRead = 0;
 
             _budget = Math.Min(_budget + 1.0 / 60.0, 2.0 + MaxCost());
             if (_waitMsgTicks > 0) _waitMsgTicks--;
@@ -295,7 +298,8 @@ namespace GwInstantProjector
 
             if (existing != null)
             {
-                if (!_cfg.FinishAndRepairBlocks) return false;
+                // Our own unfinished frames are always finished; other blocks only when FinishAndRepairBlocks is on.
+                if (!_cfg.FinishAndRepairBlocks && !_unfinished.Contains(existing)) return false;
                 if (existing.BlockDefinition?.Id != def.Id) return false;
                 if (existing.IsFullIntegrity && existing.BuildLevelRatio >= 1f) return false;
                 var before = existing.BuildLevelRatio;
@@ -337,6 +341,7 @@ namespace GwInstantProjector
             WeldFromStorage(placed);
             TrackUnfinished(placed);
             Placed++;
+            _placedSinceRead++;
             used = Cost(preview);
             return true;
         }
@@ -359,6 +364,9 @@ namespace GwInstantProjector
         // Moves the missing components from storage into the block and welds it as far as they allow.
         private bool WeldFromStorage(MySlimBlock block)
         {
+            // Same safe-zone rule as a welder held by the owner (checked before any component is moved).
+            var ownerSteam = MySession.Static.Players.TryGetSteamId(Owner);
+            if (!MySessionComponentSafeZones.IsActionAllowed(block.CubeGrid, MySafeZoneAction.Welding, 0L, ownerSteam)) { _cycleBlocked++; return false; }
             _tmpMissing.Clear();
             block.GetMissingComponents(_tmpMissing);
             if (_tmpMissing.Count > 0)

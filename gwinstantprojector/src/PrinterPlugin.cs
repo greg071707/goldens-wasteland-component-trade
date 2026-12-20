@@ -124,8 +124,8 @@ namespace GwInstantProjector
             var cfg = Config;
             if (!cfg.Enabled) return "Printing is switched off on this server.";
             if (p == null) return "No projector found.";
-            if (_jobs.ContainsKey(p.EntityId)) return Status(p);
             if (!MayUse(p, identityId)) return "You don't have access to '" + PName(p) + "'.";
+            if (_jobs.ContainsKey(p.EntityId)) return Status(p);
             var block = Blocked(p, identityId);
             if (block != null) return block;
             if (!p.AllowWelding) return "'" + PName(p) + "' can't build (console/hologram projectors only show).";
@@ -278,8 +278,8 @@ namespace GwInstantProjector
                 }
                 else
                 {
-                    var running = projectors.Where(p => _jobs.ContainsKey(p.EntityId)).ToList();
-                    reply = running.Count == 0 ? "Nothing is printing on this grid." : string.Join(" ", running.Select(Status));
+                    var running = projectors.Where(p => _jobs.ContainsKey(p.EntityId) && MayUse(p, playerId)).ToList();
+                    reply = running.Count == 0 ? "Nothing you can see is printing on this grid." : string.Join(" ", running.Select(Status));
                 }
                 TellPlayer(playerId, reply, true);
             }
