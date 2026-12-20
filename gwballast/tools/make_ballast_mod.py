@@ -112,12 +112,12 @@ def logo(w, h):
     tx = int(w * 0.46)
     room = int(w * 0.96) - tx
     text(d, (tx, int(h * 0.16)), 'BALLAST TANK', int(h * 0.12), (245, 248, 250), max_width=room)
-    text(d, (tx, int(h * 0.31)), 'Submarines for Space Engineers', int(h * 0.055), (190, 225, 245), bold=False, max_width=room)
-    lines = ['0 = blow tanks, rise fast', '100 = normal boat', '140-160 = hold depth', '200 = dive']
+    text(d, (tx, int(h * 0.31)), 'Tanks and propellers for submarines', int(h * 0.055), (190, 225, 245), bold=False, max_width=room)
+    lines = ['0 = blow, 100 = normal boat', '140-160 = hold depth, 200 = dive', '3x3x3 tank: 64x the lift', 'Propellers: work under water']
     for i, s in enumerate(lines):
         text(d, (tx, int(h * (0.44 + 0.075 * i))), s, int(h * 0.05), (230, 236, 240), bold=False, max_width=room)
     d.rounded_rectangle([tx - 10, int(h * 0.76), int(w * 0.97), int(h * 0.90)], 12, fill=(150, 30, 30))
-    text(d, (tx + 8, int(h * 0.83)), 'Needs the GwWater server plugin', int(h * 0.05), (255, 255, 255), anchor='lm', max_width=room - 20)
+    text(d, (tx + 8, int(h * 0.83)), 'Needs GwWater 1.3 (server plugin)', int(h * 0.05), (255, 255, 255), anchor='lm', max_width=room - 20)
     text(d, (int(w * 0.98), int(h * 0.965)), "Golden's Wasteland", int(h * 0.035), (170, 200, 220), bold=False, anchor='rs')
     return img
 

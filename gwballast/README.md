@@ -26,13 +26,24 @@ Without GwWater the block does nothing useful (it is just a Space Ball with a di
 | **140 to 160** | HOLD DEPTH: neutral; the tanks trim themselves (up to 15% of the weight) so the sub neither rises nor sinks | 1.0 |
 | 161 to 199 | DIVE: sinks, faster the higher | 1.0 down to 0 |
 | 200 | DIVE (full): no lift at all | 0 |
-| tank off / damaged | floats on its hull like a normal boat | 2.0 |
+| tank switched off | keeps its air: floats like a normal boat (if the tanks can lift the ship) | 2.0 |
+| tank wrecked | floods: gives no lift at all (shoot a sub's tanks to sink it) | 0 from that tank |
 
 The lift changes smoothly (0.5 x weight per second), like water being pumped. Several tanks on one ship (or
 on grids joined by rotors, pistons or connectors) are averaged by size.
 
-**Capacity.** One large tank controls up to 1,000 t of ship; one small tank up to 50 t. A heavier ship only
-gets part of the effect (the readout shows "% control"); add tanks. Both numbers are settings of the water.
+**Lift (GwWater 1.3).** Ballast Tanks are the only blocks that make a ship float, and each tank lifts a fixed
+weight when it is under water: Ballast Tank 1x1x1 large 40 t, **3x3x3 large 2,560 t**, 1x1x1 small 1 t,
+**3x3x3 small 64 t**. A 3x3x3 tank fills 27 times the space of a 1x1x1 but lifts 64 times as much, so one big
+tank beats many small ones. The slider never gives more than the tanks hold: a ship heavier than its tanks sinks
+(the readout says "TOO HEAVY, add tanks"), and holding depth needs tanks that can carry the whole ship. A tank
+near the surface only gives the part of its lift that is under water. The tonnes are server settings
+(`BallastLift`).
+
+**Propellers.** Under water GwWater 1.3 switches off every other thruster, so boats and subs need the
+**Propeller** (large: 486 kN for 2.4 MW, small: 72 kN for 0.6 MW, a 75% copy of the small atmospheric thruster
+that runs on power). Near the sea it only runs in the water; away from the sea it is a weak atmospheric thruster
+and in space it does nothing.
 
 **Readout.** While seated in a grid with tanks in the water, players get a small "Submarine" panel (the game's
 quest log, top right): depth and sea floor below, slider meaning, lift, rising or sinking, tanks and % control.
