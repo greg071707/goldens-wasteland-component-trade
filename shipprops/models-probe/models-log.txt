@@ -1,32 +1,32 @@
 Materials found: 101
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Azipod_L1_Rotor
 Exporter: Void ExportModelData(System.String, System.Collections.Generic.Dictionary`2[System.String,System.Object], Boolean) params filename,tagData,exportGeometry
-OK GW_Propeller_Azipod_L1               3483 verts   1161 tris 3 parts  havok      0 B  size {X:2.5 Y:2.3 Z:2.5}  128 KB
-OK GW_Propeller_Azipod_L1_Rotor         3663 verts   1221 tris 1 parts  havok      0 B  size {X:1.4254 Y:1.4254 Z:0.6855}  128 KB
+OK GW_Propeller_Azipod_L1               5991 verts   1997 tris 4 parts  havok      0 B  size {X:2.5 Y:2.3 Z:2.5}  256 KB
+OK GW_Propeller_Azipod_L1_Rotor         4935 verts   1645 tris 2 parts  havok      0 B  size {X:1.4138 Y:1.4138 Z:0.6953}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Azipod_L2_Rotor
-OK GW_Propeller_Azipod_L2               3990 verts   1330 tris 3 parts  havok      0 B  size {X:2.5 Y:4.6 Z:3.601}  128 KB
-OK GW_Propeller_Azipod_L2_Rotor         5010 verts   1670 tris 1 parts  havok      0 B  size {X:2.8508 Y:2.8508 Z:1.371}  256 KB
+OK GW_Propeller_Azipod_L2               6858 verts   2286 tris 4 parts  havok      0 B  size {X:2.5 Y:4.6 Z:3.6204}  256 KB
+OK GW_Propeller_Azipod_L2_Rotor         6498 verts   2166 tris 2 parts  havok      0 B  size {X:2.8382 Y:2.8382 Z:1.3904}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Azipod_L3_Rotor
-OK GW_Propeller_Azipod_L3               4275 verts   1425 tris 3 parts  havok      0 B  size {X:3.15 Y:6.9 Z:5.1015}  256 KB
-OK GW_Propeller_Azipod_L3_Rotor         6039 verts   2013 tris 1 parts  havok      0 B  size {X:4.2764 Y:4.2764 Z:2.0565}  256 KB
+OK GW_Propeller_Azipod_L3               7359 verts   2453 tris 4 parts  havok      0 B  size {X:3.15 Y:6.9 Z:5.1307}  256 KB
+OK GW_Propeller_Azipod_L3_Rotor         7695 verts   2565 tris 2 parts  havok      0 B  size {X:4.2614 Y:4.2614 Z:2.0857}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Azipod_L5_Rotor
-OK GW_Propeller_Azipod_L5               4782 verts   1594 tris 3 parts  havok      0 B  size {X:5.25 Y:11.5 Z:8.502399}  256 KB
-OK GW_Propeller_Azipod_L5_Rotor         7242 verts   2414 tris 1 parts  havok      0 B  size {X:7.1272 Y:7.1272 Z:3.4275}  256 KB
+OK GW_Propeller_Azipod_L5               8226 verts   2742 tris 4 parts  havok      0 B  size {X:5.25 Y:11.5 Z:8.5511}  512 KB
+OK GW_Propeller_Azipod_L5_Rotor         9114 verts   3038 tris 2 parts  havok      0 B  size {X:7.1068 Y:7.1068 Z:3.4761}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Azipod_L7_Rotor
-OK GW_Propeller_Azipod_L7               4980 verts   1660 tris 3 parts  havok      0 B  size {X:7.35 Y:16.1 Z:11.9034}  256 KB
-OK GW_Propeller_Azipod_L7_Rotor         7320 verts   2440 tris 1 parts  havok      0 B  size {X:9.978 Y:9.978 Z:4.7985}  256 KB
+OK GW_Propeller_Azipod_L7               8568 verts   2856 tris 4 parts  havok      0 B  size {X:7.35 Y:16.1 Z:11.9715}  512 KB
+OK GW_Propeller_Azipod_L7_Rotor         9240 verts   3080 tris 2 parts  havok      0 B  size {X:9.9494 Y:9.9494 Z:4.8666}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Azipod_S1_Rotor
-OK GW_Propeller_Azipod_S1               2406 verts    802 tris 3 parts  havok      0 B  size {X:0.5 Y:0.46 Z:0.5}  128 KB
-OK GW_Propeller_Azipod_S1_Rotor         1746 verts    582 tris 1 parts  havok      0 B  size {X:0.285 Y:0.285 Z:0.1371}  64 KB
+OK GW_Propeller_Azipod_S1               4122 verts   1374 tris 4 parts  havok      0 B  size {X:0.5 Y:0.46 Z:0.5}  256 KB
+OK GW_Propeller_Azipod_S1_Rotor         2562 verts    854 tris 2 parts  havok      0 B  size {X:0.282 Y:0.282 Z:0.1391}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Azipod_S2_Rotor
-OK GW_Propeller_Azipod_S2               2802 verts    934 tris 3 parts  havok      0 B  size {X:0.5 Y:0.92 Z:0.7202}  128 KB
-OK GW_Propeller_Azipod_S2_Rotor         2718 verts    906 tris 1 parts  havok      0 B  size {X:0.5702 Y:0.5702 Z:0.2742}  128 KB
+OK GW_Propeller_Azipod_S2               4806 verts   1602 tris 4 parts  havok      0 B  size {X:0.5 Y:0.92 Z:0.7241}  256 KB
+OK GW_Propeller_Azipod_S2_Rotor         3726 verts   1242 tris 2 parts  havok      0 B  size {X:0.564 Y:0.564 Z:0.278}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Azipod_S3_Rotor
-OK GW_Propeller_Azipod_S3               3087 verts   1029 tris 3 parts  havok      0 B  size {X:0.63 Y:1.38 Z:1.0203}  128 KB
-OK GW_Propeller_Azipod_S3_Rotor         3171 verts   1057 tris 1 parts  havok      0 B  size {X:0.8552 Y:0.8552 Z:0.4113}  128 KB
+OK GW_Propeller_Azipod_S3               5307 verts   1769 tris 4 parts  havok      0 B  size {X:0.63 Y:1.38 Z:1.0261}  256 KB
+OK GW_Propeller_Azipod_S3_Rotor         4347 verts   1449 tris 2 parts  havok      0 B  size {X:0.846 Y:0.846 Z:0.4171}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Azipod_S7_Rotor
-OK GW_Propeller_Azipod_S7               3681 verts   1227 tris 3 parts  havok      0 B  size {X:1.47 Y:3.22 Z:2.3807}  128 KB
-OK GW_Propeller_Azipod_S7_Rotor         4509 verts   1503 tris 1 parts  havok      0 B  size {X:1.9956 Y:1.9956 Z:0.9597}  256 KB
+OK GW_Propeller_Azipod_S7               6333 verts   2111 tris 4 parts  havok      0 B  size {X:1.47 Y:3.22 Z:2.3943}  256 KB
+OK GW_Propeller_Azipod_S7_Rotor         5925 verts   1975 tris 2 parts  havok      0 B  size {X:1.984 Y:1.984 Z:0.9733}  256 KB
 OK GW_Propeller_Build_L1_C1              420 verts    140 tris 2 parts  havok      0 B  size {X:2.45 Y:0.8085001 Z:2.45}  16 KB
 OK GW_Propeller_Build_L1_C2              780 verts    260 tris 3 parts  havok      0 B  size {X:2.45 Y:1.617 Z:2.45}  32 KB
 OK GW_Propeller_Build_L1_C3             1260 verts    420 tris 3 parts  havok      0 B  size {X:2.45 Y:2.45 Z:2.45}  64 KB
@@ -55,434 +55,434 @@ OK GW_Propeller_Build_S7_C1              420 verts    140 tris 2 parts  havok   
 OK GW_Propeller_Build_S7_C2              780 verts    260 tris 3 parts  havok      0 B  size {X:3.43 Y:2.2638 Z:3.43}  32 KB
 OK GW_Propeller_Build_S7_C3             1260 verts    420 tris 3 parts  havok      0 B  size {X:3.43 Y:3.43 Z:3.43}  64 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Cleaver3_L1_Rotor
-OK GW_Propeller_Cleaver3_L1             1554 verts    518 tris 3 parts  havok      0 B  size {X:2.5 Y:2.5 Z:0.9537}  64 KB
-OK GW_Propeller_Cleaver3_L1_Rotor       3141 verts   1047 tris 1 parts  havok      0 B  size {X:2.1219 Y:2.2356 Z:1.1212}  128 KB
+OK GW_Propeller_Cleaver3_L1             3702 verts   1234 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:0.9137}  128 KB
+OK GW_Propeller_Cleaver3_L1_Rotor       4545 verts   1515 tris 2 parts  havok      0 B  size {X:2.1718 Y:2.2607 Z:1.1212}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Cleaver3_L2_Rotor
-OK GW_Propeller_Cleaver3_L2             1704 verts    568 tris 3 parts  havok      0 B  size {X:2.5 Y:2.5 Z:1.9073}  64 KB
-OK GW_Propeller_Cleaver3_L2_Rotor       4230 verts   1410 tris 1 parts  havok      0 B  size {X:4.2962 Y:4.4711 Z:2.2426}  256 KB
+OK GW_Propeller_Cleaver3_L2             4152 verts   1384 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:1.8273}  256 KB
+OK GW_Propeller_Cleaver3_L2_Rotor       5886 verts   1962 tris 2 parts  havok      0 B  size {X:4.3437 Y:4.5401 Z:2.2426}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Cleaver3_L3_Rotor
-OK GW_Propeller_Cleaver3_L3             1794 verts    598 tris 3 parts  havok      0 B  size {X:3.15 Y:3.15 Z:2.861}  64 KB
-OK GW_Propeller_Cleaver3_L3_Rotor       5049 verts   1683 tris 1 parts  havok      0 B  size {X:6.4706 Y:6.7066 Z:3.3638}  256 KB
+OK GW_Propeller_Cleaver3_L3             4422 verts   1474 tris 4 parts  havok      0 B  size {X:3.15 Y:3.15 Z:2.741}  256 KB
+OK GW_Propeller_Cleaver3_L3_Rotor       6885 verts   2295 tris 2 parts  havok      0 B  size {X:6.513 Y:6.8193 Z:3.3638}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Cleaver3_L5_Rotor
-OK GW_Propeller_Cleaver3_L5             1944 verts    648 tris 3 parts  havok      0 B  size {X:5.25 Y:5.25 Z:4.7683}  64 KB
-OK GW_Propeller_Cleaver3_L5_Rotor       6030 verts   2010 tris 1 parts  havok      0 B  size {X:10.8107 Y:11.1957 Z:5.6063}  256 KB
+OK GW_Propeller_Cleaver3_L5             4872 verts   1624 tris 4 parts  havok      0 B  size {X:5.25 Y:5.25 Z:4.5683}  256 KB
+OK GW_Propeller_Cleaver3_L5_Rotor       8118 verts   2706 tris 2 parts  havok      0 B  size {X:10.8454 Y:11.3771 Z:5.6063}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Cleaver3_L7_Rotor
-OK GW_Propeller_Cleaver3_L7             2004 verts    668 tris 3 parts  havok      0 B  size {X:7.35 Y:7.35 Z:6.6756}  64 KB
-OK GW_Propeller_Cleaver3_L7_Rotor       6120 verts   2040 tris 1 parts  havok      0 B  size {X:15.1351 Y:15.674 Z:7.8489}  256 KB
+OK GW_Propeller_Cleaver3_L7             5052 verts   1684 tris 4 parts  havok      0 B  size {X:7.35 Y:7.35 Z:6.3956}  256 KB
+OK GW_Propeller_Cleaver3_L7_Rotor       8280 verts   2760 tris 2 parts  havok      0 B  size {X:15.1836 Y:15.928 Z:7.8489}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Cleaver3_S1_Rotor
-OK GW_Propeller_Cleaver3_S1             1164 verts    388 tris 3 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.1907}  64 KB
-OK GW_Propeller_Cleaver3_S1_Rotor       1440 verts    480 tris 1 parts  havok      0 B  size {X:0.4063 Y:0.4471 Z:0.2243}  64 KB
+OK GW_Propeller_Cleaver3_S1             2532 verts    844 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.1827}  128 KB
+OK GW_Propeller_Cleaver3_S1_Rotor       2232 verts    744 tris 2 parts  havok      0 B  size {X:0.4303 Y:0.4471 Z:0.2243}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Cleaver3_S2_Rotor
-OK GW_Propeller_Cleaver3_S2             1344 verts    448 tris 3 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.3815}  64 KB
-OK GW_Propeller_Cleaver3_S2_Rotor       2322 verts    774 tris 1 parts  havok      0 B  size {X:0.8411 Y:0.8942 Z:0.4485}  128 KB
+OK GW_Propeller_Cleaver3_S2             3072 verts   1024 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.3655}  128 KB
+OK GW_Propeller_Cleaver3_S2_Rotor       3402 verts   1134 tris 2 parts  havok      0 B  size {X:0.868 Y:0.9013 Z:0.4485}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Cleaver3_S3_Rotor
-OK GW_Propeller_Cleaver3_S3             1434 verts    478 tris 3 parts  havok      0 B  size {X:0.63 Y:0.63 Z:0.5722}  64 KB
-OK GW_Propeller_Cleaver3_S3_Rotor       2709 verts    903 tris 1 parts  havok      0 B  size {X:1.2614 Y:1.3413 Z:0.6728}  128 KB
+OK GW_Propeller_Cleaver3_S3             3342 verts   1114 tris 4 parts  havok      0 B  size {X:0.63 Y:0.63 Z:0.5482}  128 KB
+OK GW_Propeller_Cleaver3_S3_Rotor       3969 verts   1323 tris 2 parts  havok      0 B  size {X:1.3018 Y:1.352 Z:0.6728}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Cleaver3_S7_Rotor
-OK GW_Propeller_Cleaver3_S7             1614 verts    538 tris 3 parts  havok      0 B  size {X:1.47 Y:1.47 Z:1.3351}  64 KB
-OK GW_Propeller_Cleaver3_S7_Rotor       3807 verts   1269 tris 1 parts  havok      0 B  size {X:2.9914 Y:3.1298 Z:1.5698}  128 KB
+OK GW_Propeller_Cleaver3_S7             3882 verts   1294 tris 4 parts  havok      0 B  size {X:1.47 Y:1.47 Z:1.2791}  128 KB
+OK GW_Propeller_Cleaver3_S7_Rotor       5355 verts   1785 tris 2 parts  havok      0 B  size {X:3.0413 Y:3.1725 Z:1.5698}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Contra4_L1_Rotor
-OK GW_Propeller_Contra4_L1              4392 verts   1464 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:1.579}  256 KB
-OK GW_Propeller_Contra4_L1_Rotor        3663 verts   1221 tris 1 parts  havok      0 B  size {X:1.8678 Y:1.8678 Z:0.8335}  128 KB
+OK GW_Propeller_Contra4_L1              3702 verts   1234 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:1.0847}  128 KB
+OK GW_Propeller_Contra4_L1_Rotor       10695 verts   3565 tris 3 parts  havok      0 B  size {X:2.2806 Y:2.2806 Z:1.3653}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Contra4_L2_Rotor
-OK GW_Propeller_Contra4_L2              5724 verts   1908 tris 4 parts  havok      0 B  size {X:4.5844 Y:4.5844 Z:3.1579}  256 KB
-OK GW_Propeller_Contra4_L2_Rotor        5010 verts   1670 tris 1 parts  havok      0 B  size {X:3.7356 Y:3.7356 Z:1.6671}  256 KB
+OK GW_Propeller_Contra4_L2              4152 verts   1384 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:2.1695}  256 KB
+OK GW_Propeller_Contra4_L2_Rotor       13986 verts   4662 tris 3 parts  havok      0 B  size {X:4.5612 Y:4.5612 Z:2.7305}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Contra4_L3_Rotor
-OK GW_Propeller_Contra4_L3              6744 verts   2248 tris 4 parts  havok      0 B  size {X:6.8766 Y:6.8766 Z:4.7369}  256 KB
-OK GW_Propeller_Contra4_L3_Rotor        6039 verts   2013 tris 1 parts  havok      0 B  size {X:5.6036 Y:5.6036 Z:2.5007}  256 KB
+OK GW_Propeller_Contra4_L3              4422 verts   1474 tris 4 parts  havok      0 B  size {X:3.15 Y:3.15 Z:3.2542}  256 KB
+OK GW_Propeller_Contra4_L3_Rotor       16479 verts   5493 tris 3 parts  havok      0 B  size {X:6.8418 Y:6.8418 Z:4.0958}  1024 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Contra4_L5_Rotor
-OK GW_Propeller_Contra4_L5              7932 verts   2644 tris 4 parts  havok      0 B  size {X:11.461 Y:11.461 Z:7.8948}  256 KB
-OK GW_Propeller_Contra4_L5_Rotor        7242 verts   2414 tris 1 parts  havok      0 B  size {X:9.3392 Y:9.3392 Z:4.1677}  256 KB
+OK GW_Propeller_Contra4_L5              4872 verts   1624 tris 4 parts  havok      0 B  size {X:5.25 Y:5.25 Z:5.4237}  256 KB
+OK GW_Propeller_Contra4_L5_Rotor       19482 verts   6494 tris 3 parts  havok      0 B  size {X:11.403 Y:11.403 Z:6.8263}  1024 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Contra4_L7_Rotor
-OK GW_Propeller_Contra4_L7              8004 verts   2668 tris 4 parts  havok      0 B  size {X:16.0454 Y:16.0454 Z:11.0527}  256 KB
-OK GW_Propeller_Contra4_L7_Rotor        7320 verts   2440 tris 1 parts  havok      0 B  size {X:13.075 Y:13.075 Z:5.8348}  256 KB
+OK GW_Propeller_Contra4_L7              5052 verts   1684 tris 4 parts  havok      0 B  size {X:7.35 Y:7.35 Z:7.5932}  256 KB
+OK GW_Propeller_Contra4_L7_Rotor       19800 verts   6600 tris 3 parts  havok      0 B  size {X:15.964 Y:15.964 Z:9.556801}  1024 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Contra4_S1_Rotor
-OK GW_Propeller_Contra4_S1              2436 verts    812 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.3158}  128 KB
-OK GW_Propeller_Contra4_S1_Rotor        1668 verts    556 tris 1 parts  havok      0 B  size {X:0.3736 Y:0.3736 Z:0.1667}  64 KB
+OK GW_Propeller_Contra4_S1              2532 verts    844 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.2169}  128 KB
+OK GW_Propeller_Contra4_S1_Rotor        5268 verts   1756 tris 3 parts  havok      0 B  size {X:0.4562 Y:0.4562 Z:0.2731}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Contra4_S2_Rotor
-OK GW_Propeller_Contra4_S2              3468 verts   1156 tris 4 parts  havok      0 B  size {X:0.9168 Y:0.9168 Z:0.6316}  128 KB
-OK GW_Propeller_Contra4_S2_Rotor        2718 verts    906 tris 1 parts  havok      0 B  size {X:0.7472 Y:0.7472 Z:0.3334}  128 KB
+OK GW_Propeller_Contra4_S2              3072 verts   1024 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.4339}  128 KB
+OK GW_Propeller_Contra4_S2_Rotor        8046 verts   2682 tris 3 parts  havok      0 B  size {X:0.9122 Y:0.9122 Z:0.5461}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Contra4_S3_Rotor
-OK GW_Propeller_Contra4_S3              3912 verts   1304 tris 4 parts  havok      0 B  size {X:1.3754 Y:1.3754 Z:0.9474}  128 KB
-OK GW_Propeller_Contra4_S3_Rotor        3171 verts   1057 tris 1 parts  havok      0 B  size {X:1.1208 Y:1.1208 Z:0.5001}  128 KB
+OK GW_Propeller_Contra4_S3              3342 verts   1114 tris 4 parts  havok      0 B  size {X:0.63 Y:0.63 Z:0.6508}  128 KB
+OK GW_Propeller_Contra4_S3_Rotor        9387 verts   3129 tris 3 parts  havok      0 B  size {X:1.3684 Y:1.3684 Z:0.8191}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Contra4_S7_Rotor
-OK GW_Propeller_Contra4_S7              5232 verts   1744 tris 4 parts  havok      0 B  size {X:3.209 Y:3.209 Z:2.2105}  256 KB
-OK GW_Propeller_Contra4_S7_Rotor        4509 verts   1503 tris 1 parts  havok      0 B  size {X:2.615 Y:2.615 Z:1.1669}  256 KB
+OK GW_Propeller_Contra4_S7              3882 verts   1294 tris 4 parts  havok      0 B  size {X:1.47 Y:1.47 Z:1.5186}  128 KB
+OK GW_Propeller_Contra4_S7_Rotor       12741 verts   4247 tris 3 parts  havok      0 B  size {X:3.1928 Y:3.1928 Z:1.9114}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Kort4_L1_Rotor
-OK GW_Propeller_Kort4_L1                4938 verts   1646 tris 3 parts  havok      0 B  size {X:2.5 Y:2.5 Z:2.175}  256 KB
-OK GW_Propeller_Kort4_L1_Rotor          3663 verts   1221 tris 1 parts  havok      0 B  size {X:1.985 Y:1.985 Z:0.836}  128 KB
+OK GW_Propeller_Kort4_L1                9870 verts   3290 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:2.175}  512 KB
+OK GW_Propeller_Kort4_L1_Rotor          5385 verts   1795 tris 2 parts  havok      0 B  size {X:1.985 Y:1.985 Z:0.8486}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Kort4_L2_Rotor
-OK GW_Propeller_Kort4_L2                5748 verts   1916 tris 3 parts  havok      0 B  size {X:4.8 Y:4.8 Z:4.35}  256 KB
-OK GW_Propeller_Kort4_L2_Rotor          5010 verts   1670 tris 1 parts  havok      0 B  size {X:3.97 Y:3.97 Z:1.672}  256 KB
+OK GW_Propeller_Kort4_L2               11460 verts   3820 tris 4 parts  havok      0 B  size {X:4.9196 Y:4.835 Z:4.35}  512 KB
+OK GW_Propeller_Kort4_L2_Rotor          7038 verts   2346 tris 2 parts  havok      0 B  size {X:3.97 Y:3.97 Z:1.6972}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Kort4_L3_Rotor
-OK GW_Propeller_Kort4_L3                6234 verts   2078 tris 3 parts  havok      0 B  size {X:7.2 Y:7.1918 Z:6.525}  256 KB
-OK GW_Propeller_Kort4_L3_Rotor          6039 verts   2013 tris 1 parts  havok      0 B  size {X:5.955 Y:5.955 Z:2.5078}  256 KB
+OK GW_Propeller_Kort4_L3               12414 verts   4138 tris 4 parts  havok      0 B  size {X:7.3796 Y:7.2442 Z:6.525}  512 KB
+OK GW_Propeller_Kort4_L3_Rotor          8289 verts   2763 tris 2 parts  havok      0 B  size {X:5.955 Y:5.955 Z:2.5458}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Kort4_L5_Rotor
-OK GW_Propeller_Kort4_L5                7044 verts   2348 tris 3 parts  havok      0 B  size {X:12 Y:12 Z:10.875}  256 KB
-OK GW_Propeller_Kort4_L5_Rotor          7242 verts   2414 tris 1 parts  havok      0 B  size {X:9.9248 Y:9.9248 Z:4.1798}  256 KB
+OK GW_Propeller_Kort4_L5               14004 verts   4668 tris 4 parts  havok      0 B  size {X:12.2992 Y:12.0876 Z:10.875}  512 KB
+OK GW_Propeller_Kort4_L5_Rotor          9798 verts   3266 tris 2 parts  havok      0 B  size {X:9.925 Y:9.925 Z:4.2432}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Kort4_L7_Rotor
-OK GW_Propeller_Kort4_L7                7368 verts   2456 tris 3 parts  havok      0 B  size {X:16.8 Y:16.8 Z:15.225}  256 KB
-OK GW_Propeller_Kort4_L7_Rotor          7320 verts   2440 tris 1 parts  havok      0 B  size {X:13.8948 Y:13.8948 Z:5.8518}  256 KB
+OK GW_Propeller_Kort4_L7               14640 verts   4880 tris 4 parts  havok      0 B  size {X:17.219 Y:16.9224 Z:15.225}  512 KB
+OK GW_Propeller_Kort4_L7_Rotor          9960 verts   3320 tris 2 parts  havok      0 B  size {X:13.895 Y:13.895 Z:5.9404}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Kort4_S1_Rotor
-OK GW_Propeller_Kort4_S1                3360 verts   1120 tris 3 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.435}  128 KB
-OK GW_Propeller_Kort4_S1_Rotor          1824 verts    608 tris 1 parts  havok      0 B  size {X:0.397 Y:0.397 Z:0.1672}  64 KB
+OK GW_Propeller_Kort4_S1                6648 verts   2216 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.435}  256 KB
+OK GW_Propeller_Kort4_S1_Rotor          2976 verts    992 tris 2 parts  havok      0 B  size {X:0.397 Y:0.397 Z:0.1698}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Kort4_S2_Rotor
-OK GW_Propeller_Kort4_S2                3804 verts   1268 tris 3 parts  havok      0 B  size {X:0.96 Y:0.96 Z:0.87}  128 KB
-OK GW_Propeller_Kort4_S2_Rotor          2718 verts    906 tris 1 parts  havok      0 B  size {X:0.794 Y:0.794 Z:0.3344}  128 KB
+OK GW_Propeller_Kort4_S2                7644 verts   2548 tris 4 parts  havok      0 B  size {X:0.984 Y:0.967 Z:0.87}  256 KB
+OK GW_Propeller_Kort4_S2_Rotor          4050 verts   1350 tris 2 parts  havok      0 B  size {X:0.794 Y:0.794 Z:0.3394}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Kort4_S3_Rotor
-OK GW_Propeller_Kort4_S3                4290 verts   1430 tris 3 parts  havok      0 B  size {X:1.44 Y:1.436 Z:1.305}  256 KB
-OK GW_Propeller_Kort4_S3_Rotor          3171 verts   1057 tris 1 parts  havok      0 B  size {X:1.191 Y:1.191 Z:0.5016}  128 KB
+OK GW_Propeller_Kort4_S3                8598 verts   2866 tris 4 parts  havok      0 B  size {X:1.476 Y:1.4464 Z:1.305}  512 KB
+OK GW_Propeller_Kort4_S3_Rotor          4725 verts   1575 tris 2 parts  havok      0 B  size {X:1.191 Y:1.191 Z:0.5092}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Kort4_S7_Rotor
-OK GW_Propeller_Kort4_S7                5262 verts   1754 tris 3 parts  havok      0 B  size {X:3.36 Y:3.3544 Z:3.045}  256 KB
-OK GW_Propeller_Kort4_S7_Rotor          4509 verts   1503 tris 1 parts  havok      0 B  size {X:2.779 Y:2.779 Z:1.1704}  256 KB
+OK GW_Propeller_Kort4_S7               10506 verts   3502 tris 4 parts  havok      0 B  size {X:3.4438 Y:3.3788 Z:3.045}  512 KB
+OK GW_Propeller_Kort4_S7_Rotor          6411 verts   2137 tris 2 parts  havok      0 B  size {X:2.779 Y:2.779 Z:1.188}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_PaddleWheel_L1_Rotor
-OK GW_Propeller_PaddleWheel_L1          4872 verts   1624 tris 3 parts  havok      0 B  size {X:2.5 Y:2.4252 Z:2.435}  256 KB
+OK GW_Propeller_PaddleWheel_L1          5448 verts   1816 tris 4 parts  havok      0 B  size {X:2.5 Y:2.4252 Z:2.435}  256 KB
 OK GW_Propeller_PaddleWheel_L1_Rotor    7452 verts   2484 tris 4 parts  havok      0 B  size {X:2.15 Y:2.15 Z:1.85}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_PaddleWheel_L2_Rotor
-OK GW_Propeller_PaddleWheel_L2          5688 verts   1896 tris 3 parts  havok      0 B  size {X:5 Y:4.86 Z:4.87}  256 KB
+OK GW_Propeller_PaddleWheel_L2          6264 verts   2088 tris 4 parts  havok      0 B  size {X:5 Y:4.86 Z:4.87}  256 KB
 OK GW_Propeller_PaddleWheel_L2_Rotor    8712 verts   2904 tris 4 parts  havok      0 B  size {X:4.3 Y:4.3 Z:3.7}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_PaddleWheel_L3_Rotor
-OK GW_Propeller_PaddleWheel_L3          6120 verts   2040 tris 3 parts  havok      0 B  size {X:7.5 Y:7.2818 Z:7.305}  256 KB
+OK GW_Propeller_PaddleWheel_L3          6696 verts   2232 tris 4 parts  havok      0 B  size {X:7.5 Y:7.2818 Z:7.305}  256 KB
 OK GW_Propeller_PaddleWheel_L3_Rotor    9468 verts   3156 tris 4 parts  havok      0 B  size {X:6.45 Y:6.45 Z:5.55}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_PaddleWheel_L5_Rotor
-OK GW_Propeller_PaddleWheel_L5          6936 verts   2312 tris 3 parts  havok      0 B  size {X:12.5 Y:12.15 Z:12.175}  256 KB
+OK GW_Propeller_PaddleWheel_L5          7512 verts   2504 tris 4 parts  havok      0 B  size {X:12.5 Y:12.15 Z:12.175}  256 KB
 OK GW_Propeller_PaddleWheel_L5_Rotor   10728 verts   3576 tris 4 parts  havok      0 B  size {X:10.75 Y:10.75 Z:9.25}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_PaddleWheel_L7_Rotor
-OK GW_Propeller_PaddleWheel_L7          7248 verts   2416 tris 3 parts  havok      0 B  size {X:17.5 Y:17.01 Z:17.045}  256 KB
+OK GW_Propeller_PaddleWheel_L7          7824 verts   2608 tris 4 parts  havok      0 B  size {X:17.5 Y:17.01 Z:17.045}  256 KB
 OK GW_Propeller_PaddleWheel_L7_Rotor   11232 verts   3744 tris 4 parts  havok      0 B  size {X:15.05 Y:15.05 Z:12.95}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_PaddleWheel_S1_Rotor
-OK GW_Propeller_PaddleWheel_S1          3504 verts   1168 tris 3 parts  havok      0 B  size {X:0.5 Y:0.486 Z:0.487}  128 KB
+OK GW_Propeller_PaddleWheel_S1          4080 verts   1360 tris 4 parts  havok      0 B  size {X:0.5 Y:0.486 Z:0.487}  256 KB
 OK GW_Propeller_PaddleWheel_S1_Rotor    5184 verts   1728 tris 4 parts  havok      0 B  size {X:0.43 Y:0.43 Z:0.37}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_PaddleWheel_S2_Rotor
-OK GW_Propeller_PaddleWheel_S2          3816 verts   1272 tris 3 parts  havok      0 B  size {X:1 Y:0.972 Z:0.974}  128 KB
+OK GW_Propeller_PaddleWheel_S2          4392 verts   1464 tris 4 parts  havok      0 B  size {X:1 Y:0.972 Z:0.974}  256 KB
 OK GW_Propeller_PaddleWheel_S2_Rotor    5688 verts   1896 tris 4 parts  havok      0 B  size {X:0.86 Y:0.86 Z:0.74}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_PaddleWheel_S3_Rotor
-OK GW_Propeller_PaddleWheel_S3          4248 verts   1416 tris 3 parts  havok      0 B  size {X:1.5 Y:1.454 Z:1.461}  256 KB
+OK GW_Propeller_PaddleWheel_S3          4824 verts   1608 tris 4 parts  havok      0 B  size {X:1.5 Y:1.454 Z:1.461}  256 KB
 OK GW_Propeller_PaddleWheel_S3_Rotor    6444 verts   2148 tris 4 parts  havok      0 B  size {X:1.29 Y:1.29 Z:1.11}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_PaddleWheel_S7_Rotor
-OK GW_Propeller_PaddleWheel_S7          5184 verts   1728 tris 3 parts  havok      0 B  size {X:3.5 Y:3.3962 Z:3.409}  256 KB
+OK GW_Propeller_PaddleWheel_S7          5760 verts   1920 tris 4 parts  havok      0 B  size {X:3.5 Y:3.3962 Z:3.409}  256 KB
 OK GW_Propeller_PaddleWheel_S7_Rotor    7956 verts   2652 tris 4 parts  havok      0 B  size {X:3.01 Y:3.01 Z:2.59}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_PumpJet_L1_Rotor
-OK GW_Propeller_PumpJet_L1              8433 verts   2811 tris 3 parts  havok      0 B  size {X:2.5 Y:2.5 Z:2.325}  512 KB
-OK GW_Propeller_PumpJet_L1_Rotor        4188 verts   1396 tris 2 parts  havok      0 B  size {X:1.7342 Y:1.7342 Z:0.3208}  256 KB
+OK GW_Propeller_PumpJet_L1             14661 verts   4887 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:2.325}  512 KB
+OK GW_Propeller_PumpJet_L1_Rotor        5484 verts   1828 tris 2 parts  havok      0 B  size {X:1.7269 Y:1.7269 Z:0.3286}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_PumpJet_L2_Rotor
-OK GW_Propeller_PumpJet_L2             11562 verts   3854 tris 3 parts  havok      0 B  size {X:4.8 Y:4.8 Z:4.65}  512 KB
-OK GW_Propeller_PumpJet_L2_Rotor        6408 verts   2136 tris 2 parts  havok      0 B  size {X:3.4684 Y:3.4684 Z:0.6416}  256 KB
+OK GW_Propeller_PumpJet_L2             18834 verts   6278 tris 4 parts  havok      0 B  size {X:4.9196 Y:4.835 Z:4.65}  1024 KB
+OK GW_Propeller_PumpJet_L2_Rotor        7920 verts   2640 tris 2 parts  havok      0 B  size {X:3.4538 Y:3.4538 Z:0.6572}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_PumpJet_L3_Rotor
-OK GW_Propeller_PumpJet_L3             13941 verts   4647 tris 3 parts  havok      0 B  size {X:7.2 Y:7.1918 Z:6.975}  512 KB
-OK GW_Propeller_PumpJet_L3_Rotor        8172 verts   2724 tris 2 parts  havok      0 B  size {X:5.2026 Y:5.2026 Z:0.9622}  512 KB
+OK GW_Propeller_PumpJet_L3             21945 verts   7315 tris 4 parts  havok      0 B  size {X:7.3796 Y:7.2442 Z:6.975}  1024 KB
+OK GW_Propeller_PumpJet_L3_Rotor        9900 verts   3300 tris 2 parts  havok      0 B  size {X:5.1807 Y:5.1807 Z:0.9858}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_PumpJet_L5_Rotor
-OK GW_Propeller_PumpJet_L5             16938 verts   5646 tris 3 parts  havok      0 B  size {X:12 Y:12 Z:11.625}  1024 KB
-OK GW_Propeller_PumpJet_L5_Rotor       10176 verts   3392 tris 2 parts  havok      0 B  size {X:8.6709 Y:8.6709 Z:1.6038}  512 KB
+OK GW_Propeller_PumpJet_L5             25986 verts   8662 tris 4 parts  havok      0 B  size {X:12.2992 Y:12.0876 Z:11.625}  1024 KB
+OK GW_Propeller_PumpJet_L5_Rotor       12120 verts   4040 tris 2 parts  havok      0 B  size {X:8.6346 Y:8.6346 Z:1.643}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_PumpJet_L7_Rotor
-OK GW_Propeller_PumpJet_L7             17292 verts   5764 tris 3 parts  havok      0 B  size {X:16.8 Y:16.8 Z:16.275}  1024 KB
-OK GW_Propeller_PumpJet_L7_Rotor       10200 verts   3400 tris 2 parts  havok      0 B  size {X:12.1393 Y:12.1393 Z:2.2452}  512 KB
+OK GW_Propeller_PumpJet_L7             26652 verts   8884 tris 4 parts  havok      0 B  size {X:17.219 Y:16.9224 Z:16.275}  1024 KB
+OK GW_Propeller_PumpJet_L7_Rotor       12144 verts   4048 tris 2 parts  havok      0 B  size {X:12.0884 Y:12.0884 Z:2.3002}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_PumpJet_S1_Rotor
-OK GW_Propeller_PumpJet_S1              6060 verts   2020 tris 3 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.465}  256 KB
-OK GW_Propeller_PumpJet_S1_Rotor        2892 verts    964 tris 2 parts  havok      0 B  size {X:0.3469 Y:0.3469 Z:0.0642}  128 KB
+OK GW_Propeller_PumpJet_S1             10644 verts   3548 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.465}  512 KB
+OK GW_Propeller_PumpJet_S1_Rotor        3972 verts   1324 tris 2 parts  havok      0 B  size {X:0.3453 Y:0.3453 Z:0.0658}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_PumpJet_S2_Rotor
-OK GW_Propeller_PumpJet_S2              6534 verts   2178 tris 3 parts  havok      0 B  size {X:0.96 Y:0.96 Z:0.93}  256 KB
-OK GW_Propeller_PumpJet_S2_Rotor        2916 verts    972 tris 2 parts  havok      0 B  size {X:0.6937 Y:0.6937 Z:0.1284}  128 KB
+OK GW_Propeller_PumpJet_S2             11670 verts   3890 tris 4 parts  havok      0 B  size {X:0.984 Y:0.967 Z:0.93}  512 KB
+OK GW_Propeller_PumpJet_S2_Rotor        3996 verts   1332 tris 2 parts  havok      0 B  size {X:0.6908 Y:0.6908 Z:0.1314}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_PumpJet_S3_Rotor
-OK GW_Propeller_PumpJet_S3              7065 verts   2355 tris 3 parts  havok      0 B  size {X:1.44 Y:1.436 Z:1.395}  256 KB
-OK GW_Propeller_PumpJet_S3_Rotor        3492 verts   1164 tris 2 parts  havok      0 B  size {X:1.0405 Y:1.0405 Z:0.1924}  128 KB
+OK GW_Propeller_PumpJet_S3             12669 verts   4223 tris 4 parts  havok      0 B  size {X:1.476 Y:1.4464 Z:1.395}  512 KB
+OK GW_Propeller_PumpJet_S3_Rotor        4788 verts   1596 tris 2 parts  havok      0 B  size {X:1.0361 Y:1.0361 Z:0.1972}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_PumpJet_S7_Rotor
-OK GW_Propeller_PumpJet_S7             10239 verts   3413 tris 3 parts  havok      0 B  size {X:3.36 Y:3.3544 Z:3.255}  512 KB
-OK GW_Propeller_PumpJet_S7_Rotor        5616 verts   1872 tris 2 parts  havok      0 B  size {X:2.4278 Y:2.4278 Z:0.449}  256 KB
+OK GW_Propeller_PumpJet_S7             17043 verts   5681 tris 4 parts  havok      0 B  size {X:3.4438 Y:3.3788 Z:3.255}  1024 KB
+OK GW_Propeller_PumpJet_S7_Rotor        7128 verts   2376 tris 2 parts  havok      0 B  size {X:2.4177 Y:2.4177 Z:0.46}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_RimDrive_L1_Rotor
-OK GW_Propeller_RimDrive_L1             4488 verts   1496 tris 2 parts  havok      0 B  size {X:2.4874 Y:2.4874 Z:1.825}  256 KB
-OK GW_Propeller_RimDrive_L1_Rotor       5904 verts   1968 tris 1 parts  havok      0 B  size {X:1.82 Y:1.8164 Z:0.51}  256 KB
+OK GW_Propeller_RimDrive_L1             7272 verts   2424 tris 4 parts  havok      0 B  size {X:2.4874 Y:2.4874 Z:1.825}  256 KB
+OK GW_Propeller_RimDrive_L1_Rotor       7080 verts   2360 tris 1 parts  havok      0 B  size {X:1.82 Y:1.8164 Z:0.51}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_RimDrive_L2_Rotor
-OK GW_Propeller_RimDrive_L2             5328 verts   1776 tris 2 parts  havok      0 B  size {X:4.975 Y:4.975 Z:3.65}  256 KB
-OK GW_Propeller_RimDrive_L2_Rotor       8160 verts   2720 tris 1 parts  havok      0 B  size {X:3.64 Y:3.64 Z:1.02}  256 KB
+OK GW_Propeller_RimDrive_L2             8592 verts   2864 tris 4 parts  havok      0 B  size {X:4.975 Y:4.975 Z:3.65}  512 KB
+OK GW_Propeller_RimDrive_L2_Rotor       9504 verts   3168 tris 1 parts  havok      0 B  size {X:3.64 Y:3.64 Z:1.02}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_RimDrive_L3_Rotor
-OK GW_Propeller_RimDrive_L3             5832 verts   1944 tris 2 parts  havok      0 B  size {X:7.4626 Y:7.4626 Z:5.475}  256 KB
-OK GW_Propeller_RimDrive_L3_Rotor       9900 verts   3300 tris 1 parts  havok      0 B  size {X:5.46 Y:5.4538 Z:1.53}  512 KB
+OK GW_Propeller_RimDrive_L3             9384 verts   3128 tris 4 parts  havok      0 B  size {X:7.4626 Y:7.4626 Z:5.475}  512 KB
+OK GW_Propeller_RimDrive_L3_Rotor      11412 verts   3804 tris 1 parts  havok      0 B  size {X:5.46 Y:5.4538 Z:1.53}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_RimDrive_L5_Rotor
-OK GW_Propeller_RimDrive_L5             6672 verts   2224 tris 2 parts  havok      0 B  size {X:12.4376 Y:12.4376 Z:9.125}  256 KB
-OK GW_Propeller_RimDrive_L5_Rotor      11904 verts   3968 tris 1 parts  havok      0 B  size {X:9.1 Y:9.1 Z:2.55}  512 KB
+OK GW_Propeller_RimDrive_L5            10704 verts   3568 tris 4 parts  havok      0 B  size {X:12.4376 Y:12.4376 Z:9.125}  512 KB
+OK GW_Propeller_RimDrive_L5_Rotor      13584 verts   4528 tris 1 parts  havok      0 B  size {X:9.1 Y:9.1 Z:2.55}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_RimDrive_L7_Rotor
-OK GW_Propeller_RimDrive_L7             7008 verts   2336 tris 2 parts  havok      0 B  size {X:17.4126 Y:17.4126 Z:12.775}  256 KB
-OK GW_Propeller_RimDrive_L7_Rotor      12000 verts   4000 tris 1 parts  havok      0 B  size {X:12.74 Y:12.74 Z:3.57}  512 KB
+OK GW_Propeller_RimDrive_L7            11232 verts   3744 tris 4 parts  havok      0 B  size {X:17.4126 Y:17.4126 Z:12.775}  512 KB
+OK GW_Propeller_RimDrive_L7_Rotor      13680 verts   4560 tris 1 parts  havok      0 B  size {X:12.74 Y:12.74 Z:3.57}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_RimDrive_S1_Rotor
-OK GW_Propeller_RimDrive_S1             2976 verts    992 tris 2 parts  havok      0 B  size {X:0.4974 Y:0.4974 Z:0.365}  128 KB
-OK GW_Propeller_RimDrive_S1_Rotor       2868 verts    956 tris 1 parts  havok      0 B  size {X:0.364 Y:0.364 Z:0.102}  128 KB
+OK GW_Propeller_RimDrive_S1             4896 verts   1632 tris 4 parts  havok      0 B  size {X:0.4974 Y:0.4974 Z:0.365}  256 KB
+OK GW_Propeller_RimDrive_S1_Rotor       3708 verts   1236 tris 1 parts  havok      0 B  size {X:0.364 Y:0.364 Z:0.102}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_RimDrive_S2_Rotor
-OK GW_Propeller_RimDrive_S2             3312 verts   1104 tris 2 parts  havok      0 B  size {X:0.995 Y:0.995 Z:0.73}  128 KB
-OK GW_Propeller_RimDrive_S2_Rotor       4392 verts   1464 tris 1 parts  havok      0 B  size {X:0.728 Y:0.728 Z:0.204}  256 KB
+OK GW_Propeller_RimDrive_S2             5424 verts   1808 tris 4 parts  havok      0 B  size {X:0.995 Y:0.995 Z:0.73}  256 KB
+OK GW_Propeller_RimDrive_S2_Rotor       5400 verts   1800 tris 1 parts  havok      0 B  size {X:0.728 Y:0.728 Z:0.204}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_RimDrive_S3_Rotor
-OK GW_Propeller_RimDrive_S3             3816 verts   1272 tris 2 parts  havok      0 B  size {X:1.4924 Y:1.4924 Z:1.095}  128 KB
-OK GW_Propeller_RimDrive_S3_Rotor       5124 verts   1708 tris 1 parts  havok      0 B  size {X:1.092 Y:1.089 Z:0.306}  256 KB
+OK GW_Propeller_RimDrive_S3             6216 verts   2072 tris 4 parts  havok      0 B  size {X:1.4924 Y:1.4924 Z:1.095}  256 KB
+OK GW_Propeller_RimDrive_S3_Rotor       6300 verts   2100 tris 1 parts  havok      0 B  size {X:1.092 Y:1.089 Z:0.306}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_RimDrive_S7_Rotor
-OK GW_Propeller_RimDrive_S7             4824 verts   1608 tris 2 parts  havok      0 B  size {X:3.4824 Y:3.4824 Z:2.555}  256 KB
-OK GW_Propeller_RimDrive_S7_Rotor       7344 verts   2448 tris 1 parts  havok      0 B  size {X:2.548 Y:2.5436 Z:0.714}  256 KB
+OK GW_Propeller_RimDrive_S7             7800 verts   2600 tris 4 parts  havok      0 B  size {X:3.4824 Y:3.4824 Z:2.555}  256 KB
+OK GW_Propeller_RimDrive_S7_Rotor       8688 verts   2896 tris 1 parts  havok      0 B  size {X:2.548 Y:2.5436 Z:0.714}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Scimitar7_L1_Rotor
-OK GW_Propeller_Scimitar7_L1            1554 verts    518 tris 3 parts  havok      0 B  size {X:2.5 Y:2.5 Z:0.9613}  64 KB
-OK GW_Propeller_Scimitar7_L1_Rotor      5829 verts   1943 tris 1 parts  havok      0 B  size {X:2.2981 Y:2.2634 Z:1.1069}  256 KB
+OK GW_Propeller_Scimitar7_L1            3702 verts   1234 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:0.9164}  128 KB
+OK GW_Propeller_Scimitar7_L1_Rotor      7905 verts   2635 tris 2 parts  havok      0 B  size {X:2.289 Y:2.2586 Z:1.1167}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Scimitar7_L2_Rotor
-OK GW_Propeller_Scimitar7_L2            1704 verts    568 tris 3 parts  havok      0 B  size {X:2.5 Y:2.5 Z:1.9226}  64 KB
-OK GW_Propeller_Scimitar7_L2_Rotor      8070 verts   2690 tris 1 parts  havok      0 B  size {X:4.5962 Y:4.5267 Z:2.2137}  256 KB
+OK GW_Propeller_Scimitar7_L2            4152 verts   1384 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:1.8328}  256 KB
+OK GW_Propeller_Scimitar7_L2_Rotor     10494 verts   3498 tris 2 parts  havok      0 B  size {X:4.5782 Y:4.5214 Z:2.2333}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Scimitar7_L3_Rotor
-OK GW_Propeller_Scimitar7_L3            1794 verts    598 tris 3 parts  havok      0 B  size {X:3.15 Y:3.15 Z:2.8838}  64 KB
-OK GW_Propeller_Scimitar7_L3_Rotor      9801 verts   3267 tris 1 parts  havok      0 B  size {X:6.8942 Y:6.7901 Z:3.3207}  512 KB
+OK GW_Propeller_Scimitar7_L3            4422 verts   1474 tris 4 parts  havok      0 B  size {X:3.15 Y:3.15 Z:2.7491}  256 KB
+OK GW_Propeller_Scimitar7_L3_Rotor     12501 verts   4167 tris 2 parts  havok      0 B  size {X:6.8672 Y:6.7833 Z:3.3501}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Scimitar7_L5_Rotor
-OK GW_Propeller_Scimitar7_L5            1944 verts    648 tris 3 parts  havok      0 B  size {X:5.25 Y:5.25 Z:4.8064}  64 KB
-OK GW_Propeller_Scimitar7_L5_Rotor     11790 verts   3930 tris 1 parts  havok      0 B  size {X:11.4903 Y:11.3168 Z:5.5344}  512 KB
+OK GW_Propeller_Scimitar7_L5            4872 verts   1624 tris 4 parts  havok      0 B  size {X:5.25 Y:5.25 Z:4.5819}  256 KB
+OK GW_Propeller_Scimitar7_L5_Rotor     14838 verts   4946 tris 2 parts  havok      0 B  size {X:11.4454 Y:11.3068 Z:5.5834}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Scimitar7_L7_Rotor
-OK GW_Propeller_Scimitar7_L7            2004 verts    668 tris 3 parts  havok      0 B  size {X:7.35 Y:7.35 Z:6.7289}  64 KB
-OK GW_Propeller_Scimitar7_L7_Rotor     11880 verts   3960 tris 1 parts  havok      0 B  size {X:16.0865 Y:15.8435 Z:7.7482}  512 KB
+OK GW_Propeller_Scimitar7_L7            5052 verts   1684 tris 4 parts  havok      0 B  size {X:7.35 Y:7.35 Z:6.4146}  256 KB
+OK GW_Propeller_Scimitar7_L7_Rotor     15000 verts   5000 tris 2 parts  havok      0 B  size {X:16.0234 Y:15.8296 Z:7.8168}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Scimitar7_S1_Rotor
-OK GW_Propeller_Scimitar7_S1            1164 verts    388 tris 3 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.1923}  64 KB
-OK GW_Propeller_Scimitar7_S1_Rotor      2640 verts    880 tris 1 parts  havok      0 B  size {X:0.4597 Y:0.4527 Z:0.2213}  128 KB
+OK GW_Propeller_Scimitar7_S1            2532 verts    844 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.1833}  128 KB
+OK GW_Propeller_Scimitar7_S1_Rotor      3912 verts   1304 tris 2 parts  havok      0 B  size {X:0.4578 Y:0.4509 Z:0.2233}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Scimitar7_S2_Rotor
-OK GW_Propeller_Scimitar7_S2            1344 verts    448 tris 3 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.3845}  64 KB
-OK GW_Propeller_Scimitar7_S2_Rotor      4338 verts   1446 tris 1 parts  havok      0 B  size {X:0.9192 Y:0.9053 Z:0.4428}  256 KB
+OK GW_Propeller_Scimitar7_S2            3072 verts   1024 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.3666}  128 KB
+OK GW_Propeller_Scimitar7_S2_Rotor      5994 verts   1998 tris 2 parts  havok      0 B  size {X:0.9156 Y:0.9026 Z:0.4466}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Scimitar7_S3_Rotor
-OK GW_Propeller_Scimitar7_S3            1434 verts    478 tris 3 parts  havok      0 B  size {X:0.63 Y:0.63 Z:0.5768}  64 KB
-OK GW_Propeller_Scimitar7_S3_Rotor      5061 verts   1687 tris 1 parts  havok      0 B  size {X:1.3789 Y:1.3581 Z:0.6641}  256 KB
+OK GW_Propeller_Scimitar7_S3            3342 verts   1114 tris 4 parts  havok      0 B  size {X:0.63 Y:0.63 Z:0.5498}  128 KB
+OK GW_Propeller_Scimitar7_S3_Rotor      6993 verts   2331 tris 2 parts  havok      0 B  size {X:1.3734 Y:1.3539 Z:0.67}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Scimitar7_S7_Rotor
-OK GW_Propeller_Scimitar7_S7            1614 verts    538 tris 3 parts  havok      0 B  size {X:1.47 Y:1.47 Z:1.3458}  64 KB
-OK GW_Propeller_Scimitar7_S7_Rotor      7263 verts   2421 tris 1 parts  havok      0 B  size {X:3.2173 Y:3.1687 Z:1.5496}  256 KB
+OK GW_Propeller_Scimitar7_S7            3882 verts   1294 tris 4 parts  havok      0 B  size {X:1.47 Y:1.47 Z:1.2829}  128 KB
+OK GW_Propeller_Scimitar7_S7_Rotor      9579 verts   3193 tris 2 parts  havok      0 B  size {X:3.2047 Y:3.1639 Z:1.5634}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw3_L1_Rotor
-OK GW_Propeller_Screw3_L1               1554 verts    518 tris 3 parts  havok      0 B  size {X:2.5 Y:2.5 Z:0.9486}  64 KB
-OK GW_Propeller_Screw3_L1_Rotor         3141 verts   1047 tris 1 parts  havok      0 B  size {X:2.03 Y:2.1072 Z:1.1321}  128 KB
+OK GW_Propeller_Screw3_L1               3702 verts   1234 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:0.9005}  128 KB
+OK GW_Propeller_Screw3_L1_Rotor         4545 verts   1515 tris 2 parts  havok      0 B  size {X:2.0134 Y:2.086 Z:1.1482}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw3_L2_Rotor
-OK GW_Propeller_Screw3_L2               1704 verts    568 tris 3 parts  havok      0 B  size {X:2.5 Y:2.5 Z:1.8972}  64 KB
-OK GW_Propeller_Screw3_L2_Rotor         4230 verts   1410 tris 1 parts  havok      0 B  size {X:4.0721 Y:4.2419 Z:2.2641}  256 KB
+OK GW_Propeller_Screw3_L2               4152 verts   1384 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:1.801}  256 KB
+OK GW_Propeller_Screw3_L2_Rotor         5886 verts   1962 tris 2 parts  havok      0 B  size {X:4.0215 Y:4.1922 Z:2.2965}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw3_L3_Rotor
-OK GW_Propeller_Screw3_L3               1794 verts    598 tris 3 parts  havok      0 B  size {X:3.15 Y:3.15 Z:2.8459}  64 KB
-OK GW_Propeller_Screw3_L3_Rotor         5049 verts   1683 tris 1 parts  havok      0 B  size {X:6.1109 Y:6.3742 Z:3.3961}  256 KB
+OK GW_Propeller_Screw3_L3               4422 verts   1474 tris 4 parts  havok      0 B  size {X:3.15 Y:3.15 Z:2.7016}  256 KB
+OK GW_Propeller_Screw3_L3_Rotor         6885 verts   2295 tris 2 parts  havok      0 B  size {X:6.0407 Y:6.2926 Z:3.4446}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw3_L5_Rotor
-OK GW_Propeller_Screw3_L5               1944 verts    648 tris 3 parts  havok      0 B  size {X:5.25 Y:5.25 Z:4.7431}  64 KB
-OK GW_Propeller_Screw3_L5_Rotor         6030 verts   2010 tris 1 parts  havok      0 B  size {X:10.1856 Y:10.6367 Z:5.6602}  256 KB
+OK GW_Propeller_Screw3_L5               4872 verts   1624 tris 4 parts  havok      0 B  size {X:5.25 Y:5.25 Z:4.5026}  256 KB
+OK GW_Propeller_Screw3_L5_Rotor         8118 verts   2706 tris 2 parts  havok      0 B  size {X:10.0695 Y:10.4885 Z:5.7411}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw3_L7_Rotor
-OK GW_Propeller_Screw3_L7               2004 verts    668 tris 3 parts  havok      0 B  size {X:7.35 Y:7.35 Z:6.6404}  64 KB
-OK GW_Propeller_Screw3_L7_Rotor         6120 verts   2040 tris 1 parts  havok      0 B  size {X:14.2599 Y:14.8913 Z:7.9242}  256 KB
+OK GW_Propeller_Screw3_L7               5052 verts   1684 tris 4 parts  havok      0 B  size {X:7.35 Y:7.35 Z:6.3037}  256 KB
+OK GW_Propeller_Screw3_L7_Rotor         8280 verts   2760 tris 2 parts  havok      0 B  size {X:14.0973 Y:14.6839 Z:8.0374}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw3_S1_Rotor
-OK GW_Propeller_Screw3_S1               1164 verts    388 tris 3 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.1897}  64 KB
-OK GW_Propeller_Screw3_S1_Rotor         1440 verts    480 tris 1 parts  havok      0 B  size {X:0.3974 Y:0.4121 Z:0.2264}  64 KB
+OK GW_Propeller_Screw3_S1               2532 verts    844 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.1801}  128 KB
+OK GW_Propeller_Screw3_S1_Rotor         2232 verts    744 tris 2 parts  havok      0 B  size {X:0.4004 Y:0.4181 Z:0.2296}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw3_S2_Rotor
-OK GW_Propeller_Screw3_S2               1344 verts    448 tris 3 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.3794}  64 KB
-OK GW_Propeller_Screw3_S2_Rotor         2322 verts    774 tris 1 parts  havok      0 B  size {X:0.8092 Y:0.8379 Z:0.4529}  128 KB
+OK GW_Propeller_Screw3_S2               3072 verts   1024 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.3602}  128 KB
+OK GW_Propeller_Screw3_S2_Rotor         3402 verts   1134 tris 2 parts  havok      0 B  size {X:0.8054 Y:0.8345 Z:0.4593}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw3_S3_Rotor
-OK GW_Propeller_Screw3_S3               1434 verts    478 tris 3 parts  havok      0 B  size {X:0.63 Y:0.63 Z:0.5692}  64 KB
-OK GW_Propeller_Screw3_S3_Rotor         2709 verts    903 tris 1 parts  havok      0 B  size {X:1.2137 Y:1.2567 Z:0.6792}  128 KB
+OK GW_Propeller_Screw3_S3               3342 verts   1114 tris 4 parts  havok      0 B  size {X:0.63 Y:0.63 Z:0.5403}  128 KB
+OK GW_Propeller_Screw3_S3_Rotor         3969 verts   1323 tris 2 parts  havok      0 B  size {X:1.2082 Y:1.2518 Z:0.6889}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw3_S7_Rotor
-OK GW_Propeller_Screw3_S7               1614 verts    538 tris 3 parts  havok      0 B  size {X:1.47 Y:1.47 Z:1.3281}  64 KB
-OK GW_Propeller_Screw3_S7_Rotor         3807 verts   1269 tris 1 parts  havok      0 B  size {X:2.8475 Y:2.9617 Z:1.5848}  128 KB
+OK GW_Propeller_Screw3_S7               3882 verts   1294 tris 4 parts  havok      0 B  size {X:1.47 Y:1.47 Z:1.2607}  128 KB
+OK GW_Propeller_Screw3_S7_Rotor         5355 verts   1785 tris 2 parts  havok      0 B  size {X:2.8149 Y:2.9297 Z:1.6075}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw4_L1_Rotor
-OK GW_Propeller_Screw4_L1               1554 verts    518 tris 3 parts  havok      0 B  size {X:2.5 Y:2.5 Z:0.9753}  64 KB
-OK GW_Propeller_Screw4_L1_Rotor         3813 verts   1271 tris 1 parts  havok      0 B  size {X:2.3302 Y:2.3302 Z:1.0788}  128 KB
+OK GW_Propeller_Screw4_L1               3702 verts   1234 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:0.9289}  128 KB
+OK GW_Propeller_Screw4_L1_Rotor         5385 verts   1795 tris 2 parts  havok      0 B  size {X:2.3214 Y:2.3214 Z:1.0915}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw4_L2_Rotor
-OK GW_Propeller_Screw4_L2               1704 verts    568 tris 3 parts  havok      0 B  size {X:2.5 Y:2.5 Z:1.9505}  64 KB
-OK GW_Propeller_Screw4_L2_Rotor         5190 verts   1730 tris 1 parts  havok      0 B  size {X:4.6602 Y:4.6602 Z:2.1576}  256 KB
+OK GW_Propeller_Screw4_L2               4152 verts   1384 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:1.8578}  256 KB
+OK GW_Propeller_Screw4_L2_Rotor         7038 verts   2346 tris 2 parts  havok      0 B  size {X:4.6428 Y:4.6428 Z:2.183}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw4_L3_Rotor
-OK GW_Propeller_Screw4_L3               1794 verts    598 tris 3 parts  havok      0 B  size {X:3.15 Y:3.15 Z:2.9258}  64 KB
-OK GW_Propeller_Screw4_L3_Rotor         6237 verts   2079 tris 1 parts  havok      0 B  size {X:6.9904 Y:6.9904 Z:3.2364}  256 KB
+OK GW_Propeller_Screw4_L3               4422 verts   1474 tris 4 parts  havok      0 B  size {X:3.15 Y:3.15 Z:2.7867}  256 KB
+OK GW_Propeller_Screw4_L3_Rotor         8289 verts   2763 tris 2 parts  havok      0 B  size {X:6.9642 Y:6.9642 Z:3.2745}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw4_L5_Rotor
-OK GW_Propeller_Screw4_L5               1944 verts    648 tris 3 parts  havok      0 B  size {X:5.25 Y:5.25 Z:4.8763}  64 KB
-OK GW_Propeller_Screw4_L5_Rotor         7470 verts   2490 tris 1 parts  havok      0 B  size {X:11.6506 Y:11.6506 Z:5.394}  256 KB
+OK GW_Propeller_Screw4_L5               4872 verts   1624 tris 4 parts  havok      0 B  size {X:5.25 Y:5.25 Z:4.6445}  256 KB
+OK GW_Propeller_Screw4_L5_Rotor         9798 verts   3266 tris 2 parts  havok      0 B  size {X:11.6068 Y:11.6068 Z:5.4575}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw4_L7_Rotor
-OK GW_Propeller_Screw4_L7               2004 verts    668 tris 3 parts  havok      0 B  size {X:7.35 Y:7.35 Z:6.8268}  64 KB
-OK GW_Propeller_Screw4_L7_Rotor         7560 verts   2520 tris 1 parts  havok      0 B  size {X:16.311 Y:16.311 Z:7.5516}  256 KB
+OK GW_Propeller_Screw4_L7               5052 verts   1684 tris 4 parts  havok      0 B  size {X:7.35 Y:7.35 Z:6.5023}  256 KB
+OK GW_Propeller_Screw4_L7_Rotor         9960 verts   3320 tris 2 parts  havok      0 B  size {X:16.2496 Y:16.2496 Z:7.6405}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw4_S1_Rotor
-OK GW_Propeller_Screw4_S1               1164 verts    388 tris 3 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.1951}  64 KB
-OK GW_Propeller_Screw4_S1_Rotor         1740 verts    580 tris 1 parts  havok      0 B  size {X:0.466 Y:0.466 Z:0.2157}  64 KB
+OK GW_Propeller_Screw4_S1               2532 verts    844 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.1858}  128 KB
+OK GW_Propeller_Screw4_S1_Rotor         2652 verts    884 tris 2 parts  havok      0 B  size {X:0.4642 Y:0.4642 Z:0.2183}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw4_S2_Rotor
-OK GW_Propeller_Screw4_S2               1344 verts    448 tris 3 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.3901}  64 KB
-OK GW_Propeller_Screw4_S2_Rotor         2826 verts    942 tris 1 parts  havok      0 B  size {X:0.932 Y:0.932 Z:0.4315}  128 KB
+OK GW_Propeller_Screw4_S2               3072 verts   1024 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.3716}  128 KB
+OK GW_Propeller_Screw4_S2_Rotor         4050 verts   1350 tris 2 parts  havok      0 B  size {X:0.9286 Y:0.9286 Z:0.4366}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw4_S3_Rotor
-OK GW_Propeller_Screw4_S3               1434 verts    478 tris 3 parts  havok      0 B  size {X:0.63 Y:0.63 Z:0.5852}  64 KB
-OK GW_Propeller_Screw4_S3_Rotor         3297 verts   1099 tris 1 parts  havok      0 B  size {X:1.398 Y:1.398 Z:0.6472}  128 KB
+OK GW_Propeller_Screw4_S3               3342 verts   1114 tris 4 parts  havok      0 B  size {X:0.63 Y:0.63 Z:0.5573}  128 KB
+OK GW_Propeller_Screw4_S3_Rotor         4725 verts   1575 tris 2 parts  havok      0 B  size {X:1.3928 Y:1.3928 Z:0.6549}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw4_S7_Rotor
-OK GW_Propeller_Screw4_S7               1614 verts    538 tris 3 parts  havok      0 B  size {X:1.47 Y:1.47 Z:1.3654}  64 KB
-OK GW_Propeller_Screw4_S7_Rotor         4671 verts   1557 tris 1 parts  havok      0 B  size {X:3.2622 Y:3.2622 Z:1.5103}  256 KB
+OK GW_Propeller_Screw4_S7               3882 verts   1294 tris 4 parts  havok      0 B  size {X:1.47 Y:1.47 Z:1.3005}  128 KB
+OK GW_Propeller_Screw4_S7_Rotor         6411 verts   2137 tris 2 parts  havok      0 B  size {X:3.25 Y:3.25 Z:1.5281}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw5_L1_Rotor
-OK GW_Propeller_Screw5_L1               1554 verts    518 tris 3 parts  havok      0 B  size {X:2.5 Y:2.5 Z:0.9887}  64 KB
-OK GW_Propeller_Screw5_L1_Rotor         4485 verts   1495 tris 1 parts  havok      0 B  size {X:2.2409 Y:2.2039 Z:1.0519}  256 KB
+OK GW_Propeller_Screw5_L1               3702 verts   1234 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:0.9427}  128 KB
+OK GW_Propeller_Screw5_L1_Rotor         6225 verts   2075 tris 2 parts  havok      0 B  size {X:2.2233 Y:2.2108 Z:1.0639}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw5_L2_Rotor
-OK GW_Propeller_Screw5_L2               1704 verts    568 tris 3 parts  havok      0 B  size {X:2.5 Y:2.5 Z:1.9774}  64 KB
-OK GW_Propeller_Screw5_L2_Rotor         6150 verts   2050 tris 1 parts  havok      0 B  size {X:4.4819 Y:4.4309 Z:2.1039}  256 KB
+OK GW_Propeller_Screw5_L2               4152 verts   1384 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:1.8853}  256 KB
+OK GW_Propeller_Screw5_L2_Rotor         8190 verts   2730 tris 2 parts  havok      0 B  size {X:4.4466 Y:4.4197 Z:2.128}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw5_L3_Rotor
-OK GW_Propeller_Screw5_L3               1794 verts    598 tris 3 parts  havok      0 B  size {X:3.15 Y:3.15 Z:2.9661}  64 KB
-OK GW_Propeller_Screw5_L3_Rotor         7425 verts   2475 tris 1 parts  havok      0 B  size {X:6.7228 Y:6.6621 Z:3.1558}  256 KB
+OK GW_Propeller_Screw5_L3               4422 verts   1474 tris 4 parts  havok      0 B  size {X:3.15 Y:3.15 Z:2.828}  256 KB
+OK GW_Propeller_Screw5_L3_Rotor         9693 verts   3231 tris 2 parts  havok      0 B  size {X:6.67 Y:6.6276 Z:3.1919}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw5_L5_Rotor
-OK GW_Propeller_Screw5_L5               1944 verts    648 tris 3 parts  havok      0 B  size {X:5.25 Y:5.25 Z:4.9435}  64 KB
-OK GW_Propeller_Screw5_L5_Rotor         8910 verts   2970 tris 1 parts  havok      0 B  size {X:11.2045 Y:11.1233 Z:5.2596}  512 KB
+OK GW_Propeller_Screw5_L5               4872 verts   1624 tris 4 parts  havok      0 B  size {X:5.25 Y:5.25 Z:4.7133}  256 KB
+OK GW_Propeller_Screw5_L5_Rotor        11478 verts   3826 tris 2 parts  havok      0 B  size {X:11.1166 Y:11.0424 Z:5.3199}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw5_L7_Rotor
-OK GW_Propeller_Screw5_L7               2004 verts    668 tris 3 parts  havok      0 B  size {X:7.35 Y:7.35 Z:6.9208}  64 KB
-OK GW_Propeller_Screw5_L7_Rotor         9000 verts   3000 tris 1 parts  havok      0 B  size {X:15.6864 Y:15.5725 Z:7.3636}  512 KB
+OK GW_Propeller_Screw5_L7               5052 verts   1684 tris 4 parts  havok      0 B  size {X:7.35 Y:7.35 Z:6.5987}  256 KB
+OK GW_Propeller_Screw5_L7_Rotor        11640 verts   3880 tris 2 parts  havok      0 B  size {X:15.5632 Y:15.4593 Z:7.4477}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw5_S1_Rotor
-OK GW_Propeller_Screw5_S1               1164 verts    388 tris 3 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.1977}  64 KB
-OK GW_Propeller_Screw5_S1_Rotor         2040 verts    680 tris 1 parts  havok      0 B  size {X:0.4482 Y:0.4408 Z:0.2104}  128 KB
+OK GW_Propeller_Screw5_S1               2532 verts    844 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.1885}  128 KB
+OK GW_Propeller_Screw5_S1_Rotor         3072 verts   1024 tris 2 parts  havok      0 B  size {X:0.4447 Y:0.4411 Z:0.2128}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw5_S2_Rotor
-OK GW_Propeller_Screw5_S2               1344 verts    448 tris 3 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.3955}  64 KB
-OK GW_Propeller_Screw5_S2_Rotor         3330 verts   1110 tris 1 parts  havok      0 B  size {X:0.8964 Y:0.8816 Z:0.4208}  128 KB
+OK GW_Propeller_Screw5_S2               3072 verts   1024 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.3771}  128 KB
+OK GW_Propeller_Screw5_S2_Rotor         4698 verts   1566 tris 2 parts  havok      0 B  size {X:0.8893 Y:0.8843 Z:0.4256}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw5_S3_Rotor
-OK GW_Propeller_Screw5_S3               1434 verts    478 tris 3 parts  havok      0 B  size {X:0.63 Y:0.63 Z:0.5932}  64 KB
-OK GW_Propeller_Screw5_S3_Rotor         3885 verts   1295 tris 1 parts  havok      0 B  size {X:1.3446 Y:1.3223 Z:0.6312}  128 KB
+OK GW_Propeller_Screw5_S3               3342 verts   1114 tris 4 parts  havok      0 B  size {X:0.63 Y:0.63 Z:0.5656}  128 KB
+OK GW_Propeller_Screw5_S3_Rotor         5481 verts   1827 tris 2 parts  havok      0 B  size {X:1.334 Y:1.3263 Z:0.6384}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Screw5_S7_Rotor
-OK GW_Propeller_Screw5_S7               1614 verts    538 tris 3 parts  havok      0 B  size {X:1.47 Y:1.47 Z:1.3842}  64 KB
-OK GW_Propeller_Screw5_S7_Rotor         5535 verts   1845 tris 1 parts  havok      0 B  size {X:3.1373 Y:3.0915 Z:1.4727}  256 KB
+OK GW_Propeller_Screw5_S7               3882 verts   1294 tris 4 parts  havok      0 B  size {X:1.47 Y:1.47 Z:1.3197}  128 KB
+OK GW_Propeller_Screw5_S7_Rotor         7467 verts   2489 tris 2 parts  havok      0 B  size {X:3.1126 Y:3.0946 Z:1.4896}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_ScrewCP_L1_Rotor
-OK GW_Propeller_ScrewCP_L1              1554 verts    518 tris 3 parts  havok      0 B  size {X:2.5 Y:2.5 Z:0.9398}  64 KB
-OK GW_Propeller_ScrewCP_L1_Rotor        6567 verts   2189 tris 3 parts  havok      0 B  size {X:2.3426 Y:2.3426 Z:1.1493}  256 KB
+OK GW_Propeller_ScrewCP_L1              3702 verts   1234 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:0.8945}  128 KB
+OK GW_Propeller_ScrewCP_L1_Rotor        7239 verts   2413 tris 3 parts  havok      0 B  size {X:2.3374 Y:2.3374 Z:1.1598}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_ScrewCP_L2_Rotor
-OK GW_Propeller_ScrewCP_L2              1704 verts    568 tris 3 parts  havok      0 B  size {X:2.5 Y:2.5 Z:1.8795}  64 KB
-OK GW_Propeller_ScrewCP_L2_Rotor        8178 verts   2726 tris 3 parts  havok      0 B  size {X:4.685 Y:4.685 Z:2.2986}  512 KB
+OK GW_Propeller_ScrewCP_L2              4152 verts   1384 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:1.7889}  256 KB
+OK GW_Propeller_ScrewCP_L2_Rotor        8946 verts   2982 tris 3 parts  havok      0 B  size {X:4.6746 Y:4.6746 Z:2.3198}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_ScrewCP_L3_Rotor
-OK GW_Propeller_ScrewCP_L3              1794 verts    598 tris 3 parts  havok      0 B  size {X:3.15 Y:3.15 Z:2.8193}  64 KB
-OK GW_Propeller_ScrewCP_L3_Rotor        9327 verts   3109 tris 3 parts  havok      0 B  size {X:7.0276 Y:7.0276 Z:3.4479}  512 KB
+OK GW_Propeller_ScrewCP_L3              4422 verts   1474 tris 4 parts  havok      0 B  size {X:3.15 Y:3.15 Z:2.6834}  256 KB
+OK GW_Propeller_ScrewCP_L3_Rotor       10191 verts   3397 tris 3 parts  havok      0 B  size {X:7.012 Y:7.012 Z:3.4796}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_ScrewCP_L5_Rotor
-OK GW_Propeller_ScrewCP_L5              1944 verts    648 tris 3 parts  havok      0 B  size {X:5.25 Y:5.25 Z:4.6988}  64 KB
-OK GW_Propeller_ScrewCP_L5_Rotor       10794 verts   3598 tris 3 parts  havok      0 B  size {X:11.7126 Y:11.7126 Z:5.7465}  512 KB
+OK GW_Propeller_ScrewCP_L5              4872 verts   1624 tris 4 parts  havok      0 B  size {X:5.25 Y:5.25 Z:4.4723}  256 KB
+OK GW_Propeller_ScrewCP_L5_Rotor       11754 verts   3918 tris 3 parts  havok      0 B  size {X:11.6866 Y:11.6866 Z:5.7994}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_ScrewCP_L7_Rotor
-OK GW_Propeller_ScrewCP_L7              2004 verts    668 tris 3 parts  havok      0 B  size {X:7.35 Y:7.35 Z:6.5783}  64 KB
-OK GW_Propeller_ScrewCP_L7_Rotor       10968 verts   3656 tris 3 parts  havok      0 B  size {X:16.3976 Y:16.3976 Z:8.0451}  512 KB
+OK GW_Propeller_ScrewCP_L7              5052 verts   1684 tris 4 parts  havok      0 B  size {X:7.35 Y:7.35 Z:6.2612}  256 KB
+OK GW_Propeller_ScrewCP_L7_Rotor       11928 verts   3976 tris 3 parts  havok      0 B  size {X:16.3612 Y:16.3612 Z:8.119101}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_ScrewCP_S1_Rotor
-OK GW_Propeller_ScrewCP_S1              1164 verts    388 tris 3 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.188}  64 KB
-OK GW_Propeller_ScrewCP_S1_Rotor        4164 verts   1388 tris 3 parts  havok      0 B  size {X:0.4686 Y:0.4686 Z:0.2298}  256 KB
+OK GW_Propeller_ScrewCP_S1              2532 verts    844 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.1789}  128 KB
+OK GW_Propeller_ScrewCP_S1_Rotor        4644 verts   1548 tris 3 parts  havok      0 B  size {X:0.4674 Y:0.4674 Z:0.232}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_ScrewCP_S2_Rotor
-OK GW_Propeller_ScrewCP_S2              1344 verts    448 tris 3 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.3759}  64 KB
-OK GW_Propeller_ScrewCP_S2_Rotor        5358 verts   1786 tris 3 parts  havok      0 B  size {X:0.937 Y:0.937 Z:0.4597}  256 KB
+OK GW_Propeller_ScrewCP_S2              3072 verts   1024 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.3578}  128 KB
+OK GW_Propeller_ScrewCP_S2_Rotor        5934 verts   1978 tris 3 parts  havok      0 B  size {X:0.935 Y:0.935 Z:0.4639}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_ScrewCP_S3_Rotor
-OK GW_Propeller_ScrewCP_S3              1434 verts    478 tris 3 parts  havok      0 B  size {X:0.63 Y:0.63 Z:0.5639}  64 KB
-OK GW_Propeller_ScrewCP_S3_Rotor        5883 verts   1961 tris 3 parts  havok      0 B  size {X:1.4056 Y:1.4056 Z:0.6895}  256 KB
+OK GW_Propeller_ScrewCP_S3              3342 verts   1114 tris 4 parts  havok      0 B  size {X:0.63 Y:0.63 Z:0.5367}  128 KB
+OK GW_Propeller_ScrewCP_S3_Rotor        6555 verts   2185 tris 3 parts  havok      0 B  size {X:1.4024 Y:1.4024 Z:0.6959}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_ScrewCP_S7_Rotor
-OK GW_Propeller_ScrewCP_S7              1614 verts    538 tris 3 parts  havok      0 B  size {X:1.47 Y:1.47 Z:1.3157}  64 KB
-OK GW_Propeller_ScrewCP_S7_Rotor        7509 verts   2503 tris 3 parts  havok      0 B  size {X:3.2796 Y:3.2796 Z:1.609}  256 KB
+OK GW_Propeller_ScrewCP_S7              3882 verts   1294 tris 4 parts  havok      0 B  size {X:1.47 Y:1.47 Z:1.2522}  128 KB
+OK GW_Propeller_ScrewCP_S7_Rotor        8277 verts   2759 tris 3 parts  havok      0 B  size {X:3.2722 Y:3.2722 Z:1.6239}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Skew5_L1_Rotor
-OK GW_Propeller_Skew5_L1                1554 verts    518 tris 3 parts  havok      0 B  size {X:2.5 Y:2.5 Z:0.9775}  64 KB
-OK GW_Propeller_Skew5_L1_Rotor          4485 verts   1495 tris 1 parts  havok      0 B  size {X:2.2304 Y:2.2307 Z:1.0745}  256 KB
+OK GW_Propeller_Skew5_L1                3702 verts   1234 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:0.9302}  128 KB
+OK GW_Propeller_Skew5_L1_Rotor          6225 verts   2075 tris 2 parts  havok      0 B  size {X:2.2397 Y:2.2082 Z:1.089}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Skew5_L2_Rotor
-OK GW_Propeller_Skew5_L2                1704 verts    568 tris 3 parts  havok      0 B  size {X:2.5 Y:2.5 Z:1.955}  64 KB
-OK GW_Propeller_Skew5_L2_Rotor          6150 verts   2050 tris 1 parts  havok      0 B  size {X:4.4744 Y:4.4613 Z:2.149}  256 KB
+OK GW_Propeller_Skew5_L2                4152 verts   1384 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:1.8605}  256 KB
+OK GW_Propeller_Skew5_L2_Rotor          8190 verts   2730 tris 2 parts  havok      0 B  size {X:4.4786 Y:4.4164 Z:2.178}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Skew5_L3_Rotor
-OK GW_Propeller_Skew5_L3                1794 verts    598 tris 3 parts  havok      0 B  size {X:3.15 Y:3.15 Z:2.9325}  64 KB
-OK GW_Propeller_Skew5_L3_Rotor          7425 verts   2475 tris 1 parts  havok      0 B  size {X:6.7324 Y:6.6919 Z:3.2235}  256 KB
+OK GW_Propeller_Skew5_L3                4422 verts   1474 tris 4 parts  havok      0 B  size {X:3.15 Y:3.15 Z:2.7907}  256 KB
+OK GW_Propeller_Skew5_L3_Rotor          9693 verts   3231 tris 2 parts  havok      0 B  size {X:6.7158 Y:6.6285 Z:3.267}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Skew5_L5_Rotor
-OK GW_Propeller_Skew5_L5                1944 verts    648 tris 3 parts  havok      0 B  size {X:5.25 Y:5.25 Z:4.8875}  64 KB
-OK GW_Propeller_Skew5_L5_Rotor          8910 verts   2970 tris 1 parts  havok      0 B  size {X:11.2468 Y:11.1532 Z:5.3725}  512 KB
+OK GW_Propeller_Skew5_L5                4872 verts   1624 tris 4 parts  havok      0 B  size {X:5.25 Y:5.25 Z:4.6512}  256 KB
+OK GW_Propeller_Skew5_L5_Rotor         11478 verts   3826 tris 2 parts  havok      0 B  size {X:11.1887 Y:11.052 Z:5.445}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Skew5_L7_Rotor
-OK GW_Propeller_Skew5_L7                2004 verts    668 tris 3 parts  havok      0 B  size {X:7.35 Y:7.35 Z:6.8425}  64 KB
-OK GW_Propeller_Skew5_L7_Rotor          9000 verts   3000 tris 1 parts  havok      0 B  size {X:15.7455 Y:15.6145 Z:7.5215}  512 KB
+OK GW_Propeller_Skew5_L7                5052 verts   1684 tris 4 parts  havok      0 B  size {X:7.35 Y:7.35 Z:6.5117}  256 KB
+OK GW_Propeller_Skew5_L7_Rotor         11640 verts   3880 tris 2 parts  havok      0 B  size {X:15.6643 Y:15.4729 Z:7.623}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Skew5_S1_Rotor
-OK GW_Propeller_Skew5_S1                1164 verts    388 tris 3 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.1955}  64 KB
-OK GW_Propeller_Skew5_S1_Rotor          2040 verts    680 tris 1 parts  havok      0 B  size {X:0.4461 Y:0.4461 Z:0.2149}  128 KB
+OK GW_Propeller_Skew5_S1                2532 verts    844 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.186}  128 KB
+OK GW_Propeller_Skew5_S1_Rotor          3072 verts   1024 tris 2 parts  havok      0 B  size {X:0.446 Y:0.4416 Z:0.2178}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Skew5_S2_Rotor
-OK GW_Propeller_Skew5_S2                1344 verts    448 tris 3 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.391}  64 KB
-OK GW_Propeller_Skew5_S2_Rotor          3330 verts   1110 tris 1 parts  havok      0 B  size {X:0.8922 Y:0.8922 Z:0.4298}  128 KB
+OK GW_Propeller_Skew5_S2                3072 verts   1024 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.3721}  128 KB
+OK GW_Propeller_Skew5_S2_Rotor          4698 verts   1566 tris 2 parts  havok      0 B  size {X:0.8956 Y:0.8833 Z:0.4356}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Skew5_S3_Rotor
-OK GW_Propeller_Skew5_S3                1434 verts    478 tris 3 parts  havok      0 B  size {X:0.63 Y:0.63 Z:0.5865}  64 KB
-OK GW_Propeller_Skew5_S3_Rotor          3885 verts   1295 tris 1 parts  havok      0 B  size {X:1.3383 Y:1.3383 Z:0.6447}  128 KB
+OK GW_Propeller_Skew5_S3                3342 verts   1114 tris 4 parts  havok      0 B  size {X:0.63 Y:0.63 Z:0.5581}  128 KB
+OK GW_Propeller_Skew5_S3_Rotor          5481 verts   1827 tris 2 parts  havok      0 B  size {X:1.3433 Y:1.3249 Z:0.6534}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Skew5_S7_Rotor
-OK GW_Propeller_Skew5_S7                1614 verts    538 tris 3 parts  havok      0 B  size {X:1.47 Y:1.47 Z:1.3685}  64 KB
-OK GW_Propeller_Skew5_S7_Rotor          5535 verts   1845 tris 1 parts  havok      0 B  size {X:3.1227 Y:3.1229 Z:1.5043}  256 KB
+OK GW_Propeller_Skew5_S7                3882 verts   1294 tris 4 parts  havok      0 B  size {X:1.47 Y:1.47 Z:1.3023}  128 KB
+OK GW_Propeller_Skew5_S7_Rotor          7467 verts   2489 tris 2 parts  havok      0 B  size {X:3.1357 Y:3.0915 Z:1.5246}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_TipRaked4_L1_Rotor
-OK GW_Propeller_TipRaked4_L1            1554 verts    518 tris 3 parts  havok      0 B  size {X:2.5 Y:2.5 Z:0.9724}  64 KB
-OK GW_Propeller_TipRaked4_L1_Rotor      3813 verts   1271 tris 1 parts  havok      0 B  size {X:2.2506 Y:2.2506 Z:1.0845}  128 KB
+OK GW_Propeller_TipRaked4_L1            3702 verts   1234 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:0.9259}  128 KB
+OK GW_Propeller_TipRaked4_L1_Rotor      5385 verts   1795 tris 2 parts  havok      0 B  size {X:2.237 Y:2.237 Z:1.0974}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_TipRaked4_L2_Rotor
-OK GW_Propeller_TipRaked4_L2            1704 verts    568 tris 3 parts  havok      0 B  size {X:2.5 Y:2.5 Z:1.9447}  64 KB
-OK GW_Propeller_TipRaked4_L2_Rotor      5190 verts   1730 tris 1 parts  havok      0 B  size {X:4.5012 Y:4.5012 Z:2.1692}  256 KB
+OK GW_Propeller_TipRaked4_L2            4152 verts   1384 tris 4 parts  havok      0 B  size {X:2.5 Y:2.5 Z:1.8519}  256 KB
+OK GW_Propeller_TipRaked4_L2_Rotor      7038 verts   2346 tris 2 parts  havok      0 B  size {X:4.4738 Y:4.4738 Z:2.1948}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_TipRaked4_L3_Rotor
-OK GW_Propeller_TipRaked4_L3            1794 verts    598 tris 3 parts  havok      0 B  size {X:3.15 Y:3.15 Z:2.9171}  64 KB
-OK GW_Propeller_TipRaked4_L3_Rotor      6237 verts   2079 tris 1 parts  havok      0 B  size {X:6.7518 Y:6.7518 Z:3.2537}  256 KB
+OK GW_Propeller_TipRaked4_L3            4422 verts   1474 tris 4 parts  havok      0 B  size {X:3.15 Y:3.15 Z:2.7778}  256 KB
+OK GW_Propeller_TipRaked4_L3_Rotor      8289 verts   2763 tris 2 parts  havok      0 B  size {X:6.7108 Y:6.7108 Z:3.2922}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_TipRaked4_L5_Rotor
-OK GW_Propeller_TipRaked4_L5            1944 verts    648 tris 3 parts  havok      0 B  size {X:5.25 Y:5.25 Z:4.8618}  64 KB
-OK GW_Propeller_TipRaked4_L5_Rotor      7470 verts   2490 tris 1 parts  havok      0 B  size {X:11.253 Y:11.253 Z:5.4228}  256 KB
+OK GW_Propeller_TipRaked4_L5            4872 verts   1624 tris 4 parts  havok      0 B  size {X:5.25 Y:5.25 Z:4.6296}  256 KB
+OK GW_Propeller_TipRaked4_L5_Rotor      9798 verts   3266 tris 2 parts  havok      0 B  size {X:11.1846 Y:11.1846 Z:5.4871}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_TipRaked4_L7_Rotor
-OK GW_Propeller_TipRaked4_L7            2004 verts    668 tris 3 parts  havok      0 B  size {X:7.35 Y:7.35 Z:6.8066}  64 KB
-OK GW_Propeller_TipRaked4_L7_Rotor      7560 verts   2520 tris 1 parts  havok      0 B  size {X:15.7542 Y:15.7542 Z:7.5919}  256 KB
+OK GW_Propeller_TipRaked4_L7            5052 verts   1684 tris 4 parts  havok      0 B  size {X:7.35 Y:7.35 Z:6.4815}  256 KB
+OK GW_Propeller_TipRaked4_L7_Rotor      9960 verts   3320 tris 2 parts  havok      0 B  size {X:15.6584 Y:15.6584 Z:7.6819}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_TipRaked4_S1_Rotor
-OK GW_Propeller_TipRaked4_S1            1164 verts    388 tris 3 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.1945}  64 KB
-OK GW_Propeller_TipRaked4_S1_Rotor      1740 verts    580 tris 1 parts  havok      0 B  size {X:0.4502 Y:0.4502 Z:0.2169}  64 KB
+OK GW_Propeller_TipRaked4_S1            2532 verts    844 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.1852}  128 KB
+OK GW_Propeller_TipRaked4_S1_Rotor      2652 verts    884 tris 2 parts  havok      0 B  size {X:0.4474 Y:0.4474 Z:0.2195}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_TipRaked4_S2_Rotor
-OK GW_Propeller_TipRaked4_S2            1344 verts    448 tris 3 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.3889}  64 KB
-OK GW_Propeller_TipRaked4_S2_Rotor      2826 verts    942 tris 1 parts  havok      0 B  size {X:0.9002 Y:0.9002 Z:0.4339}  128 KB
+OK GW_Propeller_TipRaked4_S2            3072 verts   1024 tris 4 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.3704}  128 KB
+OK GW_Propeller_TipRaked4_S2_Rotor      4050 verts   1350 tris 2 parts  havok      0 B  size {X:0.8948 Y:0.8948 Z:0.4389}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_TipRaked4_S3_Rotor
-OK GW_Propeller_TipRaked4_S3            1434 verts    478 tris 3 parts  havok      0 B  size {X:0.63 Y:0.63 Z:0.5834}  64 KB
-OK GW_Propeller_TipRaked4_S3_Rotor      3297 verts   1099 tris 1 parts  havok      0 B  size {X:1.3504 Y:1.3504 Z:0.6508}  128 KB
+OK GW_Propeller_TipRaked4_S3            3342 verts   1114 tris 4 parts  havok      0 B  size {X:0.63 Y:0.63 Z:0.5556}  128 KB
+OK GW_Propeller_TipRaked4_S3_Rotor      4725 verts   1575 tris 2 parts  havok      0 B  size {X:1.3422 Y:1.3422 Z:0.6584}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_TipRaked4_S7_Rotor
-OK GW_Propeller_TipRaked4_S7            1614 verts    538 tris 3 parts  havok      0 B  size {X:1.47 Y:1.47 Z:1.3613}  64 KB
-OK GW_Propeller_TipRaked4_S7_Rotor      4671 verts   1557 tris 1 parts  havok      0 B  size {X:3.1508 Y:3.1508 Z:1.5184}  256 KB
+OK GW_Propeller_TipRaked4_S7            3882 verts   1294 tris 4 parts  havok      0 B  size {X:1.47 Y:1.47 Z:1.2963}  128 KB
+OK GW_Propeller_TipRaked4_S7_Rotor      6411 verts   2137 tris 2 parts  havok      0 B  size {X:3.1316 Y:3.1316 Z:1.5364}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Tunnel_L1_Rotor
-OK GW_Propeller_Tunnel_L1               3696 verts   1232 tris 3 parts  havok      0 B  size {X:2.4874 Y:2.4874 Z:2.5}  128 KB
-OK GW_Propeller_Tunnel_L1_Rotor         3624 verts   1208 tris 1 parts  havok      0 B  size {X:2.05 Y:2.05 Z:0.7586}  128 KB
+OK GW_Propeller_Tunnel_L1               6216 verts   2072 tris 4 parts  havok      0 B  size {X:2.4874 Y:2.4874 Z:2.5}  256 KB
+OK GW_Propeller_Tunnel_L1_Rotor         4296 verts   1432 tris 1 parts  havok      0 B  size {X:2.05 Y:2.05 Z:0.7732}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Tunnel_L2_Rotor
-OK GW_Propeller_Tunnel_L2               4212 verts   1404 tris 3 parts  havok      0 B  size {X:4.975 Y:4.975 Z:5}  256 KB
-OK GW_Propeller_Tunnel_L2_Rotor         4932 verts   1644 tris 1 parts  havok      0 B  size {X:4.0998 Y:4.0998 Z:1.517}  256 KB
+OK GW_Propeller_Tunnel_L2               7020 verts   2340 tris 4 parts  havok      0 B  size {X:4.975 Y:4.975 Z:5}  256 KB
+OK GW_Propeller_Tunnel_L2_Rotor         5700 verts   1900 tris 1 parts  havok      0 B  size {X:4.1 Y:4.1 Z:1.5466}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Tunnel_L3_Rotor
-OK GW_Propeller_Tunnel_L3               4728 verts   1576 tris 3 parts  havok      0 B  size {X:7.4626 Y:7.4626 Z:7.5}  256 KB
-OK GW_Propeller_Tunnel_L3_Rotor         6000 verts   2000 tris 1 parts  havok      0 B  size {X:6.15 Y:6.15 Z:2.2756}  256 KB
+OK GW_Propeller_Tunnel_L3               7824 verts   2608 tris 4 parts  havok      0 B  size {X:7.4626 Y:7.4626 Z:7.5}  256 KB
+OK GW_Propeller_Tunnel_L3_Rotor         6864 verts   2288 tris 1 parts  havok      0 B  size {X:6.15 Y:6.15 Z:2.3198}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Tunnel_L5_Rotor
-OK GW_Propeller_Tunnel_L5               5244 verts   1748 tris 3 parts  havok      0 B  size {X:12.4376 Y:12.4376 Z:12.5}  256 KB
-OK GW_Propeller_Tunnel_L5_Rotor         7164 verts   2388 tris 1 parts  havok      0 B  size {X:10.2498 Y:10.2498 Z:3.7926}  256 KB
+OK GW_Propeller_Tunnel_L5               8628 verts   2876 tris 4 parts  havok      0 B  size {X:12.4376 Y:12.4376 Z:12.5}  512 KB
+OK GW_Propeller_Tunnel_L5_Rotor         8124 verts   2708 tris 1 parts  havok      0 B  size {X:10.25 Y:10.25 Z:3.8664}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Tunnel_L7_Rotor
-OK GW_Propeller_Tunnel_L7               5760 verts   1920 tris 3 parts  havok      0 B  size {X:17.4126 Y:17.4126 Z:17.5}  256 KB
-OK GW_Propeller_Tunnel_L7_Rotor         7320 verts   2440 tris 1 parts  havok      0 B  size {X:14.3496 Y:14.3496 Z:5.3096}  256 KB
+OK GW_Propeller_Tunnel_L7               9432 verts   3144 tris 4 parts  havok      0 B  size {X:17.4126 Y:17.4126 Z:17.5}  512 KB
+OK GW_Propeller_Tunnel_L7_Rotor         8280 verts   2760 tris 1 parts  havok      0 B  size {X:14.35 Y:14.35 Z:5.413}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Tunnel_S1_Rotor
-OK GW_Propeller_Tunnel_S1               2520 verts    840 tris 3 parts  havok      0 B  size {X:0.4974 Y:0.4975 Z:0.5}  128 KB
-OK GW_Propeller_Tunnel_S1_Rotor         1824 verts    608 tris 1 parts  havok      0 B  size {X:0.41 Y:0.41 Z:0.1518}  64 KB
+OK GW_Propeller_Tunnel_S1               4032 verts   1344 tris 4 parts  havok      0 B  size {X:0.4974 Y:0.4975 Z:0.5}  128 KB
+OK GW_Propeller_Tunnel_S1_Rotor         2304 verts    768 tris 1 parts  havok      0 B  size {X:0.41 Y:0.41 Z:0.1546}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Tunnel_S2_Rotor
-OK GW_Propeller_Tunnel_S2               2520 verts    840 tris 3 parts  havok      0 B  size {X:0.995 Y:0.995 Z:1}  128 KB
-OK GW_Propeller_Tunnel_S2_Rotor         2640 verts    880 tris 1 parts  havok      0 B  size {X:0.82 Y:0.82 Z:0.3034}  128 KB
+OK GW_Propeller_Tunnel_S2               4032 verts   1344 tris 4 parts  havok      0 B  size {X:0.995 Y:0.995 Z:1}  128 KB
+OK GW_Propeller_Tunnel_S2_Rotor         3216 verts   1072 tris 1 parts  havok      0 B  size {X:0.82 Y:0.82 Z:0.3094}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Tunnel_S3_Rotor
-OK GW_Propeller_Tunnel_S3               3180 verts   1060 tris 3 parts  havok      0 B  size {X:1.4924 Y:1.4924 Z:1.5}  128 KB
-OK GW_Propeller_Tunnel_S3_Rotor         3132 verts   1044 tris 1 parts  havok      0 B  size {X:1.23 Y:1.23 Z:0.4552}  128 KB
+OK GW_Propeller_Tunnel_S3               4836 verts   1612 tris 4 parts  havok      0 B  size {X:1.4924 Y:1.4924 Z:1.5}  256 KB
+OK GW_Propeller_Tunnel_S3_Rotor         3804 verts   1268 tris 1 parts  havok      0 B  size {X:1.23 Y:1.23 Z:0.464}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_Tunnel_S7_Rotor
-OK GW_Propeller_Tunnel_S7               3696 verts   1232 tris 3 parts  havok      0 B  size {X:3.4826 Y:3.4825 Z:3.5}  128 KB
-OK GW_Propeller_Tunnel_S7_Rotor         4392 verts   1464 tris 1 parts  havok      0 B  size {X:2.8698 Y:2.8698 Z:1.062}  256 KB
+OK GW_Propeller_Tunnel_S7               6216 verts   2072 tris 4 parts  havok      0 B  size {X:3.4826 Y:3.4825 Z:3.5}  256 KB
+OK GW_Propeller_Tunnel_S7_Rotor         5160 verts   1720 tris 1 parts  havok      0 B  size {X:2.87 Y:2.87 Z:1.0826}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_VoithSchneider_L1_Rotor
-OK GW_Propeller_VoithSchneider_L1       2436 verts    812 tris 3 parts  havok      0 B  size {X:2.475 Y:2.425 Z:2.475}  128 KB
+OK GW_Propeller_VoithSchneider_L1       3636 verts   1212 tris 4 parts  havok      0 B  size {X:2.475 Y:2.425 Z:2.475}  128 KB
 OK GW_Propeller_VoithSchneider_L1_Rotor   4200 verts   1400 tris 3 parts  havok      0 B  size {X:2.1 Y:2.0958 Z:2.1575}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_VoithSchneider_L2_Rotor
-OK GW_Propeller_VoithSchneider_L2       2796 verts    932 tris 3 parts  havok      0 B  size {X:4.95 Y:4.85 Z:4.95}  128 KB
+OK GW_Propeller_VoithSchneider_L2       4236 verts   1412 tris 4 parts  havok      0 B  size {X:4.95 Y:4.85 Z:4.95}  256 KB
 OK GW_Propeller_VoithSchneider_L2_Rotor   4800 verts   1600 tris 3 parts  havok      0 B  size {X:4.2 Y:4.2 Z:4.315}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_VoithSchneider_L3_Rotor
-OK GW_Propeller_VoithSchneider_L3       3012 verts   1004 tris 3 parts  havok      0 B  size {X:7.425 Y:7.275 Z:7.425}  128 KB
+OK GW_Propeller_VoithSchneider_L3       4596 verts   1532 tris 4 parts  havok      0 B  size {X:7.425 Y:7.275 Z:7.425}  256 KB
 OK GW_Propeller_VoithSchneider_L3_Rotor   5208 verts   1736 tris 3 parts  havok      0 B  size {X:6.3 Y:6.2928 Z:6.4725}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_VoithSchneider_L5_Rotor
-OK GW_Propeller_VoithSchneider_L5       3372 verts   1124 tris 3 parts  havok      0 B  size {X:12.375 Y:12.125 Z:12.375}  128 KB
+OK GW_Propeller_VoithSchneider_L5       5196 verts   1732 tris 4 parts  havok      0 B  size {X:12.375 Y:12.125 Z:12.375}  256 KB
 OK GW_Propeller_VoithSchneider_L5_Rotor   5808 verts   1936 tris 3 parts  havok      0 B  size {X:10.5 Y:10.5 Z:10.7875}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_VoithSchneider_L7_Rotor
-OK GW_Propeller_VoithSchneider_L7       3516 verts   1172 tris 3 parts  havok      0 B  size {X:17.325 Y:16.975 Z:17.325}  128 KB
+OK GW_Propeller_VoithSchneider_L7       5436 verts   1812 tris 4 parts  havok      0 B  size {X:17.325 Y:16.975 Z:17.325}  256 KB
 OK GW_Propeller_VoithSchneider_L7_Rotor   5940 verts   1980 tris 3 parts  havok      0 B  size {X:14.7 Y:14.7 Z:15.1025}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_VoithSchneider_S1_Rotor
-OK GW_Propeller_VoithSchneider_S1       1788 verts    596 tris 3 parts  havok      0 B  size {X:0.495 Y:0.485 Z:0.495}  64 KB
+OK GW_Propeller_VoithSchneider_S1       2556 verts    852 tris 4 parts  havok      0 B  size {X:0.495 Y:0.485 Z:0.495}  128 KB
 OK GW_Propeller_VoithSchneider_S1_Rotor   3156 verts   1052 tris 3 parts  havok      0 B  size {X:0.42 Y:0.42 Z:0.4315}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_VoithSchneider_S2_Rotor
-OK GW_Propeller_VoithSchneider_S2       1932 verts    644 tris 3 parts  havok      0 B  size {X:0.99 Y:0.97 Z:0.99}  64 KB
+OK GW_Propeller_VoithSchneider_S2       2796 verts    932 tris 4 parts  havok      0 B  size {X:0.99 Y:0.97 Z:0.99}  128 KB
 OK GW_Propeller_VoithSchneider_S2_Rotor   3528 verts   1176 tris 3 parts  havok      0 B  size {X:0.84 Y:0.84 Z:0.863}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_VoithSchneider_S3_Rotor
-OK GW_Propeller_VoithSchneider_S3       2148 verts    716 tris 3 parts  havok      0 B  size {X:1.485 Y:1.455 Z:1.485}  128 KB
+OK GW_Propeller_VoithSchneider_S3       3156 verts   1052 tris 4 parts  havok      0 B  size {X:1.485 Y:1.455 Z:1.485}  128 KB
 OK GW_Propeller_VoithSchneider_S3_Rotor   3936 verts   1312 tris 3 parts  havok      0 B  size {X:1.26 Y:1.2564 Z:1.2945}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_VoithSchneider_S7_Rotor
-OK GW_Propeller_VoithSchneider_S7       2580 verts    860 tris 3 parts  havok      0 B  size {X:3.465 Y:3.395 Z:3.465}  128 KB
+OK GW_Propeller_VoithSchneider_S7       3876 verts   1292 tris 4 parts  havok      0 B  size {X:3.465 Y:3.395 Z:3.465}  128 KB
 OK GW_Propeller_VoithSchneider_S7_Rotor   4572 verts   1524 tris 3 parts  havok      0 B  size {X:2.94 Y:2.935 Z:3.0205}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_ZDrive_L1_Rotor
-OK GW_Propeller_ZDrive_L1               6219 verts   2073 tris 3 parts  havok      0 B  size {X:2.5 Y:2.4486 Z:2.5}  256 KB
-OK GW_Propeller_ZDrive_L1_Rotor         3663 verts   1221 tris 1 parts  havok      0 B  size {X:1.17 Y:1.17 Z:0.5462}  128 KB
+OK GW_Propeller_ZDrive_L1               9327 verts   3109 tris 4 parts  havok      0 B  size {X:2.5 Y:2.4573 Z:2.5}  512 KB
+OK GW_Propeller_ZDrive_L1_Rotor         5385 verts   1795 tris 2 parts  havok      0 B  size {X:1.17 Y:1.17 Z:0.5542}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_ZDrive_L2_Rotor
-OK GW_Propeller_ZDrive_L2               7266 verts   2422 tris 3 parts  havok      0 B  size {X:2.9 Y:4.9 Z:3.65}  256 KB
-OK GW_Propeller_ZDrive_L2_Rotor         5010 verts   1670 tris 1 parts  havok      0 B  size {X:2.34 Y:2.34 Z:1.0926}  256 KB
+OK GW_Propeller_ZDrive_L2              10854 verts   3618 tris 4 parts  havok      0 B  size {X:2.935 Y:4.9175 Z:3.65}  512 KB
+OK GW_Propeller_ZDrive_L2_Rotor         7038 verts   2346 tris 2 parts  havok      0 B  size {X:2.34 Y:2.34 Z:1.1082}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_ZDrive_L3_Rotor
-OK GW_Propeller_ZDrive_L3               7875 verts   2625 tris 3 parts  havok      0 B  size {X:4.35 Y:7.3475 Z:5.175}  256 KB
-OK GW_Propeller_ZDrive_L3_Rotor         6039 verts   2013 tris 1 parts  havok      0 B  size {X:3.51 Y:3.51 Z:1.6388}  256 KB
+OK GW_Propeller_ZDrive_L3              11751 verts   3917 tris 4 parts  havok      0 B  size {X:4.4024 Y:7.3738 Z:5.175}  512 KB
+OK GW_Propeller_ZDrive_L3_Rotor         8289 verts   2763 tris 2 parts  havok      0 B  size {X:3.51 Y:3.51 Z:1.6624}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_ZDrive_L5_Rotor
-OK GW_Propeller_ZDrive_L5               8922 verts   2974 tris 3 parts  havok      0 B  size {X:7.25 Y:12.25 Z:8.625}  512 KB
-OK GW_Propeller_ZDrive_L5_Rotor         7242 verts   2414 tris 1 parts  havok      0 B  size {X:5.8498 Y:5.8498 Z:2.7314}  256 KB
+OK GW_Propeller_ZDrive_L5              13278 verts   4426 tris 4 parts  havok      0 B  size {X:7.3374 Y:12.2938 Z:8.625}  512 KB
+OK GW_Propeller_ZDrive_L5_Rotor         9798 verts   3266 tris 2 parts  havok      0 B  size {X:5.85 Y:5.85 Z:2.7706}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_ZDrive_L7_Rotor
-OK GW_Propeller_ZDrive_L7               9336 verts   3112 tris 3 parts  havok      0 B  size {X:10.15 Y:17.15 Z:12.075}  512 KB
-OK GW_Propeller_ZDrive_L7_Rotor         7320 verts   2440 tris 1 parts  havok      0 B  size {X:8.1898 Y:8.1898 Z:3.8238}  256 KB
+OK GW_Propeller_ZDrive_L7              13884 verts   4628 tris 4 parts  havok      0 B  size {X:10.2724 Y:17.2112 Z:12.075}  512 KB
+OK GW_Propeller_ZDrive_L7_Rotor         9960 verts   3320 tris 2 parts  havok      0 B  size {X:8.19 Y:8.19 Z:3.879}  512 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_ZDrive_S1_Rotor
-OK GW_Propeller_ZDrive_S1               3954 verts   1318 tris 3 parts  havok      0 B  size {X:0.5 Y:0.49 Z:0.5}  128 KB
-OK GW_Propeller_ZDrive_S1_Rotor         1746 verts    582 tris 1 parts  havok      0 B  size {X:0.234 Y:0.234 Z:0.1092}  64 KB
+OK GW_Propeller_ZDrive_S1               6006 verts   2002 tris 4 parts  havok      0 B  size {X:0.5 Y:0.4918 Z:0.5}  256 KB
+OK GW_Propeller_ZDrive_S1_Rotor         2814 verts    938 tris 2 parts  havok      0 B  size {X:0.234 Y:0.234 Z:0.1108}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_ZDrive_S2_Rotor
-OK GW_Propeller_ZDrive_S2               4782 verts   1594 tris 3 parts  havok      0 B  size {X:0.58 Y:0.98 Z:0.73}  256 KB
-OK GW_Propeller_ZDrive_S2_Rotor         2718 verts    906 tris 1 parts  havok      0 B  size {X:0.468 Y:0.468 Z:0.2186}  128 KB
+OK GW_Propeller_ZDrive_S2               7218 verts   2406 tris 4 parts  havok      0 B  size {X:0.587 Y:0.9835 Z:0.73}  256 KB
+OK GW_Propeller_ZDrive_S2_Rotor         4050 verts   1350 tris 2 parts  havok      0 B  size {X:0.468 Y:0.468 Z:0.2216}  128 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_ZDrive_S3_Rotor
-OK GW_Propeller_ZDrive_S3               5391 verts   1797 tris 3 parts  havok      0 B  size {X:0.87 Y:1.4688 Z:1.035}  256 KB
-OK GW_Propeller_ZDrive_S3_Rotor         3171 verts   1057 tris 1 parts  havok      0 B  size {X:0.702 Y:0.702 Z:0.3278}  128 KB
+OK GW_Propeller_ZDrive_S3               8115 verts   2705 tris 4 parts  havok      0 B  size {X:0.8804 Y:1.474 Z:1.035}  256 KB
+OK GW_Propeller_ZDrive_S3_Rotor         4725 verts   1575 tris 2 parts  havok      0 B  size {X:0.702 Y:0.702 Z:0.3324}  256 KB
   dummy subpart_Propeller data field CustomData (IReadOnlyDictionary`2): file=GW_Propeller_ZDrive_S7_Rotor
-OK GW_Propeller_ZDrive_S7               6633 verts   2211 tris 3 parts  havok      0 B  size {X:2.03 Y:3.4283 Z:2.415}  256 KB
-OK GW_Propeller_ZDrive_S7_Rotor         4509 verts   1503 tris 1 parts  havok      0 B  size {X:1.638 Y:1.638 Z:0.7648}  256 KB
+OK GW_Propeller_ZDrive_S7               9933 verts   3311 tris 4 parts  havok      0 B  size {X:2.0544 Y:3.4405 Z:2.415}  512 KB
+OK GW_Propeller_ZDrive_S7_Rotor         6411 verts   2137 tris 2 parts  havok      0 B  size {X:1.638 Y:1.638 Z:0.7758}  256 KB
