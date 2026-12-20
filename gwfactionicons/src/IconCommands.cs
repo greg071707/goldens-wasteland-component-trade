@@ -43,7 +43,7 @@ namespace GwFactionIcons
             sb.AppendLine("   If it's rejected you get your credits back and can send a different one.");
             sb.AppendLine("!icon status: where your order is.  !icon cancel: cancel before it's approved (refund).  !icon use: switch back to your paid icon.");
             if (Context.Player == null || FactionIconApi.IsStaff(Context.Player.SteamUserId))
-                sb.AppendLine("Staff: !icon list, approve <code>, reject <code> [reason], give <tag>, revoke <code>, move <code> <tag>, refresh, check, price <SC>, reload");
+                sb.AppendLine("Staff: !icon list, approve <code> [picture link], picture <code> <link>, reject <code> [reason], give <tag>, revoke <code>, move <code> <tag>, refresh, check, price <SC>, reload");
             Context.Respond(sb.ToString());
         }
 
@@ -151,7 +151,7 @@ namespace GwFactionIcons
             Context.Respond(sb.ToString());
         }
 
-        [Command("approve", "Staff: the picture for <code> is OK.")]
+        [Command("approve", "Staff: the picture for <code> is OK. !icon approve <code> [picture link]")]
         [Permission(MyPromoteLevel.Admin)]
         public void Approve()
         {
@@ -165,9 +165,42 @@ namespace GwFactionIcons
             FactionIconApi.Tell(o.BuyerId, "Your faction icon " + o.Code + " was approved! It goes live after the next server restart.");
             P.Staff(o.Code + " [" + o.FactionTag + "] approved by " + StaffName + ". Add the picture to the mod as `" + o.Code + ".png` and upload the new mod version.");
             P.PromoteApproved();
-            Context.Respond(o.Status == OrderStatus.Live
-                ? o.Code + " approved and it's already in the mod: now live."
-                : o.Code + " approved. Next: save the picture as " + o.Code + ".png in the mod's icons folder, upload the new mod version, restart. It goes live by itself.");
+            if (o.Status == OrderStatus.Live) { Context.Respond(o.Code + " approved and it's already in the mod: now live."); return; }
+            var link = Rest(1);
+            if (link.Length > 0 && PictureUpload.Configured(P.Config))
+            {
+                Context.Respond(o.Code + " approved. Saving the picture...");
+                SavePicture(o.Code, link);
+                return;
+            }
+            Context.Respond(o.Code + " approved. Next: " + (PictureUpload.Configured(P.Config)
+                ? "!icon picture " + o.Code + " <picture link>"
+                : "save the picture as " + o.Code + ".png in the mod's icons folder") + ". It goes live by itself after the mod updates and the server restarts.");
+        }
+
+        [Command("picture", "Staff: save the picture for an approved order. !icon picture <code> <picture link>")]
+        [Permission(MyPromoteLevel.Admin)]
+        public void Picture()
+        {
+            var o = P.Find(Arg(0));
+            if (o == null || (o.Status != OrderStatus.Approved && o.Status != OrderStatus.Live)) { Context.Respond("Approve the order first: !icon approve <code> <picture link>"); return; }
+            if (!PictureUpload.Configured(P.Config)) { Context.Respond("No GitHubToken in GwFactionIcons.json, so pictures are added by hand."); return; }
+            if (Rest(1).Length == 0) { Context.Respond("Type: !icon picture " + o.Code + " <picture link>"); return; }
+            Context.Respond("Saving the picture for " + o.Code + "...");
+            SavePicture(o.Code, Rest(1));
+        }
+
+        private void SavePicture(string code, string link)
+        {
+            long staff = Context.Player == null ? 0 : Context.Player.IdentityId;
+            var who = StaffName;
+            var plugin = P;
+            PictureUpload.Upload(plugin.Config, code, link, who, (ok, msg) =>
+                plugin.Torch.Invoke(() =>
+                {
+                    if (staff != 0) FactionIconApi.Tell(staff, code + ": " + msg);
+                    plugin.Staff(code + ": " + msg);
+                }));
         }
 
         [Command("reject", "Staff: the picture for <code> is not allowed. !icon reject <code> [reason]")]
@@ -217,7 +250,8 @@ namespace GwFactionIcons
             var cur = FactionIconApi.CurrentIconPath(o.FactionId);
             if (string.Equals(FactionIconApi.CodeFromPath(cur, P.Config.IconFolder), o.Code, StringComparison.OrdinalIgnoreCase))
                 FactionIconApi.SetIcon(o.FactionId, null, 0, false);
-            Context.Respond(o.Code + " revoked. Also delete " + o.Code + ".png from the mod at the next mod update.");
+            if (PictureUpload.Configured(P.Config)) { PictureUpload.DeleteAll(P.Config, o.Code); Context.Respond(o.Code + " revoked; its picture leaves the mod at the next automatic update."); }
+            else Context.Respond(o.Code + " revoked. Also delete " + o.Code + ".png from the mod at the next mod update.");
         }
 
         [Command("move", "Staff: give an order to another faction. !icon move <code> <tag>")]

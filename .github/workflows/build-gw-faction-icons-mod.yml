@@ -16,8 +16,17 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      MODIO_TOKEN: ${{ secrets.MODIO_TOKEN }}
+      MOD: ${{ vars.MODIO_ICONS_MOD }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Did the pictures change?
+        id: chg
+        run: echo "icons=$(git diff --name-only HEAD~1 HEAD -- gw-faction-icons-mod/icons | wc -l)" >> "$GITHUB_OUTPUT"
 
       - name: Tools
         run: |
@@ -32,3 +41,9 @@ jobs:
           name: GW-Faction-Icons-mod
           path: out/
           if-no-files-found: error
+
+      # Publishes the new version to mod.io when the repo has the secret MODIO_TOKEN and the variable MODIO_ICONS_MOD
+      # (the listing's mod id or @name). Only when a picture in icons/ changed (or run by hand), so code edits don't make new versions.
+      - name: Publish to mod.io
+        if: env.MODIO_TOKEN != '' && env.MOD != '' && (github.event_name == 'workflow_dispatch' || steps.chg.outputs.icons != '0')
+        run: bash gw-faction-icons-mod/publish_modio.sh "$MOD" out/GW-Faction-Icons-*.zip "1.${{ github.run_number }}" "Faction icons updated."

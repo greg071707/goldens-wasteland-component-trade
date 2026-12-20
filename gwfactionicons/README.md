@@ -18,6 +18,9 @@ Because everyone loads the same mod, every paid icon shows in every player's ico
 
 A picture that isn't in the repo never reaches players, so nothing unchecked can show.
 
+## Hands-off updates (1.1)
+Set `GitHubToken` in `GwFactionIcons.json` (fine-grained GitHub token, only this repo, Contents read+write), and add the repo secret `MODIO_TOKEN` (mod.io OAuth token, write) and variable `MODIO_ICONS_MOD` (the listing's id or @name). Then staff only type `!icon approve <code> <picture link>` (right-click the picture in Discord > Copy Link). The plugin saves the picture to GitHub, GitHub builds and publishes the new mod version, and the icon goes live after the next restart. Nobody uploads anything.
+
 ## Commands
 Players (founder/leader for buy, cancel, use):
 - `!icon help`, `!icon buy`, `!icon status`, `!icon cancel` (only before approval, refunded), `!icon use` (switch back to your paid icon)
