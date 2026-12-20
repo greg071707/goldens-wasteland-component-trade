@@ -216,6 +216,16 @@ namespace GwWheelStow
                 job.ToPlace.Add(r);
                 job.Expects.Add(new Expect { SuspensionId = r.SuspensionId, Ground = r.Ground, GroundGridId = r.GroundGridId });
             }
+            // Wheels already back on (an earlier try that timed out, or a restart before the release) keep what
+            // they stood on, so the ground under every wheel is still checked before the vehicle is let go.
+            foreach (var g in grids)
+            {
+                HeldGrid h;
+                if (!_held.TryGetValue(g.EntityId, out h) || h.Grounds == null) continue;
+                foreach (var k in h.Grounds)
+                    if (k.Length == 4 && !job.Expects.Any(x => x.SuspensionId == k[0]))
+                        job.Expects.Add(new Expect { SuspensionId = k[0], WheelGridId = k[1], Ground = (int)k[2], GroundGridId = k[3] });
+            }
             job.Stage = recs.Count > 0 ? 0 : 2;
             job.GroundDeadline = _tick + Ticks(Config.GroundWaitSeconds);
             _jobs[job.Anchor] = job;
@@ -322,6 +332,7 @@ namespace GwWheelStow
                     if (Verify(p.Rec, s, wg, out why))
                     {
                         p.Done = true;
+                        KeepGround(p.Rec, s, p.WheelGridId);
                         _placing.Remove(p.Rec.SuspensionId);
                         _records.Remove(p.Rec.SuspensionId);
                         _manual.Remove(p.Rec.SuspensionId);
@@ -446,7 +457,8 @@ namespace GwWheelStow
             {
                 // Is anything in the wheel's space now that was not there when it came off?
                 var wbox = Geometry.WorldBox(r.WheelBox, world);
-                var now = Geometry.Footprint(wbox, _conceal.HiddenNear(wbox, _tick, null));
+                var own = new HashSet<long>(GroupOf(body).Select(x => x.EntityId));
+                var now = Geometry.Footprint(r.WheelBox, world, own, _conceal.HiddenNear(wbox, _tick, null));
                 foreach (var kv in now)
                 {
                     if (kv.Value < 0) continue;
@@ -552,7 +564,8 @@ namespace GwWheelStow
             {
                 int now;
                 if (e.WheelGridId == 0 || !result.TryGetValue(e.WheelGridId, out now)) continue;
-                if (e.Ground == Geometry.GroundVoxel && now != Geometry.GroundVoxel) { why = "the planet's ground under a wheel is not loaded yet"; return false; }
+                if (e.Ground == Geometry.GroundVoxel && now == Geometry.GroundNone) { why = "the planet's ground under a wheel is not loaded yet"; return false; }
+                if (e.Ground == Geometry.GroundVoxel && now == Geometry.GroundMoving) { why = "a ship or vehicle is now under a wheel"; return false; }
                 if (e.Ground == Geometry.GroundStation && now == Geometry.GroundNone && MyEntities.EntityExists(e.GroundGridId))
                 { why = "the station under a wheel is not solid yet"; return false; }
             }
@@ -621,6 +634,27 @@ namespace GwWheelStow
             }
         }
 
+        // Remembers, on the held grid the suspension belongs to, what a wheel that is back on stood on.
+        private void KeepGround(StowRecord r, IMyMotorSuspension s, long wheelGridId)
+        {
+            HeldGrid h;
+            if (s == null || s.CubeGrid == null || !_held.TryGetValue(s.CubeGrid.EntityId, out h)) return;
+            if (h.Grounds == null) h.Grounds = new List<long[]>();
+            h.Grounds.RemoveAll(k => k.Length != 4 || k[0] == r.SuspensionId);
+            h.Grounds.Add(new[] { r.SuspensionId, wheelGridId, (long)r.Ground, r.GroundGridId });
+        }
+
+        // A grid of the vehicle got a new id (pasted, or loaded from a hangar): blocks it had in a wheel's
+        // space are its own, not something new in the way.
+        private void RemapOcc(long oldId, long newId)
+        {
+            if (oldId == 0 || oldId == newId) return;
+            foreach (var r in _records.Values.Concat(_orphans))
+                if (r.Occ != null)
+                    foreach (var o in r.Occ)
+                        if (o.Length == 2 && o[0] == oldId) o[0] = newId;
+        }
+
         // A vehicle that comes back by cut and paste or from a hangar gets new ids. Its stowed wheels are found
         // again by grid name, suspension position and suspension type.
         private void MatchOrphans()
@@ -651,7 +685,11 @@ namespace GwWheelStow
                     _orphans.Remove(r);
                     r.OrphanUtc = "";
                     r.SuspensionId = s.EntityId;
+                    long oldBody = r.BodyGridId;
                     r.BodyGridId = g.EntityId;
+                    if (r.Occ != null)
+                        foreach (var o in r.Occ)
+                            if (o.Length == 2 && o[0] == oldBody) o[0] = g.EntityId;
                     r.NextTryTick = 0;
                     _records[s.EntityId] = r;
                     batches.Add(r.Batch);
@@ -665,6 +703,7 @@ namespace GwWheelStow
                     if (hit == null) continue;
                     _heldOrphans.Remove(h);
                     h.OrphanUtc = "";
+                    RemapOcc(h.GridId, hit.EntityId);
                     h.GridId = hit.EntityId;
                     _held[hit.EntityId] = h;
                 }

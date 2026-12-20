@@ -1,4 +1,4 @@
-# GW Wheel Stow (Torch plugin) v0.3.1
+# GW Wheel Stow (Torch plugin) v0.3.2
 
 Takes the wheels off parked vehicles that no player is near, so the one-block wheel grids
 (about 815 of the server's ~1,280 grids) are not simulated or saved. The wheels go back on,
