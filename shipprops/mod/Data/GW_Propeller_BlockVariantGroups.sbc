@@ -5,7 +5,7 @@
             <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_PropellerGroup_Screw" />
             <Icon>Textures\GUI\Icons\GW_PropellerGroup_Screw.dds</Icon>
             <DisplayName>Ship Screws</DisplayName>
-            <Description>Electric ship propellers (water only on Golden's Wasteland, never in space). Same thrust for every design of the same size.</Description>
+            <Description>Electric ship propellers (atmosphere only, never in space; water only on GwWater servers). Same thrust for every design of the same size.</Description>
             <Blocks>
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw3_L1" />
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw3_L2" />
@@ -53,7 +53,7 @@
             <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_PropellerGroup_Special" />
             <Icon>Textures\GUI\Icons\GW_PropellerGroup_Special.dds</Icon>
             <DisplayName>Special Blades</DisplayName>
-            <Description>Electric ship propellers (water only on Golden's Wasteland, never in space). Same thrust for every design of the same size.</Description>
+            <Description>Electric ship propellers (atmosphere only, never in space; water only on GwWater servers). Same thrust for every design of the same size.</Description>
             <Blocks>
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Scimitar7_L1" />
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Scimitar7_L2" />
@@ -101,7 +101,7 @@
             <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_PropellerGroup_Ducted" />
             <Icon>Textures\GUI\Icons\GW_PropellerGroup_Ducted.dds</Icon>
             <DisplayName>Ducted Propellers</DisplayName>
-            <Description>Electric ship propellers (water only on Golden's Wasteland, never in space). Same thrust for every design of the same size.</Description>
+            <Description>Electric ship propellers (atmosphere only, never in space; water only on GwWater servers). Same thrust for every design of the same size.</Description>
             <Blocks>
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Kort4_L1" />
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Kort4_L2" />
@@ -129,7 +129,7 @@
             <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_PropellerGroup_Contra" />
             <Icon>Textures\GUI\Icons\GW_PropellerGroup_Contra.dds</Icon>
             <DisplayName>Contra-Rotating Screws</DisplayName>
-            <Description>Electric ship propellers (water only on Golden's Wasteland, never in space). Same thrust for every design of the same size.</Description>
+            <Description>Electric ship propellers (atmosphere only, never in space; water only on GwWater servers). Same thrust for every design of the same size.</Description>
             <Blocks>
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Contra4_L1" />
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Contra4_L2" />
@@ -147,7 +147,7 @@
             <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_PropellerGroup_Azimuth" />
             <Icon>Textures\GUI\Icons\GW_PropellerGroup_Azimuth.dds</Icon>
             <DisplayName>Azimuth Pods</DisplayName>
-            <Description>Electric ship propellers (water only on Golden's Wasteland, never in space). Same thrust for every design of the same size.</Description>
+            <Description>Electric ship propellers (atmosphere only, never in space; water only on GwWater servers). Same thrust for every design of the same size.</Description>
             <Blocks>
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ZDrive_L1" />
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ZDrive_L2" />
@@ -175,7 +175,7 @@
             <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_PropellerGroup_Tunnel" />
             <Icon>Textures\GUI\Icons\GW_PropellerGroup_Tunnel.dds</Icon>
             <DisplayName>Tunnel and Rim Thrusters</DisplayName>
-            <Description>Electric ship propellers (water only on Golden's Wasteland, never in space). Same thrust for every design of the same size.</Description>
+            <Description>Electric ship propellers (atmosphere only, never in space; water only on GwWater servers). Same thrust for every design of the same size.</Description>
             <Blocks>
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Tunnel_L1" />
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Tunnel_L2" />
@@ -203,7 +203,7 @@
             <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_PropellerGroup_Voith" />
             <Icon>Textures\GUI\Icons\GW_PropellerGroup_Voith.dds</Icon>
             <DisplayName>Voith-Schneider Propellers</DisplayName>
-            <Description>Electric ship propellers (water only on Golden's Wasteland, never in space). Same thrust for every design of the same size.</Description>
+            <Description>Electric ship propellers (atmosphere only, never in space; water only on GwWater servers). Same thrust for every design of the same size.</Description>
             <Blocks>
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_VoithSchneider_L1" />
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_VoithSchneider_L2" />
@@ -221,7 +221,7 @@
             <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_PropellerGroup_Paddle" />
             <Icon>Textures\GUI\Icons\GW_PropellerGroup_Paddle.dds</Icon>
             <DisplayName>Paddle Wheels</DisplayName>
-            <Description>Electric ship propellers (water only on Golden's Wasteland, never in space). Same thrust for every design of the same size.</Description>
+            <Description>Electric ship propellers (atmosphere only, never in space; water only on GwWater servers). Same thrust for every design of the same size.</Description>
             <Blocks>
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PaddleWheel_L1" />
                 <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PaddleWheel_L2" />

@@ -416,8 +416,10 @@ def blade(m, mat, rh, R, theta0, nsec, npt, chord, pd, D, zc=0.0, thick=lambda f
     (Kappel tips). The blade screws towards +Z when it turns towards +theta, so it pushes water out at -Z."""
     prof, cam = section_ring(kind, npt)
     rings, cams = [], []
+    nsec += 2                                       # two extra sections for the rounded tip
     for k in range(nsec + 1):
-        f = (k / nsec) ** 0.9
+        u = k / nsec
+        f = 0.45 * u + 0.55 * math.sin(PI / 2 * u)      # stations bunch up towards the tip
         r = min(rh * 0.9 + (R - rh * 0.9) * f, R)
         phi = math.atan2(pd * D, 2 * PI * r)
         c = max(chord(f), 1e-4)
@@ -439,7 +441,17 @@ def blade(m, mat, rh, R, theta0, nsec, npt, chord, pd, D, zc=0.0, thick=lambda f
 
 def chord_fn(nb, R, rh, ear, shape="std"):
     """Chord distribution giving expanded area ratio ear over nb blades (mean chord * span * nb = ear * pi R^2)."""
+    def tip(f):
+        """Elliptic tip rounding over the outer 22 % of the span (chord goes to ~3 % at the tip)."""
+        t = max(0.0, (f - 0.78) / 0.22)
+        return 0.03 + 0.97 * math.sqrt(max(0.0, 1 - t * t))
+
     def base(f):
+        if shape == "cleaver":
+            return raw(f)
+        return raw(f) * tip(f)
+
+    def raw(f):
         if shape == "narrow":
             return (0.75 + 0.5 * f - 0.6 * f * f) * math.sqrt(max(0.0, 1 - f ** 3)) + 0.06
         if shape == "wide":
@@ -487,19 +499,64 @@ def bolts(m, mat, ctr, axis, r, n, size, seg=6):
         m.cylz(mat, mat, p, axis, size, size * 0.7, seg)
 
 
+def seam(m, ctr, axis, r, B, seg, mat=SDARK):
+    """Weld bead: thin ring (torus) of radius r round axis."""
+    m.torus(mat, ctr, axis, r, B * 0.0035, seg, 4)
+
+
+def anode(m, p, out, along, B, size=1.0, mat=STEEL):
+    """Sacrificial zinc anode: chamfered slab lying on a surface at p (out = surface normal, along = its long axis)."""
+    out, along = _n(out), _n(along)
+    side = np.cross(out, along)
+    L, W, T = B * 0.07 * size, B * 0.03 * size, B * 0.014 * size
+    e = min(W, T) * 0.4
+    pts = []
+    for sl, sw, st in ((L, W, 0.0), (L - 2 * e, W - 2 * e, T)):
+        for a in (-1, 1):
+            for b in (-1, 1):
+                pts.append(np.asarray(p, float) + along * a * sl / 2 + side * b * sw / 2 + out * (st - T * 0.25))
+    m.hullz(mat, pts)
+    for a in (-1, 1):                                                      # two strap bolts
+        m.cylz(STEEL, STEEL, np.asarray(p, float) + along * a * (L / 2 - e * 0.4) + out * (T * 0.6), out, W * 0.18, T * 0.35, 6)
+
+
+def flange_bolts(m, face, a, B, mat=STEEL):
+    """Corner bolts on a square mounting flange (heads on the inner face, towards the block centre)."""
+    h = B / 2
+    t = B * 0.03
+    q = a * 0.8
+    for x in (-q, q):
+        for y in (-q, q):
+            if face == "back":
+                m.cylz(mat, mat, (x, y, h - t), (0, 0, -1), B * 0.014, B * 0.009, 6)
+            elif face == "top":
+                m.cylz(mat, mat, (x, h - t, y), (0, -1, 0), B * 0.014, B * 0.009, 6)
+            elif face in ("left", "right"):
+                sx = 1 if face == "right" else -1
+                m.cylz(mat, mat, (sx * (h - t), x, y), (-sx, 0, 0), B * 0.014, B * 0.009, 6)
+
+
 def stern_tube(m, B, a, z_end, r_end, lv, mat=HULL, fins=True):
-    """Flange on the back face and a tapered stern-tube fairing forward (towards -Z) to the propeller hub."""
+    """Flange on the back face and a smooth bulged stern-tube fairing forward (towards -Z) to the propeller hub, with a
+    rope guard collar over the hub joint, weld seams, anodes and bolted flange."""
     seg = lv[0]
     h = B / 2
     t = B * 0.03
     flange(m, DARK, "back", a, B)
+    flange_bolts(m, "back", a, B)
     r0 = min(a * 0.78, B * 0.2)
     L = (h - t) - z_end
-    # fairing: slightly bulged frustum pieces
-    prof = [(r0, h - t), (r0 * 0.97, h - t - L * 0.3), (r0 * 0.82 + r_end * 0.18, h - t - L * 0.65), (r_end, z_end)]
-    for (ra, za), (rb, zb) in zip(prof, prof[1:]):
-        m.cylz(mat, None, (0, 0, za), (0, 0, -1), ra, za - zb, seg, r1=rb)
-    m.cylz(STEEL, STEEL, (0, 0, z_end + B * 0.004), (0, 0, -1), r_end * 0.72, B * 0.02, seg)          # rope guard lip
+    # fairing: one revolved solid, cosine-bulged outline (smooth normals round the axis)
+    def rad(u):                                                        # u = 0 at the flange, 1 at the hub
+        return r_end + (r0 - r_end) * (0.5 + 0.5 * math.cos(PI * u ** 1.25)) + (r0 - r_end) * 0.08 * math.sin(PI * u)
+    nst = 7
+    prof = [(0.0, h - t)] + [(rad(i / nst), h - t - L * i / nst) for i in range(nst + 1)] + [(0.0, z_end)]
+    m.revolve(mat, prof, seg)
+    seam(m, (0, 0, h - t - L * 0.4), Z, rad(0.4), B, seg)                  # weld seam between the fairing courses
+    # rope guard: steel collar over the hub joint, chamfered aft edge
+    rg = r_end * 1.12
+    lg = min(B * 0.045, L * 0.3)
+    m.revolve(STEEL, [(0.0, z_end + lg), (rg, z_end + lg), (rg, z_end + B * 0.006), (rg * 0.93, z_end), (0.0, z_end)], seg)
     if fins:
         for k in range(4):                                                                         # stiffener gussets
             ang = PI / 4 + k * PI / 2
@@ -508,7 +565,19 @@ def stern_tube(m, B, a, z_end, r_end, lv, mat=HULL, fins=True):
             ro = min(a * 0.95, r0 * 1.35)
             tri = [d * r0 * 0.95 + Z * (h - t), d * ro + Z * (h - t), d * r0 * 0.9 + Z * (h - t - L * 0.3)]
             m.hullz(mat, [p + sd for p in tri] + [p - sd for p in tri])
+    if L > B * 0.12:                                                       # two anodes on the fairing flanks
+        for sx in (-1, 1):
+            anode(m, (sx * rad(0.6), 0, h - t - L * 0.6), (sx, 0, 0), Z, B, 0.8)
     bolts(m, STEEL, (0, 0, h - t), Z * -1, r0 * 1.12 if r0 * 1.12 < a * 0.92 else a * 0.88, 8, B * 0.012)
+
+
+def boss(m, mat, zb, zt, rb, rt, seg, B, seam_mat=SDARK):
+    """Propeller boss from zb (aft) to zt (fore): slight barrel, chamfered fore edge, weld seam at the aft end."""
+    L = zt - zb
+    c = min(L * 0.12, rt * 0.18)
+    prof = [(0.0, zt), (rt - c, zt), (rt, zt - c), (rt * 0.5 + rb * 0.5 + (rt + rb) * 0.015, zb + L * 0.5), (rb, zb), (0.0, zb)]
+    m.revolve(mat, prof, seg)
+    seam(m, (0, 0, zb + B * 0.002), Z, rb, B, seg, seam_mat)
 
 
 def mount_cells(n, small_flange=False):
@@ -580,7 +649,7 @@ def screw(B, n, cell, nb=4, ear=0.6, pd=1.0, shape="std", skew_deg=12, rake_deg=
             rotor.cylz(mat, mat, d * rh * 0.86 + Z * ((zt + zb) / 2), d, pr, rh * 0.16, max(10, seg // 2))
             bolts(rotor, STEEL, d * rh * 1.02 + Z * ((zt + zb) / 2), d, pr * 0.8, 6, B * 0.006)
     else:
-        rotor.cylz(mat, mat, (0, 0, zb), Z, rh * 0.98, zt - zb, seg, r1=rh * 0.86)
+        boss(rotor, mat, zb, zt, rh * 0.98, rh * 0.86, seg, B)
     # cone nut aft (towards -Z), within the box
     nl = min(B * 0.2, (zb - (-h)) - B * 0.015)
     rotor.nut(nut_mat or mat, (0, 0, zb), (0, 0, -1), rh * (0.98 if not cp else 0.8), nl, seg, blunt=0.15)
@@ -603,20 +672,26 @@ def contra(B, n, cell):
     z0, z1 = prop(rotor, BRONZE, 4, R2, rh, 2 * R2, lv, ear=ear, pd=0.95, phase=PI / 4, skew=lambda f: sk * f ** 1.7,
                   thick=lambda f: 0.18 * (1 - 0.75 * f) + 0.03)
     hl = z1 - z0 + B * 0.02
-    rotor.cylz(BRONZE, None, (0, 0, (z0 + z1) / 2 - hl / 2), Z, rh * 0.95, hl, seg, r1=rh)
+    boss(rotor, BRONZE, (z0 + z1) / 2 - hl / 2, (z0 + z1) / 2 + hl / 2, rh * 0.95, rh, seg, B)
     nl = B * 0.16
     rotor.nut(BRONZE, (0, 0, (z0 + z1) / 2 - hl / 2), (0, 0, -1), rh * 0.95, nl, seg)
     # place: nut tip at -h + margin
     zr = -h + B * 0.02 + nl + hl / 2 - (z0 + z1) / 2
     fixed = SMesh()
-    # front (forward, +Z) set: static, opposite hand, on its own hub right ahead of the rear set
+    # front (forward, +Z) set: opposite blade hand, on its own hub right ahead of the rear set. It is part of the
+    # rotor so both screws spin: the game spins only one subpart per thruster, and true opposite rotation would need
+    # a script, which Xbox can't run, so both sets turn together (same direction).
     fz = zr + (z1 + z0) / 2 + hl / 2 + B * 0.015
     fr = SMesh()
-    q0, q1 = prop(fr, BRONZE, 4, R1, rh, 2 * R1, lv, ear=ear, pd=1.0, spin=-1, skew=lambda f: -sk * f ** 1.7 * 0 + sk * f ** 1.7,
+    q0, q1 = prop(fr, BRONZE, 4, R1, rh, 2 * R1, lv, ear=ear, pd=1.0, spin=-1, skew=lambda f: sk * f ** 1.7,
                   thick=lambda f: 0.18 * (1 - 0.75 * f) + 0.03)
     fh = q1 - q0 + B * 0.02
-    fixed.merge(fr, None, (0, 0, fz + fh / 2 - (q0 + q1) / 2))
-    fixed.cylz(BRONZE, None, (0, 0, fz), Z, rh, fh, seg, r1=rh * 1.02)
+    rotor.merge(fr, None, (0, 0, fz + fh / 2 - (q0 + q1) / 2 - zr))
+    boss(rotor, BRONZE, fz - zr, fz - zr + fh, rh, rh * 1.02, seg, B)
+    # short steel shaft with a seam ring joining the two hubs (they now turn as one part)
+    zg = (z0 + z1) / 2 + hl / 2
+    rotor.cylz(STEEL, None, (0, 0, zg - B * 0.002), Z, rh * 0.8, fz - zr - zg + B * 0.004, seg)
+    seam(rotor, (0, 0, zg), Z, rh * 0.95, B, seg)
     stern_tube(fixed, B, a, fz + fh, rh * 1.02, lv)
     return fixed, rotor, I3, np.array([0.0, 0.0, zr])
 
@@ -642,12 +717,16 @@ def kort(B, n, cell):
                   thick=lambda f: 0.16 * (1 - 0.6 * f) + 0.04)
     hl = z1 - z0 + B * 0.02
     zb = (z0 + z1) / 2 - hl / 2
-    rotor.cylz(BRONZE, None, (0, 0, zb), Z, rh, hl, seg, r1=rh * 0.95)
+    boss(rotor, BRONZE, zb, zb + hl, rh, rh * 0.95, seg, B)
     rotor.nut(BRONZE, (0, 0, zb), (0, 0, -1), rh, B * 0.14, seg)
     zr = -B * 0.12
     L = B * 0.5
     fixed = SMesh()
     fixed.revolve(HULL, nozzle_profile(Ri, Ro, L, zr), seg * 2)
+    for zz in (zr + L * 0.12, zr - L * 0.02):                            # weld seams round the nozzle shell
+        seam(fixed, (0, 0, zz), Z, Ro, B, seg * 2)
+    for sx in (-1, 1):                                                   # anodes on the nozzle flanks
+        anode(fixed, (sx * Ro, -B * 0.1, zr + L * 0.05), (sx, 0, 0), Z, B, 0.9)
     zt = zr + zb + hl
     stern_tube(fixed, B, a, zt + B * 0.008, rh * 0.95, lv, fins=False)
     # struts from the stern tube to the nozzle inlet (upstream of the blades)
@@ -660,7 +739,11 @@ def kort(B, n, cell):
         p1 = d * (Ri + (Ro - Ri) * 0.3) + Z * zs
         fixed.beamz(DARK, p0, p1, B * 0.05, B * 0.016, up=(0, 0, 1))
     # headbox (rudder-stock style) on top joining the nozzle to the flange region
-    fixed.hullz(HULL, [np.array([x, y, z]) for x in (-B * 0.03, B * 0.03) for y in (Ro - B * 0.01, Ro * 0.92) for z in (zr - L * 0.2, zr + L * 0.38)])
+    hx, y0, y1, za, zb2 = B * 0.03, Ro * 0.92, Ro - B * 0.01, zr - L * 0.2, zr + L * 0.38
+    e = B * 0.008                                                        # chamfered top edges
+    fixed.hullz(HULL, [np.array([x, y0, z]) for x in (-hx, hx) for z in (za, zb2)] +
+                [np.array([x, y1 - e, z]) for x in (-hx, hx) for z in (za, zb2)] +
+                [np.array([x, y1, z]) for x in (-hx + e, hx - e) for z in (za + e, zb2 - e)])
     return fixed, rotor, I3, np.array([0.0, 0.0, zr])
 
 
@@ -687,6 +770,10 @@ def pumpjet(B, n, cell):
             (Ri + t * 0.55, zc - L * 0.45), (Ri + t * 0.25, zc - L / 2), (Ri, zc - L * 0.35), (Ri, zc + L * 0.3),
             (Ri + t * 0.15, zc + L * 0.46)]
     fixed.revolve(HULL, prof, seg * 2)
+    for zz in (zc + L * 0.15, zc - L * 0.05):
+        seam(fixed, (0, 0, zz), Z, Ro, B, seg * 2)
+    for sx in (-1, 1):
+        anode(fixed, (sx * Ro, 0, zc + L * 0.05), (sx, 0, 0), Z, B, 0.9)
     # hub body: forward fairing from the stern tube, aft tail cone carrying the stator row
     zt = zr + (z0 + z1) / 2 + hl / 2
     stern_tube(fixed, B, a, zt + B * 0.008, rh, lv, fins=False)
@@ -725,6 +812,19 @@ def strut(m, mat, x0, top, bottom, z, chord, thick, seg):
             m.tri(mat, np.array([x0, top, z]), (x0 + xa, top, z + za), (x0 + xb, top, z + zb))
 
 
+def strut_root(m, yt, z, chord, thick, B):
+    """Flared bracket where a pod strut meets the slewing ring."""
+    yb = yt - B * 0.07
+    pts = []
+    for y, c, w in ((yt, chord * 1.22, thick * 1.9), (yb, chord * 0.92, thick * 0.92)):
+        for zz in (-c / 2, c / 2):
+            for x in (-w / 2, w / 2):
+                pts.append(np.array([x, y, z + zz]))
+        pts.append(np.array([0.0, y, z + c / 2 + chord * 0.05]))           # pointed leading/trailing edges
+        pts.append(np.array([0.0, y, z - c / 2 - chord * 0.05]))
+    m.hullz(HULL, pts)
+
+
 def pod(B, n, cell, kind):
     """Azimuth pods hanging under the hull: flange on the top face, slewing ring, strut, pod and propeller."""
     lv = lod(B)
@@ -733,6 +833,7 @@ def pod(B, n, cell, kind):
     a = mount_half(n, cell)
     fixed = SMesh()
     flange(fixed, DARK, "top", a, B)
+    flange_bolts(fixed, "top", a, B)
     # slewing ring / turntable under the flange
     yt = h - B * 0.03
     rr = min(a * 0.9, B * 0.2)
@@ -749,7 +850,7 @@ def pod(B, n, cell, kind):
                       thick=lambda f: 0.16 * (1 - 0.6 * f) + 0.04)
         hl = z1 - z0 + B * 0.02
         zb = (z0 + z1) / 2 - hl / 2
-        rotor.cylz(BRONZE, None, (0, 0, zb), Z, rh, hl, seg, r1=rh * 0.95)
+        boss(rotor, BRONZE, zb, zb + hl, rh, rh * 0.95, seg, B)
         rotor.nut(BRONZE, (0, 0, zb), (0, 0, -1), rh, B * 0.09, seg)
         Ln = B * 0.36
         zn = -h + B * 0.02 + Ln / 2
@@ -761,8 +862,14 @@ def pod(B, n, cell, kind):
         fixed.cylz(HULL, None, (0, yax, zpb), Z, rh * 0.95, B * 0.03, seg, r1=pr)
         fixed.cylz(HULL, None, (0, yax, zpb + B * 0.03), Z, pr, B * 0.2, seg)
         fixed.domez(HULL, (0, yax, zpb + B * 0.23), Z, pr, B * 0.1, seg, 5)
+        seam(fixed, (0, yax, zpb + B * 0.03), Z, pr, B, seg)
+        seam(fixed, (0, yax, zpb + B * 0.23), Z, pr, B, seg)
+        seam(fixed, (0, yax, zn), Z, Ro, B, seg * 2)
+        for sx in (-1, 1):
+            anode(fixed, (sx * pr, yax, zpb + B * 0.13), (sx, 0, 0), Z, B, 0.6)
         # strut from turntable to pod, and a skeg fin under the pod
         strut(fixed, HULL, 0.0, yt - B * 0.07, yax + pr * 0.5, zpb + B * 0.14, B * 0.26, B * 0.08, seg)
+        strut_root(fixed, yt - B * 0.075, zpb + B * 0.14, B * 0.26, B * 0.08, B)
         fixed.hullz(DARK, [np.array([x, y, z]) for x in (-B * 0.012, B * 0.012) for y, z in
                            ((yax - pr * 0.6, zpb + B * 0.04), (yax - pr * 0.6, zpb + B * 0.24), (yax - Ro * 0.98 + B * 0.02, zpb + B * 0.08))])
         # nozzle support: ring bracket from the pod to the nozzle top
@@ -777,6 +884,7 @@ def pod(B, n, cell, kind):
     hl = z1 - z0 + B * 0.02
     zb = (z0 + z1) / 2 - hl / 2
     rotor.cylz(BRONZE, None, (0, 0, zb), Z, rh * 1.0, hl, seg, r1=rh * 0.95)
+    seam(rotor, (0, 0, zb + hl), Z, rh * 0.95, B, seg)
     rotor.nut(BRONZE, (0, 0, zb + hl), Z, rh * 0.95, B * 0.1, seg)          # spinner points forward (+Z)
     zr = h - B * 0.02 - B * 0.1 - hl - zb                                     # spinner tip at +h - margin
     pr = B * 0.12
@@ -790,6 +898,11 @@ def pod(B, n, cell, kind):
     for zz in (zfront - B * 0.13, zfront - B * 0.1 - Lp * 0.8):                # cooling bands
         fixed.cylz(DARK, None, (0, yax, zz), (0, 0, -1), pr * 1.015, B * 0.015, seg)
     strut(fixed, HULL, 0.0, yt - B * 0.07, yax + pr * 0.4, zfront - B * 0.24, B * 0.3, B * 0.09, seg)
+    strut_root(fixed, yt - B * 0.075, zfront - B * 0.24, B * 0.3, B * 0.09, B)
+    for zz in (zfront - B * 0.04, zfront - B * 0.1, zend):                    # weld seams on the pod casing
+        seam(fixed, (0, yax, zz), Z, pr * (0.9 if zz == zfront - B * 0.04 else 1.0), B, seg)
+    for sx in (-1, 1):
+        anode(fixed, (sx * pr, yax - pr * 0.25, zend + Lp * 0.45), (sx, -0.3, 0), Z, B, 0.7)
     # bottom fin
     fixed.hullz(DARK, [np.array([x, y, z]) for x in (-B * 0.01, B * 0.01) for y, z in
                        ((yax - pr * 0.7, zend + B * 0.06), (yax - pr * 0.7, zend + B * 0.26), (yax - pr - B * 0.12, zend + B * 0.04))])
@@ -826,14 +939,20 @@ def tunnel(B, n, cell):
     fixed.bore(VDARK, (0, 0, -h), Z, rb, B, seg)
     for z in (h, -h):                                                    # rolled mouth lip
         fixed.torus(STEEL, (0, 0, z - math.copysign(B * 0.012, z)), Z, rb + B * 0.004, B * 0.013, seg, 6)
-    # protective grates at both ends (vertical bars + one cross bar)
-    nbar = 5 if n <= 2 and B < 1.6 else 7
+    # protective grating at both ends: flat vertical bars, round cross bars behind them, a frame ring
+    nbar = 5 if B < 1.6 else 9
+    ncross = 3 if B < 1.6 else 5
     for z in (h - B * 0.04, -h + B * 0.04):
+        zi = z + math.copysign(B * 0.02, -z)                             # cross bars sit just inside the flat bars
         for k in range(nbar):
             x = (k - (nbar - 1) / 2) * 2 * rb / (nbar + 1)
             y = math.sqrt(max(rb * rb - x * x, 0)) * 0.995
-            fixed.beamz(STEEL, (x, -y, z), (x, y, z), B * 0.016, B * 0.03, up=(0, 0, 1))
-        fixed.beamz(STEEL, (-rb * 0.995, 0, z + math.copysign(B * 0.012, -z)), (rb * 0.995, 0, z + math.copysign(B * 0.012, -z)), B * 0.012, B * 0.02, up=(0, 0, 1))
+            fixed.beamz(STEEL, (x, -y, z), (x, y, z), B * 0.012, B * 0.03, up=(0, 0, 1))
+        for k in range(ncross):
+            y = (k - (ncross - 1) / 2) * 2 * rb / (ncross + 1)
+            x = math.sqrt(max(rb * rb - y * y, 0)) * 0.995
+            fixed.cylz(STEEL, STEEL, (-x, y, zi), (1, 0, 0), B * 0.007, 2 * x, 6)
+        fixed.torus(DARK, (0, 0, (z + zi) / 2), Z, rb - B * 0.01, B * 0.012, seg, 6)
     # gear pod in the middle of the tunnel on a vertical column (motor sits above in the hull)
     pr = B * 0.1
     zp = B * 0.1
@@ -866,6 +985,8 @@ def rimdrive(B, n, cell):
             (Ro - t * 0.15, zc - L / 2), (Ri + t * 0.3, zc - L / 2), (Ri, zc - L * 0.38), (Ri, zc + L * 0.38)]
     fixed.revolve(HULL, prof, seg)
     fixed.torus(DARK, (0, 0, zc), Z, Ro + B * 0.002, B * 0.012, seg, 6)                 # motor band
+    for zz in (zc + L * 0.3, zc - L * 0.3):
+        seam(fixed, (0, 0, zz), Z, Ro - B * 0.001, B, seg)
     # back frame: square outline on the back face with four arms to the ring
     w = B * 0.035
     hb = h * 0.995 - w / 2
@@ -877,6 +998,11 @@ def rimdrive(B, n, cell):
         d = np.array([math.cos(ang), math.sin(ang), 0.0])
         corner = np.array([math.copysign(hb - w * 0.7, d[0]), math.copysign(hb - w * 0.7, d[1]), zf - w / 2])
         fixed.beamz(DARK, corner, d * (Ro - t * 0.5) + Z * (zc + L * 0.4), w, w * 0.8, up=(0, 0, 1))
+        sx_, sy_ = math.copysign(1.0, d[0]), math.copysign(1.0, d[1])        # corner gusset plate and bolt
+        cpt = np.array([sx_ * hb, sy_ * hb, 0.0])
+        tri = [cpt, cpt - np.array([sx_ * w * 2.2, 0, 0]), cpt - np.array([0, sy_ * w * 2.2, 0])]
+        fixed.hullz(DARK, [p + Z * zz for p in tri for zz in (zf - w * 0.65, zf + w * 0.5)])
+        fixed.cylz(STEEL, STEEL, cpt - np.array([sx_ * w * 0.75, sy_ * w * 0.75, 0]) + Z * (zf - w * 0.65), (0, 0, -1), w * 0.22, w * 0.25, 6)
     # rotor: inner rim ring with blades pointing inwards, empty centre
     rotor = SMesh()
     rr0, rr1 = Ri - B * 0.006, Ri - B * 0.04
@@ -906,6 +1032,7 @@ def vsp(B, n, cell):
     fixed.bevelz(DARK, (-hb, h - t, -hb), (hb, h, hb), t * 0.4)
     Rp = B * 0.42
     fixed.cylz(STEEL, None, (0, h - t, 0), (0, -1, 0), Rp + B * 0.012, B * 0.02, seg * 2)
+    seam(fixed, (0, h - t - B * 0.02, 0), (0, 1, 0), Rp + B * 0.012, B, seg * 2)
     # guard: ring plate below the blades, held by four posts at the corners
     yg = -h + B * 0.05
     fixed.revolve(HULL, [(Rp * 0.55, yg + B * 0.02), (Rp + B * 0.04, yg + B * 0.02), (Rp + B * 0.05, yg), (Rp + B * 0.04, yg - B * 0.02),
@@ -958,6 +1085,7 @@ def paddle(B, n, cell):
     fixed = SMesh()
     for face in ("right", "left"):
         flange(fixed, DARK, face, a, B)
+        flange_bolts(fixed, face, a, B)
     Rw = B * 0.43
     W = B * 0.36                                                          # half width of the wheel (along X)
     # paddle box: half cylinder on top + two side half-discs with sunburst ribs

@@ -85,7 +85,8 @@ atmosphere, needs atmosphere): never works in space. No flame, no flame damage.
   one big block, and every block costs PCU (25 + 10 per size step), components that scale with the box volume, and power.
 * Designs are pure cosmetics: no design is stronger, so there is nothing to min-max between designs.
 * Every block occupies its full n x n x n box (you cannot overlap them), and the model never reaches outside it.
-* Out of water they do nothing on Golden's Wasteland (GwWater), and nowhere in space.
+* Out of water they do nothing on Golden's Wasteland (GwWater), and nowhere in space. Without the plugin (personal
+  worlds) they also push in the air, like any atmospheric thruster.
 * The blades only spin on each player's own screen (never on the server) and only within 400 m (large) / 150 m
   (small) of the camera.
 
@@ -104,9 +105,9 @@ full speed while there is thrust demand in its direction. Big propellers turn sl
 
 ## Known limits
 
-* **Contra-rotating screws: only the rear (aft) screw spins.** The game spins one subpart per thruster, so the forward
-  screw is part of the fixed model (opposite hand, offset 45 degrees). It reads as contra-rotating when the rear one
-  turns, but the front one stands still.
+* **Contra-rotating screws: both screws spin together, in the same direction.** The game can only spin one part per
+  thruster without scripts (and Xbox can't run scripts), so the forward screw (opposite blade hand, offset 45 degrees)
+  is joined to the rear one and turns with it.
 * Voith-Schneider blades keep a fixed angle each (they do not oscillate like the real cycloidal drive): the whole
   rotor turns about the vertical axis.
 * "Bronze" blades use the game's worn yellow paint metal (there is no real bronze among the safe materials); hulls,
@@ -119,6 +120,9 @@ full speed while there is thrust demand in its direction. Big propellers turn sl
 * `models-src/design.py` - all shapes (Python, uses oilmod/models-src/geom.py), box-fit check, icon renderer
   (`python3 design.py <out> --icons models-src/icons -j 4`)
 * `mod-src/make_mod.py` - block definitions, G-menu category, the 8 variant groups, icons (.dds), thumbnail
+  (`--data-only` rewrites just the three .sbc files)
+* `POLISH-NOTES.md` - what the model polish pass changed per design
+* `SERVER-PLUGIN-NOTES.md` - what the GwWater server plugin does for these blocks
 * workflow "Ship propellers mod - models" (`.github/workflows/shipprops-build.yml`) turns the designs into .mwm with
   the game's exporter (oilmod/modelmaker) and commits them to `mod/Models`.
 * `showcase/export.py` - exports the models to JSON for the 3D showcase page.

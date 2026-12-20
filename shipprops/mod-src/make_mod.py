@@ -7,17 +7,18 @@ Balance: thrust and power depend ONLY on grid and size, never on the design.
   ForceMagnitude = 160,000 N * m^3.25, MaxPowerConsumption = 0.4 MW * m^3
   So two propellers in the same size box give the same thrust on either grid (small 5x5x5 = large 1x1x1):
   no small-grid subgrid trick, and one big propeller beats many small ones.
-Atmospheric thruster type that needs a planet's atmosphere (never works in space); on Golden's Wasteland the GwWater
-plugin switches every GW_Propeller_* block off while it is out of water.
+Atmospheric thruster type that needs a planet's atmosphere (never works in space). The mod works on its own in any
+world (personal Xbox/PC worlds included) with no plugin: there it is simply an electric atmospheric thruster. Only the
+water rule needs server code: on Golden's Wasteland the GwWater plugin switches every GW_Propeller_* block off while it
+is out of water (see ../SERVER-PLUGIN-NOTES.md). Nothing in this mod may depend on that plugin.
 
     python3 ../models-src/design.py <tmp> --icons ../models-src/icons -j 4     (renders the icons)
-    python3 make_mod.py
+    python3 make_mod.py                (everything: .sbc, icons, thumbnail, metadata)
+    python3 make_mod.py --data-only    (only the three .sbc files; no icons or Pillow needed)
 """
 import glob
 import os
 import sys
-
-from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "models-src"))
@@ -82,8 +83,8 @@ GRID_NAME = {"L": "Large", "S": "Small"}
 
 
 def desc(key, fam, disp, mount, g, n):
-    return ("Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of "
-            "water) and never in space. Thrust is the same for every design of the same size: %s kN for %s MW at full "
+    return ("Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater "
+            "plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: %s kN for %s MW at full "
             "throttle (%dx%dx%d, %s grid). %s" % (format(force(g, n) / 1000, ",g"), format(power(g, n), "g"), n, n, n,
                                                    GRID_NAME[g].lower(), HOWTO[mount]))
 
@@ -199,6 +200,7 @@ def block(key, fam, disp, mount, g, n):
 
 
 def font(size, bold=True):
+    from PIL import ImageFont
     for f in (("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"),
               "/usr/share/fonts/truetype/dejavu/" + ("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf")):
         try:
@@ -210,6 +212,7 @@ def font(size, bold=True):
 
 def badge(img, n, g):
     """Size and grid label on the icon, so the 10 sizes of one design can be told apart in the G menu."""
+    from PIL import ImageDraw
     im = img.copy()
     d = ImageDraw.Draw(im)
     f = font(34)
@@ -252,12 +255,17 @@ def main():
             <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_PropellerGroup_%s" />
             <Icon>Textures\\GUI\\Icons\\GW_PropellerGroup_%s.dds</Icon>
             <DisplayName>%s</DisplayName>
-            <Description>Electric ship propellers (water only on Golden's Wasteland, never in space). Same thrust for every design of the same size.</Description>
+            <Description>Electric ship propellers (atmosphere only, never in space; water only on GwWater servers). Same thrust for every design of the same size.</Description>
             <Blocks>
 %s            </Blocks>
         </BlockVariantGroup>
 """ % (fam, fam, gname, bl)
     write("GW_Propeller_BlockVariantGroups.sbc", "    <BlockVariantGroups>\n" + groups + "    </BlockVariantGroups>\n")
+    if "--data-only" in sys.argv:
+        print("wrote %d blocks in %d groups (data only)" % (len(allb), len(D.FAMILIES)))
+        return
+
+    from PIL import Image, ImageDraw
 
     # ---- icons (DXT5 .dds), thumbnail, metadata
     icon_dir = os.path.join(MOD, "Textures", "GUI", "Icons")

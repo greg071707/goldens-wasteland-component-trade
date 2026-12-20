@@ -8,7 +8,7 @@
             </Id>
             <DisplayName>Ship Screw, 3 Blades 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw3_L1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -83,7 +83,7 @@
             </Id>
             <DisplayName>Ship Screw, 3 Blades 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw3_L2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -158,7 +158,7 @@
             </Id>
             <DisplayName>Ship Screw, 3 Blades 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw3_L3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -233,7 +233,7 @@
             </Id>
             <DisplayName>Ship Screw, 3 Blades 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw3_L5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -308,7 +308,7 @@
             </Id>
             <DisplayName>Ship Screw, 3 Blades 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw3_L7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -383,7 +383,7 @@
             </Id>
             <DisplayName>Ship Screw, 3 Blades 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw3_S1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -458,7 +458,7 @@
             </Id>
             <DisplayName>Ship Screw, 3 Blades 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw3_S2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -533,7 +533,7 @@
             </Id>
             <DisplayName>Ship Screw, 3 Blades 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw3_S3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -608,7 +608,7 @@
             </Id>
             <DisplayName>Ship Screw, 3 Blades 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw3_S5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -683,7 +683,7 @@
             </Id>
             <DisplayName>Ship Screw, 3 Blades 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw3_S7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -758,7 +758,7 @@
             </Id>
             <DisplayName>Ship Screw, 4 Blades 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw4_L1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -833,7 +833,7 @@
             </Id>
             <DisplayName>Ship Screw, 4 Blades 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw4_L2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -908,7 +908,7 @@
             </Id>
             <DisplayName>Ship Screw, 4 Blades 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw4_L3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -983,7 +983,7 @@
             </Id>
             <DisplayName>Ship Screw, 4 Blades 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw4_L5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -1058,7 +1058,7 @@
             </Id>
             <DisplayName>Ship Screw, 4 Blades 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw4_L7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -1133,7 +1133,7 @@
             </Id>
             <DisplayName>Ship Screw, 4 Blades 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw4_S1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -1208,7 +1208,7 @@
             </Id>
             <DisplayName>Ship Screw, 4 Blades 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw4_S2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -1283,7 +1283,7 @@
             </Id>
             <DisplayName>Ship Screw, 4 Blades 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw4_S3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -1358,7 +1358,7 @@
             </Id>
             <DisplayName>Ship Screw, 4 Blades 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw4_S5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -1433,7 +1433,7 @@
             </Id>
             <DisplayName>Ship Screw, 4 Blades 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw4_S7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -1508,7 +1508,7 @@
             </Id>
             <DisplayName>Ship Screw, 5 Blades 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw5_L1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -1583,7 +1583,7 @@
             </Id>
             <DisplayName>Ship Screw, 5 Blades 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw5_L2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -1658,7 +1658,7 @@
             </Id>
             <DisplayName>Ship Screw, 5 Blades 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw5_L3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -1733,7 +1733,7 @@
             </Id>
             <DisplayName>Ship Screw, 5 Blades 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw5_L5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -1808,7 +1808,7 @@
             </Id>
             <DisplayName>Ship Screw, 5 Blades 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw5_L7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -1883,7 +1883,7 @@
             </Id>
             <DisplayName>Ship Screw, 5 Blades 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw5_S1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -1958,7 +1958,7 @@
             </Id>
             <DisplayName>Ship Screw, 5 Blades 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw5_S2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -2033,7 +2033,7 @@
             </Id>
             <DisplayName>Ship Screw, 5 Blades 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw5_S3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -2108,7 +2108,7 @@
             </Id>
             <DisplayName>Ship Screw, 5 Blades 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw5_S5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -2183,7 +2183,7 @@
             </Id>
             <DisplayName>Ship Screw, 5 Blades 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Screw5_S7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -2258,7 +2258,7 @@
             </Id>
             <DisplayName>Controllable Pitch Screw, 4 Blades 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_ScrewCP_L1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -2333,7 +2333,7 @@
             </Id>
             <DisplayName>Controllable Pitch Screw, 4 Blades 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_ScrewCP_L2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -2408,7 +2408,7 @@
             </Id>
             <DisplayName>Controllable Pitch Screw, 4 Blades 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_ScrewCP_L3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -2483,7 +2483,7 @@
             </Id>
             <DisplayName>Controllable Pitch Screw, 4 Blades 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_ScrewCP_L5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -2558,7 +2558,7 @@
             </Id>
             <DisplayName>Controllable Pitch Screw, 4 Blades 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_ScrewCP_L7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -2633,7 +2633,7 @@
             </Id>
             <DisplayName>Controllable Pitch Screw, 4 Blades 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_ScrewCP_S1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -2708,7 +2708,7 @@
             </Id>
             <DisplayName>Controllable Pitch Screw, 4 Blades 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_ScrewCP_S2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -2783,7 +2783,7 @@
             </Id>
             <DisplayName>Controllable Pitch Screw, 4 Blades 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_ScrewCP_S3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -2858,7 +2858,7 @@
             </Id>
             <DisplayName>Controllable Pitch Screw, 4 Blades 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_ScrewCP_S5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -2933,7 +2933,7 @@
             </Id>
             <DisplayName>Controllable Pitch Screw, 4 Blades 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_ScrewCP_S7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -3008,7 +3008,7 @@
             </Id>
             <DisplayName>Scimitar Screw, 7 Blades (Submarine) 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Scimitar7_L1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -3083,7 +3083,7 @@
             </Id>
             <DisplayName>Scimitar Screw, 7 Blades (Submarine) 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Scimitar7_L2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -3158,7 +3158,7 @@
             </Id>
             <DisplayName>Scimitar Screw, 7 Blades (Submarine) 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Scimitar7_L3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -3233,7 +3233,7 @@
             </Id>
             <DisplayName>Scimitar Screw, 7 Blades (Submarine) 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Scimitar7_L5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -3308,7 +3308,7 @@
             </Id>
             <DisplayName>Scimitar Screw, 7 Blades (Submarine) 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Scimitar7_L7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -3383,7 +3383,7 @@
             </Id>
             <DisplayName>Scimitar Screw, 7 Blades (Submarine) 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Scimitar7_S1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -3458,7 +3458,7 @@
             </Id>
             <DisplayName>Scimitar Screw, 7 Blades (Submarine) 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Scimitar7_S2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -3533,7 +3533,7 @@
             </Id>
             <DisplayName>Scimitar Screw, 7 Blades (Submarine) 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Scimitar7_S3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -3608,7 +3608,7 @@
             </Id>
             <DisplayName>Scimitar Screw, 7 Blades (Submarine) 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Scimitar7_S5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -3683,7 +3683,7 @@
             </Id>
             <DisplayName>Scimitar Screw, 7 Blades (Submarine) 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Scimitar7_S7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -3758,7 +3758,7 @@
             </Id>
             <DisplayName>Highly Skewed Screw, 5 Blades 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Skew5_L1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -3833,7 +3833,7 @@
             </Id>
             <DisplayName>Highly Skewed Screw, 5 Blades 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Skew5_L2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -3908,7 +3908,7 @@
             </Id>
             <DisplayName>Highly Skewed Screw, 5 Blades 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Skew5_L3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -3983,7 +3983,7 @@
             </Id>
             <DisplayName>Highly Skewed Screw, 5 Blades 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Skew5_L5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -4058,7 +4058,7 @@
             </Id>
             <DisplayName>Highly Skewed Screw, 5 Blades 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Skew5_L7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -4133,7 +4133,7 @@
             </Id>
             <DisplayName>Highly Skewed Screw, 5 Blades 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Skew5_S1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -4208,7 +4208,7 @@
             </Id>
             <DisplayName>Highly Skewed Screw, 5 Blades 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Skew5_S2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -4283,7 +4283,7 @@
             </Id>
             <DisplayName>Highly Skewed Screw, 5 Blades 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Skew5_S3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -4358,7 +4358,7 @@
             </Id>
             <DisplayName>Highly Skewed Screw, 5 Blades 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Skew5_S5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -4433,7 +4433,7 @@
             </Id>
             <DisplayName>Highly Skewed Screw, 5 Blades 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Skew5_S7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -4508,7 +4508,7 @@
             </Id>
             <DisplayName>Tip-Raked Screw, 4 Blades 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_TipRaked4_L1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -4583,7 +4583,7 @@
             </Id>
             <DisplayName>Tip-Raked Screw, 4 Blades 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_TipRaked4_L2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -4658,7 +4658,7 @@
             </Id>
             <DisplayName>Tip-Raked Screw, 4 Blades 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_TipRaked4_L3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -4733,7 +4733,7 @@
             </Id>
             <DisplayName>Tip-Raked Screw, 4 Blades 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_TipRaked4_L5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -4808,7 +4808,7 @@
             </Id>
             <DisplayName>Tip-Raked Screw, 4 Blades 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_TipRaked4_L7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -4883,7 +4883,7 @@
             </Id>
             <DisplayName>Tip-Raked Screw, 4 Blades 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_TipRaked4_S1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -4958,7 +4958,7 @@
             </Id>
             <DisplayName>Tip-Raked Screw, 4 Blades 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_TipRaked4_S2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -5033,7 +5033,7 @@
             </Id>
             <DisplayName>Tip-Raked Screw, 4 Blades 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_TipRaked4_S3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -5108,7 +5108,7 @@
             </Id>
             <DisplayName>Tip-Raked Screw, 4 Blades 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_TipRaked4_S5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -5183,7 +5183,7 @@
             </Id>
             <DisplayName>Tip-Raked Screw, 4 Blades 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_TipRaked4_S7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -5258,7 +5258,7 @@
             </Id>
             <DisplayName>Surface-Piercing Cleaver, 3 Blades 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Cleaver3_L1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -5333,7 +5333,7 @@
             </Id>
             <DisplayName>Surface-Piercing Cleaver, 3 Blades 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Cleaver3_L2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -5408,7 +5408,7 @@
             </Id>
             <DisplayName>Surface-Piercing Cleaver, 3 Blades 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Cleaver3_L3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -5483,7 +5483,7 @@
             </Id>
             <DisplayName>Surface-Piercing Cleaver, 3 Blades 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Cleaver3_L5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -5558,7 +5558,7 @@
             </Id>
             <DisplayName>Surface-Piercing Cleaver, 3 Blades 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Cleaver3_L7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -5633,7 +5633,7 @@
             </Id>
             <DisplayName>Surface-Piercing Cleaver, 3 Blades 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Cleaver3_S1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -5708,7 +5708,7 @@
             </Id>
             <DisplayName>Surface-Piercing Cleaver, 3 Blades 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Cleaver3_S2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -5783,7 +5783,7 @@
             </Id>
             <DisplayName>Surface-Piercing Cleaver, 3 Blades 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Cleaver3_S3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -5858,7 +5858,7 @@
             </Id>
             <DisplayName>Surface-Piercing Cleaver, 3 Blades 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Cleaver3_S5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -5933,7 +5933,7 @@
             </Id>
             <DisplayName>Surface-Piercing Cleaver, 3 Blades 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Cleaver3_S7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -6008,7 +6008,7 @@
             </Id>
             <DisplayName>Kort Nozzle Propeller, 4 Blades 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Kort4_L1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -6083,7 +6083,7 @@
             </Id>
             <DisplayName>Kort Nozzle Propeller, 4 Blades 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Kort4_L2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -6158,7 +6158,7 @@
             </Id>
             <DisplayName>Kort Nozzle Propeller, 4 Blades 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Kort4_L3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -6233,7 +6233,7 @@
             </Id>
             <DisplayName>Kort Nozzle Propeller, 4 Blades 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Kort4_L5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -6308,7 +6308,7 @@
             </Id>
             <DisplayName>Kort Nozzle Propeller, 4 Blades 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Kort4_L7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -6383,7 +6383,7 @@
             </Id>
             <DisplayName>Kort Nozzle Propeller, 4 Blades 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Kort4_S1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -6458,7 +6458,7 @@
             </Id>
             <DisplayName>Kort Nozzle Propeller, 4 Blades 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Kort4_S2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -6533,7 +6533,7 @@
             </Id>
             <DisplayName>Kort Nozzle Propeller, 4 Blades 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Kort4_S3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -6608,7 +6608,7 @@
             </Id>
             <DisplayName>Kort Nozzle Propeller, 4 Blades 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Kort4_S5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -6683,7 +6683,7 @@
             </Id>
             <DisplayName>Kort Nozzle Propeller, 4 Blades 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Kort4_S7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -6758,7 +6758,7 @@
             </Id>
             <DisplayName>Pump-Jet 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_PumpJet_L1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -6833,7 +6833,7 @@
             </Id>
             <DisplayName>Pump-Jet 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_PumpJet_L2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -6908,7 +6908,7 @@
             </Id>
             <DisplayName>Pump-Jet 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_PumpJet_L3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -6983,7 +6983,7 @@
             </Id>
             <DisplayName>Pump-Jet 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_PumpJet_L5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -7058,7 +7058,7 @@
             </Id>
             <DisplayName>Pump-Jet 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_PumpJet_L7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -7133,7 +7133,7 @@
             </Id>
             <DisplayName>Pump-Jet 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_PumpJet_S1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -7208,7 +7208,7 @@
             </Id>
             <DisplayName>Pump-Jet 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_PumpJet_S2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -7283,7 +7283,7 @@
             </Id>
             <DisplayName>Pump-Jet 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_PumpJet_S3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -7358,7 +7358,7 @@
             </Id>
             <DisplayName>Pump-Jet 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_PumpJet_S5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -7433,7 +7433,7 @@
             </Id>
             <DisplayName>Pump-Jet 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_PumpJet_S7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -7508,7 +7508,7 @@
             </Id>
             <DisplayName>Contra-Rotating Screws, 4+4 Blades 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Contra4_L1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -7583,7 +7583,7 @@
             </Id>
             <DisplayName>Contra-Rotating Screws, 4+4 Blades 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Contra4_L2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -7658,7 +7658,7 @@
             </Id>
             <DisplayName>Contra-Rotating Screws, 4+4 Blades 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Contra4_L3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -7733,7 +7733,7 @@
             </Id>
             <DisplayName>Contra-Rotating Screws, 4+4 Blades 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Contra4_L5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -7808,7 +7808,7 @@
             </Id>
             <DisplayName>Contra-Rotating Screws, 4+4 Blades 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Contra4_L7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -7883,7 +7883,7 @@
             </Id>
             <DisplayName>Contra-Rotating Screws, 4+4 Blades 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Contra4_S1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -7958,7 +7958,7 @@
             </Id>
             <DisplayName>Contra-Rotating Screws, 4+4 Blades 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Contra4_S2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -8033,7 +8033,7 @@
             </Id>
             <DisplayName>Contra-Rotating Screws, 4+4 Blades 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Contra4_S3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -8108,7 +8108,7 @@
             </Id>
             <DisplayName>Contra-Rotating Screws, 4+4 Blades 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Contra4_S5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -8183,7 +8183,7 @@
             </Id>
             <DisplayName>Contra-Rotating Screws, 4+4 Blades 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Contra4_S7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its back: the propeller then pushes the ship towards that flange. Rotate it to point any way.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -8258,7 +8258,7 @@
             </Id>
             <DisplayName>Z-Drive Azimuth Thruster 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_ZDrive_L1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -8333,7 +8333,7 @@
             </Id>
             <DisplayName>Z-Drive Azimuth Thruster 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_ZDrive_L2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -8408,7 +8408,7 @@
             </Id>
             <DisplayName>Z-Drive Azimuth Thruster 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_ZDrive_L3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -8483,7 +8483,7 @@
             </Id>
             <DisplayName>Z-Drive Azimuth Thruster 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_ZDrive_L5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -8558,7 +8558,7 @@
             </Id>
             <DisplayName>Z-Drive Azimuth Thruster 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_ZDrive_L7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -8633,7 +8633,7 @@
             </Id>
             <DisplayName>Z-Drive Azimuth Thruster 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_ZDrive_S1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -8708,7 +8708,7 @@
             </Id>
             <DisplayName>Z-Drive Azimuth Thruster 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_ZDrive_S2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -8783,7 +8783,7 @@
             </Id>
             <DisplayName>Z-Drive Azimuth Thruster 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_ZDrive_S3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -8858,7 +8858,7 @@
             </Id>
             <DisplayName>Z-Drive Azimuth Thruster 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_ZDrive_S5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -8933,7 +8933,7 @@
             </Id>
             <DisplayName>Z-Drive Azimuth Thruster 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_ZDrive_S7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -9008,7 +9008,7 @@
             </Id>
             <DisplayName>Azipod (Pulling Propeller) 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Azipod_L1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -9083,7 +9083,7 @@
             </Id>
             <DisplayName>Azipod (Pulling Propeller) 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Azipod_L2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -9158,7 +9158,7 @@
             </Id>
             <DisplayName>Azipod (Pulling Propeller) 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Azipod_L3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -9233,7 +9233,7 @@
             </Id>
             <DisplayName>Azipod (Pulling Propeller) 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Azipod_L5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -9308,7 +9308,7 @@
             </Id>
             <DisplayName>Azipod (Pulling Propeller) 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Azipod_L7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -9383,7 +9383,7 @@
             </Id>
             <DisplayName>Azipod (Pulling Propeller) 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Azipod_S1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -9458,7 +9458,7 @@
             </Id>
             <DisplayName>Azipod (Pulling Propeller) 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Azipod_S2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -9533,7 +9533,7 @@
             </Id>
             <DisplayName>Azipod (Pulling Propeller) 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Azipod_S3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -9608,7 +9608,7 @@
             </Id>
             <DisplayName>Azipod (Pulling Propeller) 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Azipod_S5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -9683,7 +9683,7 @@
             </Id>
             <DisplayName>Azipod (Pulling Propeller) 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Azipod_S7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the flange on its top so the pod hangs under the hull; it pushes the ship horizontally towards the pod's nose.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -9758,7 +9758,7 @@
             </Id>
             <DisplayName>Tunnel Bow Thruster 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Tunnel_L1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Build it into the hull: attach by any of the four sides of the tube. Water goes through the tunnel (bow/stern thruster).</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Build it into the hull: attach by any of the four sides of the tube. Water goes through the tunnel (bow/stern thruster).</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -9836,7 +9836,7 @@
             </Id>
             <DisplayName>Tunnel Bow Thruster 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Tunnel_L2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Build it into the hull: attach by any of the four sides of the tube. Water goes through the tunnel (bow/stern thruster).</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Build it into the hull: attach by any of the four sides of the tube. Water goes through the tunnel (bow/stern thruster).</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -9914,7 +9914,7 @@
             </Id>
             <DisplayName>Tunnel Bow Thruster 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Tunnel_L3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Build it into the hull: attach by any of the four sides of the tube. Water goes through the tunnel (bow/stern thruster).</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Build it into the hull: attach by any of the four sides of the tube. Water goes through the tunnel (bow/stern thruster).</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -9992,7 +9992,7 @@
             </Id>
             <DisplayName>Tunnel Bow Thruster 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Tunnel_L5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Build it into the hull: attach by any of the four sides of the tube. Water goes through the tunnel (bow/stern thruster).</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Build it into the hull: attach by any of the four sides of the tube. Water goes through the tunnel (bow/stern thruster).</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -10070,7 +10070,7 @@
             </Id>
             <DisplayName>Tunnel Bow Thruster 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Tunnel_L7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Build it into the hull: attach by any of the four sides of the tube. Water goes through the tunnel (bow/stern thruster).</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Build it into the hull: attach by any of the four sides of the tube. Water goes through the tunnel (bow/stern thruster).</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -10148,7 +10148,7 @@
             </Id>
             <DisplayName>Tunnel Bow Thruster 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Tunnel_S1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Build it into the hull: attach by any of the four sides of the tube. Water goes through the tunnel (bow/stern thruster).</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Build it into the hull: attach by any of the four sides of the tube. Water goes through the tunnel (bow/stern thruster).</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -10226,7 +10226,7 @@
             </Id>
             <DisplayName>Tunnel Bow Thruster 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Tunnel_S2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Build it into the hull: attach by any of the four sides of the tube. Water goes through the tunnel (bow/stern thruster).</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Build it into the hull: attach by any of the four sides of the tube. Water goes through the tunnel (bow/stern thruster).</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -10304,7 +10304,7 @@
             </Id>
             <DisplayName>Tunnel Bow Thruster 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Tunnel_S3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Build it into the hull: attach by any of the four sides of the tube. Water goes through the tunnel (bow/stern thruster).</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Build it into the hull: attach by any of the four sides of the tube. Water goes through the tunnel (bow/stern thruster).</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -10382,7 +10382,7 @@
             </Id>
             <DisplayName>Tunnel Bow Thruster 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Tunnel_S5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Build it into the hull: attach by any of the four sides of the tube. Water goes through the tunnel (bow/stern thruster).</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Build it into the hull: attach by any of the four sides of the tube. Water goes through the tunnel (bow/stern thruster).</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -10460,7 +10460,7 @@
             </Id>
             <DisplayName>Tunnel Bow Thruster 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_Tunnel_S7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Build it into the hull: attach by any of the four sides of the tube. Water goes through the tunnel (bow/stern thruster).</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Build it into the hull: attach by any of the four sides of the tube. Water goes through the tunnel (bow/stern thruster).</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -10538,7 +10538,7 @@
             </Id>
             <DisplayName>Rim-Drive Thruster (Hubless) 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_RimDrive_L1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by its back frame: it pushes the ship towards that side.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by its back frame: it pushes the ship towards that side.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -10613,7 +10613,7 @@
             </Id>
             <DisplayName>Rim-Drive Thruster (Hubless) 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_RimDrive_L2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by its back frame: it pushes the ship towards that side.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by its back frame: it pushes the ship towards that side.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -10688,7 +10688,7 @@
             </Id>
             <DisplayName>Rim-Drive Thruster (Hubless) 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_RimDrive_L3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by its back frame: it pushes the ship towards that side.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by its back frame: it pushes the ship towards that side.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -10763,7 +10763,7 @@
             </Id>
             <DisplayName>Rim-Drive Thruster (Hubless) 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_RimDrive_L5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by its back frame: it pushes the ship towards that side.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by its back frame: it pushes the ship towards that side.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -10838,7 +10838,7 @@
             </Id>
             <DisplayName>Rim-Drive Thruster (Hubless) 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_RimDrive_L7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by its back frame: it pushes the ship towards that side.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by its back frame: it pushes the ship towards that side.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -10913,7 +10913,7 @@
             </Id>
             <DisplayName>Rim-Drive Thruster (Hubless) 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_RimDrive_S1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by its back frame: it pushes the ship towards that side.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by its back frame: it pushes the ship towards that side.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -10988,7 +10988,7 @@
             </Id>
             <DisplayName>Rim-Drive Thruster (Hubless) 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_RimDrive_S2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by its back frame: it pushes the ship towards that side.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by its back frame: it pushes the ship towards that side.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -11063,7 +11063,7 @@
             </Id>
             <DisplayName>Rim-Drive Thruster (Hubless) 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_RimDrive_S3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by its back frame: it pushes the ship towards that side.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by its back frame: it pushes the ship towards that side.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -11138,7 +11138,7 @@
             </Id>
             <DisplayName>Rim-Drive Thruster (Hubless) 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_RimDrive_S5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by its back frame: it pushes the ship towards that side.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by its back frame: it pushes the ship towards that side.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -11213,7 +11213,7 @@
             </Id>
             <DisplayName>Rim-Drive Thruster (Hubless) 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_RimDrive_S7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by its back frame: it pushes the ship towards that side.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by its back frame: it pushes the ship towards that side.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -11288,7 +11288,7 @@
             </Id>
             <DisplayName>Voith-Schneider Propeller 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_VoithSchneider_L1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by its top plate under a flat hull bottom; the blades hang down and push the ship horizontally.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by its top plate under a flat hull bottom; the blades hang down and push the ship horizontally.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -11363,7 +11363,7 @@
             </Id>
             <DisplayName>Voith-Schneider Propeller 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_VoithSchneider_L2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by its top plate under a flat hull bottom; the blades hang down and push the ship horizontally.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by its top plate under a flat hull bottom; the blades hang down and push the ship horizontally.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -11438,7 +11438,7 @@
             </Id>
             <DisplayName>Voith-Schneider Propeller 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_VoithSchneider_L3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by its top plate under a flat hull bottom; the blades hang down and push the ship horizontally.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by its top plate under a flat hull bottom; the blades hang down and push the ship horizontally.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -11513,7 +11513,7 @@
             </Id>
             <DisplayName>Voith-Schneider Propeller 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_VoithSchneider_L5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by its top plate under a flat hull bottom; the blades hang down and push the ship horizontally.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by its top plate under a flat hull bottom; the blades hang down and push the ship horizontally.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -11588,7 +11588,7 @@
             </Id>
             <DisplayName>Voith-Schneider Propeller 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_VoithSchneider_L7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by its top plate under a flat hull bottom; the blades hang down and push the ship horizontally.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by its top plate under a flat hull bottom; the blades hang down and push the ship horizontally.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -11663,7 +11663,7 @@
             </Id>
             <DisplayName>Voith-Schneider Propeller 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_VoithSchneider_S1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by its top plate under a flat hull bottom; the blades hang down and push the ship horizontally.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by its top plate under a flat hull bottom; the blades hang down and push the ship horizontally.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -11738,7 +11738,7 @@
             </Id>
             <DisplayName>Voith-Schneider Propeller 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_VoithSchneider_S2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by its top plate under a flat hull bottom; the blades hang down and push the ship horizontally.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by its top plate under a flat hull bottom; the blades hang down and push the ship horizontally.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -11813,7 +11813,7 @@
             </Id>
             <DisplayName>Voith-Schneider Propeller 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_VoithSchneider_S3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by its top plate under a flat hull bottom; the blades hang down and push the ship horizontally.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by its top plate under a flat hull bottom; the blades hang down and push the ship horizontally.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -11888,7 +11888,7 @@
             </Id>
             <DisplayName>Voith-Schneider Propeller 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_VoithSchneider_S5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by its top plate under a flat hull bottom; the blades hang down and push the ship horizontally.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by its top plate under a flat hull bottom; the blades hang down and push the ship horizontally.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -11963,7 +11963,7 @@
             </Id>
             <DisplayName>Voith-Schneider Propeller 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_VoithSchneider_S7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by its top plate under a flat hull bottom; the blades hang down and push the ship horizontally.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by its top plate under a flat hull bottom; the blades hang down and push the ship horizontally.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -12038,7 +12038,7 @@
             </Id>
             <DisplayName>Paddle Wheel 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_PaddleWheel_L1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the bearing flange on its left or right side, so the wheel sits on the side of the hull.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (1x1x1, large grid). Attach it by the bearing flange on its left or right side, so the wheel sits on the side of the hull.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -12114,7 +12114,7 @@
             </Id>
             <DisplayName>Paddle Wheel 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_PaddleWheel_L2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the bearing flange on its left or right side, so the wheel sits on the side of the hull.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 1,520 kN for 3.2 MW at full throttle (2x2x2, large grid). Attach it by the bearing flange on its left or right side, so the wheel sits on the side of the hull.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -12190,7 +12190,7 @@
             </Id>
             <DisplayName>Paddle Wheel 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_PaddleWheel_L3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the bearing flange on its left or right side, so the wheel sits on the side of the hull.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 5,690 kN for 10.8 MW at full throttle (3x3x3, large grid). Attach it by the bearing flange on its left or right side, so the wheel sits on the side of the hull.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -12266,7 +12266,7 @@
             </Id>
             <DisplayName>Paddle Wheel 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_PaddleWheel_L5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the bearing flange on its left or right side, so the wheel sits on the side of the hull.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 29,900 kN for 50 MW at full throttle (5x5x5, large grid). Attach it by the bearing flange on its left or right side, so the wheel sits on the side of the hull.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -12342,7 +12342,7 @@
             </Id>
             <DisplayName>Paddle Wheel 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_PaddleWheel_L7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the bearing flange on its left or right side, so the wheel sits on the side of the hull.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 89,300 kN for 137 MW at full throttle (7x7x7, large grid). Attach it by the bearing flange on its left or right side, so the wheel sits on the side of the hull.</Description>
             <CubeSize>Large</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
@@ -12418,7 +12418,7 @@
             </Id>
             <DisplayName>Paddle Wheel 1x1x1</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_PaddleWheel_S1.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the bearing flange on its left or right side, so the wheel sits on the side of the hull.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 0.856 kN for 0.0032 MW at full throttle (1x1x1, small grid). Attach it by the bearing flange on its left or right side, so the wheel sits on the side of the hull.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="1" y="1" z="1" />
@@ -12494,7 +12494,7 @@
             </Id>
             <DisplayName>Paddle Wheel 2x2x2</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_PaddleWheel_S2.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the bearing flange on its left or right side, so the wheel sits on the side of the hull.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 8.14 kN for 0.0256 MW at full throttle (2x2x2, small grid). Attach it by the bearing flange on its left or right side, so the wheel sits on the side of the hull.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="2" y="2" z="2" />
@@ -12570,7 +12570,7 @@
             </Id>
             <DisplayName>Paddle Wheel 3x3x3</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_PaddleWheel_S3.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the bearing flange on its left or right side, so the wheel sits on the side of the hull.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 30.4 kN for 0.0864 MW at full throttle (3x3x3, small grid). Attach it by the bearing flange on its left or right side, so the wheel sits on the side of the hull.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="3" y="3" z="3" />
@@ -12646,7 +12646,7 @@
             </Id>
             <DisplayName>Paddle Wheel 5x5x5</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_PaddleWheel_S5.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the bearing flange on its left or right side, so the wheel sits on the side of the hull.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 160 kN for 0.4 MW at full throttle (5x5x5, small grid). Attach it by the bearing flange on its left or right side, so the wheel sits on the side of the hull.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="5" y="5" z="5" />
@@ -12722,7 +12722,7 @@
             </Id>
             <DisplayName>Paddle Wheel 7x7x7</DisplayName>
             <Icon>Textures\GUI\Icons\GW_Propeller_PaddleWheel_S7.dds</Icon>
-            <Description>Electric ship propeller. Only works in water on Golden's Wasteland (the GwWater plugin switches it off out of water) and never in space. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the bearing flange on its left or right side, so the wheel sits on the side of the hull.</Description>
+            <Description>Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: 478 kN for 1.1 MW at full throttle (7x7x7, small grid). Attach it by the bearing flange on its left or right side, so the wheel sits on the side of the hull.</Description>
             <CubeSize>Small</CubeSize>
             <BlockTopology>TriangleMesh</BlockTopology>
             <Size x="7" y="7" z="7" />
