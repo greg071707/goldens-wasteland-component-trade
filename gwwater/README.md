@@ -32,7 +32,7 @@ removing the plugin for good, type `!water off` once so it switches every thrust
 | `DefaultBallastLiftTonnes` | 40 | For tank subtypes not in the list |
 | `ThrustersWorkUnderwater` | false | true = thrusters keep working under water |
 | `PropellersNeedWater` | true | Propellers only work in water |
-| `PropellerSubtypes` | `GW_PropellerLarge, GW_PropellerSmall` | Blocks that count as propellers |
+| `PropellerSubtypes` | `GW_PropellerLarge, GW_PropellerSmall` | Blocks that count as propellers. Every `GW_Propeller_*` block (GW Ship Propellers mod) always counts too |
 | `SurfaceDamping` | 3 | How fast bobbing and rocking at the waterline die out (per second, 0 = off) |
 
 
