@@ -119,7 +119,7 @@ reported as blocked, every wheel reattaches, and every rover is at rest 10 s aft
 real bug fixed in 0.3.1: wheels re-added while the parking brake was on were not braked, so a large rover
 facing downhill crept away; the plugin now switches the brake off and on again when it lets a vehicle go.
 
-Last result (v0.3.1, run 49208936144): all 319 checks passed (119 + 88 + 112). Counted by the test: wheels
+Last result (v0.3.2, run 50635855843): all 319 checks passed (119 + 88 + 112). Counted by the test: wheels
 back at most 2 per tick and 15 in any one second, wheels off at most 12 in any one second, hidden groups
 shown at most 4 in any one second; held vehicles moved 0.000 m; no wheel failed to attach; the worst
 settle after release was 0.44 m (large rover facing down an 11 degree slope), then it stayed put.
