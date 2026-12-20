@@ -41,7 +41,7 @@ namespace GoldensWasteland.Water
         private class Probe
         {
             public string Name; public IMyCubeGrid Grid; public Expect Expect; public string Phase;
-            public double StartH = double.NaN, H10 = double.NaN, LastH, LastV;
+            public double SpawnH = double.NaN, StartH = double.NaN, H10 = double.NaN, LastH, LastV;
             public double MinLate = double.MaxValue, MaxLate = double.MinValue, MaxAbsVLate;
         }
 
@@ -267,6 +267,9 @@ namespace GoldensWasteland.Water
                         Check(p.MinLate > -0.35 && p.MaxLate < 0.35 && p.MaxAbsVLate < 0.2, "floats at the waterline, no double lift: " + what); break;
                     case Expect.HoldDepth:
                         Check(p.LastH < -15 && Math.Abs(p.LastH - p.H10) < 1.0 && p.MaxAbsVLate < 0.06, "holds its depth: " + what);
+                        Check(Math.Abs(p.StartH - p.SpawnH) < 1.5 && Math.Abs(p.LastH - p.SpawnH) < 2.0,
+                              string.Format("a new submarine is caught at once and stays near where it was put: {0}: put at {1:0.00} m, after 1 s {2:0.00} m, end {3:0.00} m",
+                                            p.Name, p.SpawnH, p.StartH, p.LastH));
                         if (!W.Engine.Suspended)
                         {
                             var hb = W.Engine.BallastOf(p.Grid);
@@ -361,8 +364,9 @@ namespace GoldensWasteland.Water
                     double v = Vector3D.Dot(phys.LinearVelocity, up);
                     int s = since / Sec;
                     if (s == 1) c.V1 = v;
-                    Log(string.Format("C t={0}s {1}: vertical {2:0.0000} m/s, natural g {3:0.0000}, grid gravity {4:0.0000}, mass {5:0.0} kg, accel {6:0.0000}",
-                        s, c.Name, v, gn.Length(), phys.Gravity.Length(), m, Vector3D.Dot(phys.LinearAcceleration, up)));
+                    if (s == 1 || s == 6)
+                        Log(string.Format("C t={0}s {1}: vertical {2:0.0000} m/s, natural g {3:0.0000}, grid gravity {4:0.0000}, mass {5:0.0} kg, accel {6:0.0000}",
+                            s, c.Name, v, gn.Length(), phys.Gravity.Length(), m, Vector3D.Dot(phys.LinearAcceleration, up)));
                     if (s == 6)
                         Log(string.Format("C RESULT {0}: average vertical acceleration t=1..6 s = {1:0.0000} m/s2 (0 = the push cancels gravity exactly)",
                             c.Name, (v - c.V1) / 5.0));
@@ -403,7 +407,8 @@ namespace GoldensWasteland.Water
         {
             var grid = Build(name, pos, forward, up, sx, sy, sz, isStatic, slider, tankOn, armor, hollow);
             if (grid == null) { _ok = false; return; }
-            if (!isStatic) _probes.Add(new Probe { Name = name, Grid = grid, Expect = expect, Phase = _phase });
+            string ocean;
+            if (!isStatic) _probes.Add(new Probe { Name = name, Grid = grid, Expect = expect, Phase = _phase, SpawnH = W.HeightAboveSea(pos, out ocean) });
             else _statics.Add(grid);
             if (hollow) _shelterCheck.Add(new ShelterCheck { Base = grid, Center = pos, Up = up, Phase = _phase });
         }

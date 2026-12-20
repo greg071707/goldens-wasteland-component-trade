@@ -208,9 +208,33 @@ namespace GoldensWasteland.Water
         private readonly Func<IMyVoxelBase, bool> _isPlanet = v => v is MyPlanet;
         private IMyCubeGrid _clientGrid;
 
+        private bool _scanSoon, _attached;
+        private int _lastScan = int.MinValue / 2;
+
         public WaterEngine()
         {
             _collect = e => { Collect(e); return false; };
+        }
+
+        // Call when the session has loaded / before it unloads: a grid that appears (pasted, spawned, or split off
+        // by damage) is picked up within a few ticks instead of at the next regular scan.
+        public void Attach()
+        {
+            if (_attached || MyAPIGateway.Entities == null) return;
+            MyAPIGateway.Entities.OnEntityAdd += OnEntityAdded;
+            _attached = true;
+        }
+
+        public void Detach()
+        {
+            if (!_attached) return;
+            if (MyAPIGateway.Entities != null) MyAPIGateway.Entities.OnEntityAdd -= OnEntityAdded;
+            _attached = false;
+        }
+
+        private void OnEntityAdded(IMyEntity e)
+        {
+            if (e is IMyCubeGrid) _scanSoon = true;
         }
 
         // ------------------------------------------------------------------ update (game thread)
@@ -222,16 +246,22 @@ namespace GoldensWasteland.Water
             {
                 if (_hud.Count > 0) HideAllHud();
                 GridsInWater = SubsInWater = PlayersInWater = ItemsInWater = DryNow = 0;
-                _tick = 0;
+                _lastScan = _tick - 1000000;
                 return;
             }
             if (_seenRevision != Revision)
             {
                 _seenRevision = Revision;
                 _oceanById.Clear(); _tankCache.Clear(); _maxMass.Clear();
-                _tick = 0;
+                _lastScan = _tick - 1000000;
             }
-            if (_tick++ % Settings.ScanIntervalTicks == 0) Scan();
+            _tick++;
+            if (_tick - _lastScan >= Settings.ScanIntervalTicks || (_scanSoon && _tick - _lastScan >= 5))
+            {
+                _scanSoon = false;
+                _lastScan = _tick;
+                Scan();
+            }
             if (_oceans.Count == 0) return;
 
             int g = 0, subs = 0;
@@ -762,15 +792,19 @@ namespace GoldensWasteland.Water
             Vector3 up = g > 0.01f ? -gravity / g : (Vector3)Vector3D.Normalize(com - o.Center);
             if (g < 0.01f) g = 9.81f;
 
+            // Read the velocity BEFORE adding any force: AddForce changes LinearVelocity at once, and drag worked out
+            // from the pushed velocity fights the lift (that made a neutral submarine sink 0.19 m/s in the first test).
             Vector3 v = phys.LinearVelocity;
             float vUp = Vector3.Dot(v, up);
             if (bg != null && bg.Holding && Math.Abs(bg.Current - bg.Target) < 1e-6)
             {
-                // hold depth: trim the lift until the submarine neither rises nor sinks
+                // hold depth: trim the lift until the submarine neither rises nor sinks. Only slow drift is trimmed;
+                // a fast fall or climb is left to the drag so the trim does not overshoot.
                 if (bg.TrimTick != _tick)
                 {
                     bg.TrimTick = _tick;
-                    if (sub >= 0.999) bg.Trim = MathHelper.Clamp(bg.Trim - HoldTrimGain * vUp * Dt, -HoldTrimMax, HoldTrimMax);
+                    if (sub >= 0.999 && Math.Abs(vUp) < 0.5f)
+                        bg.Trim = MathHelper.Clamp(bg.Trim - HoldTrimGain * vUp * Dt, -HoldTrimMax, HoldTrimMax);
                 }
                 factor += MathHelper.Clamp(bg.Trim - HoldTrimDamping * vUp, -HoldTrimMax, HoldTrimMax);
             }

@@ -80,6 +80,7 @@ namespace GwWater
                 MyAPIGateway.Utilities.RegisterMessageHandler(WaterEngine.ModMessageId, OnModMessage);
             _tick = 0;
             Engine.Revision++;
+            Engine.Attach();
             Loaded = true;
             Info("GwWater " + WaterEngine.Version + ": water " + (Settings.Enabled ? "ON" : "OFF") + ", sea level " + Settings.SeaLevelMeters +
                  " m on " + (Settings.AllPlanets ? "all planets" : string.Join(", ", Settings.Planets)) + ", surface " + Engine.SurfaceInfo + ".");
@@ -90,6 +91,7 @@ namespace GwWater
             if (!Loaded) return;
             Loaded = false;
             try { Engine.HideAllHud(); } catch (Exception) { }
+            try { Engine.Detach(); } catch (Exception) { }
             if (MyAPIGateway.Utilities != null)
                 MyAPIGateway.Utilities.UnregisterMessageHandler(WaterEngine.ModMessageId, OnModMessage);
         }

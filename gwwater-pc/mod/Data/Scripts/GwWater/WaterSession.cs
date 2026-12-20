@@ -79,6 +79,7 @@ namespace GoldensWasteland.Water
             }
             LoadSurface();
             Engine.Revision++;
+            Engine.Attach();
             _ready = true;
             MyLog.Default.WriteLineAndConsole("GwWater (mod) " + WaterEngine.Version + ": ready. Sea level " + Engine.Settings.SeaLevelMeters +
                 " m, surface " + Engine.SurfaceInfo + (_isServer ? ", server" : ", client") + ".");
@@ -88,6 +89,7 @@ namespace GoldensWasteland.Water
         {
             _ready = false;
             try { if (_isServer) Engine.HideAllHud(); } catch (Exception) { }
+            try { Engine.Detach(); } catch (Exception) { }
             if (MyAPIGateway.Multiplayer != null)
                 MyAPIGateway.Multiplayer.UnregisterSecureMessageHandler(NetChannel, OnNetMessage);
             if (MyAPIGateway.Utilities != null)
