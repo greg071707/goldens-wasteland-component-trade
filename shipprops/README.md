@@ -12,6 +12,17 @@ small grid: **170 blocks**.
 * G menu category **GW Ship Propellers**. On the radial menu (Xbox "Modded" page) the mod uses **exactly 8 slots**,
   one per family; cycle the variants of a slot to pick design, size and grid. Icons show the size and the grid.
 
+## Personal worlds (Xbox and PC) and the server
+
+* The mod is **data only** (blocks, models, icons; no scripts), so it loads on Xbox and PC single-player and
+  personal worlds with nothing else installed. Every server-side rule lives in the **GwWater** server plugin, not in
+  this mod.
+* **Without GwWater** (a personal world): the propellers work like electric atmospheric thrusters. They push wherever
+  there is atmosphere (on a planet, in or out of water) and never in space. Nothing else to set up.
+* **With GwWater** (Golden's Wasteland): the plugin counts every `GW_Propeller_*` block as a propeller, switches it off
+  out of water, and switches normal thrusters off under water. No config needed (GwWater with the GW_Propeller_ prefix
+  rule, branch `gwwater-sub-shipprops`).
+
 ## Families and designs
 
 | Radial slot (variant group) | Design | Subtype key | Look | Attach by |
