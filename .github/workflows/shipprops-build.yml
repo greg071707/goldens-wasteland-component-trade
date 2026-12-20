@@ -1,0 +1,99 @@
+name: Ship propellers mod - models
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ship-props-mod]
+    paths:
+      - 'shipprops/models-src/**'
+      - 'oilmod/modelmaker/**'
+      - '.github/workflows/shipprops-build.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shipprops-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Space Engineers Dedicated Server
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds'
+          for ($i = 1; $i -le 3; $i++) {
+            & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit
+            if (Test-Path (Join-Path $dir 'Content/Models/Cubes')) { break }
+          }
+          exit 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Design models
+        run: |
+          pip install -q pillow numpy scipy
+          New-Item -ItemType Directory -Force gwm-out | Out-Null
+          python shipprops/models-src/design.py gwm-out -j 4
+          if ($LASTEXITCODE -ne 0) { throw "design failed" }
+          (Get-ChildItem gwm-out -Filter *.gwm).Count
+
+      - name: Write .mwm models with the game's exporter
+        run: |
+          New-Item -ItemType Directory -Force deps/DedicatedServer64 | Out-Null
+          Copy-Item se_ds/DedicatedServer64/*.dll deps/DedicatedServer64/
+          dotnet build oilmod/modelmaker/OilModelMaker.csproj -c Release -o mm-out "-p:SEBin=$PWD/deps/DedicatedServer64"
+          if ($LASTEXITCODE -ne 0) { throw "build failed" }
+          Copy-Item deps/DedicatedServer64/*.dll mm-out/ -Force -ErrorAction SilentlyContinue
+          $ErrorActionPreference = 'Continue'
+          Remove-Item -Recurse -Force shipprops/mod/Models -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force shipprops/mod/Models, shipprops/models-probe | Out-Null
+          ./mm-out/OilModelMaker.exe "$PWD/se_ds/DedicatedServer64" "$PWD/se_ds/Content" "$PWD/gwm-out" "$PWD/shipprops/mod/Models" "$PWD/shipprops/models-probe" 2>&1 | Tee-Object shipprops/models-probe/models-log.txt | Select-Object -Last 5
+          $code = $LASTEXITCODE
+          Remove-Item shipprops/models-probe/materials.txt -ErrorAction SilentlyContinue
+          "models: " + (Get-ChildItem shipprops/mod/Models -Filter *.mwm).Count
+          "MB: " + [math]::Round(((Get-ChildItem shipprops/mod/Models -Filter *.mwm | Measure-Object Length -Sum).Sum / 1MB), 1)
+          if ($code -ne 0) { throw "model maker failed ($code)" }
+
+      - name: Read our models back (subpart dummies)
+        run: |
+          $ErrorActionPreference = 'Continue'
+          New-Item -ItemType Directory -Force probe2 | Out-Null
+          @('GW_Propeller_Screw4_L7.mwm', 'GW_Propeller_VoithSchneider_L3.mwm', 'GW_Propeller_PaddleWheel_S2.mwm') | ForEach-Object { 'Models\GW\' + $_ } | Out-File probe2/probe-models.txt
+          New-Item -ItemType Directory -Force se_ds/Content/Models/GW | Out-Null
+          Copy-Item shipprops/mod/Models/GW_Propeller_*.mwm se_ds/Content/Models/GW/
+          New-Item -ItemType Directory -Force probe2-out, probe2-models | Out-Null
+          ./mm-out/OilModelMaker.exe "$PWD/se_ds/DedicatedServer64" "$PWD/se_ds/Content" "$PWD/probe2" "$PWD/probe2-models" "$PWD/probe2-out" 2>&1 | Select-Object -Last 3
+          Copy-Item probe2-out/dummies.txt shipprops/models-probe/our-dummies.txt -ErrorAction SilentlyContinue
+          exit 0
+
+      - name: Save results
+        if: always()
+        run: |
+          git config user.name "shipprops-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          $tmp = Join-Path $env:RUNNER_TEMP 'ship'
+          New-Item -ItemType Directory -Force $tmp | Out-Null
+          Copy-Item -Recurse -Force shipprops/mod/Models, shipprops/models-probe $tmp -ErrorAction SilentlyContinue
+          git fetch -q origin ship-props-mod
+          git reset -q --hard origin/ship-props-mod
+          New-Item -ItemType Directory -Force shipprops/mod | Out-Null
+          Remove-Item -Recurse -Force shipprops/mod/Models -ErrorAction SilentlyContinue
+          Copy-Item -Recurse -Force (Join-Path $tmp 'Models') shipprops/mod/ -ErrorAction SilentlyContinue
+          Copy-Item -Recurse -Force (Join-Path $tmp 'models-probe') shipprops/ -ErrorAction SilentlyContinue
+          git add -A shipprops/mod/Models shipprops/models-probe
+          git commit -m "Ship propellers mod: models [skip ci]"
+          git push origin HEAD:ship-props-mod
+          exit 0

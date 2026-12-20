@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <BlockVariantGroups>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_PropellerGroup_Screw" />
+            <Icon>Textures\GUI\Icons\GW_PropellerGroup_Screw.dds</Icon>
+            <DisplayName>Ship Screws</DisplayName>
+            <Description>Electric ship propellers (water only on Golden's Wasteland, never in space). Same thrust for every design of the same size.</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw3_L1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw3_L2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw3_L3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw3_L5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw3_L7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw4_L1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw4_L2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw4_L3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw4_L5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw4_L7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw5_L1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw5_L2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw5_L3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw5_L5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw5_L7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ScrewCP_L1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ScrewCP_L2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ScrewCP_L3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ScrewCP_L5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ScrewCP_L7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw3_S1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw3_S2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw3_S3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw3_S5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw3_S7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw4_S1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw4_S2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw4_S3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw4_S5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw4_S7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw5_S1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw5_S2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw5_S3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw5_S5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Screw5_S7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ScrewCP_S1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ScrewCP_S2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ScrewCP_S3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ScrewCP_S5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ScrewCP_S7" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_PropellerGroup_Special" />
+            <Icon>Textures\GUI\Icons\GW_PropellerGroup_Special.dds</Icon>
+            <DisplayName>Special Blades</DisplayName>
+            <Description>Electric ship propellers (water only on Golden's Wasteland, never in space). Same thrust for every design of the same size.</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Scimitar7_L1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Scimitar7_L2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Scimitar7_L3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Scimitar7_L5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Scimitar7_L7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Skew5_L1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Skew5_L2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Skew5_L3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Skew5_L5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Skew5_L7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_TipRaked4_L1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_TipRaked4_L2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_TipRaked4_L3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_TipRaked4_L5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_TipRaked4_L7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Cleaver3_L1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Cleaver3_L2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Cleaver3_L3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Cleaver3_L5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Cleaver3_L7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Scimitar7_S1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Scimitar7_S2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Scimitar7_S3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Scimitar7_S5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Scimitar7_S7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Skew5_S1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Skew5_S2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Skew5_S3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Skew5_S5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Skew5_S7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_TipRaked4_S1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_TipRaked4_S2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_TipRaked4_S3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_TipRaked4_S5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_TipRaked4_S7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Cleaver3_S1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Cleaver3_S2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Cleaver3_S3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Cleaver3_S5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Cleaver3_S7" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_PropellerGroup_Ducted" />
+            <Icon>Textures\GUI\Icons\GW_PropellerGroup_Ducted.dds</Icon>
+            <DisplayName>Ducted Propellers</DisplayName>
+            <Description>Electric ship propellers (water only on Golden's Wasteland, never in space). Same thrust for every design of the same size.</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Kort4_L1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Kort4_L2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Kort4_L3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Kort4_L5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Kort4_L7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PumpJet_L1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PumpJet_L2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PumpJet_L3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PumpJet_L5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PumpJet_L7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Kort4_S1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Kort4_S2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Kort4_S3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Kort4_S5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Kort4_S7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PumpJet_S1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PumpJet_S2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PumpJet_S3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PumpJet_S5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PumpJet_S7" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_PropellerGroup_Contra" />
+            <Icon>Textures\GUI\Icons\GW_PropellerGroup_Contra.dds</Icon>
+            <DisplayName>Contra-Rotating Screws</DisplayName>
+            <Description>Electric ship propellers (water only on Golden's Wasteland, never in space). Same thrust for every design of the same size.</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Contra4_L1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Contra4_L2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Contra4_L3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Contra4_L5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Contra4_L7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Contra4_S1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Contra4_S2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Contra4_S3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Contra4_S5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Contra4_S7" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_PropellerGroup_Azimuth" />
+            <Icon>Textures\GUI\Icons\GW_PropellerGroup_Azimuth.dds</Icon>
+            <DisplayName>Azimuth Pods</DisplayName>
+            <Description>Electric ship propellers (water only on Golden's Wasteland, never in space). Same thrust for every design of the same size.</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ZDrive_L1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ZDrive_L2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ZDrive_L3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ZDrive_L5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ZDrive_L7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Azipod_L1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Azipod_L2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Azipod_L3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Azipod_L5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Azipod_L7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ZDrive_S1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ZDrive_S2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ZDrive_S3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ZDrive_S5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_ZDrive_S7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Azipod_S1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Azipod_S2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Azipod_S3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Azipod_S5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Azipod_S7" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_PropellerGroup_Tunnel" />
+            <Icon>Textures\GUI\Icons\GW_PropellerGroup_Tunnel.dds</Icon>
+            <DisplayName>Tunnel and Rim Thrusters</DisplayName>
+            <Description>Electric ship propellers (water only on Golden's Wasteland, never in space). Same thrust for every design of the same size.</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Tunnel_L1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Tunnel_L2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Tunnel_L3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Tunnel_L5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Tunnel_L7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_RimDrive_L1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_RimDrive_L2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_RimDrive_L3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_RimDrive_L5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_RimDrive_L7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Tunnel_S1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Tunnel_S2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Tunnel_S3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Tunnel_S5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_Tunnel_S7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_RimDrive_S1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_RimDrive_S2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_RimDrive_S3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_RimDrive_S5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_RimDrive_S7" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_PropellerGroup_Voith" />
+            <Icon>Textures\GUI\Icons\GW_PropellerGroup_Voith.dds</Icon>
+            <DisplayName>Voith-Schneider Propellers</DisplayName>
+            <Description>Electric ship propellers (water only on Golden's Wasteland, never in space). Same thrust for every design of the same size.</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_VoithSchneider_L1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_VoithSchneider_L2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_VoithSchneider_L3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_VoithSchneider_L5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_VoithSchneider_L7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_VoithSchneider_S1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_VoithSchneider_S2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_VoithSchneider_S3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_VoithSchneider_S5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_VoithSchneider_S7" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_PropellerGroup_Paddle" />
+            <Icon>Textures\GUI\Icons\GW_PropellerGroup_Paddle.dds</Icon>
+            <DisplayName>Paddle Wheels</DisplayName>
+            <Description>Electric ship propellers (water only on Golden's Wasteland, never in space). Same thrust for every design of the same size.</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PaddleWheel_L1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PaddleWheel_L2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PaddleWheel_L3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PaddleWheel_L5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PaddleWheel_L7" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PaddleWheel_S1" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PaddleWheel_S2" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PaddleWheel_S3" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PaddleWheel_S5" />
+                <Block Type="MyObjectBuilder_Thrust" Subtype="GW_Propeller_PaddleWheel_S7" />
+            </Blocks>
+        </BlockVariantGroup>
+    </BlockVariantGroups>
+</Definitions>
