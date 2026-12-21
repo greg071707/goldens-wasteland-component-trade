@@ -23,12 +23,17 @@ MODEL Models\Cubes\large\Refinery.mwm bbox -2.53894 -5.03894 -2.55941 2.53894 5.
   DUMMY detector_conveyor_3 M 0 1.32672 0 0 0 -1.32672 -0.14272 0 0 2.5 -3.75 1.25 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_001;MaxHandle=9
   DUMMY detector_conveyor_2 M -1.27524 0 0 0 0 -1.27524 0 -0.15021 0 1.25 5 1.25 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_004;MaxHandle=6
   DUMMY detector_conveyor_1 M 0 -1.34829 0 0 0 -1.34829 0.20975 0 0 -2.5 -3.75 1.25 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_002;MaxHandle=4
+  LOD Distance=10 Model=Models\Cubes\large\Refinery_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=60 Model=Models\Cubes\large\Refinery_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=150 Model=Models\Cubes\large\Refinery_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\large\BasicRefinery.mwm bbox -1.30283 -2.49957 -1.28849 1.30283 2.50043 1.28751
   DUMMY detector_conveyor_001 M 0 -1.3787 0 1.3787 0 0 0 0 0.24509 0 -1.24497 -1.13098 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_002;MaxHandle=5
   DUMMY detector_conveyor_002 M 0 -1.38275 0 1.38275 0 0 0 0 0.52905 0 -1.24497 1.00194 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_001;MaxHandle=2
   DUMMY detector_terminal_001 M -0.27067 0 0 0 -0.47531 0 0 0 0.3 0.84877 -1.24957 1.28843 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_terminal_section_001;MaxHandle=3
   DUMMY detector_terminal_002 M -0.25146 0 0 0 -0.48256 0 0 0 0.3 -0.83596 -1.24957 -1.31877 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_terminal_section_002;MaxHandle=634
+  LOD Distance=20 Model=Models\Cubes\large\BasicRefinery_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=60 Model=Models\Cubes\large\BasicRefinery_LOD2 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\large\OxygenGenerator.mwm bbox -1.2628 -2.54185 -1.28607 1.25389 2.53405 1.28492
   DUMMY Damage_01 M 0 0 0.29346 0 -0.29346 0 0.29346 0 0 -1.15873 1.75071 0 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=32
@@ -54,6 +59,9 @@ MODEL Models\Cubes\large\OxygenGenerator.mwm bbox -1.2628 -2.54185 -1.28607 1.25
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_terminal_section_004;MaxHandle=47
   DUMMY detector_terminal_004 M 0 0 0.25455 0 0.23806 0 -0.45645 0 0 -0.02211 -2.4756 0.83835 DATA UserProperties=
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_terminal_section_003;MaxHandle=48
+  LOD Distance=20 Model=Models\Cubes\large\OxygenGenerator_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=60 Model=Models\Cubes\large\OxygenGenerator_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=150 Model=Models\Cubes\large\OxygenGenerator_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\small\OxygenGenerator.mwm bbox -0.74088 -0.74834 -0.51304 0.74088 0.74851 0.53595
   DUMMY detector_conveyor_001 M 1.20339 0 0 0 1.20339 0 0 0 0.13218 0.00334 0.00011 -0.50634 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_cut01_section_001;MaxHandle=8
@@ -61,6 +69,9 @@ MODEL Models\Cubes\small\OxygenGenerator.mwm bbox -0.74088 -0.74834 -0.51304 0.7
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=11
   DUMMY detector_conveyorline_small_003 M 0.31067 0 0 0 0.31067 0 0 0 0.05048 0.5 0 0.5 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=12
+  LOD Distance=20 Model=Models\Cubes\small\OxygenGenerator_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=60 Model=Models\Cubes\small\OxygenGenerator_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=150 Model=Models\Cubes\small\OxygenGenerator_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\large\HydrogenTank.mwm bbox -3.85778 -3.786 -3.85778 3.85778 3.786 3.85778
   DUMMY detector_conveyor_001 M 0 0 1.18616 -1.17313 0 0 0 -0.19345 0 0 3.75 0 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_005;MaxHandle=22
@@ -86,6 +97,9 @@ MODEL Models\Cubes\large\HydrogenTank.mwm bbox -3.85778 -3.786 -3.85778 3.85778 
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=32;highlight=detector_terminal_section_004
   DUMMY detector_terminal_006 M 0.15918 0 0.04265 -0.0138 0 0.0515 0 -0.27065 0 0.83194 0 3.75244 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=33;highlight=detector_terminal_section_003
+  LOD Distance=20 Model=Models\Cubes\large\HydrogenTank_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=60 Model=Models\Cubes\large\HydrogenTank_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=150 Model=Models\Cubes\large\HydrogenTank_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\large\HydrogenTankSmall.mwm bbox -1.26119 -2.54377 -1.25299 1.26119 2.53943 1.25299
   DUMMY detector_conveyor_001 M 1.35994 0 0 0 0.28065 0 0 0 1.35994 0 2.50018 0 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_001;MaxHandle=5727
@@ -95,6 +109,9 @@ MODEL Models\Cubes\large\HydrogenTankSmall.mwm bbox -1.26119 -2.54377 -1.25299 1
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_terminal_section_001;MaxHandle=5723
   DUMMY detector_terminal_002 M -0.13955 0.03739 0 -0.02113 -0.07886 0 0 0 0.24031 0.83604 -2.54609 -0.00157 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_terminal_section_002;MaxHandle=5722
+  LOD Distance=8 Model=Models\Cubes\large\HydrogenTankSmall_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=40 Model=Models\Cubes\large\HydrogenTankSmall_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=80 Model=Models\Cubes\large\HydrogenTankSmall_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\small\HydrogenTank.mwm bbox -1.25901 -1.2626 -1.25901 1.25901 1.26208 1.25901
   DUMMY detector_conveyor_001 M 0 0 1.37933 -1.36418 0 0 0 -0.09206 0 0 1.25 0 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=9425;highlight=detector_conveyor_section_001;initialPosX=lalala
@@ -108,9 +125,15 @@ MODEL Models\Cubes\small\HydrogenTank.mwm bbox -1.25901 -1.2626 -1.25901 1.25901
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_small_section_001;MaxHandle=9429
   DUMMY detector_conveyor_small_004 M -0.30031 0 0 0 -0.29069 0 0 0 0.14015 0 0 1.25 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_small_section_003;MaxHandle=9430
+  LOD Distance=20 Model=Models\Cubes\small\HydrogenTank_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=60 Model=Models\Cubes\small\HydrogenTank_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=150 Model=Models\Cubes\small\HydrogenTank_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\small\HydrogenTankSmall.mwm bbox -0.51084 -0.50029 -0.27352 0.51084 0.50029 0.25035
   DUMMY detector_conveyor_small_654 M 0.08256 0 0 0 0.34021 0 0 0 0.34021 -0.46956 -0.25 0 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_small_section_001;MaxHandle=6354
   DUMMY detector_conveyor_small_6849 M 0.08256 0 0 0 0.34021 0 0 0 0.34021 0.46956 -0.25 0 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_small_section_002;MaxHandle=6352
+  LOD Distance=8 Model=Models\Cubes\small\HydrogenTankSmall_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=20 Model=Models\Cubes\small\HydrogenTankSmall_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=45 Model=Models\Cubes\small\HydrogenTankSmall_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\large\HydrogenThrusterLarge.mwm bbox -3.75 -3.75 -3.9196 3.75 3.75 3.7536
   DUMMY detector_conveyorline_001 M 0 -1.18616 0 -1.17313 0 0 0 0 -0.19345 0 0 3.75 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=348
@@ -124,11 +147,17 @@ MODEL Models\Cubes\large\HydrogenThrusterLarge.mwm bbox -3.75 -3.75 -3.9196 3.75
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=404
   DUMMY thruster_flame_01 M 0 -5.13428 0 5.07787 0 0 0 0 2.19134 0 0 -3.75 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=605
+  LOD Distance=20 Model=Models\Cubes\large\HydrogenThrusterLarge_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=60 Model=Models\Cubes\large\HydrogenThrusterLarge_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=150 Model=Models\Cubes\large\HydrogenThrusterLarge_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\large\HydrogenThrusterSmall.mwm bbox -1.29515 -1.29515 -1.22372 1.29515 1.29515 1.25179
   DUMMY thruster_flame_01 M 0 1.61002 0 -1.59233 0 0 0 0 0.51616 0 0 -1.35 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=347
   DUMMY detector_conveyorline_001 M 0 1.18616 0 -1.17313 0 0 0 0 0.19345 0 0 1.25 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=323
+  LOD Distance=20 Model=Models\Cubes\large\HydrogenThrusterSmall_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=60 Model=Models\Cubes\large\HydrogenThrusterSmall_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=150 Model=Models\Cubes\large\HydrogenThrusterSmall_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\small\HydrogenThrusterLarge.mwm bbox -0.75 -0.75 -0.78392 0.75 0.75 0.75
   DUMMY detector_conveyorline_006 M -1.40233 0 0 0 1.38692 0 0 0 -0.11167 0 0 0.75 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=2360
@@ -142,11 +171,17 @@ MODEL Models\Cubes\small\HydrogenThrusterLarge.mwm bbox -0.75 -0.75 -0.78392 0.7
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=404
   DUMMY thruster_flame_01 M 0 -1.12553 0 1.11317 0 0 0 0 0.34684 0 0 -0.8 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=605
+  LOD Distance=8 Model=Models\Cubes\small\HydrogenThrusterLarge_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=25 Model=Models\Cubes\small\HydrogenThrusterLarge_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=45 Model=Models\Cubes\small\HydrogenThrusterLarge_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\small\HydrogenThrusterSmall.mwm bbox -0.25903 -0.25903 -0.24238 0.25903 0.25903 0.25
   DUMMY thruster_flame_01 M 0 0.3483 0 -0.3483 0 0 0 0 0.3483 0 0 -0.25 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=13
   DUMMY detector_conveyorline_small_001 M 0 0.23723 0 -0.23463 0 0 0 0 0.0841 0 0 0.2719 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=14
+  LOD Distance=3 Model=Models\Cubes\small\HydrogenThrusterSmall_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=8 Model=Models\Cubes\small\HydrogenThrusterSmall_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=15 Model=Models\Cubes\small\HydrogenThrusterSmall_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\large\GeneratorLarge.mwm bbox -3.751 -3.78537 -3.78619 3.751 3.78606 3.78988
   DUMMY detector_terminal_005 M -0.21652 -0.05802 0 0.04192 -0.15646 0.00023 -0.00015 0.00057 0.42623 -0.84931 -3.70492 -0.0148 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_terminal_section_004;MaxHandle=17
@@ -164,6 +199,9 @@ MODEL Models\Cubes\large\GeneratorLarge.mwm bbox -3.751 -3.78537 -3.78619 3.751 
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_004;MaxHandle=27
   DUMMY detector_conveyor_2 M -1.33866 0 -0.00001 0 0 -0.24145 0 -1.33866 0.00001 -0.00198 -0.002 -3.72344 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_001;MaxHandle=28
+  LOD Distance=20 Model=Models\Cubes\large\GeneratorLarge_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=60 Model=Models\Cubes\large\GeneratorLarge_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=150 Model=Models\Cubes\large\GeneratorLarge_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\large\GeneratorSmall.mwm bbox -1.25026 -1.25026 -1.25026 1.25026 1.27225 1.27205
   DUMMY detector_upgrade_002 M 0.62494 0 0 0 0.62494 0 0 0 0.62494 0 0 -1.25 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=12
@@ -181,13 +219,22 @@ MODEL Models\Cubes\large\GeneratorSmall.mwm bbox -1.25026 -1.25026 -1.25026 1.25
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_terminal_section_002;MaxHandle=6
   DUMMY detector_upgrade_001 M 0.62494 0 0 0 0.62494 0 0 0 0.62494 1.25 0 0 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=11
+  LOD Distance=20 Model=Models\Cubes\large\GeneratorSmall_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=60 Model=Models\Cubes\large\GeneratorSmall_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=150 Model=Models\Cubes\large\GeneratorSmall_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\small\GeneratorLarge.mwm bbox -0.751 -0.751 -0.76084 0.751 0.751 0.76084
   DUMMY detector_conveyor_small_02 M 0 0 0.0465 -0.33623 0 0 0 -0.33623 0 0 0 0.75 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_small_section_002;MaxHandle=4
   DUMMY detector_conveyor_small_01 M 0 0 0.05613 -0.33923 0 0 0 -0.33847 0 0 0 -0.75 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_small_section_001;MaxHandle=5
+  LOD Distance=20 Model=Models\Cubes\small\GeneratorLarge_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=60 Model=Models\Cubes\small\GeneratorLarge_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=150 Model=Models\Cubes\small\GeneratorLarge_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\small\GeneratorSmall.mwm bbox -0.2501 -0.2501 -0.26084 0.2501 0.2501 0.2501
   DUMMY detector_conveyor_small_001 M 0 0 0.05318 -0.36875 0 0 0 -0.36792 0 0 0 -0.25 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_small_section_001;MaxHandle=2
+  LOD Distance=20 Model=Models\Cubes\small\GeneratorSmall_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=60 Model=Models\Cubes\small\GeneratorSmall_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=150 Model=Models\Cubes\small\GeneratorSmall_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\large\HydrogenEngine.mwm bbox -1.2538 -1.26304 -2.54348 1.2538 1.2638 2.52656
   DUMMY Box035 M 0.01 0 0 0 0.01 0 0 0 0.01 0 0.73808 0.96451 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=5366
   DUMMY detector_conveyor_004 M 1.36673 0 0 0 0 0.19568 0 -1.36673 0 0 0 -2.5 DATA UserProperties=LastPose = undefined
@@ -212,6 +259,9 @@ MODEL Models\Cubes\large\HydrogenEngine.mwm bbox -1.2538 -1.26304 -2.54348 1.253
   DUMMY subpart_EnginePiston009 M 0.20098 0.00007 0 -0.00007 0.20098 0 0 0 0.20098 -0.61129 -0.40847 2.06027 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=5308;file=HydrogenEnginePiston
   DUMMY subpart_Propeller0 M -0.5 0 0 0 0.5 0 0 0 -0.5 0 -0.5927 2.3146 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=5371;file=HydrogenEngineLargePropeller
+  LOD Distance=20 Model=Models\Cubes\large\HydrogenEngine_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=60 Model=Models\Cubes\large\HydrogenEngine_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=150 Model=Models\Cubes\large\HydrogenEngine_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\small\HydrogenEngine.mwm bbox -0.76795 -0.50001 -0.51084 0.77237 0.52138 0.51084
   DUMMY detector_conveyor_small_001 M 0.42565 0 0 0 0 0.09972 0 -0.42565 0 -0.00016 -0.22833 0.5 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_small_section_003;MaxHandle=441
@@ -221,44 +271,70 @@ MODEL Models\Cubes\small\HydrogenEngine.mwm bbox -0.76795 -0.50001 -0.51084 0.77
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=2492;file=HydrogenEngineCamshaft
   DUMMY subpart_Camshaft1 M -0.24109 0 0 0 0.24109 0 0 0 -0.24109 -0.16345 0.29339 0.00108 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=2506;file=HydrogenEngineCamshaft
+  LOD Distance=7 Model=Models\Cubes\small\HydrogenEngine_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=15 Model=Models\Cubes\small\HydrogenEngine_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=25 Model=Models\Cubes\small\HydrogenEngine_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\large\AtmosphericThrusterLarge.mwm bbox -3.753 -3.753 -4.63197 3.753 3.753 4.06857
   DUMMY subpart_Propeller M 0.5 0 0 0 0.5 0 0 0 0.5 0 0 2.85286 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=187;file=AtmosphericThrusterLargePropeller
   DUMMY thruster_flame_01 M 0 -3.80796 0 3.76613 0 0 0 0 1.62526 0 0 -3.84171 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=156
+  LOD Distance=20 Model=Models\Cubes\large\AtmosphericThrusterLarge_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=60 Model=Models\Cubes\large\AtmosphericThrusterLarge_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=150 Model=Models\Cubes\large\AtmosphericThrusterLarge_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\large\AtmosphericThrusterSmall.mwm bbox -1.251 -1.251 -3.60287 1.251 1.251 3.27299
   DUMMY subpart_Propeller M 0.5 0 0 0 0.5 0 0 0 0.5 0 0 2.72849 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=4;file=AtmosphericThrusterSmallPropeller
   DUMMY thruster_flame_02 M 0 -1.21719 0 1.20381 0 0 0 0 0.5195 0 0 -3.03756 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=5
+  LOD Distance=15 Model=Models\Cubes\large\AtmosphericThrusterSmall_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=40 Model=Models\Cubes\large\AtmosphericThrusterSmall_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=80 Model=Models\Cubes\large\AtmosphericThrusterSmall_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\small\AtmosphericThrusterLarge.mwm bbox -0.75126 -0.75126 -1.24321 0.75126 0.75126 1.22634
   DUMMY subpart_Propeller M 0.18865 -0.18865 0 0.18865 0.18865 0 0 0 0.2668 0 0 1.02511 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=182;file=AtmosphericThrusterLargePropeller
   DUMMY thruster_flame_03 M 0.52971 -0.52971 0 0.52971 0.52971 0 0 0 0.74912 0 0 -0.9006 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=111
+  LOD Distance=20 Model=Models\Cubes\small\AtmosphericThrusterLarge_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=60 Model=Models\Cubes\small\AtmosphericThrusterLarge_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=150 Model=Models\Cubes\small\AtmosphericThrusterLarge_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\small\AtmosphericThrusterSmall.mwm bbox -0.25015 -0.25015 -0.65535 0.25015 0.25015 0.56229
   DUMMY subpart_Propeller M -0.09116 0 0 0 -0.09116 0 0 0 0.09116 0 0 0.37749 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=195;file=AtmosphericThrusterSmallPropeller
   DUMMY thruster_flame_04 M 0.31887 0 0 0 0.31887 0 0 0 0.31887 0 0 -0.50737 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=175
+  LOD Distance=20 Model=Models\Cubes\small\AtmosphericThrusterSmall_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=60 Model=Models\Cubes\small\AtmosphericThrusterSmall_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=150 Model=Models\Cubes\small\AtmosphericThrusterSmall_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\large\UpgradeEffectiveness.mwm bbox -1.34657 -1.25 -2.5 1.31474 1.25 2.50765
   DUMMY detector_upgrade_002 M 0.45039 0 0 0 0.45039 0 0 0 0.45039 1.25404 0 -1.24878 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=33
   DUMMY detector_upgrade_001 M 0.45039 0 0 0 0.45039 0 0 0 0.45039 1.25404 0 1.25122 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=34
+  LOD Distance=20 Model=Models\Cubes\large\UpgradeEffectiveness_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=60 Model=Models\Cubes\large\UpgradeEffectiveness_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=150 Model=Models\Cubes\large\UpgradeEffectiveness_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\small\Wheel1x1.mwm bbox -0.25354 -0.2497 -0.25355 0.25349 0.24944 0.25349
   MATERIALS PaintedMetal_Colorable, PaintedMetalScratched_Colorable, PaintedMetal_VeryDark, PaintedMetalScratched_VeryDark, SmallTiresMotion, Decals, PanelingColorable
 MODEL Models\Cubes\Large\ConveyorTube.mwm bbox -0.68042 -1.25 -0.68042 0.68042 1.25 0.68042
   DUMMY detector_conveyorline_001 M 0.66183 0 0 0 0 0.66183 0 -0.66183 0 0 -1.24389 0 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=5
   DUMMY detector_conveyorline_002 M 0.66183 0 0 0 0 0.66183 0 -0.66183 0 0 1.2379 0 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=6
+  LOD Distance=10 Model=Models\Cubes\large\ConveyorTube_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=40 Model=Models\Cubes\large\ConveyorTube_LOD2 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\Small\ConveyorTube.mwm bbox -0.18937 -0.18937 -0.25023 0.18937 0.18937 0.25005
   DUMMY detector_conveyorline_small_002 M 0.275 0 0 0 0.275 0 0 0 0.11034 0 0 -0.24829 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=753
   DUMMY detector_conveyorline_small_001 M 0.275 0 0 0 0.275 0 0 0 0.10875 0 0 0.24829 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=752
+  LOD Distance=3 Model=Models\Cubes\small\ConveyorTube_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=8 Model=Models\Cubes\small\ConveyorTube_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=15 Model=Models\Cubes\small\ConveyorTube_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\large\Ladder.mwm bbox -0.54 -1.25 0.72898 0.54 1.25 1.2503
   DUMMY detector_ladder_01 M 1.0077 0 0 0 2.49642 0 0 0 0.35915 0 0 0.89173 DATA UserProperties=;IsNull=False;highlight=steps_section_001;railing_section_001;MaxHandle=6;DefaultAttributeIndex=0;InheritType=1;LastPose=undefined
   DUMMY astronaut M 0.18528 0 0 0 0.18528 0 0 0 0.18528 0 -1 0.44398 DATA UserProperties=;IsNull=False;highlight=;MaxHandle=16;DefaultAttributeIndex=0;InheritType=1;LastPose=undefined
   DUMMY TopLadder M 0.18528 0 0 0 0.18528 0 0 0 0.18528 0 1.34081 0.99953 DATA UserProperties=;IsNull=False;highlight=;MaxHandle=17;DefaultAttributeIndex=0;InheritType=1;LastPose=undefined
   DUMMY pole_1 M 0.61093 0 0 0 0.05683 0 0 0 0.05683 0 1.0413 0.99919 DATA UserProperties=;IsNull=False;highlight=steps_section_001;railing_section_001;MaxHandle=4;DefaultAttributeIndex=0;InheritType=1;LastPose=undefined
   DUMMY pole_2 M 0.61093 0 0 0 0.05683 0 0 0 0.05683 0 0.6247 0.99919 DATA UserProperties=;IsNull=False;highlight=steps_section_001;railing_section_001;MaxHandle=3;DefaultAttributeIndex=0;InheritType=1;LastPose=undefined
+  LOD Distance=5 Model=Models\Cubes\large\Ladder_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=15 Model=Models\Cubes\large\Ladder_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=45 Model=Models\Cubes\large\Ladder_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\large\LadderShaft.mwm bbox -1.26812 -1.2529 -1.262 1.26812 1.25001 1.26409
   DUMMY TopLadder M 0.18528 0 0 0 0.18528 0 0 0 0.18528 0 1.34081 0.99953 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=;MaxHandle=332
@@ -270,3 +346,6 @@ MODEL Models\Cubes\large\LadderShaft.mwm bbox -1.26812 -1.2529 -1.262 1.26812 1.
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=steps_section_001;railing_section_001;MaxHandle=341
   DUMMY detector_ladder_01 M 0.94943 0 0 0 2.55338 0 0 0 0.75616 0.00001 -0.00976 0.67129 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=steps_section_001;railing_section_001;MaxHandle=482
+  LOD Distance=20 Model=Models\Cubes\large\LadderShaft_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=60 Model=Models\Cubes\large\LadderShaft_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=150 Model=Models\Cubes\large\LadderShaft_LOD3 RenderQuality= RenderQualityList= 
