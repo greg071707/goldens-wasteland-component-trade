@@ -53,22 +53,6 @@ jobs:
           Get-ChildItem -Recurse 'se_ds/Content/Textures/GUI/Icons' -Filter *.dds | Where-Object { $_.Name -match 'Seed|Grain|Fruit|Mushroom|Vegetable|Farm|Spore' } | ForEach-Object { $_.FullName.Substring((Resolve-Path 'se_ds/Content').Path.Length) } | Out-File "$o/icon-list.txt"
           exit 0
 
-      - name: Decompile assembler and farm plot code
-        run: |
-          $ErrorActionPreference = 'Continue'
-          dotnet tool install -g ilspycmd 2>&1 | Out-Null
-          $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
-          $o = 'farmmod/vanilla/decomp'
-          New-Item -ItemType Directory -Force $o | Out-Null
-          foreach ($dll in @('Sandbox.Game.dll','SpaceEngineers.Game.dll')) {
-            $full = "se_ds/DedicatedServer64/$dll"
-            $names = ilspycmd -l c $full | Select-String 'MyAssembler$|MyProductionBlock$|FarmPlot|Irrigation|MyBlueprintDefinitionBase$|MyAssemblerDefinition$' | ForEach-Object { ($_.Line -split '\s+')[-1] }
-            $names | Out-File -Append "$o/types.txt"
-            foreach ($n in $names) { try { ilspycmd -t $n $full | Out-File (Join-Path $o ($n.Split('.')[-1] + '.cs')) } catch {} }
-          }
-          Get-ChildItem $o | Select-Object Name, Length
-          exit 0
-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

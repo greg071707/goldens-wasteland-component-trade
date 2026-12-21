@@ -1,2 +1,6 @@
 node_modules/
 oilmod/models-src/out/
+
+# Decompiled game code and extracted game meshes never go in this public repo (kept in the private repo).
+*/vanilla/decomp*/
+oilmod/models-probe/meshes/
