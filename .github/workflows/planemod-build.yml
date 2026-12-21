@@ -39,22 +39,6 @@ jobs:
           }
           exit 0
 
-      - name: Decompile thruster code (propeller spin, thrust split)
-        run: |
-          $ErrorActionPreference = 'Continue'
-          dotnet tool install -g ilspycmd 2>&1 | Out-Null
-          $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
-          $o = 'planemod/vanilla/decomp'
-          New-Item -ItemType Directory -Force $o | Out-Null
-          foreach ($dll in @('Sandbox.Game.dll','SpaceEngineers.Game.dll')) {
-            $full = "se_ds/DedicatedServer64/$dll"
-            $names = ilspycmd -l c $full | Select-String 'MyRenderComponentThrust|MyEntityThrustComponent$|MyThrusterBlockThrustComponent$|MyThrustFlameAnimator' | ForEach-Object { ($_.Line -split '\s+')[-1] }
-            $names | Out-File -Append "$o/types.txt"
-            foreach ($n in $names) { try { ilspycmd -t $n $full | Out-File (Join-Path $o ($n.Split('.')[-1].Replace('+','_') + '.cs')) } catch {} }
-          }
-          Get-ChildItem $o | Select-Object Name, Length
-          exit 0
-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -108,6 +92,6 @@ jobs:
           Copy-Item -Recurse -Force (Join-Path $tmp 'Models') planemod/mod/ -ErrorAction SilentlyContinue
           Copy-Item -Recurse -Force (Join-Path $tmp 'models-probe') planemod/ -ErrorAction SilentlyContinue
           git add planemod/vanilla planemod/mod/Models planemod/models-probe
-          git commit -m "Plane parts mod: models + decompiled thruster code [skip ci]"
+          git commit -m "Plane parts mod: models [skip ci]"
           git push origin HEAD:plane-parts-mod
           exit 0
