@@ -7,7 +7,8 @@ namespace GwHacking
     // !hack            any player: what your hacking computers are doing
     // !hack status     admin: every hacking computer
     // !hack reload     admin: re-read GwHacking.json
-    public class HackCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class HackCommands : CommandModule
     {
         [Command("hack", "Shows what your hacking computers are doing. Admins: !hack status | reload")]
         [Permission(MyPromoteLevel.None)]

@@ -8,7 +8,8 @@ namespace GwCrashStop
 {
     // Players: !crashstop | !crashstop on | !crashstop off
     // Admins:  !crashstop status | reload | server on | server off | set <name> <value>
-    public class CrashStopCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class CrashStopCommands : CommandModule
     {
         [Command("crashstop", "Stops your ship if your game crashes or you disconnect while seated. !crashstop on | off")]
         [Permission(MyPromoteLevel.None)]

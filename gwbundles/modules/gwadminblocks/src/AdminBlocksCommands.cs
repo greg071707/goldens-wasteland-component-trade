@@ -7,7 +7,8 @@ using VRage.Game.ModAPI;
 namespace GwAdminBlocks
 {
     [Category("adminblocks")]
-    public class AdminBlocksCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class AdminBlocksCommands : CommandModule
     {
         AdminBlocksPlugin P { get { return AdminBlocksPlugin.Instance; } }
 

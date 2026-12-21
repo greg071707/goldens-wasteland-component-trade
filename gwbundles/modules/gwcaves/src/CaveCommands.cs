@@ -9,7 +9,8 @@ using VRageMath;
 namespace GwCaves
 {
     [Category("caves")]
-    public class CaveCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class CaveCommands : CommandModule
     {
         [Command("nearest", "Adds a GPS marker to the nearest cave entrance.")]
         [Permission(MyPromoteLevel.None)]

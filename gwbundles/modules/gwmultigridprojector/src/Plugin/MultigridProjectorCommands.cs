@@ -6,7 +6,8 @@ namespace MultigridProjectorServer
 {
 #if INCOMPLETE_UNTESTED
     [Category("multigrid")]
-    public class MultigridProjectorCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class MultigridProjectorCommands : CommandModule
     {
         [Command("info", "Prints the current settings")]
         [Permission(MyPromoteLevel.None)]

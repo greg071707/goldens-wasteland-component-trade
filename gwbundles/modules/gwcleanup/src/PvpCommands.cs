@@ -5,7 +5,8 @@ using VRage.Game.ModAPI;
 namespace GwCleanup
 {
     // Top-level commands (no category): !pvp, !pvp status, !pvpoff
-    public class PvpCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class PvpCommands : CommandModule
     {
         [Command("pvp", "PvP lockdown ON: switches off welders, drills, refineries, assemblers, projectors, lights and pistons and keeps them off until !pvpoff. !pvp status shows the state.")]
         [Permission(MyPromoteLevel.Admin)]

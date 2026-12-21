@@ -12,7 +12,8 @@ namespace GwArmor.Game
     // !armor <family>             quote for the grid you look at (cost, what's missing)
     // !armor <family> confirm     do it (needs a quote for the same grid in the last 2 minutes)
     // !armor admin ...            reload, backups, restore <n>
-    public class ArmorCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class ArmorCommands : CommandModule
     {
         ArmorPlugin P { get { return ArmorPlugin.Instance; } }
         ArmorConfig C { get { return P.Config; } }

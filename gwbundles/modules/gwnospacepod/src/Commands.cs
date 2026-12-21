@@ -6,7 +6,8 @@ using VRage.Game.ModAPI;
 namespace GwNoSpacePod
 {
     [Category("spacepod")]
-    public class Commands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class Commands : CommandModule
     {
         SpacePodConfig C { get { return NoSpacePodPlugin.Instance.Config; } }
 

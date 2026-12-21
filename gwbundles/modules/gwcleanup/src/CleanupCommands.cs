@@ -5,7 +5,8 @@ using VRage.Game.ModAPI;
 namespace GwCleanup
 {
     [Category("debris")]
-    public class CleanupCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class CleanupCommands : CommandModule
     {
         [Command("status", "Shows the debris cleanup mode and what it is tracking.")]
         [Permission(MyPromoteLevel.Admin)]

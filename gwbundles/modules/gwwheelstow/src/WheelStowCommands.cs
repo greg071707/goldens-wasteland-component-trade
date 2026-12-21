@@ -9,7 +9,8 @@ namespace GwWheelStow
 {
     // Every command runs on the game thread (queued for the next tick), like the rest of the plugin.
     [Category("wheels")]
-    public class WheelStowCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class WheelStowCommands : CommandModule
     {
         private static WheelStowPlugin P { get { return WheelStowPlugin.Instance; } }
 

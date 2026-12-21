@@ -6,7 +6,8 @@ using VRage.Game.ModAPI;
 namespace GwWater
 {
     [Category("water")]
-    public class WaterCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class WaterCommands : CommandModule
     {
         private static ServerWater W { get { return WaterPlugin.Instance.Water; } }
 

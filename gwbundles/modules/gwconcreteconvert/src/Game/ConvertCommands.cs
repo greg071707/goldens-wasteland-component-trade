@@ -5,7 +5,8 @@ using VRage.Game.ModAPI;
 namespace GwConcreteConvert.Game
 {
     [Category("concrete")]
-    public class ConvertCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class ConvertCommands : CommandModule
     {
         [Command("status", "Old concrete converter: what it converted since the server started.")]
         [Permission(MyPromoteLevel.Admin)]

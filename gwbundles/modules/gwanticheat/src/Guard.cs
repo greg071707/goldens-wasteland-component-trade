@@ -409,7 +409,7 @@ namespace GwAntiCheat
             });
         }
 
-        // ---- for !ac ----
+        // ---- for !anticheat ----
 
         public string Status()
         {

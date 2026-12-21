@@ -8,7 +8,8 @@ using VRage.Game.ModAPI;
 namespace GwMusic
 {
     [Category("music")]
-    public class MusicCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class MusicCommands : CommandModule
     {
         private MusicPlugin P { get { return MusicPlugin.Instance; } }
         private string Arg(int i) { return Context.Args.Count > i ? Context.Args[i].Trim() : ""; }

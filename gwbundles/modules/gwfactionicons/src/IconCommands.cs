@@ -11,7 +11,8 @@ namespace GwFactionIcons
 {
     // Short words on purpose: most players type these with an Xbox controller.
     [Category("icon")]
-    public class IconCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class IconCommands : CommandModule
     {
         private IconsPlugin P { get { return IconsPlugin.Instance; } }
         private string Arg(int i) { return Context.Args.Count > i ? Context.Args[i].Trim() : ""; }

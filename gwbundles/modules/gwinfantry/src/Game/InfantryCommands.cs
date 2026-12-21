@@ -14,7 +14,8 @@ using VRageMath;
 namespace GwInfantry.Game
 {
     [Category("npc")]
-    public class InfantryCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class InfantryCommands : CommandModule
     {
         InfantryPlugin P { get { return InfantryPlugin.Instance; } }
         InfantryConfig C { get { return P.Config; } }
@@ -831,7 +832,8 @@ namespace GwInfantry.Game
     }
 
     /// <summary>!uncryo without the npc prefix (cryo was removed in 1.10.0; points players at !npc deploy).</summary>
-    public class UncryoCommand : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class UncryoCommand : CommandModule
     {
         [Command("uncryo", "Removed: use !npc deploy at a medical room.")]
         [Permission(MyPromoteLevel.None)]

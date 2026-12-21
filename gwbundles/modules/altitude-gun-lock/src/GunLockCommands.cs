@@ -11,7 +11,8 @@ using VRageMath;
 namespace AltitudeGunLock
 {
     [Category("gunlock")]
-    public class GunLockCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class GunLockCommands : CommandModule
     {
         private static AltitudeGunLockPlugin P { get { return AltitudeGunLockPlugin.Instance; } }
         private static GunLockConfig Cfg { get { return AltitudeGunLockPlugin.Instance.Settings; } }

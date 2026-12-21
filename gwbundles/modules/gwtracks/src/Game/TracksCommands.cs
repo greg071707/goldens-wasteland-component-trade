@@ -17,7 +17,8 @@ namespace GwTracks.Game
     // !tracks info               what this tank is set to
     // !tracks remove             back to a normal wheeled vehicle
     // !tracks admin ...          reload | list | flip | swap
-    public class TracksCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class TracksCommands : CommandModule
     {
         TracksPlugin P { get { return TracksPlugin.Instance; } }
         TracksConfig C { get { return P.Config; } }

@@ -9,7 +9,8 @@ using VRage.Game.ModAPI;
 namespace GwPerfMonitor
 {
     [Category("perf")]
-    public class PerfCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class PerfCommands : CommandModule
     {
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 

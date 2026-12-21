@@ -6,7 +6,8 @@ using VRage.Game.ModAPI;
 namespace GwVoxelRefill
 {
     [Category("refill")]
-    public class RefillCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class RefillCommands : CommandModule
     {
         [Command("status", "Shows how many dug areas are waiting and when ore comes back.")]
         [Permission(MyPromoteLevel.Admin)]

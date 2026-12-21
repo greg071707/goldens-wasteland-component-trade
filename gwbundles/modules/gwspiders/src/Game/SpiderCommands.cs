@@ -14,7 +14,8 @@ using VRageMath;
 namespace GwSpiders.Game
 {
     [Category("spiders")]
-    public class SpiderCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class SpiderCommands : CommandModule
     {
         SpidersPlugin P { get { return SpidersPlugin.Instance; } }
         SpiderConfig C { get { return P.Config; } }

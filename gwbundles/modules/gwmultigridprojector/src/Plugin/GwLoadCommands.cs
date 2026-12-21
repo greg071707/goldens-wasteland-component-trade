@@ -31,7 +31,8 @@ namespace MultigridProjectorServer
     // every client the same way the game does. Ship welders can then build every subgrid,
     // also for Xbox players.
     [Category("mgp")]
-    public class GwLoadCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class GwLoadCommands : CommandModule
     {
         private const double NearbyProjectorRange = 15.0;
         private const double NamedProjectorRange = 100.0;

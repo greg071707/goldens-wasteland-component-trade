@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace GwAntiCheat
 {
-    // Instance/GwAntiCheat.json. Edit, then !ac reload.
+    // Instance/GwAntiCheat.json. Edit, then !anticheat reload.
     public class AntiCheatConfig
     {
         public bool Enabled = true;

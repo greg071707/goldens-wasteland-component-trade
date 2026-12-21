@@ -5,7 +5,8 @@ using VRage.Game.ModAPI;
 namespace GwDecoLimit
 {
     [Category("decolimit")]
-    public class Commands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class Commands : CommandModule
     {
         DecoConfig C { get { return DecoLimitPlugin.Instance.Config; } }
 

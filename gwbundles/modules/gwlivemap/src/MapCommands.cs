@@ -5,7 +5,8 @@ using VRage.Game.ModAPI;
 namespace GwLiveMap
 {
     [Category("map")]
-    public class MapCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class MapCommands : CommandModule
     {
         private static LiveMapPlugin P { get { return LiveMapPlugin.Instance; } }
 

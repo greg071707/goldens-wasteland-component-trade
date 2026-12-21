@@ -4,7 +4,8 @@ using VRage.Game.ModAPI;
 
 namespace GregsFixButton
 {
-    public class FixCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class FixCommands : CommandModule
     {
         [Command("gregfix", "Greg's Fix Button: switches ON every block that is off, except projectors, programmable blocks, LCDs, antennas, beacons, thrusters, ore detectors and ship tools (welders, grinders, drills). '!gregfix check' only counts.")]
         [Permission(MyPromoteLevel.Admin)]

@@ -16,7 +16,8 @@ using VRageMath;
 
 namespace GwTrade
 {
-    public class TradeCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class TradeCommands : CommandModule
     {
         // Short on purpose: Xbox players type these with a controller.
         [Command("pb", "Pay a trade bill from your base's cargo near you. Type: !pb <number>")]

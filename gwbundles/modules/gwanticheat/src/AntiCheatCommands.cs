@@ -4,10 +4,11 @@ using VRage.Game.ModAPI;
 
 namespace GwAntiCheat
 {
-    // !ac status | reload | on | off      (Moderator and up)
-    public class AntiCheatCommands : CommandModule
+    // !anticheat status | reload | on | off      (Moderator and up)
+    [GwBundles.Core.GwLateCommands]
+    internal class AntiCheatCommands : CommandModule
     {
-        [Command("ac", "Anti-cheat: !ac status | reload | on | off")]
+        [Command("anticheat", "Anti-cheat: !anticheat status | reload | on | off")]
         [Permission(MyPromoteLevel.Moderator)]
         public void Ac()
         {
@@ -21,8 +22,8 @@ namespace GwAntiCheat
                     Context.Respond(p.TryLoad(out err) ? "Reloaded GwAntiCheat.json. " + p.Guard.Status() : "Could not read GwAntiCheat.json (" + (err ?? "missing") + "). Old settings kept.");
                     break;
                 case "on": p.Config.Enabled = true; p.SaveConfig(); Context.Respond("Anti-cheat ON."); break;
-                case "off": p.Config.Enabled = false; p.SaveConfig(); Context.Respond("Anti-cheat OFF until !ac on."); break;
-                default: Context.Respond("Use !ac status, !ac reload, !ac on or !ac off."); break;
+                case "off": p.Config.Enabled = false; p.SaveConfig(); Context.Respond("Anti-cheat OFF until !anticheat on."); break;
+                default: Context.Respond("Use !anticheat status, !anticheat reload, !anticheat on or !anticheat off."); break;
             }
         }
     }

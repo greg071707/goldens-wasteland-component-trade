@@ -9,7 +9,8 @@ using VRageMath;
 
 namespace GwInstantProjector
 {
-    public class Commands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class Commands : CommandModule
     {
         private PrinterPlugin P { get { return PrinterPlugin.Instance; } }
 

@@ -13,7 +13,8 @@ namespace GwStore
 {
     // Every command is admin only. Short words on purpose: Xbox admins type these with a controller.
     [Category("gwstore")]
-    public class StoreCommands : CommandModule
+    [GwBundles.Core.GwLateCommands]
+    internal class StoreCommands : CommandModule
     {
         private const double Reach = 15; // metres from the admin to the store block
 
