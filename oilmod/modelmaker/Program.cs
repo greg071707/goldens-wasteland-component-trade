@@ -122,6 +122,9 @@ namespace OilModelMaker
                                 w.WriteLine("  DUMMY " + kv.Key + " M " + string.Join(" ", new[] { m.M11, m.M12, m.M13, m.M21, m.M22, m.M23, m.M31, m.M32, m.M33, m.M41, m.M42, m.M43 }.Select(F)) +
                                     (kv.Value.CustomData != null && kv.Value.CustomData.Count > 0 ? " DATA " + string.Join(";", kv.Value.CustomData.Select(c => c.Key + "=" + c.Value)) : ""));
                             }
+                        if (t.ContainsKey(MyImporterConstants.TAG_LODS) && t[MyImporterConstants.TAG_LODS] is MyLODDescriptor[])
+                            foreach (var lod in (MyLODDescriptor[])t[MyImporterConstants.TAG_LODS])
+                                w.WriteLine("  LOD " + Describe(lod));
                         if (t.ContainsKey(MyImporterConstants.TAG_MESH_PARTS))
                             w.WriteLine("  MATERIALS " + string.Join(", ", ((List<MyMeshPartInfo>)t[MyImporterConstants.TAG_MESH_PARTS]).Where(p => p.m_MaterialDesc != null).Select(p => p.m_MaterialDesc.MaterialName)));
                     }
@@ -263,6 +266,7 @@ namespace OilModelMaker
                 {
                     case "SOURCE": source = l.Substring(7).Trim(); break;
                     case "NOSRCPORTS": NoSrcPorts = true; break;
+                    case "LOD": mesh.Lods.Add(new KeyValuePair<float, string>(float.Parse(p[1], Inv), p[2])); break;   // make_lods.py: distance, model name
                     case "DUMMY":
                         {
                             var v = p.Skip(2).Take(12).Select(x => float.Parse(x, Inv)).ToArray();
@@ -319,7 +323,7 @@ namespace OilModelMaker
                 tags[MyImporterConstants.TAG_BLENDWEIGHTS] = new Vector4[0];
                 tags[MyImporterConstants.TAG_BONES] = new MyModelBone[0];
                 tags[MyImporterConstants.TAG_BONE_MAPPING] = new Vector3I[0];
-                tags[MyImporterConstants.TAG_LODS] = new MyLODDescriptor[0];
+                tags[MyImporterConstants.TAG_LODS] = Lods(mesh);
                 tags[MyImporterConstants.TAG_MESH_SECTIONS] = new List<MyMeshSectionInfo>();
 
                 var parts = new List<MyMeshPartInfo>();
@@ -354,6 +358,22 @@ namespace OilModelMaker
             }
         }
 
+        // Distance detail levels: the game loads "Models\<name>" from the folder that holds this model's Models folder
+        // (same form as the base game's own LOD paths, which the probe prints to dummies.txt as "LOD ...").
+        static MyLODDescriptor[] Lods(Mesh mesh)
+        {
+            var list = new List<MyLODDescriptor>();
+            foreach (var kv in mesh.Lods)
+            {
+                if (!File.Exists(Path.Combine(Src, kv.Value + ".gwm"))) throw new Exception("LOD model missing: " + kv.Value);
+                var d = new MyLODDescriptor();
+                d.Distance = kv.Key;
+                d.Model = @"Models\" + kv.Value;
+                list.Add(d);
+            }
+            return list.ToArray();
+        }
+
         static bool ExportShown;
         static bool ExportFlag = true;
         static void Export(string path, Dictionary<string, object> tags, bool flag)
@@ -385,8 +405,11 @@ namespace OilModelMaker
             for (int i = 0; i < v.Length; i += Math.Max(1, v.Length / 50)) err = Math.Max(err, (Pack.Unpack(v[i]) - mesh.Pos[i]).Length());
             var bb = (BoundingBox)t[MyImporterConstants.TAG_BOUNDING_BOX];
             if (v.Length != mesh.Pos.Count || err > 0.01f || bvh == null) throw new Exception("read-back mismatch: verts " + v.Length + "/" + mesh.Pos.Count + " err " + err + " bvh " + (bvh != null));
-            Console.WriteLine(string.Format("OK {0,-34} {1,6} verts {2,6} tris {3} parts  havok {4,6} B  size {5}  {6} KB",
-                Path.GetFileNameWithoutExtension(path), v.Length, mesh.TriangleCount, parts.Count, hk.Length, bb.Size, new FileInfo(path).Length / 1024));
+            var lods = t.ContainsKey(MyImporterConstants.TAG_LODS) ? t[MyImporterConstants.TAG_LODS] as MyLODDescriptor[] : null;
+            if (mesh.Lods.Count > 0 && (lods == null || lods.Length != mesh.Lods.Count)) throw new Exception("LODs lost on read-back");
+            Console.WriteLine(string.Format("OK {0,-34} {1,6} verts {2,6} tris {3} parts  havok {4,6} B  size {5}  {6} KB{7}",
+                Path.GetFileNameWithoutExtension(path), v.Length, mesh.TriangleCount, parts.Count, hk.Length, bb.Size, new FileInfo(path).Length / 1024,
+                lods == null || lods.Length == 0 ? "" : "  LODs " + string.Join(", ", lods.Select(x => x.Model + " @" + x.Distance + "m"))));
         }
 
         // ---------------------------------------------------------------- BVH for ray casts (placement, welding, shooting)

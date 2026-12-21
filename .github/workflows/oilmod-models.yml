@@ -57,38 +57,55 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Design models (geometry text files)
-        run: |
-          pip install -q pillow numpy scipy
-          python oilmod/models-src/design.py gwm-out
-          Copy-Item oilmod/models-src/probe-models.txt gwm-out/
-          Copy-Item oilmod/models-src/probe-meshes.txt gwm-out/
-          if ($LASTEXITCODE -ne 0) { throw "design failed" }
-
-      - name: Write .mwm models with the game's exporter
+      - name: Build the model writer
         run: |
           dotnet build oilmod/modelmaker/OilModelMaker.csproj -c Release -o mm-out "-p:SEBin=$PWD/deps/DedicatedServer64"
           if ($LASTEXITCODE -ne 0) { throw "build failed" }
           Copy-Item deps/DedicatedServer64/*.dll mm-out/ -Force -ErrorAction SilentlyContinue
+
+      - name: Read reference shapes from the game (kept on the runner, never committed)
+        run: |
+          $ErrorActionPreference = 'Continue'
+          New-Item -ItemType Directory -Force probe-src, probe-models-out, oilmod/models-probe | Out-Null
+          Copy-Item oilmod/models-src/probe-models.txt, oilmod/models-src/probe-meshes.txt probe-src/
+          ./mm-out/OilModelMaker.exe "$PWD/deps/DedicatedServer64" "$PWD/deps/Content" "$PWD/probe-src" "$PWD/probe-models-out" "$PWD/oilmod/models-probe" 2>&1 | Select-Object -Last 5
+          Get-ChildItem oilmod/models-probe/meshes | Select-Object Name, Length
+          exit 0
+
+      - name: Design models (geometry text files) and distance LODs
+        run: |
+          pip install -q pillow numpy scipy pyfqmr
+          python oilmod/models-src/design.py gwm-out
+          if ($LASTEXITCODE -ne 0) { throw "design failed" }
+          python oilmod/models-src/make_lods.py gwm-out
+          if ($LASTEXITCODE -ne 0) { throw "LODs failed" }
+          Copy-Item oilmod/models-src/probe-models.txt gwm-out/
+          Copy-Item oilmod/models-src/probe-meshes.txt gwm-out/
+
+      - name: Write .mwm models with the game's exporter
+        run: |
           $ErrorActionPreference = 'Continue'
           New-Item -ItemType Directory -Force oilmod/mod/Models, oilmod/models-probe | Out-Null
+          Remove-Item oilmod/mod/Models/*.mwm -ErrorAction SilentlyContinue
           ./mm-out/OilModelMaker.exe "$PWD/deps/DedicatedServer64" "$PWD/deps/Content" "$PWD/gwm-out" "$PWD/oilmod/mod/Models" "$PWD/oilmod/models-probe" 2>&1 | Tee-Object oilmod/models-probe/models-log.txt
           if ($LASTEXITCODE -ne 0) { throw "OilModelMaker failed ($LASTEXITCODE)" }
 
       - name: Save models
-        if: always()
+        if: success()
         run: |
           git config user.name "oilmod-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           $tmp = Join-Path $env:RUNNER_TEMP 'oilmodels'
           New-Item -ItemType Directory -Force $tmp | Out-Null
           Copy-Item -Recurse -Force oilmod/mod/Models, oilmod/models-probe $tmp -ErrorAction SilentlyContinue
+          Remove-Item -Recurse -Force (Join-Path $tmp 'models-probe/meshes') -ErrorAction SilentlyContinue
           git fetch -q origin oil-mod
           git reset -q --hard origin/oil-mod
           New-Item -ItemType Directory -Force oilmod/mod | Out-Null
+          if (Test-Path (Join-Path $tmp 'Models')) { Remove-Item -Recurse -Force oilmod/mod/Models -ErrorAction SilentlyContinue }
           Copy-Item -Recurse -Force (Join-Path $tmp 'Models') oilmod/mod/ -ErrorAction SilentlyContinue
           Copy-Item -Recurse -Force (Join-Path $tmp 'models-probe') oilmod/ -ErrorAction SilentlyContinue
-          git add oilmod/mod/Models oilmod/models-probe
+          git add -A oilmod/mod/Models oilmod/models-probe
           git commit -m "Oil mod models [skip ci]"
           git push origin HEAD:oil-mod
           exit 0

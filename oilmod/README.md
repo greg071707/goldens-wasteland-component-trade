@@ -1,4 +1,4 @@
-# GW Oil Industry (mod) — v0.8
+# GW Oil Industry (mod) — v0.9
 
 Crude oil as a new power source for Golden's Wasteland. Data-only mod (no scripts), so it works on Xbox and PC.
 Everything lives in the build menu under **GW Oil Industry**, with one G-menu slot per block family.
@@ -86,6 +86,18 @@ Build-menu icons are 3D renders of the models. Parts marked (moves) animate in g
 - The crude oil deposit uses base-game dark stone textures as a placeholder look.
 - Crude Oil spawns in asteroids. On a planet it only appears once the planet's ore map lists `CrudeOil_01`.
 
+## 0.9 (2026-12-21): Xbox performance
+- Every block model and build stage over 1,500 triangles now has two distance detail levels (LODs), like the base-game
+  blocks. Before, the game drew every Oil Industry block at full detail (10-60k triangles each) at any distance, which is
+  heavy on Xbox once a base has a few of them. Now: LOD1 about 45 % of the triangles from ~7x the block's size
+  (12-60 m), LOD2 about 10 % from ~20x its size (35-160 m). Overall a far-away block costs about a tenth of before.
+- Made by `models-src/make_lods.py` (quadric mesh reduction with pyfqmr, tiny separate parts like bolts and signs
+  dropped, open edges kept in place for LOD1) and linked by the model writer the same way the base game links its LODs
+  (`Models\<name>_LOD1`, resolved next to the block's own model; checked against the game's MyLODDescriptor).
+- Nothing else changed: same block ids, recipes, balance and data files, so existing grids keep working.
+- Build: the workflow now reads the game's reference shapes on the runner instead of from the repo (they are game
+  files and are no longer kept here).
+
 ## Greg's decisions on the idea list (2026-12-09)
 Made: Catalytic Cracker, Diesel Jet Engine, Diesel Jerry Can (optional), own models for everything approved.
 2026-12-13: thrusters redone in vanilla style with conveyor ports on the back; Oil Power Plant replaced by a Marine Diesel Engine
@@ -122,5 +134,6 @@ rubber track pads, incendiary ammo, lubricant.
    holds the helpers, older shapes and the build loop) and push; workflow "Oil mod - build models" runs the design on GitHub,
    writes `mod/Models/*.mwm` with the game's exporter (`modelmaker/`) and commits them. Port positions come from the
    vanilla models listed in `models-src/probe-models.txt` (`models-probe/dummies.txt`).
+   `models-src/make_lods.py gwm-out` then adds the LOD files (needs `pip install pyfqmr scipy numpy`).
 2. Icons: `python3 models-src/design.py /tmp/gwm --icons models-src/icons` renders the build-menu icons.
 3. `python3 mod-src/make_mod.py` writes `mod/Data`, `mod/Textures`, `thumb.jpg`, `metadata.mod`.
