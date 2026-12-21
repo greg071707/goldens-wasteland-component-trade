@@ -48,53 +48,6 @@ jobs:
           Get-ChildItem -Recurse 'se_ds/Content/Textures/Voxels' -ErrorAction SilentlyContinue | Select-Object -First 400 FullName | Out-File "$o/voxel-textures.txt"
           Get-ChildItem -Recurse 'se_ds/Content/Models/Cubes' -Filter *.mwm | Where-Object { $_.Name -match 'Refinery|Reactor|Hydrogen|Thrust|Tank|Generator|Engine|Oxygen|Assembler|Furnace|Pipe|Conveyor' } | ForEach-Object { $_.FullName.Substring((Resolve-Path 'se_ds/Content').Path.Length) } | Out-File "$o/model-list.txt"
           exit 0
-      - name: Decompile gas generator, engine, thrust, reactor
-        run: |
-          dotnet tool install -g ilspycmd 2>&1 | Out-Null
-          $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
-          $o = 'oilmod/vanilla/decomp'
-          New-Item -ItemType Directory -Force $o | Out-Null
-          $dll = 'se_ds/DedicatedServer64/Sandbox.Game.dll'
-          foreach ($t in @('Sandbox.Game.Entities.Blocks.MyGasGenerator','Sandbox.Game.Entities.Blocks.MyHydrogenEngine','Sandbox.Game.Entities.MyThrust','Sandbox.Game.Entities.Cube.MyReactor','Sandbox.Game.Entities.Blocks.MyGasTank','Sandbox.Game.Entities.Cube.MyRefinery')) {
-            try { ilspycmd -t $t $dll | Out-File (Join-Path $o ($t.Split('.')[-1] + '.cs')) } catch { "fail $t $_" | Out-File -Append "$o/errors.txt" }
-          }
-          foreach ($t in @('Sandbox.Definitions.MyGasGeneratorDefinition','Sandbox.Definitions.MyHydrogenEngineDefinition','Sandbox.Definitions.MyReactorDefinition','Sandbox.Definitions.MyThrustDefinition','Sandbox.Definitions.MyGasTankDefinition')) {
-            try { ilspycmd -t $t $dll | Out-File (Join-Path $o ($t.Split('.')[-1] + '.cs')) } catch { "fail $t $_" | Out-File -Append "$o/errors.txt" }
-          }
-          $ob = 'se_ds/DedicatedServer64/SpaceEngineers.ObjectBuilders.dll'
-          foreach ($t in @('Sandbox.Common.ObjectBuilders.Definitions.MyObjectBuilder_FueledPowerProducerDefinition','Sandbox.Common.ObjectBuilders.Definitions.MyObjectBuilder_ReactorDefinition','Sandbox.Common.ObjectBuilders.Definitions.MyObjectBuilder_OxygenGeneratorDefinition','Sandbox.Common.ObjectBuilders.Definitions.MyObjectBuilder_GasTankDefinition','Sandbox.Common.ObjectBuilders.Definitions.MyObjectBuilder_ThrustDefinition')) {
-            ilspycmd -t $t $ob | Out-File (Join-Path $o ($t.Split('.')[-1] + '.cs'))
-          }
-          ilspycmd -l c $ob | Select-String 'FueledPower|ReactorDef|GasTankDef|OxygenGenerator' | Out-File "$o/ob-types.txt"
-          ilspycmd -p -o sgproj $dll 2>&1 | Out-Null
-          Get-ChildItem -Recurse sgproj -Filter *.cs | Select-String -Pattern 'UpgradeValues' | ForEach-Object { $_.Path.Substring((Resolve-Path sgproj).Path.Length) + ':' + $_.LineNumber + ': ' + $_.Line.Trim() } | Out-File "$o/upgrade-usages.txt"
-          foreach ($t in @('Sandbox.Game.Entities.Blocks.MyFueledPowerProducer','Sandbox.Game.Entities.Cube.MyUpgradeModule','Sandbox.Game.Entities.Blocks.MyGasFueledPowerProducer','Sandbox.Game.Entities.MyFueledPowerProducer','Sandbox.Game.Entities.MyGasFueledPowerProducer')) { ilspycmd -t $t $dll | Out-File (Join-Path $o ($t.Split('.')[-1] + '.cs')) }
-          foreach ($d in @('SpaceEngineers.Game.dll','Sandbox.Game.dll')) {
-            $full = "se_ds/DedicatedServer64/$d"
-            $names = ilspycmd -l c $full | Select-String 'HydrogenEngine|GasFueledPowerProducer' | ForEach-Object { ($_.Line -split '\s+')[-1] }
-            $names | Out-File -Append "$o/engine-types.txt"
-            foreach ($n in $names) { try { ilspycmd -t $n $full | Out-File (Join-Path $o ('E_' + $n.Split('.')[-1] + '.cs')) } catch {} }
-          }
-          Get-ChildItem $o | Select-Object Name, Length
-          exit 0
-      - name: Decompile ladders and render animators
-        run: |
-          $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
-          $o = 'oilmod/vanilla/decomp2'
-          New-Item -ItemType Directory -Force $o | Out-Null
-          Get-ChildItem -Recurse 'se_ds/Content/Data/CubeBlocks' -Filter *.sbc | Where-Object { Select-String -Path $_.FullName -Quiet -Pattern '<TypeId>Ladder' } | ForEach-Object { Copy-Item $_.FullName "$o/" -Force }
-          Get-ChildItem -Recurse 'se_ds/Content/Models' -Filter *.mwm | Where-Object { $_.Name -match 'Ladder' } | ForEach-Object { $_.FullName.Substring((Resolve-Path 'se_ds/Content').Path.Length) } | Out-File "$o/ladder-models.txt"
-          foreach ($f in Get-ChildItem 'se_ds/DedicatedServer64' -Filter *.dll) {
-            $names = @()
-            try { $names = ilspycmd -l c $f.FullName 2>$null | Select-String 'Ladder|TranslationRecurringAnimator|MyRotationAnimator' | ForEach-Object { ($_.Line -split '\s+')[-1] } } catch {}
-            foreach ($n in $names) {
-              "$($f.Name) $n" | Out-File -Append "$o/types.txt"
-              try { ilspycmd -t $n $f.FullName | Out-File (Join-Path $o ($n.Split('.')[-1] + '.cs')) } catch {}
-            }
-          }
-          if (Test-Path sgproj) { Get-ChildItem -Recurse sgproj -Filter *.cs | Select-String -Pattern 'MyLadder|IsOnLadder|GetOnLadder' | Select-Object -First 200 | ForEach-Object { $_.Path.Substring((Resolve-Path sgproj).Path.Length) + ':' + $_.LineNumber + ': ' + $_.Line.Trim() } | Out-File "$o/ladder-usages.txt" }
-          Get-ChildItem $o | Select-Object Name, Length
-          exit 0
       - name: Copy audio definitions
         run: |
           $o = 'oilmod/vanilla/audio'
