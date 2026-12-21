@@ -3,6 +3,10 @@ MODEL Models\Cubes\Large\FarmPlot.mwm bbox -1.25071 -1.252 -1.25 1.25071 -0.3491
   DUMMY detector_conveyorline_001 M -1.42889 0 0 0 0 -1.42889 0 -0.45306 0 0 -1.10407 0 DATA UserProperties=;IsNull=False;DefaultAttributeIndex=0;InheritType=1
   DUMMY plant_01 M 1 0 0 0 1 0 0 0 1 0 -0.4603 0 DATA UserProperties=;IsNull=False;DefaultAttributeIndex=0;InheritType=1
   DUMMY detector_farmplot_001 M 1.78835 0 0 0 0.1 0 0 0 2.38656 0 -0.4001 0 DATA UserProperties=;IsNull=False;highlight=detector_farmplot_section_001;detector_farmplot_section_002;DefaultAttributeIndex=0;InheritType=1
+  LOD Distance=8 Model=Models\Cubes\large\FarmPlot_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=25 Model=Models\Cubes\large\FarmPlot_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=45 Model=Models\Cubes\large\FarmPlot_LOD3 RenderQuality= RenderQualityList= 
+  LOD Distance=100 Model=Models\Cubes\large\FarmPlot_LOD4 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\Large\FoodProcessor.mwm bbox -1.26304 -1.26677 -1.25475 1.26256 1.26407 1.25475
   DUMMY detector_conveyor_01 M 1.36084 0 0 0 0.34943 0 0 0 1.36382 0 1.18911 0 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_01;MaxHandle=1730
   DUMMY detector_conveyor_02 M 0.42466 0 0 0 1.36084 0 0 0 1.36084 -1.19519 0 0 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_02;MaxHandle=1732
@@ -10,11 +14,17 @@ MODEL Models\Cubes\Large\FoodProcessor.mwm bbox -1.26304 -1.26677 -1.25475 1.262
   DUMMY detector_inventory_001 M 0.21825 0 0 0 0.10308 0 0 0 0.52338 1.0834 -0.35206 -0.73845 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_terminal_section_05;MaxHandle=1738
   DUMMY detector_terminal_05 M 0.15952 -0.0921 0 0.06052 0.10483 0 0 0 0.13054 1.09794 -0.33845 0.44267 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_terminal_section_001;MaxHandle=1736
   DUMMY detector_terminal_1099 M 0.20026 0 0 0 0.26419 0 0 0 0.28288 1.0827 -0.31198 0.73591 DATA UserProperties=;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_terminal_section_002;MaxHandle=5543
+  LOD Distance=8 Model=Models\Cubes\large\FoodProcessor_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=25 Model=Models\Cubes\large\FoodProcessor_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=45 Model=Models\Cubes\large\FoodProcessor_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\large\BasicAssembler.mwm bbox -1.25 -1.25 -1.28582 1.25 1.25 1.26298
   DUMMY detector_terminal_001 M 0.24964 0 0 0 0 -0.10645 0 0.52045 0 -0.84611 0 -1.25314 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_terminal_section_001;MaxHandle=19
   DUMMY detector_conveyor_1 M 1.38989 0 0 0 0 -0.16615 0 1.3832 0 0 0 -1.20979 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_001;MaxHandle=20
+  LOD Distance=5 Model=Models\Cubes\large\BasicAssembler_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=20 Model=Models\Cubes\large\BasicAssembler_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=60 Model=Models\Cubes\large\BasicAssembler_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\large\HydrogenTank.mwm bbox -3.85778 -3.786 -3.85778 3.85778 3.786 3.85778
   DUMMY detector_conveyor_001 M 0 0 1.18616 -1.17313 0 0 0 -0.19345 0 0 3.75 0 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;highlight=detector_conveyor_section_005;MaxHandle=22
@@ -40,5 +50,8 @@ MODEL Models\Cubes\large\HydrogenTank.mwm bbox -3.85778 -3.786 -3.85778 3.85778 
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=32;highlight=detector_terminal_section_004
   DUMMY detector_terminal_006 M 0.15918 0 0.04265 -0.0138 0 0.0515 0 -0.27065 0 0.83194 0 3.75244 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=33;highlight=detector_terminal_section_003
+  LOD Distance=20 Model=Models\Cubes\large\HydrogenTank_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=60 Model=Models\Cubes\large\HydrogenTank_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=150 Model=Models\Cubes\large\HydrogenTank_LOD3 RenderQuality= RenderQualityList= 
 MODEL Models\Cubes\small\Wheel1x1.mwm bbox -0.25354 -0.2497 -0.25355 0.25349 0.24944 0.25349
   MATERIALS PaintedMetal_Colorable, PaintedMetalScratched_Colorable, PaintedMetal_VeryDark, PaintedMetalScratched_VeryDark, SmallTiresMotion, Decals, PanelingColorable

@@ -1,6 +1,12 @@
 Materials found: 101
 Exporter: Void ExportModelData(System.String, System.Collections.Generic.Dictionary`2[System.String,System.Object], Boolean) params filename,tagData,exportGeometry
-OK GWFarm_GWAutoFarm                   15000 verts   5000 tris 10 parts  havok      0 B  size {X:2.5 Y:2.48 Z:2.5}  512 KB
+OK GWFarm_GWAutoFarm                   15000 verts   5000 tris 10 parts  havok      0 B  size {X:2.5 Y:2.48 Z:2.5}  512 KB  LODs Models\GWFarm_GWAutoFarm_LOD1 @17.5m, Models\GWFarm_GWAutoFarm_LOD2 @50m
 OK GWFarm_GWAutoFarm_C1                 3276 verts   1092 tris 7 parts  havok      0 B  size {X:2.5 Y:0.851 Z:2.5}  128 KB
-OK GWFarm_GWAutoFarm_C2                 9972 verts   3324 tris 8 parts  havok      0 B  size {X:2.5 Y:2.22 Z:2.5}  512 KB
-OK GWFarm_GWAutoFarm_C3                16248 verts   5416 tris 10 parts  havok      0 B  size {X:2.5 Y:2.48 Z:2.5}  512 KB
+OK GWFarm_GWAutoFarm_C2                 9972 verts   3324 tris 8 parts  havok      0 B  size {X:2.5 Y:2.22 Z:2.5}  512 KB  LODs Models\GWFarm_GWAutoFarm_C2_LOD1 @17.5m, Models\GWFarm_GWAutoFarm_C2_LOD2 @50m
+OK GWFarm_GWAutoFarm_C2_LOD1            4920 verts   1640 tris 8 parts  havok      0 B  size {X:2.5 Y:2.22 Z:2.5}  256 KB
+OK GWFarm_GWAutoFarm_C2_LOD2            2862 verts    954 tris 8 parts  havok      0 B  size {X:2.5 Y:2.22 Z:2.5}  128 KB
+OK GWFarm_GWAutoFarm_C3                16248 verts   5416 tris 10 parts  havok      0 B  size {X:2.5 Y:2.48 Z:2.5}  512 KB  LODs Models\GWFarm_GWAutoFarm_C3_LOD1 @17.5m, Models\GWFarm_GWAutoFarm_C3_LOD2 @50m
+OK GWFarm_GWAutoFarm_C3_LOD1            7260 verts   2420 tris 10 parts  havok      0 B  size {X:2.5 Y:2.48 Z:2.5}  256 KB
+OK GWFarm_GWAutoFarm_C3_LOD2            3996 verts   1332 tris 10 parts  havok      0 B  size {X:2.5 Y:2.46 Z:2.5}  128 KB
+OK GWFarm_GWAutoFarm_LOD1               6120 verts   2040 tris 10 parts  havok      0 B  size {X:2.5 Y:2.48 Z:2.5}  256 KB
+OK GWFarm_GWAutoFarm_LOD2               2688 verts    896 tris 10 parts  havok      0 B  size {X:2.5 Y:2.48 Z:2.5}  128 KB
