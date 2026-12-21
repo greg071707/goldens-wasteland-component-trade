@@ -86,8 +86,8 @@ namespace GwWater
 
         private void Switch(bool on)
         {
+            W.ResetFaults(); // an admin's own on/off is what counts (and "off" is saved as off)
             W.Settings.Enabled = on;
-            if (on) W.ResetFaults();
             W.SettingsChanged(false);
             Context.Respond("Water " + (on ? "ON" : "OFF") + ".");
         }
@@ -108,6 +108,7 @@ namespace GwWater
         [Permission(MyPromoteLevel.Admin)]
         public void Reload()
         {
+            W.ResetFaults(); // a reload is a fresh start: the file decides whether the water is on
             W.LoadConfig();
             W.SettingsChanged(true);
             Context.Respond("GwWater settings reloaded. " + W.StatusText());

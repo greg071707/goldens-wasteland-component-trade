@@ -65,6 +65,15 @@ namespace GwFactionIcons
         // Send the paid icons again to each player 30 s after they join (works around old game builds that saved
         // modded faction icons with the server's own folder path, which made them blank on clients).
         public bool ResendOnJoin = true;
+
+        // Hands-off mod updates: with a GitHub token here, "!icon approve <code> <picture link>" saves the picture to
+        // the repo, and GitHub builds and publishes the GW Faction Icons mod by itself. Token: fine-grained, only this
+        // repo, "Contents: read and write". Leave empty to add pictures by hand.
+        public string GitHubToken = "";
+        public string GitHubRepo = "greg071707/goldens-wasteland-component-trade";
+        public string GitHubBranch = "gwfactionicons";
+        public string GitHubFolder = "gw-faction-icons-mod/icons";
+        public int MaxPictureMB = 8;
     }
 
     public class OrderBook

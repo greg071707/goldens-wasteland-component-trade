@@ -8,7 +8,8 @@
     "GwRemote": true,
     "GwStore": false,
     "GwFactionIcons": false,
-    "GwLiveMap": false
+    "GwLiveMap": false,
+    "GwMusic": false
   },
   "SlowModuleMs": 8.0
 }

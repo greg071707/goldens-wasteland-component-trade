@@ -644,7 +644,8 @@ namespace GwInfantry.Game
             var a = Vector3D.Normalize(Vector3D.CalculatePerpendicularVector(up));
             var b = Vector3D.Normalize(Vector3D.Cross(a, up));
             var s = SlotOf(rec);
-            return World.ToV(FormationRules.SpreadSlot(World.ToPos(center), World.ToPos(a), World.ToPos(b), s.Key, s.Value, rec.FanOut ? C.FanOutSpacing : C.FormationSpacing));
+            double gap = rec.Order.Spacing > 0 ? rec.Order.Spacing : rec.FanOut ? C.FanOutSpacing : C.FormationSpacing;
+            return World.ToV(FormationRules.SpreadSlot(World.ToPos(center), World.ToPos(a), World.ToPos(b), s.Key, s.Value, gap));
         }
 
         void Drive(NpcRecord rec, MyCharacter ch, MyCharacter owner, DateTime now)
@@ -673,7 +674,7 @@ namespace GwInfantry.Game
                 }
             }
             // Hostile mode: go looking for enemy players, soldiers, NPCs and grids nearby.
-            if (!fighting && rec.Hostile && rec.Order.Kind != OrderKind.Weld && rec.Order.Kind != OrderKind.Dig && rec.Order.Kind != OrderKind.Recall)
+            if (!fighting && rec.Hostile && rec.Order.Kind != OrderKind.Weld && rec.Order.Kind != OrderKind.Dig && rec.Order.Kind != OrderKind.Recall && rec.Order.Kind != OrderKind.Embark)
                 fighting = PickHostileTarget(rec, ch, me, now);
 
             if (!fighting && !m_blockTargets.ContainsKey(rec.Id)) HoldGun(rec, ch, now);
@@ -778,6 +779,17 @@ namespace GwInfantry.Game
                     if (fighting) return;
                     m_p.Weld.Step(rec, ch);
                     return;
+
+                case OrderKind.Embark:
+                {
+                    // Command map: walk to the vehicle and take a free seat once close (fights on the way if shot at).
+                    if (fighting) return;
+                    Vector3D seatPos;
+                    var r = m_p.Seats.StepEmbark(rec, ch, me, out seatPos);
+                    if (r == SeatService.EmbarkStep.Walk) MoveTo(rec, ch, seatPos, 1.5f);
+                    else if (r == SeatService.EmbarkStep.Failed) { Halt(rec, ch); rec.Order = new Order { Kind = OrderKind.Hold, Point = World.ToPos(me) }; }
+                    return;
+                }
 
                 case OrderKind.Dig:
                     if (fighting) return;

@@ -29,6 +29,7 @@ namespace GwInfantry.Game
         public SeatService Seats;
         public WeldService Weld;
         public FoxholeService Foxhole;
+        public CommandLink Web;
 
         string m_cfgPath, m_statePath;
         bool m_ready;
@@ -47,6 +48,7 @@ namespace GwInfantry.Game
             Seats = new SeatService(this);
             Weld = new WeldService(this);
             Foxhole = new FoxholeService(this);
+            Web = new CommandLink(this);
 
             Skins.OwnerSkinSeen = (owner, proof) => Controller.OnOwnerSkin(owner, proof);
             Skins.OwnerToCopy = soldier => Controller.OwnerToCopySkinsFrom(soldier);
@@ -150,6 +152,8 @@ namespace GwInfantry.Game
             m_lastTick = now;
             try { WeaponLock.Allow(() => Controller.Tick(secs)); }
             catch (Exception e) { Log.Error(e, "GwInfantry: tick failed"); }
+            try { WeaponLock.Allow(() => Web.Tick()); }
+            catch (Exception e) { Log.Error(e, "GwInfantry: command map tick failed"); }
         }
 
         void OnDamage(object target, ref VRage.Game.ModAPI.MyDamageInformation info)

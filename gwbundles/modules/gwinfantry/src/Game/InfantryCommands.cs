@@ -62,6 +62,8 @@ namespace GwInfantry.Game
                 "!npc respawn / !npc deploy - they come out of a medical room within " + C.MedRoomRange.ToString("0") + " m, one at a time\n" +
                 "Log off and they pack up with their gear; nothing spawns until you !npc deploy.\n" +
                 "!npc rename <old> <new>; !npc fire <name>|<count>|all (or !npc unhire) - let them go, no refund\n" +
+                "!npc link - control your squad from the 3D command map website (RTS style); !npc unlink signs browsers out\n" +
+                "!npc embark [name] - walk to the vehicle you're aiming at and take its seats\n" +
                 "Leave out [name] to order all of them.");
         }
 
@@ -506,6 +508,56 @@ namespace GwInfantry.Game
             if (npcs.Count == 0) { Context.Respond(name == null ? "No soldiers on duty. !npc list" : "No soldier on duty called " + name + "."); return; }
             Context.Respond(P.Seats.Dismount(npcs));
         }
+        [Command("embark", "Soldiers walk to the vehicle you're aiming at and take its free seats: !npc embark [name].")]
+        [Permission(MyPromoteLevel.None)]
+        public void Embark()
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            if (World.FactionOf(p.IdentityId) == null) { Context.Respond("Join a faction to command your soldiers."); return; }
+            Vector3D hit;
+            var grid = AimedGrid(p, out hit);
+            if (grid == null) { Context.Respond("Aim at your vehicle (within " + C.AttackRange.ToString("0") + " m), then type !npc embark."); return; }
+            var owner = grid.BigOwners.Count > 0 ? grid.BigOwners[0] : 0;
+            if (owner == 0 || !World.IsOwnerSide(p.IdentityId, owner)) { Context.Respond("Soldiers only get into your own or your faction's vehicles."); return; }
+            var npcs = Pick(p, Arg(0));
+            if (npcs.Count == 0) { Context.Respond("No soldiers on duty. !npc list"); return; }
+            int n = 0;
+            foreach (var r in npcs)
+            {
+                var ch = World.Character(r.CharacterEntityId);
+                if (ch == null) continue;
+                var seat = ch.Parent as MyCockpit;
+                if (seat != null && seat.CubeGrid == grid) continue;
+                if (seat != null) Internals.Unseat(ch);
+                P.Seats.Forget(r.Id);
+                r.Order = new Order { Kind = OrderKind.Embark, TargetEntityId = grid.EntityId };
+                n++;
+            }
+            Context.Respond(n + " soldier(s) heading for " + grid.DisplayName + " to take seats. !npc dismount to get them out.");
+        }
+
+        [Command("link", "Get a code to control your soldiers from the 3D command map website.")]
+        [Permission(MyPromoteLevel.None)]
+        public void Link()
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            if (!P.Web.On) { Context.Respond("The command map isn't switched on on this server yet."); return; }
+            var code = P.Web.NewLink(p);
+            Context.Respond("Command map code: " + code + " (works once, for 10 minutes). Open " + C.CommandMapUrl + " and type it in. Only you see this.");
+        }
+
+        [Command("unlink", "Sign every browser out of your command map.")]
+        [Permission(MyPromoteLevel.None)]
+        public void Unlink()
+        {
+            IMyPlayer p;
+            if (!Player(out p)) return;
+            P.Web.Unlink(p.SteamUserId);
+            Context.Respond("Every browser linked to your soldiers is signed out. !npc link for a new code.");
+        }
+
         [Command("weld", "Soldiers weld your unfinished blocks near you.")] [Permission(MyPromoteLevel.None)] public void Weld() { OrderCmd("weld"); }
         [Command("dig", "Soldiers dig a foxhole where they stand.")] [Permission(MyPromoteLevel.None)] public void Dig() { OrderCmd("dig"); }
 
@@ -727,6 +779,14 @@ namespace GwInfantry.Game
                 P.Save();
                 Context.Respond("All hired soldiers removed.");
             });
+        }
+
+        [Command("admin web", "Command map link status.")]
+        [Permission(MyPromoteLevel.Admin)]
+        public void AdminWeb()
+        {
+            Context.Respond("Command map: " + (P.Web.On ? "on (" + C.CommandUrl + ")" : "off (set CommandUrl and CommandKey in GwInfantry.json, then !npc admin reload)") +
+                ". Last send: " + P.Web.LastResult + ". Players watching: " + P.Web.Watchers + ". Orders carried out since start: " + P.Web.OrdersDone + ".");
         }
 
         [Command("admin reload", "Reload GwInfantry.json.")]

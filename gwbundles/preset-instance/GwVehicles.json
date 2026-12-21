@@ -4,7 +4,8 @@
     "GwAiWheels": true,
     "GwMultigridProjector": true,
     "GwCrashStop": false,
-    "GwWheelStow": false
+    "GwWheelStow": false,
+    "GwInstantProjector": false
   },
   "SlowModuleMs": 8.0
 }

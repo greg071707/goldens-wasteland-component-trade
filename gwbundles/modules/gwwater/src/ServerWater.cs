@@ -34,6 +34,7 @@ namespace GwWater
         // stays off until "!water on". It is never switched off in GwWater.json, so a restart brings it back.
         private const int MaxFaults = 5;
         private int _faults, _pausedUntil = -1;
+        private bool _stoppedByErrors;
         public string FaultText = "";
         private string _signal;
 
@@ -63,8 +64,16 @@ namespace GwWater
         public void SaveConfig()
         {
             if (ConfigPath == null) return;
-            try { File.WriteAllText(ConfigPath, Serialize(Engine.Settings)); }
+            // a stop after repeated errors is for this run only: the file keeps the water on, so a restart brings it
+            // back even if another setting (or a player's "!water hud") is saved while it is stopped
+            bool stoppedByErrors = _stoppedByErrors && !Engine.Settings.Enabled;
+            try
+            {
+                if (stoppedByErrors) Engine.Settings.Enabled = true;
+                File.WriteAllText(ConfigPath, Serialize(Engine.Settings));
+            }
             catch (Exception e) { Warn("GwWater: could not save the config: " + e.Message); }
+            finally { if (stoppedByErrors) Engine.Settings.Enabled = false; }
         }
 
         // After a change: clamp, save, rebuild caches (and re-read the sea model if asked).
@@ -78,9 +87,30 @@ namespace GwWater
 
         // ---------------------------------------------------------------- session
 
+        // 1.3: the thrusters the water switched off (block ids) are kept next to the config, so a restart can switch
+        // them back on when they come out of the water.
+        private string ThrustersPath { get { return ConfigPath == null ? null : Path.Combine(Path.GetDirectoryName(ConfigPath), "GwWater-thrusters.txt"); } }
+
+        private void LoadThrusters()
+        {
+            var path = ThrustersPath;
+            if (path == null || !File.Exists(path)) return;
+            try { Engine.LoadThrustersOff(File.ReadAllText(path)); }
+            catch (Exception e) { Warn("GwWater: could not read " + path + ": " + e.Message); }
+        }
+
+        public void SaveThrusters()
+        {
+            var path = ThrustersPath;
+            if (path == null) return;
+            try { File.WriteAllText(path, Engine.SaveThrustersOff()); }
+            catch (Exception e) { Warn("GwWater: could not save " + path + ": " + e.Message); }
+        }
+
         public void SessionLoaded()
         {
             LoadSurface();
+            LoadThrusters();
             if (MyAPIGateway.Utilities != null)
                 MyAPIGateway.Utilities.RegisterMessageHandler(WaterEngine.ModMessageId, OnModMessage);
             _tick = 0;
@@ -96,6 +126,7 @@ namespace GwWater
             if (!Loaded) return;
             Loaded = false;
             try { Engine.HideAllHud(); } catch (Exception) { }
+            try { SaveThrusters(); } catch (Exception) { }   // not switched back on: the saved world keeps them off
             try { Engine.Detach(); } catch (Exception) { }
             if (MyAPIGateway.Utilities != null)
                 MyAPIGateway.Utilities.UnregisterMessageHandler(WaterEngine.ModMessageId, OnModMessage);
@@ -128,9 +159,11 @@ namespace GwWater
             _watch.Restart();
             try
             {
-                // tell the PC water script (if the world has it) that this plugin does the water
-                if (_tick % 60 == 1) SendSignal();
+                // tell the PC water script (if the world has it) that this plugin does the water; also right after a
+                // pause, because the script takes over while the plugin is quiet and must stand by again at once
+                if (_tick % 60 == 1 || _tick == _pausedUntil) SendSignal();
                 Engine.Update();
+                if (_tick % 600 == 300 && Engine.ThrustersDirty) SaveThrusters();
             }
             catch (Exception e)
             {
@@ -139,7 +172,9 @@ namespace GwWater
                 {
                     Warn("GwWater: update failed " + _faults + " times, the water is off until an admin types !water on: " + e);
                     FaultText = "Stopped after " + _faults + " errors (see the Torch log). !water on starts it again.";
-                    Engine.Settings.Enabled = false; // not saved: a restart turns it back on
+                    _stoppedByErrors = true;
+                    Engine.Settings.Enabled = false; // not saved as off (see SaveConfig): a restart turns it back on
+                    Engine.Revision++;               // the PC script and the clients hear that it is off
                 }
                 else
                 {
@@ -190,7 +225,7 @@ namespace GwWater
 
         // ---------------------------------------------------------------- helpers for commands
 
-        public void ResetFaults() { _faults = 0; _pausedUntil = -1; FaultText = ""; Engine.GridErrors = 0; }
+        public void ResetFaults() { _faults = 0; _pausedUntil = -1; _stoppedByErrors = false; FaultText = ""; Engine.GridErrors = 0; }
 
         public string Hud(ulong steamId, long identityId, string onOff)
         {

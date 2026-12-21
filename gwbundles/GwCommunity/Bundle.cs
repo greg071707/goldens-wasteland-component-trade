@@ -21,6 +21,7 @@ namespace GwBundles
             yield return new ModuleInfo { Name = "GwStore", OldFolder = "GwStore", Marker = "GwStore.json", Namespace = "GwStore", About = "Admin stores that refill (Season 4).", Create = () => new global::GwStore.GwStorePlugin() };
             yield return new ModuleInfo { Name = "GwFactionIcons", OldFolder = "GwFactionIcons", Marker = "GwFactionIcons.json", Namespace = "GwFactionIcons", About = "Paid custom faction icons (not installed).", Create = () => new global::GwFactionIcons.IconsPlugin() };
             yield return new ModuleInfo { Name = "GwLiveMap", OldFolder = "GwLiveMap", Marker = "GwLiveMap", Namespace = "GwLiveMap", About = "Live map feed (not installed).", Create = () => new global::GwLiveMap.LiveMapPlugin() };
+            yield return new ModuleInfo { Name = "GwMusic", OldFolder = "GwMusic", Marker = "GwMusic.json", Namespace = "GwMusic", About = "Who hears which song, with the GW Music mod (not installed).", Create = () => new global::GwMusic.MusicPlugin() };
         }
     }
 

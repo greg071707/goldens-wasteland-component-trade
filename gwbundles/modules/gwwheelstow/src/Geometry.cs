@@ -127,27 +127,32 @@ namespace GwWheelStow
             catch (Exception) { }
         }
 
-        // Blocks of every grid inside a wheel's space (slightly shrunk), per grid. Wheels and projections do
-        // not count. -1 means the space was too big to check on that grid. Grids hidden by Concealment are not
-        // in the game's search tree, so the caller passes those in (extra).
-        public static Dictionary<long, int> Footprint(BoundingBoxD box, IEnumerable<MyCubeGrid> extra = null)
+        // Blocks of every grid inside a wheel's space (its own box, slightly shrunk, turned the way the wheel is
+        // turned, so a wheel on a slope is not checked over a bigger area), per grid. Projections and the
+        // vehicle's own wheels (own) do not count; any other vehicle's wheel does. -1 means the space was too
+        // big to check on that grid. Grids hidden by Concealment are not in the game's search tree, so the
+        // caller passes those in (extra).
+        public static Dictionary<long, int> Footprint(double[] localBox, MatrixD world, ICollection<long> own, IEnumerable<MyCubeGrid> extra = null)
         {
             var result = new Dictionary<long, int>();
-            var c = box.Center;
-            var h = box.HalfExtents * 0.85;
-            var b = new BoundingBoxD(c - h, c + h);
+            var lmin = new Vector3D(localBox[0], localBox[1], localBox[2]);
+            var lmax = new Vector3D(localBox[3], localBox[4], localBox[5]);
+            var lc = (lmin + lmax) / 2;
+            var lh = (lmax - lmin) / 2 * 0.85;
+            var corners = new Vector3D[8];
+            for (int i = 0; i < 8; i++)
+                corners[i] = Vector3D.Transform(lc + new Vector3D((i & 1) == 0 ? -lh.X : lh.X, (i & 2) == 0 ? -lh.Y : lh.Y, (i & 4) == 0 ? -lh.Z : lh.Z), world);
+            var b = BoundingBoxD.CreateFromPoints(corners);
             var ents = new List<MyEntity>();
             MyGamePruningStructure.GetTopMostEntitiesInBox(ref b, ents);
             if (extra != null)
                 foreach (var x in extra)
                     if (x != null && !ents.Contains(x) && x.PositionComp.WorldAABB.Intersects(b)) ents.Add(x);
-            var corners = new Vector3D[8];
-            for (int i = 0; i < 8; i++)
-                corners[i] = new Vector3D((i & 1) == 0 ? b.Min.X : b.Max.X, (i & 2) == 0 ? b.Min.Y : b.Max.Y, (i & 4) == 0 ? b.Min.Z : b.Max.Z);
             foreach (var e in ents)
             {
                 var g = e as MyCubeGrid;
-                if (g == null || g.Closed || g.MarkedForClose || g.IsPreview || g.Physics == null || IsWheelGrid(g)) continue;
+                if (g == null || g.Closed || g.MarkedForClose || g.IsPreview || g.Physics == null) continue;
+                if (IsWheelGrid(g) && own != null && own.Contains(g.EntityId)) continue;
                 var min = new Vector3I(int.MaxValue);
                 var max = new Vector3I(int.MinValue);
                 foreach (var p in corners)

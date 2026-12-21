@@ -46,6 +46,7 @@
     <Compile Include="Bundle.cs" />
     <Compile Include="..\modules\gwtracks\src\**\*.cs" />
     <Compile Include="..\modules\gwmultigridprojector\src\**\*.cs" />
+    <Compile Include="..\modules\gwinstantprojector\src\**\*.cs" />
     <Compile Include="..\modules\gwcrashstop\src\**\*.cs" />
     <Compile Include="..\modules\gwwheelstow\src\**\*.cs" />
 

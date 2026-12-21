@@ -46,6 +46,7 @@
     <Compile Include="..\modules\gwstore\src\**\*.cs" />
     <Compile Include="..\modules\gwfactionicons\src\**\*.cs" />
     <Compile Include="..\modules\gwlivemap\src\**\*.cs" />
+    <Compile Include="..\modules\gwmusic\src\**\*.cs" />
 
   </ItemGroup>
 

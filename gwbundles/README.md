@@ -14,10 +14,10 @@ modules inside one plugin, so they share work instead of each doing it alone:
 | Bundle | Modules (on the live server) | Also included, off until switched on |
 |---|---|---|
 | **GwAdmin** – staff tools, security, server health | AltitudeGunLock, GregsFixButton, GwOfflineProtection 2.0.4, GwPerfMonitor, GwNoSpacePod, FixBadNames, GwSetOwner, WastelandTools | GwAntiCheat, GwAdminBlocks, GwCleanup, GwDecoLimit, GwConcreteConvert |
-| **GwCommunity** – players, economy, events | GwTrade, GwConquest, KillFeed, JoinLeaveNotifier, GwRaidTargets, GwRemote | GwStore, GwFactionIcons, GwLiveMap |
-| **GwCombat** – weapons, missiles, infantry | GwWarheads, GwMissileSpeed, InterceptorCoordinator, GwGore, GwCollision, GwInfantry 1.11.9 | GwHacking, GwArmor |
-| **GwVehicles** | GwTracks, GwAiWheels, GwMultigridProjector (`!mgp`) | GwCrashStop, GwWheelStow |
-| **GwWorld** | GwSolarNight | GwWater 1.2, GwCaves, GwVoxelRefill, GwSpiders (Season 4) |
+| **GwCommunity** – players, economy, events | GwTrade, GwConquest, KillFeed, JoinLeaveNotifier, GwRaidTargets, GwRemote | GwStore, GwFactionIcons 1.1, GwLiveMap, GwMusic |
+| **GwCombat** – weapons, missiles, infantry | GwWarheads, GwMissileSpeed, InterceptorCoordinator, GwGore, GwCollision, GwInfantry 1.12.0 | GwHacking, GwArmor |
+| **GwVehicles** | GwTracks, GwAiWheels, GwMultigridProjector (`!mgp`) | GwInstantProjector (`!print`), GwCrashStop 2.0, GwWheelStow 0.3.2 |
+| **GwWorld** | GwSolarNight | GwWater 1.3, GwCaves, GwVoxelRefill, GwSpiders (Season 4) |
 
 **Not merged** (third-party, not ours to change, keep them as they are): Concealment, CrunchUtils, Essentials,
 EOS Limit Bypass (Keen-Crossplay-Bypass), Performance-Improvements, Profiler, SE-Discord-Bridge, and the GW Multigrid

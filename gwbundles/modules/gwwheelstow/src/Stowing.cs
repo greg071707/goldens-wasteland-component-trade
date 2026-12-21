@@ -239,7 +239,7 @@ namespace GwWheelStow
                 var center = Vector3D.Transform(s.Top.GetPosition(), inv);
                 var lb = wg.PositionComp.LocalAABB;
                 var box = new double[] { lb.Min.X, lb.Min.Y, lb.Min.Z, lb.Max.X, lb.Max.Y, lb.Max.Z };
-                var foot = Geometry.Footprint(Geometry.WorldBox(box, wg.WorldMatrix));
+                var foot = Geometry.Footprint(box, wg.WorldMatrix, ids);
                 var body = s.CubeGrid as MyCubeGrid;
                 records.Add(new KeyValuePair<StowRecord, MyCubeGrid>(new StowRecord
                 {

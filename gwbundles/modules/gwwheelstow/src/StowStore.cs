@@ -51,6 +51,7 @@ namespace GwWheelStow
         public int Blocks;
         public string Utc = "";
         public string OrphanUtc = "";
+        public List<long[]> Grounds = new List<long[]>();   // [suspension, wheel grid, ground, ground grid] of wheels already back on
     }
 
     public class StowState
