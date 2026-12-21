@@ -1,0 +1,30 @@
+{
+  "name": "Crude Oil",
+  "ore": "CrudeOil_01",
+  "start": 0,
+  "depth": 1000,
+  "surface_seep": true,
+  "well_radius_m": 50,
+  "fields": 24,
+  "wells_per_field": [
+    3,
+    6
+  ],
+  "well_spacing_m": [
+    250,
+    700
+  ],
+  "field_spacing_m": 6000,
+  "max_slope_deg": 12,
+  "prefer_low_ground": true,
+  "avoid_surface": [
+    "GW_PondIce",
+    "GW_PondIceShallow",
+    "GW_RadGlass",
+    "GW_CooledLava",
+    "GW_MountainRock"
+  ],
+  "clear_of_other_ores_px": 3,
+  "seed": 4401,
+  "skip_lowest_percent": 20
+}
