@@ -8,3 +8,13 @@ namespace GwBundles.Core
     [AttributeUsage(AttributeTargets.Class)]
     public sealed class GwPatchShimAttribute : Attribute { }
 }
+
+namespace GwBundles.Core
+{
+    // For a command class that must not be auto-registered by Torch (it is internal, so Torch skips it):
+    // the bundle registers it itself on the first tick after the world loaded, when Torch's own registration is done.
+    // Used where a command shares its name with a category (KillFeed's !kills next to !kills help/top/...):
+    // Torch refuses the command if the category got there first, so the bundle puts it onto that node.
+    [AttributeUsage(AttributeTargets.Class)]
+    public sealed class GwLateCommandsAttribute : Attribute { }
+}

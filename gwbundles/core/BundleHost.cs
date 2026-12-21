@@ -61,6 +61,7 @@ namespace GwBundles.Core
         public readonly List<ModuleInfo> Known = new List<ModuleInfo>();
         private string _cfgPath;
         private long _tick;
+        private bool _lateCommandsPending;
         private readonly Stopwatch _sw = new Stopwatch();
 
         public override void Init(ITorchBase torch)
@@ -111,7 +112,7 @@ namespace GwBundles.Core
             SaveConfig();
             Log.Info(BundleName + ": " + Modules.Count(m => !m.Failed) + " of " + Known.Count + " modules running.");
             var sessions = torch.Managers.GetManager<ITorchSessionManager>();
-            if (sessions != null) sessions.SessionStateChanged += (session, state) => { if (state == TorchSessionState.Loaded) { FillShadowedCommands(session); HideOffModuleCommands(session); } };
+            if (sessions != null) sessions.SessionStateChanged += (session, state) => { if (state == TorchSessionState.Loaded) { _lateCommandsPending = true; HideOffModuleCommands(session); } };
         }
 
         private string InstanceDir { get { return StoragePath; } }
@@ -145,6 +146,7 @@ namespace GwBundles.Core
         {
             GwShared.MarkGameThread();
             _tick++;
+            if (_lateCommandsPending) { _lateCommandsPending = false; RegisterLateCommands(); }
             for (int i = 0; i < Modules.Count; i++)
             {
                 var m = Modules[i];
@@ -195,33 +197,37 @@ namespace GwBundles.Core
             }
         }
 
-        // Torch refuses a command like !kills when a category of the same name (!kills help, !kills top...) was
-        // registered first; which comes first depends on the class order in the DLL, which changed when the plugins
-        // were merged. Put such a command onto its (command-less) node, as the old single plugins had it.
-        private void FillShadowedCommands(ITorchSession session)
+        // Registers [GwLateCommands] classes (see GwPatchShim.cs) of modules that run. Runs once, on the first tick
+        // after the world loaded, so Torch's own command registration is finished.
+        private void RegisterLateCommands()
         {
             try
             {
-                var cm = session.Managers.GetManager<CommandManager>();
+                var cm = Torch.CurrentSession?.Managers.GetManager<CommandManager>();
                 if (cm == null || cm.Commands == null) return;
-                int fixedCount = 0;
-                foreach (var type in GetType().Assembly.ExportedTypes)
+                var running = new HashSet<string>(Modules.Where(m => !m.Failed && m.Module != null).Select(m => m.Info.Namespace));
+                foreach (var type in GetType().Assembly.GetTypes())
                 {
-                    if (!type.IsSubclassOf(typeof(CommandModule))) continue;
+                    if (!type.IsSubclassOf(typeof(CommandModule)) || type.GetCustomAttributes(typeof(GwLateCommandsAttribute), false).Length == 0) continue;
+                    if (!running.Contains((type.Namespace ?? "").Split('.')[0])) continue;
                     foreach (var method in type.GetMethods())
                     {
                         if (method.GetCustomAttributes(typeof(CommandAttribute), false).Length == 0) continue;
                         var command = new Command(this, method);
+                        var name = "!" + string.Join(" ", command.Path);
+                        if (cm.Commands.AddCommand(command)) { Log.Info(BundleName + ": registered " + name + "."); continue; }
                         CommandTree.CommandNode node;
-                        if (cm.Commands.GetNode(command.Path.ToList(), out node) != command.Path.Count || node == null) continue;
-                        if (node.Command != null) continue;
-                        node.Command = command;
-                        fixedCount++;
-                        Log.Info(BundleName + ": registered !" + string.Join(" ", command.Path) + " next to its sub-commands.");
+                        cm.Commands.GetNode(command.Path.ToList(), out node);
+                        if (node != null && node.Command == null && node.Name == command.Path.Last())
+                        {
+                            node.Command = command;
+                            Log.Info(BundleName + ": registered " + name + " next to its sub-commands.");
+                        }
+                        else Log.Warn(BundleName + ": " + name + " is taken by another plugin, left as it is.");
                     }
                 }
             }
-            catch (Exception e) { Log.Warn(e, BundleName + ": could not check for shadowed commands (harmless)."); }
+            catch (Exception e) { Log.Warn(e, BundleName + ": could not register late commands."); }
         }
 
         // Torch registers the chat commands of every class in the bundle DLL, including modules that are
