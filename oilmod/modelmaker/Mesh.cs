@@ -11,6 +11,8 @@ namespace OilModelMaker
         public readonly List<Vector3> Nrm = new List<Vector3>();
         public readonly List<Vector2> Uv = new List<Vector2>();
         public readonly Dictionary<string, List<int>> Parts = new Dictionary<string, List<int>>();
+        /// <summary>Distance detail levels (distance in metres, model name), from make_lods.py.</summary>
+        public readonly List<KeyValuePair<float, string>> Lods = new List<KeyValuePair<float, string>>();
         /// <summary>Texture repeats per metre.</summary>
         public float UvScale = 0.5f;
 

@@ -59,12 +59,16 @@ jobs:
 
       - name: Design models
         run: |
-          pip install -q pillow numpy scipy
+          pip install -q pillow numpy scipy pyfqmr
           New-Item -ItemType Directory -Force gwm-out | Out-Null
           if (Test-Path farmmod/models-src/design.py) {
             python farmmod/models-src/design.py gwm-out
             if ($LASTEXITCODE -ne 0) { throw "design failed" }
           }
+          python farmmod/models-src/fix_winding.py gwm-out
+          if ($LASTEXITCODE -ne 0) { throw "winding fix failed" }
+          python farmmod/models-src/make_lods.py gwm-out
+          if ($LASTEXITCODE -ne 0) { throw "LODs failed" }
           Copy-Item farmmod/models-src/probe-models.txt gwm-out/
 
       - name: Write .mwm models with the game's exporter
@@ -80,7 +84,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "model maker failed ($LASTEXITCODE)" }
 
       - name: Save results
-        if: always()
+        if: success()
         run: |
           git config user.name "farmmod-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -93,7 +97,7 @@ jobs:
           Copy-Item -Recurse -Force (Join-Path $tmp 'vanilla') farmmod/ -ErrorAction SilentlyContinue
           Copy-Item -Recurse -Force (Join-Path $tmp 'Models') farmmod/mod/ -ErrorAction SilentlyContinue
           Copy-Item -Recurse -Force (Join-Path $tmp 'models-probe') farmmod/ -ErrorAction SilentlyContinue
-          git add farmmod/vanilla farmmod/mod/Models farmmod/models-probe
+          git add -A farmmod/vanilla farmmod/mod/Models farmmod/models-probe
           git commit -m "Farm mod: vanilla data + models [skip ci]"
           git push origin HEAD:farm-mod
           exit 0

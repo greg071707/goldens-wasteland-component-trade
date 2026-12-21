@@ -122,11 +122,59 @@ namespace OilModelMaker
                                 w.WriteLine("  DUMMY " + kv.Key + " M " + string.Join(" ", new[] { m.M11, m.M12, m.M13, m.M21, m.M22, m.M23, m.M31, m.M32, m.M33, m.M41, m.M42, m.M43 }.Select(F)) +
                                     (kv.Value.CustomData != null && kv.Value.CustomData.Count > 0 ? " DATA " + string.Join(";", kv.Value.CustomData.Select(c => c.Key + "=" + c.Value)) : ""));
                             }
+                        if (t.ContainsKey(MyImporterConstants.TAG_LODS) && t[MyImporterConstants.TAG_LODS] is MyLODDescriptor[])
+                            foreach (var lod in (MyLODDescriptor[])t[MyImporterConstants.TAG_LODS])
+                                w.WriteLine("  LOD " + Describe(lod));
                         if (t.ContainsKey(MyImporterConstants.TAG_MESH_PARTS))
                             w.WriteLine("  MATERIALS " + string.Join(", ", ((List<MyMeshPartInfo>)t[MyImporterConstants.TAG_MESH_PARTS]).Where(p => p.m_MaterialDesc != null).Select(p => p.m_MaterialDesc.MaterialName)));
                     }
                     catch (Exception e) { w.WriteLine("MODEL " + rel + " FAILED " + e.Message); }
                 }
+
+            // ---- full meshes of a few vanilla models (reference shapes, e.g. what a conveyor port looks like)
+            var meshList = Path.Combine(Src, "probe-meshes.txt");
+            if (File.Exists(meshList))
+            {
+                var md = Path.Combine(ProbeDir, "meshes"); Directory.CreateDirectory(md);
+                foreach (var rel in File.ReadAllLines(meshList).Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("#")))
+                {
+                    try
+                    {
+                        var t = Load(rel);
+                        if (!t.ContainsKey(MyImporterConstants.TAG_VERTICES) && t.ContainsKey(MyImporterConstants.TAG_GEOMETRY_DATA_ASSET))
+                            t = Load((string)t[MyImporterConstants.TAG_GEOMETRY_DATA_ASSET] + ".mwm");
+                        var v = (HalfVector4[])t[MyImporterConstants.TAG_VERTICES];
+                        var nr = (Byte4[])t[MyImporterConstants.TAG_NORMALS];
+                        var uv = t.ContainsKey(MyImporterConstants.TAG_TEXCOORDS0) ? (HalfVector2[])t[MyImporterConstants.TAG_TEXCOORDS0] : new HalfVector2[0];
+                        var sb = new StringBuilder("SOURCE -\n");
+                        var vi = 0;
+                        foreach (var part in (List<MyMeshPartInfo>)t[MyImporterConstants.TAG_MESH_PARTS])
+                        {
+                            sb.Append("M " + (part.m_MaterialDesc != null ? part.m_MaterialDesc.MaterialName : "?") + "\n");
+                            var ix = part.m_indices;
+                            for (int i = 0; i + 2 < ix.Count; i += 3)
+                            {
+                                for (int k = 0; k < 3; k++)
+                                {
+                                    int j = ix[i + k];
+                                    var pp = Pack.Unpack(v[j]); var nn = Pack.UnpackNormal(nr[j]);
+                                    var tt = j < uv.Length ? uv[j].ToVector2() : Vector2.Zero;
+                                    sb.Append("V " + F(pp.X) + " " + F(pp.Y) + " " + F(pp.Z) + " " + F(nn.X) + " " + F(nn.Y) + " " + F(nn.Z) + " " + F(tt.X) + " " + F(tt.Y) + "\n");
+                                }
+                                sb.Append("T " + vi + " " + (vi + 1) + " " + (vi + 2) + "\n"); vi += 3;
+                            }
+                        }
+                        File.WriteAllText(Path.Combine(md, rel.Replace('\\', '_').Replace('/', '_').Replace(".mwm", ".gwm")), sb.ToString());
+                        Console.WriteLine("mesh dump " + rel + " " + vi / 3 + " tris");
+                    }
+                    catch (Exception e)
+                    {
+                        Console.WriteLine("mesh dump FAILED " + rel + ": " + e.Message);
+                        try { var t2 = Load(rel); Console.WriteLine("  geometry asset: " + t2[MyImporterConstants.TAG_GEOMETRY_DATA_ASSET]);
+                              foreach (var a in typeof(MyModelImporter).Assembly.GetTypes().Where(x => x.Name.IndexOf("Geometry", StringComparison.OrdinalIgnoreCase) >= 0 || x.Name.IndexOf("MeshData", StringComparison.OrdinalIgnoreCase) >= 0)) Console.WriteLine("  type " + a.FullName + " : " + string.Join(",", a.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly).Select(m => m.Name))); Console.WriteLine("  tags: " + string.Join(", ", t2.Select(kv => kv.Key + "=" + (kv.Value == null ? "null" : kv.Value.GetType().Name + (kv.Value is Array ? "[" + ((Array)kv.Value).Length + "]" : ""))))); } catch { }
+                    }
+                }
+            }
 
             // ---- our models
             var dummyCache = new Dictionary<string, Dictionary<string, MyModelDummy>>(StringComparer.OrdinalIgnoreCase);
@@ -148,11 +196,14 @@ namespace OilModelMaker
                             // only ports, terminals, flame points and damage spots; never vanilla subparts (pistons, propellers)
                             if (t.ContainsKey(MyImporterConstants.TAG_DUMMIES))
                                 foreach (var kv in (Dictionary<string, MyModelDummy>)t[MyImporterConstants.TAG_DUMMIES])
-                                    if (kv.Key.StartsWith("detector_", StringComparison.OrdinalIgnoreCase) || kv.Key.StartsWith("thruster_flame", StringComparison.OrdinalIgnoreCase) || kv.Key.StartsWith("Damage", StringComparison.OrdinalIgnoreCase))
+                                    if (kv.Key.StartsWith("detector_", StringComparison.OrdinalIgnoreCase) || kv.Key.StartsWith("thruster_flame", StringComparison.OrdinalIgnoreCase) || kv.Key.StartsWith("Damage", StringComparison.OrdinalIgnoreCase)
+                                        || kv.Key == "astronaut" || kv.Key == "TopLadder" || kv.Key.StartsWith("pole_", StringComparison.Ordinal))   // ladder climb points
                                         d[kv.Key] = kv.Value;
                             dummyCache[source] = d;
                         }
                     }
+                    if (NoSrcPorts && d != null)
+                        d = d.Where(kv => !kv.Key.StartsWith("detector_conveyor", StringComparison.OrdinalIgnoreCase)).ToDictionary(kv => kv.Key, kv => kv.Value);
                     if (extra.Count > 0)
                     {
                         d = d == null ? new Dictionary<string, MyModelDummy>() : new Dictionary<string, MyModelDummy>(d);
@@ -167,6 +218,8 @@ namespace OilModelMaker
         }
 
         static MyModelDummy template;
+        static bool NoSrcPorts;
+        static readonly Dictionary<string, Dictionary<string, object>> ExtraData = new Dictionary<string, Dictionary<string, object>>();
 
         // A new dummy = a copy of a real vanilla port dummy (so every field the exporter writes is filled), with our matrix.
         static MyModelDummy NewDummy(string name, Matrix m)
@@ -178,6 +231,17 @@ namespace OilModelMaker
                     if (kv.Key.StartsWith("detector_conveyor", StringComparison.OrdinalIgnoreCase)) { template = kv.Value; break; }
             }
             var clone = (MyModelDummy)typeof(object).GetMethod("MemberwiseClone", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(template, null);
+            Dictionary<string, object> cd;
+            if (ExtraData.TryGetValue(name, out cd))
+            {
+                var d = new Dictionary<string, object>(); foreach (var kv in cd) d[kv.Key] = kv.Value;
+                clone.CustomData = d;
+            }
+            else
+            {
+                var d = new Dictionary<string, object>(); if (template.CustomData != null) foreach (var kv in template.CustomData) d[kv.Key] = kv.Value;
+                clone.CustomData = d;
+            }
             foreach (var fi in typeof(MyModelDummy).GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
             {
                 if (fi.FieldType == typeof(Matrix)) fi.SetValue(clone, m);
@@ -189,6 +253,8 @@ namespace OilModelMaker
         static Mesh Read(string path, out string source, Dictionary<string, Matrix> extra)
         {
             var mesh = new Mesh();
+            ExtraData.Clear();
+            NoSrcPorts = false;
             source = "-";
             List<int> part = null;
             foreach (var raw in File.ReadLines(path))
@@ -199,10 +265,15 @@ namespace OilModelMaker
                 switch (p[0])
                 {
                     case "SOURCE": source = l.Substring(7).Trim(); break;
+                    case "NOSRCPORTS": NoSrcPorts = true; break;
+                    case "LOD": mesh.Lods.Add(new KeyValuePair<float, string>(float.Parse(p[1], Inv), p[2])); break;   // make_lods.py: distance, model name
                     case "DUMMY":
                         {
-                            var v = p.Skip(2).Select(x => float.Parse(x, Inv)).ToArray();
+                            var v = p.Skip(2).Take(12).Select(x => float.Parse(x, Inv)).ToArray();
                             extra[p[1]] = new Matrix(v[0], v[1], v[2], 0, v[3], v[4], v[5], 0, v[6], v[7], v[8], 0, v[9], v[10], v[11], 1);
+                            var cd = new Dictionary<string, object>();
+                            foreach (var kvp in p.Skip(14)) { var e = kvp.IndexOf('='); if (e > 0) cd[kvp.Substring(0, e)] = kvp.Substring(e + 1); }
+                            if (cd.Count > 0) ExtraData[p[1]] = cd;
                         }
                         break;
                     case "M":
@@ -252,7 +323,7 @@ namespace OilModelMaker
                 tags[MyImporterConstants.TAG_BLENDWEIGHTS] = new Vector4[0];
                 tags[MyImporterConstants.TAG_BONES] = new MyModelBone[0];
                 tags[MyImporterConstants.TAG_BONE_MAPPING] = new Vector3I[0];
-                tags[MyImporterConstants.TAG_LODS] = new MyLODDescriptor[0];
+                tags[MyImporterConstants.TAG_LODS] = Lods(mesh);
                 tags[MyImporterConstants.TAG_MESH_SECTIONS] = new List<MyMeshSectionInfo>();
 
                 var parts = new List<MyMeshPartInfo>();
@@ -287,6 +358,22 @@ namespace OilModelMaker
             }
         }
 
+        // Distance detail levels: the game loads "Models\<name>" from the folder that holds this model's Models folder
+        // (same form as the base game's own LOD paths, which the probe prints to dummies.txt as "LOD ...").
+        static MyLODDescriptor[] Lods(Mesh mesh)
+        {
+            var list = new List<MyLODDescriptor>();
+            foreach (var kv in mesh.Lods)
+            {
+                if (!File.Exists(Path.Combine(Src, kv.Value + ".gwm"))) throw new Exception("LOD model missing: " + kv.Value);
+                var d = new MyLODDescriptor();
+                d.Distance = kv.Key;
+                d.Model = @"Models\" + kv.Value;
+                list.Add(d);
+            }
+            return list.ToArray();
+        }
+
         static bool ExportShown;
         static bool ExportFlag = true;
         static void Export(string path, Dictionary<string, object> tags, bool flag)
@@ -318,8 +405,11 @@ namespace OilModelMaker
             for (int i = 0; i < v.Length; i += Math.Max(1, v.Length / 50)) err = Math.Max(err, (Pack.Unpack(v[i]) - mesh.Pos[i]).Length());
             var bb = (BoundingBox)t[MyImporterConstants.TAG_BOUNDING_BOX];
             if (v.Length != mesh.Pos.Count || err > 0.01f || bvh == null) throw new Exception("read-back mismatch: verts " + v.Length + "/" + mesh.Pos.Count + " err " + err + " bvh " + (bvh != null));
-            Console.WriteLine(string.Format("OK {0,-34} {1,6} verts {2,6} tris {3} parts  havok {4,6} B  size {5}  {6} KB",
-                Path.GetFileNameWithoutExtension(path), v.Length, mesh.TriangleCount, parts.Count, hk.Length, bb.Size, new FileInfo(path).Length / 1024));
+            var lods = t.ContainsKey(MyImporterConstants.TAG_LODS) ? t[MyImporterConstants.TAG_LODS] as MyLODDescriptor[] : null;
+            if (mesh.Lods.Count > 0 && (lods == null || lods.Length != mesh.Lods.Count)) throw new Exception("LODs lost on read-back");
+            Console.WriteLine(string.Format("OK {0,-34} {1,6} verts {2,6} tris {3} parts  havok {4,6} B  size {5}  {6} KB{7}",
+                Path.GetFileNameWithoutExtension(path), v.Length, mesh.TriangleCount, parts.Count, hk.Length, bb.Size, new FileInfo(path).Length / 1024,
+                lods == null || lods.Length == 0 ? "" : "  LODs " + string.Join(", ", lods.Select(x => x.Model + " @" + x.Distance + "m"))));
         }
 
         // ---------------------------------------------------------------- BVH for ray casts (placement, welding, shooting)
@@ -370,6 +460,14 @@ namespace OilModelMaker
         }
 
         public static Vector3 Unpack(HalfVector4 h) { var v = h.ToVector4(); return v.W * new Vector3(v.X, v.Y, v.Z); }
+
+        public static Vector3 UnpackNormal(Byte4 b)
+        {
+            uint v = b.PackedValue;
+            float x = (v & 0x7fff) / 32767f * 2f - 1f, y = ((v >> 16) & 0x7fff) / 32767f * 2f - 1f;
+            float z = (float)Math.Sqrt(Math.Max(0, 1 - x * x - y * y));
+            return new Vector3(x, y, (v & 0x8000) != 0 ? z : -z);
+        }
 
         public static Byte4 Normal(Vector3 n)
         {
