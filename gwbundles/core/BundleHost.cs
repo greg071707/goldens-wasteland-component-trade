@@ -111,7 +111,7 @@ namespace GwBundles.Core
             SaveConfig();
             Log.Info(BundleName + ": " + Modules.Count(m => !m.Failed) + " of " + Known.Count + " modules running.");
             var sessions = torch.Managers.GetManager<ITorchSessionManager>();
-            if (sessions != null) sessions.SessionStateChanged += (session, state) => { if (state == TorchSessionState.Loaded) HideOffModuleCommands(session); };
+            if (sessions != null) sessions.SessionStateChanged += (session, state) => { if (state == TorchSessionState.Loaded) { FillShadowedCommands(session); HideOffModuleCommands(session); } };
         }
 
         private string InstanceDir { get { return StoragePath; } }
@@ -193,6 +193,35 @@ namespace GwBundles.Core
                 }
                 catch (Exception e) { Log.Error(e, BundleName + ": " + info.Name + " patch " + t.Name + " failed to apply."); }
             }
+        }
+
+        // Torch refuses a command like !kills when a category of the same name (!kills help, !kills top...) was
+        // registered first; which comes first depends on the class order in the DLL, which changed when the plugins
+        // were merged. Put such a command onto its (command-less) node, as the old single plugins had it.
+        private void FillShadowedCommands(ITorchSession session)
+        {
+            try
+            {
+                var cm = session.Managers.GetManager<CommandManager>();
+                if (cm == null || cm.Commands == null) return;
+                int fixedCount = 0;
+                foreach (var type in GetType().Assembly.ExportedTypes)
+                {
+                    if (!type.IsSubclassOf(typeof(CommandModule))) continue;
+                    foreach (var method in type.GetMethods())
+                    {
+                        if (method.GetCustomAttributes(typeof(CommandAttribute), false).Length == 0) continue;
+                        var command = new Command(this, method);
+                        CommandTree.CommandNode node;
+                        if (cm.Commands.GetNode(command.Path.ToList(), out node) != command.Path.Count || node == null) continue;
+                        if (node.Command != null) continue;
+                        node.Command = command;
+                        fixedCount++;
+                        Log.Info(BundleName + ": registered !" + string.Join(" ", command.Path) + " next to its sub-commands.");
+                    }
+                }
+            }
+            catch (Exception e) { Log.Warn(e, BundleName + ": could not check for shadowed commands (harmless)."); }
         }
 
         // Torch registers the chat commands of every class in the bundle DLL, including modules that are
