@@ -39,7 +39,7 @@ M = {
  'gwaiwheels': ('GwAiWheels','GwAiwheels','GwAiWheels.xml','GwAiWheels.GwAiWheelsPlugin','AI wheel driving.'),
  'gwcrashstop': ('GwCrashStop','GwCrashStop','GwCrashStop.json','GwCrashStop.CrashStopPlugin','Stops your grid on a crash (not installed).'),
  'gwmultigridprojector': ('GwMultigridProjector','MultigridProjectorTorch','MultigridProjector.cfg','MultigridProjectorServer.MultigridProjectorPlugin','Projectors build subgrids; !mgp copy/load.'),
- 'gwinstantprojector': ('GwInstantProjector','GW Instant Projector','GwInstantProjector.cfg','GwInstantProjector.PrinterPlugin','Button "Weld" / !print builds a projection from cargo (not installed).'),
+ 'gwinstantprojector': ('GwInstantProjector','GW Instant Projector','GwInstantProjector.cfg','GwInstantProjector.PrinterPlugin','Button panel Weld or !print builds a projection from cargo (not installed).'),
  'gwwheelstow': ('GwWheelStow','GwWheelStow','GwWheelStow','GwWheelStow.WheelStowPlugin','Stows parked vehicles (not installed).'),
  'gwsolarnight': ('GwSolarNight','GW ore','GwSolarNight.xml','GwSolarNight.GwSolarNightPlugin','Solar at night.'),
  'gwwater': ('GwWater','GwWater','GwWater.json','GwWater.WaterPlugin','Season 4 ocean and submarines.'),
@@ -93,7 +93,7 @@ for b,(about,cat,guid,mods) in B.items():
 ''')
     defs=[]
     for m in mods:
-        n,of,mk,cls,ab = M[m]
+        n,of,mk,cls,ab = M[m]; ab = ab.replace('"', "'")
         ns = cls.split('.')[0]
         mk_s = '"%s"' % mk if mk else 'null'
         defs.append(f'            yield return new ModuleInfo {{ Name = "{n}", OldFolder = "{of}", Marker = {mk_s}, Namespace = "{ns}", About = "{ab}", Create = () => new global::{cls}() }};')

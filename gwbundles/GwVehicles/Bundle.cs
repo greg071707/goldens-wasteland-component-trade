@@ -19,7 +19,7 @@ namespace GwBundles
         {
             yield return new ModuleInfo { Name = "GwTracks", OldFolder = "GW Tracks", Marker = "GwTracks.json", Namespace = "GwTracks", About = "Tank tracks.", Create = () => new global::GwTracks.Game.TracksPlugin() };
             yield return new ModuleInfo { Name = "GwMultigridProjector", OldFolder = "MultigridProjectorTorch", Marker = "MultigridProjector.cfg", Namespace = "MultigridProjectorServer", About = "Projectors build subgrids; !mgp copy/load.", Create = () => new global::MultigridProjectorServer.MultigridProjectorPlugin() };
-            yield return new ModuleInfo { Name = "GwInstantProjector", OldFolder = "GW Instant Projector", Marker = "GwInstantProjector.cfg", Namespace = "GwInstantProjector", About = "Button "Weld" / !print builds a projection from cargo (not installed).", Create = () => new global::GwInstantProjector.PrinterPlugin() };
+            yield return new ModuleInfo { Name = "GwInstantProjector", OldFolder = "GW Instant Projector", Marker = "GwInstantProjector.cfg", Namespace = "GwInstantProjector", About = "Button panel Weld or !print builds a projection from cargo (not installed).", Create = () => new global::GwInstantProjector.PrinterPlugin() };
             yield return new ModuleInfo { Name = "GwCrashStop", OldFolder = "GwCrashStop", Marker = "GwCrashStop.json", Namespace = "GwCrashStop", About = "Stops your grid on a crash (not installed).", Create = () => new global::GwCrashStop.CrashStopPlugin() };
             yield return new ModuleInfo { Name = "GwWheelStow", OldFolder = "GwWheelStow", Marker = "GwWheelStow", Namespace = "GwWheelStow", About = "Stows parked vehicles (not installed).", Create = () => new global::GwWheelStow.WheelStowPlugin() };
         }
