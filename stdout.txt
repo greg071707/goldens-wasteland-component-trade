@@ -1,0 +1,537 @@
+HARNESS: patched DownloadWorldModsBlockingInternal
+HARNESS: patched MyDedicatedServerBase.Mods setter
+HARNESS: patched MySession.Update (GwWater plugin stand-in)
+2026-12-22 02:00:06.500: App Version: 01_211_019
+2026-12-22 02:00:06.516: Is official: True [NO][NIS][NAMP]
+2026-12-22 02:00:06.518: Client Build Number: 1
+2026-12-22 02:00:06.518: Server Build Number: 0
+2026-12-22 02:00:06.518: Environment.ProcessorCount: 4
+2026-12-22 02:00:06.536: Environment.OSVersion: Microsoft Windows Server 2025 Datacenter (Microsoft Windows NT 6.2.9200.0)
+2026-12-22 02:00:06.537: Environment.CommandLine: "D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\DedicatedServer64\DsHarness.exe" -console -ignorelastsession -path "D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\inst"
+2026-12-22 02:00:06.537: Environment.Is64BitProcess: True
+2026-12-22 02:00:06.538: Environment.Is64BitOperatingSystem: True
+2026-12-22 02:00:06.538: Environment.Version: .NET Framework 4.8.9366.0
+2026-12-22 02:00:06.538: Environment.CurrentDirectory: D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\se_ds\DedicatedServer64
+2026-12-22 02:00:06.538: CPU Info: AMD EPYC 7763 64-Core Processor                
+Computer does not meet minimum requirements, forcing Experimental mode
+2026-12-22 02:00:08.608: Bind IP : 0.0.0.0:27016
+2026-12-22 02:00:14.203: Networking service: Steam
+2026-12-22 02:00:14.203: Server successfully started
+2026-12-22 02:00:14.203: Product name: Space Engineers
+2026-12-22 02:00:14.204: Desc: Space Engineers
+2026-12-22 02:00:14.204: Public IP: 48.217.102.176
+2026-12-22 02:00:14.204: User ID: [009...508]
+2026-12-22 02:00:14.208: Server connected to Steam
+2026-12-22 02:00:14.663: Server Name: gwwater-ci
+2026-12-22 02:00:14.664: World Name: GWTest
+2026-12-22 02:00:14.670: Auto Restart Enabled
+2026-12-22 02:00:17.027: Loading Sandbox world configuration file D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\inst\Saves\GWTest\Sandbox_config.sbc
+2026-12-22 02:00:17.035: Sandbox world configuration file found, overriding checkpoint settings.
+2026-12-22 02:00:17.038: Server PolicyResponse (1)
+HARNESS: skipping the workshop download (local test mod)
+2026-12-22 02:00:17.056: Loading session: D:\a\goldens-wasteland-component-trade\goldens-wasteland-component-trade\inst\Saves\GWTest
+2026-12-22 02:00:17.155: Experimental mode: Yes
+2026-12-22 02:00:17.156: Experimental mode reason: ExperimentalMode, EnableIngameScripts, InsufficientHardware
+2026-12-22 02:00:17.156: Console compatibility: No
+2026-12-22 02:00:30.278: GwWater (mod) 1.3.1: ready. Sea level 0 m, surface Models/GW/GW_SeaSphere.mwm (3968 triangles), server.
+2026-12-22 02:00:30.976: Analytics session started: UserID = (2709770278704933749) SessionID = (e066d553-9a7e-4e9c-a00b-3e15d504b4d9)
+2026-12-22 02:00:30.998: Session loaded
+HARNESS: skipping the server's mod list update (local test mod)
+2026-12-22 02:00:31.705: Game ready... Press Ctrl+C to exit
+2026-12-22 02:00:31.810: GWHOST GwWater 1.3.1: water ON, sea level 0 m on GWWastelandS4, surface Models/Environment/Sky/CloudSphere.mwm (3968 triangles).
+2026-12-22 02:00:31.810: GWHOST ready (inactive until the self-test switches it on), surface Models/Environment/Sky/CloudSphere.mwm (3968 triangles)
+2026-12-22 02:00:32.631: GWTEST water session present, version 1.3.1, surface Models/GW/GW_SeaSphere.mwm (3968 triangles)
+2026-12-22 02:00:34.446: GWTEST spawned planet: GWWastelandS4 avg radius 60000
+2026-12-22 02:00:34.468: GwWater (mod): GWWastelandS4: 3 of 3 dry areas on. Open-pit mine A ON (radius 4450 m, ground -1750 m); Open-pit mine B ON (radius 4450 m, ground -1750 m); Frozen falls chasm ON (radius 3750 m, ground -1740 m)
+2026-12-22 02:00:37.440: GWTEST planet centre X:65536.5 Y:65536.5 Z:65536.5, dry areas: GWWastelandS4: Open-pit mine A ON (radius 4450 m, ground -1750 m); Open-pit mine B ON (radius 4450 m, ground -1750 m); Frozen falls chasm ON (radius 3750 m, ground -1740 m) Extra dry areas in the settings: 0. Built-in areas: on.
+2026-12-22 02:00:37.441: GWTEST PASS built-in dry area Open-pit mine A: on=True, ground at probe -1750 m (expect < -1500)
+2026-12-22 02:00:37.441: GWTEST PASS built-in dry area Open-pit mine B: on=True, ground at probe -1750 m (expect < -1500)
+2026-12-22 02:00:37.441: GWTEST PASS built-in dry area Frozen falls chasm: on=True, ground at probe -1740 m (expect < -1500)
+2026-12-22 02:00:37.442: GWTEST PASS 3 built-in dry areas on (got 3)
+2026-12-22 02:00:37.442: GWTEST test spot dir X:-0.896651421206196 Y:-0.267483804330378 Z:0.352801138419162, sea floor 977 m below 0 m
+2026-12-22 02:00:37.446: GWTEST visible water at r=59913.8 (86.2 m below the 0 m sphere)
+2026-12-22 02:00:37.447: GWTEST PASS 60 m under the sea floor counts as underground (dry)
+2026-12-22 02:00:37.448: GWTEST PASS 60 m above the sea floor is open water
+2026-12-22 02:00:37.450: GWTEST PASS open water is wet: wet
+2026-12-22 02:00:37.450: GWTEST PASS 20 m above the floor of Open-pit mine A (ground -1750 m) is dry: Open-pit mine A (dry area)
+2026-12-22 02:00:37.451: GWTEST PASS mine floor really is deep: -1750 m
+2026-12-22 02:00:37.454: GWTEST gravity profile (natural g by distance from the centre): 57000m=9.6077 58000m=9.7763 58300m=9.8100 59000m=9.8100 59500m=9.8100 59900m=9.8100 59950m=9.8100 60000m=9.8100 60500m=9.8100 61500m=9.8100 63000m=9.8100 63700m=9.8100 64500m=8.9893 | planet min radius 58200, max radius 63700, surface gravity 1, falloff 7
+2026-12-22 02:00:37.455: GWTEST PASS slider mapping 0/100/120/140/150/160/180/200 -> 3/2/1.5/1/1/1/0.5/0
+2026-12-22 02:00:37.456: GWTEST PASS bad settings are made safe: buoyancy 2, linear drag 0.6, sea level 5000, scan 1, self-righting 0, model Models/Environment/Sky/CloudSphere.mwm, items 0, dry areas 1, surface damping 3
+2026-12-22 02:00:37.460: GWTEST PASS default lift: large 1x1x1 40000 kg, 3x3x3 2560000 kg, small 1x1x1 1000 kg, 3x3x3 64000 kg, hull 0
+2026-12-22 02:00:37.460: GWTEST PASS 1.2 config upgraded: subtypes GW_BallastTankLarge,GW_BallastTankSmall,GW_BallastTank3x3Large,GW_BallastTank3x3Small, lift entries GW_BallastTankLarge=40
+2026-12-22 02:00:37.465: GWTEST PASS set BallastLift checks every entry
+2026-12-22 02:00:37.466: GWTEST PASS GW_BallastTank3x3Large is loaded and 3x3x3: [X:3, Y:3, Z:3]
+2026-12-22 02:00:37.466: GWTEST PASS GW_BallastTank3x3Small is loaded and 3x3x3: [X:3, Y:3, Z:3]
+2026-12-22 02:00:37.467: GWTEST PASS GW_PropellerLarge is loaded: force 486000 N, type Atmospheric, size [X:1, Y:1, Z:3], power 2.4 MW, influence 0.3..1, effectiveness 0..1
+2026-12-22 02:00:37.467: GWTEST PASS GW_PropellerSmall is loaded: force 72000 N, type Atmospheric, size [X:1, Y:1, Z:3], power 0.6 MW, influence 0.3..1, effectiveness 0..1
+2026-12-22 02:00:37.469: GWTEST PASS the 1.3 wave damping can be set and is listed (4)
+2026-12-22 02:00:37.469: GWTEST PASS set refuses NaN and Infinity, takes a normal number (buoyancy 2.5, linear drag 0.6)
+2026-12-22 02:00:37.469: GwWater (mod): GWWastelandS4: 3 of 3 dry areas on. Open-pit mine A ON (radius 4450 m, ground -1750 m); Open-pit mine B ON (radius 4450 m, ground -1750 m); Frozen falls chasm ON (radius 3750 m, ground -1740 m)
+2026-12-22 02:00:38.434: GWHOST plugin host set BallastLift GW_BallastTankLarge=1000,GW_BallastTank3x3Large=64000,GW_BallastTankSmall=50,GW_BallastTank3x3Small=3200: ok
+2026-12-22 02:00:38.435: GWHOST plugin host ON
+2026-12-22 02:00:38.448: GWHOST GwWater: GWWastelandS4: 3 of 3 dry areas on. Open-pit mine A ON (radius 4450 m, ground -1750 m); Open-pit mine B ON (radius 4450 m, ground -1750 m); Frozen falls chasm ON (radius 3750 m, ground -1740 m)
+2026-12-22 02:00:38.450: GwWater (mod): the GwWater server plugin is running, so this script stands by (no double lift).
+2026-12-22 02:00:39.776: GWTEST spawned C free fall: ok, mass 4500 kg, static False
+2026-12-22 02:00:39.778: GWTEST spawned C push m*g at COM: ok, mass 4500 kg, static False
+2026-12-22 02:00:39.779: GWTEST spawned C push -m*gridGravity at COM: ok, mass 4500 kg, static False
+2026-12-22 02:00:39.782: GWTEST spawned C push half at COM half at 8 corners: ok, mass 4500 kg, static False
+2026-12-22 02:00:39.785: GWTEST spawned C push m*g without a position: ok, mass 4500 kg, static False
+2026-12-22 02:00:39.931: GWTEST spawned C tank at 200 + push m*g at COM: ok, mass 5833.2 kg, static False
+2026-12-22 02:00:39.934: GWTEST spawned C tank off + push m*g at COM: ok, mass 5833.2 kg, static False
+2026-12-22 02:00:40.919: GWTEST C t=1s free fall: vertical -9.8098 m/s, natural g 9.8100, grid gravity 9.8100, mass 4500.0 kg, accel -9.8098
+2026-12-22 02:00:40.920: GWTEST C t=1s push m*g at COM: vertical 0.0001 m/s, natural g 9.8100, grid gravity 9.8100, mass 4500.0 kg, accel 0.0001
+2026-12-22 02:00:40.920: GWTEST C t=1s push -m*gridGravity at COM: vertical 0.0002 m/s, natural g 9.8100, grid gravity 9.8100, mass 4500.0 kg, accel 0.0002
+2026-12-22 02:00:40.920: GWTEST C t=1s push half at COM half at 8 corners: vertical 0.0002 m/s, natural g 9.8100, grid gravity 9.8100, mass 4500.0 kg, accel 0.0002
+2026-12-22 02:00:40.920: GWTEST C t=1s push m*g without a position: vertical 0.0002 m/s, natural g 9.8100, grid gravity 9.8100, mass 4500.0 kg, accel 0.0002
+2026-12-22 02:00:40.921: GWTEST C t=1s tank at 200 + push m*g at COM: vertical -0.3362 m/s, natural g 9.8100, grid gravity 9.8100, mass 5833.2 kg, accel -0.3362
+2026-12-22 02:00:40.921: GWTEST C t=1s tank off + push m*g at COM: vertical 0.0002 m/s, natural g 9.8100, grid gravity 9.8100, mass 5833.2 kg, accel 0.0002
+2026-12-22 02:00:41.923: GWTEST PASS phase P: PC script stands by while the plugin runs (pluginMode=True, suspended=True)
+2026-12-22 02:00:41.929: GWTEST spawned P raft: ok, mass 18833.2 kg, static False
+2026-12-22 02:00:41.936: GWTEST spawned P hold 150: ok, mass 38833.2 kg, static False
+2026-12-22 02:00:41.942: GWTEST spawned P dive 200: ok, mass 38833.2 kg, static False
+2026-12-22 02:00:41.948: GWTEST spawned P surface 100: ok, mass 38833.2 kg, static False
+2026-12-22 02:00:41.954: GWTEST spawned P blow 0: ok, mass 38833.2 kg, static False
+2026-12-22 02:00:41.960: GWTEST spawned P tank off: ok, mass 38833.2 kg, static False
+2026-12-22 02:00:41.973: GWTEST spawned P shelter base: ok, mass 0 kg, static True
+2026-12-22 02:00:41.974: GWTEST spawned P shelter loose block: ok, mass 1833.2 kg, static False
+2026-12-22 02:00:41.976: GWTEST spawned P mine raft: ok, mass 5833.2 kg, static False
+2026-12-22 02:00:42.922: GWTEST P t=1s P raft: height -4.67 m, vertical 5.14 m/s
+2026-12-22 02:00:42.922: GWTEST P t=1s P hold 150: height -33.62 m, vertical 0.00 m/s
+2026-12-22 02:00:42.923: GWTEST P t=1s P dive 200: height -25.60 m, vertical -5.14 m/s
+2026-12-22 02:00:42.923: GWTEST P t=1s P surface 100: height -22.93 m, vertical 5.14 m/s
+2026-12-22 02:00:42.923: GWTEST P t=1s P blow 0: height -16.08 m, vertical 9.97 m/s
+2026-12-22 02:00:42.923: GWTEST P t=1s P tank off: height -11.33 m, vertical 5.14 m/s
+2026-12-22 02:00:42.924: GWTEST P t=1s P shelter loose block: height -42.85 m, vertical 0.00 m/s
+2026-12-22 02:00:42.924: GWTEST P t=1s P mine raft: height -1706.97 m, vertical -9.98 m/s
+2026-12-22 02:00:43.920: GWTEST P t=2s P raft: height 0.27 m, vertical 1.84 m/s
+2026-12-22 02:00:43.920: GWTEST P t=2s P hold 150: height -33.62 m, vertical 0.00 m/s
+2026-12-22 02:00:43.920: GWTEST P t=2s P dive 200: height -31.40 m, vertical -6.18 m/s
+2026-12-22 02:00:43.921: GWTEST P t=2s P surface 100: height -17.14 m, vertical 6.18 m/s
+2026-12-22 02:00:43.921: GWTEST P t=2s P blow 0: height -5.00 m, vertical 11.67 m/s
+2026-12-22 02:00:43.921: GWTEST P t=2s P tank off: height -5.53 m, vertical 6.18 m/s
+2026-12-22 02:00:43.921: GWTEST P t=2s P shelter loose block: height -42.85 m, vertical 0.00 m/s
+2026-12-22 02:00:43.922: GWTEST P t=2s P mine raft: height -1721.98 m, vertical -19.96 m/s
+2026-12-22 02:00:44.920: GWTEST P t=3s P raft: height 0.12 m, vertical -0.53 m/s
+2026-12-22 02:00:44.920: GWTEST P t=3s P hold 150: height -33.62 m, vertical 0.00 m/s
+2026-12-22 02:00:44.920: GWTEST P t=3s P dive 200: height -37.69 m, vertical -6.37 m/s
+2026-12-22 02:00:44.921: GWTEST P t=3s P surface 100: height -10.84 m, vertical 6.37 m/s
+2026-12-22 02:00:44.921: GWTEST P t=3s P blow 0: height 1.10 m, vertical 1.38 m/s
+2026-12-22 02:00:44.921: GWTEST P t=3s P tank off: height -0.93 m, vertical 1.70 m/s
+2026-12-22 02:00:44.921: GWTEST P t=3s P shelter loose block: height -42.85 m, vertical 0.00 m/s
+2026-12-22 02:00:44.922: GWTEST P t=3s P mine raft: height -1730.58 m, vertical 0.01 m/s
+2026-12-22 02:00:45.919: GWTEST C t=6s free fall: vertical -58.8590 m/s, natural g 9.8100, grid gravity 9.8100, mass 4500.0 kg, accel -9.8098
+2026-12-22 02:00:45.920: GWTEST C RESULT free fall: average vertical acceleration t=1..6 s = -9.8098 m/s2 (0 = the push cancels gravity exactly)
+2026-12-22 02:00:45.920: GWTEST C t=6s push m*g at COM: vertical -0.1626 m/s, natural g 9.8100, grid gravity 9.8100, mass 4500.0 kg, accel 0.0001
+2026-12-22 02:00:45.920: GWTEST C RESULT push m*g at COM: average vertical acceleration t=1..6 s = -0.0326 m/s2 (0 = the push cancels gravity exactly)
+2026-12-22 02:00:45.920: GWTEST C t=6s push -m*gridGravity at COM: vertical -0.1626 m/s, natural g 9.8100, grid gravity 9.8100, mass 4500.0 kg, accel 0.0002
+2026-12-22 02:00:45.921: GWTEST C RESULT push -m*gridGravity at COM: average vertical acceleration t=1..6 s = -0.0325 m/s2 (0 = the push cancels gravity exactly)
+2026-12-22 02:00:45.921: GWTEST C t=6s push half at COM half at 8 corners: vertical -0.1626 m/s, natural g 9.8100, grid gravity 9.8100, mass 4500.0 kg, accel 0.0002
+2026-12-22 02:00:45.921: GWTEST C RESULT push half at COM half at 8 corners: average vertical acceleration t=1..6 s = -0.0325 m/s2 (0 = the push cancels gravity exactly)
+2026-12-22 02:00:45.921: GWTEST C t=6s push m*g without a position: vertical -0.1626 m/s, natural g 9.8100, grid gravity 9.8100, mass 4500.0 kg, accel 0.0001
+2026-12-22 02:00:45.922: GWTEST C RESULT push m*g without a position: average vertical acceleration t=1..6 s = -0.0325 m/s2 (0 = the push cancels gravity exactly)
+2026-12-22 02:00:45.922: GWTEST C t=6s tank at 200 + push m*g at COM: vertical -2.1807 m/s, natural g 9.8100, grid gravity 9.8100, mass 5833.2 kg, accel -0.3362
+2026-12-22 02:00:45.922: GWTEST C RESULT tank at 200 + push m*g at COM: average vertical acceleration t=1..6 s = -0.3689 m/s2 (0 = the push cancels gravity exactly)
+2026-12-22 02:00:45.922: GWTEST C t=6s tank off + push m*g at COM: vertical -0.1626 m/s, natural g 9.8100, grid gravity 9.8100, mass 5833.2 kg, accel 0.0002
+2026-12-22 02:00:45.923: GWTEST C RESULT tank off + push m*g at COM: average vertical acceleration t=1..6 s = -0.0325 m/s2 (0 = the push cancels gravity exactly)
+2026-12-22 02:00:46.920: GWTEST P t=5s P raft: height 0.00 m, vertical 0.01 m/s
+2026-12-22 02:00:46.920: GWTEST P t=5s P hold 150: height -33.62 m, vertical 0.00 m/s
+2026-12-22 02:00:46.920: GWTEST P t=5s P dive 200: height -50.49 m, vertical -6.42 m/s
+2026-12-22 02:00:46.921: GWTEST P t=5s P surface 100: height -0.67 m, vertical 1.12 m/s
+2026-12-22 02:00:46.921: GWTEST P t=5s P blow 0: height 1.18 m, vertical 0.01 m/s
+2026-12-22 02:00:46.921: GWTEST P t=5s P tank off: height -0.09 m, vertical 0.08 m/s
+2026-12-22 02:00:46.921: GWTEST P t=5s P shelter loose block: height -42.85 m, vertical 0.00 m/s
+2026-12-22 02:00:46.922: GWTEST P t=5s P mine raft: height -1730.57 m, vertical 0.00 m/s
+2026-12-22 02:00:51.920: GWTEST P t=10s P raft: height 0.00 m, vertical 0.00 m/s
+2026-12-22 02:00:51.920: GWTEST P t=10s P hold 150: height -33.62 m, vertical 0.00 m/s
+2026-12-22 02:00:51.920: GWTEST P t=10s P dive 200: height -82.56 m, vertical -6.42 m/s
+2026-12-22 02:00:51.921: GWTEST P t=10s P surface 100: height -0.01 m, vertical 0.01 m/s
+2026-12-22 02:00:51.921: GWTEST P t=10s P blow 0: height 1.16 m, vertical -0.05 m/s
+2026-12-22 02:00:51.921: GWTEST P t=10s P tank off: height 0.01 m, vertical 0.00 m/s
+2026-12-22 02:00:51.921: GWTEST P t=10s P shelter loose block: height -42.85 m, vertical 0.00 m/s
+2026-12-22 02:00:51.922: GWTEST P t=10s P mine raft: height -1730.57 m, vertical 0.00 m/s
+2026-12-22 02:00:51.925: GWTEST P t=10s script engine: Water standing by (the GwWater server plugin 1.3.1 runs the water). Oceans: GWWastelandS4 (dry areas 3 of 3 on). In water now: 0 grids (0 with ballast tanks), 0 players, 0 items (0 near the sea, 0 kept dry). Surface: Models/GW/GW_SeaSphere.mwm (3968 triangles). Sim speed 1.00. Grids updated every tick.
+2026-12-22 02:00:56.920: GWTEST P t=15s P raft: height 0.00 m, vertical -0.01 m/s
+2026-12-22 02:00:56.920: GWTEST P t=15s P hold 150: height -33.62 m, vertical 0.00 m/s
+2026-12-22 02:00:56.921: GWTEST P t=15s P dive 200: height -114.63 m, vertical -6.42 m/s
+2026-12-22 02:00:56.921: GWTEST P t=15s P surface 100: height 0.00 m, vertical 0.01 m/s
+2026-12-22 02:00:56.921: GWTEST P t=15s P blow 0: height 1.16 m, vertical 0.00 m/s
+2026-12-22 02:00:56.921: GWTEST P t=15s P tank off: height 0.00 m, vertical -0.01 m/s
+2026-12-22 02:00:56.921: GWTEST P t=15s P shelter loose block: height -42.84 m, vertical 0.00 m/s
+2026-12-22 02:00:56.922: GWTEST P t=15s P mine raft: height -1730.57 m, vertical 0.00 m/s
+2026-12-22 02:01:01.920: GWTEST P t=20s P raft: height -0.01 m, vertical -0.01 m/s
+2026-12-22 02:01:01.920: GWTEST P t=20s P hold 150: height -33.62 m, vertical 0.00 m/s
+2026-12-22 02:01:01.921: GWTEST P t=20s P dive 200: height -146.71 m, vertical -6.42 m/s
+2026-12-22 02:01:01.921: GWTEST P t=20s P surface 100: height 0.00 m, vertical -0.01 m/s
+2026-12-22 02:01:01.921: GWTEST P t=20s P blow 0: height 1.16 m, vertical 0.03 m/s
+2026-12-22 02:01:01.921: GWTEST P t=20s P tank off: height -0.01 m, vertical 0.00 m/s
+2026-12-22 02:01:01.922: GWTEST P t=20s P shelter loose block: height -42.84 m, vertical 0.00 m/s
+2026-12-22 02:01:01.922: GWTEST P t=20s P mine raft: height -1730.57 m, vertical 0.00 m/s
+2026-12-22 02:01:01.922: GWTEST P t=20s script engine: Water standing by (the GwWater server plugin 1.3.1 runs the water). Oceans: GWWastelandS4 (dry areas 3 of 3 on). In water now: 0 grids (0 with ballast tanks), 0 players, 0 items (0 near the sea, 0 kept dry). Surface: Models/GW/GW_SeaSphere.mwm (3968 triangles). Sim speed 1.00. Grids updated every tick.
+2026-12-22 02:01:06.920: GWTEST P t=25s P raft: height -0.01 m, vertical 0.00 m/s
+2026-12-22 02:01:06.920: GWTEST P t=25s P hold 150: height -33.62 m, vertical 0.00 m/s
+2026-12-22 02:01:06.920: GWTEST P t=25s P dive 200: height -178.78 m, vertical -6.42 m/s
+2026-12-22 02:01:06.921: GWTEST P t=25s P surface 100: height -0.01 m, vertical -0.01 m/s
+2026-12-22 02:01:06.921: GWTEST P t=25s P blow 0: height 1.16 m, vertical 0.07 m/s
+2026-12-22 02:01:06.921: GWTEST P t=25s P tank off: height 0.00 m, vertical 0.01 m/s
+2026-12-22 02:01:06.921: GWTEST P t=25s P shelter loose block: height -42.84 m, vertical 0.00 m/s
+2026-12-22 02:01:06.922: GWTEST P t=25s P mine raft: height -1730.57 m, vertical 0.00 m/s
+2026-12-22 02:01:11.919: GWTEST P t=30s P raft: height 0.00 m, vertical 0.01 m/s
+2026-12-22 02:01:11.920: GWTEST P t=30s P hold 150: height -33.62 m, vertical 0.00 m/s
+2026-12-22 02:01:11.920: GWTEST P t=30s P dive 200: height -210.86 m, vertical -6.42 m/s
+2026-12-22 02:01:11.920: GWTEST P t=30s P surface 100: height -0.01 m, vertical 0.01 m/s
+2026-12-22 02:01:11.921: GWTEST P t=30s P blow 0: height 1.15 m, vertical 0.08 m/s
+2026-12-22 02:01:11.921: GWTEST P t=30s P tank off: height 0.01 m, vertical 0.00 m/s
+2026-12-22 02:01:11.921: GWTEST P t=30s P shelter loose block: height -42.83 m, vertical 0.00 m/s
+2026-12-22 02:01:11.921: GWTEST P t=30s P mine raft: height -1730.57 m, vertical 0.00 m/s
+2026-12-22 02:01:11.922: GWTEST P t=30s script engine: Water standing by (the GwWater server plugin 1.3.1 runs the water). Oceans: GWWastelandS4 (dry areas 3 of 3 on). In water now: 0 grids (0 with ballast tanks), 0 players, 0 items (0 near the sea, 0 kept dry). Surface: Models/GW/GW_SeaSphere.mwm (3968 triangles). Sim speed 1.00. Grids updated every tick.
+2026-12-22 02:01:16.919: GWTEST P t=35s P raft: height 0.00 m, vertical 0.01 m/s
+2026-12-22 02:01:16.920: GWTEST P t=35s P hold 150: height -33.62 m, vertical 0.00 m/s
+2026-12-22 02:01:16.920: GWTEST P t=35s P dive 200: height -242.93 m, vertical -6.42 m/s
+2026-12-22 02:01:16.920: GWTEST P t=35s P surface 100: height 0.00 m, vertical 0.01 m/s
+2026-12-22 02:01:16.920: GWTEST P t=35s P blow 0: height 1.15 m, vertical 0.07 m/s
+2026-12-22 02:01:16.921: GWTEST P t=35s P tank off: height 0.00 m, vertical -0.01 m/s
+2026-12-22 02:01:16.921: GWTEST P t=35s P shelter loose block: height -42.83 m, vertical 0.00 m/s
+2026-12-22 02:01:16.921: GWTEST P t=35s P mine raft: height -1730.57 m, vertical 0.00 m/s
+2026-12-22 02:01:21.920: GWTEST P t=40s P raft: height 0.00 m, vertical 0.00 m/s
+2026-12-22 02:01:21.920: GWTEST P t=40s P hold 150: height -33.62 m, vertical 0.00 m/s
+2026-12-22 02:01:21.921: GWTEST P t=40s P dive 200: height -275.00 m, vertical -6.42 m/s
+2026-12-22 02:01:21.921: GWTEST P t=40s P surface 100: height 0.00 m, vertical 0.00 m/s
+2026-12-22 02:01:21.921: GWTEST P t=40s P blow 0: height 1.15 m, vertical 0.06 m/s
+2026-12-22 02:01:21.921: GWTEST P t=40s P tank off: height -0.01 m, vertical 0.00 m/s
+2026-12-22 02:01:21.922: GWTEST P t=40s P shelter loose block: height -42.83 m, vertical 0.00 m/s
+2026-12-22 02:01:21.922: GWTEST P t=40s P mine raft: height -1730.57 m, vertical 0.00 m/s
+2026-12-22 02:01:21.922: GWTEST P t=40s script engine: Water standing by (the GwWater server plugin 1.3.1 runs the water). Oceans: GWWastelandS4 (dry areas 3 of 3 on). In water now: 0 grids (0 with ballast tanks), 0 players, 0 items (0 near the sea, 0 kept dry). Surface: Models/GW/GW_SeaSphere.mwm (3968 triangles). Sim speed 1.00. Grids updated every tick.
+2026-12-22 02:01:22.923: GWTEST PASS floats at the waterline, no double lift: P raft: start -4.7 m, at 10 s 0.0 m, end 0.00 m (last 10 s -0.01..0.00), vertical 0.00 m/s
+2026-12-22 02:01:22.923: GWTEST PASS holds its depth: P hold 150: start -33.6 m, at 10 s -33.6 m, end -33.62 m (last 10 s -33.62..-33.62), vertical 0.00 m/s
+2026-12-22 02:01:22.923: GWTEST PASS a new submarine is caught at once and stays near where it was put: P hold 150: put at -33.62 m, after 1 s -33.62 m, end -33.62 m
+2026-12-22 02:01:22.924: GWTEST PASS dives: P dive 200: start -25.6 m, at 10 s -82.6 m, end -275.00 m (last 10 s -275.00..-210.86), vertical -6.42 m/s
+2026-12-22 02:01:22.924: GWTEST PASS surfaces and floats: P surface 100: start -22.9 m, at 10 s 0.0 m, end 0.00 m (last 10 s -0.01..0.00), vertical 0.00 m/s
+2026-12-22 02:01:22.924: GWTEST PASS blown tanks float higher: P blow 0: start -16.1 m, at 10 s 1.2 m, end 1.15 m (last 10 s 1.14..1.16), vertical 0.06 m/s
+2026-12-22 02:01:22.924: GWTEST PASS surfaces and floats: P tank off: start -11.3 m, at 10 s 0.0 m, end -0.01 m (last 10 s -0.01..0.01), vertical 0.00 m/s
+2026-12-22 02:01:22.925: GWTEST PASS stays dry (does not float up): P shelter loose block: start -42.8 m, at 10 s -42.8 m, end -42.83 m (last 10 s -42.83..-42.83), vertical 0.00 m/s
+2026-12-22 02:01:22.925: GWTEST PASS stays dry (does not float up): P mine raft: start -1707.0 m, at 10 s -1730.6 m, end -1730.57 m (last 10 s -1730.57..-1730.57), vertical 0.00 m/s
+2026-12-22 02:01:22.925: GWTEST PASS blown tanks ride higher than normal (1.15 vs 0.00 m)
+2026-12-22 02:01:22.928: GWHOST status: Water ON. Oceans: GWWastelandS4 (dry areas 3 of 3 on). In water now: 6 grids (5 with ballast tanks), 0 players, 0 items (8 near the sea, 2 kept dry). Surface: Models/Environment/Sky/CloudSphere.mwm (3968 triangles). Sim speed 1.00. Grids updated every tick. Cost 0.029 ms per tick. The PC planet's water script is in this world and stands by (1.3.1|standing-by). | zones: GWWastelandS4: Open-pit mine A ON (radius 4450 m, ground -1750 m); Open-pit mine B ON (radius 4450 m, ground -1750 m); Frozen falls chasm ON (radius 3750 m, ground -1740 m) Extra dry areas in the settings: 0. Built-in areas: on.
+2026-12-22 02:01:23.920: GWHOST plugin host OFF
+2026-12-22 02:01:25.919: GwWater (mod): the GwWater server plugin stopped, this script runs the water again.
+2026-12-22 02:01:25.920: GwWater (mod): GWWastelandS4: 3 of 3 dry areas on. Open-pit mine A ON (radius 4450 m, ground -1750 m); Open-pit mine B ON (radius 4450 m, ground -1750 m); Frozen falls chasm ON (radius 3750 m, ground -1740 m)
+2026-12-22 02:01:27.925: GWTEST PASS phase S: PC script runs the water again after the plugin stops (pluginMode=False, suspended=False)
+2026-12-22 02:01:27.931: GWTEST spawned S raft: ok, mass 18833.2 kg, static False
+2026-12-22 02:01:27.937: GWTEST spawned S hold 150: ok, mass 38833.2 kg, static False
+2026-12-22 02:01:27.944: GWTEST spawned S dive 180: ok, mass 38833.2 kg, static False
+2026-12-22 02:01:27.950: GWTEST spawned S surface 100: ok, mass 38833.2 kg, static False
+2026-12-22 02:01:27.961: GWTEST spawned S shelter base: ok, mass 0 kg, static True
+2026-12-22 02:01:27.963: GWTEST spawned S shelter loose block: ok, mass 1833.2 kg, static False
+2026-12-22 02:01:27.993: GWTEST spawned S heavy: ok, mass 1335033 kg, static False
+2026-12-22 02:01:27.996: GWTEST spawned S bare hull: ok, mass 17500 kg, static False
+2026-12-22 02:01:28.066: GWTEST spawned S thrusters under water: ok, mass 14213.2 kg, static False
+2026-12-22 02:01:28.068: GWTEST spawned S thrusters in the air: ok, mass 14213.2 kg, static False
+2026-12-22 02:01:28.112: GWTEST spawned S propeller sub: ok, mass 13678.2 kg, static False
+2026-12-22 02:01:28.121: GWTEST spawned S big tank large: ok, mass 27498 kg, blocks 1
+2026-12-22 02:01:28.121: GWTEST S big tank large: box {X:7.5 Y:7.5 Z:7.5}, centre of mass 0.00 m from the box centre ({X:0 Y:0 Z:0})
+2026-12-22 02:01:28.122: GWTEST PASS S big tank large: the tank spawns as a one-block grid with physics
+2026-12-22 02:01:28.124: GWTEST spawned S big tank small: ok, mass 3846 kg, blocks 1
+2026-12-22 02:01:28.125: GWTEST S big tank small: box {X:1.5 Y:1.5 Z:1.5}, centre of mass 0.00 m from the box centre ({X:-5.960464E-08 Y:-5.960464E-08 Z:-5.960464E-08})
+2026-12-22 02:01:28.125: GWTEST PASS S big tank small: the tank spawns as a one-block grid with physics
+2026-12-22 02:01:28.126: GWTEST spawned S default tank: ok, mass 1833.2 kg, blocks 1
+2026-12-22 02:01:28.126: GWTEST S default tank: box {X:2.5 Y:2.5 Z:2.5}, centre of mass 0.00 m from the box centre ({X:0 Y:0 Z:0})
+2026-12-22 02:01:28.126: GWTEST PASS S default tank: the tank spawns as a one-block grid with physics
+2026-12-22 02:01:29.115: GWTEST S t=1s S raft: height -5.37 m, vertical 4.83 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:29.115: GWTEST S t=1s S hold 150: height -33.92 m, vertical -0.08 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0096, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:29.116: GWTEST S t=1s S dive 180: height -24.17 m, vertical -2.70 m/s | tanks 1/1, slider 180.0, authority 1.000, mass 38833 kg, target 0.500, current 0.500, holding False, trim 0.0000, tank virtual mass 180 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:29.116: GWTEST S t=1s S surface 100: height -23.63 m, vertical 4.83 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:29.117: GWTEST S t=1s S shelter loose block: height -42.85 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 0) | dry: inside GWTEST S shelter base
+2026-12-22 02:01:29.117: GWTEST S t=1s S heavy: height -25.43 m, vertical -1.45 m/s | tanks 1/1, slider 100.0, authority 0.375, mass 1335033 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:29.118: GWTEST S t=1s S bare hull: height -6.94 m, vertical -5.14 m/s | tanks 0/0, slider NaN, authority 0.000, mass 17500 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 0 kg (now 0)
+2026-12-22 02:01:29.118: GWTEST S t=1s S big tank large: height -32.21 m, vertical 4.87 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 27498 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 64000000 kg (now 64000000)
+2026-12-22 02:01:29.118: GWTEST S t=1s S big tank small: height -21.79 m, vertical 5.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 3846 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 3200000 kg (now 3200000)
+2026-12-22 02:01:29.119: GWTEST S t=1s S default tank: height -12.28 m, vertical 4.87 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:30.111: GWTEST S t=2s S raft: height -0.06 m, vertical 3.25 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 567871)
+2026-12-22 02:01:30.112: GWTEST S t=2s S hold 150: height -33.92 m, vertical 0.03 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0099, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:30.112: GWTEST S t=2s S dive 180: height -27.19 m, vertical -3.21 m/s | tanks 1/1, slider 180.0, authority 1.000, mass 38833 kg, target 0.500, current 0.500, holding False, trim 0.0000, tank virtual mass 180 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:30.113: GWTEST S t=2s S surface 100: height -17.98 m, vertical 6.12 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:30.113: GWTEST S t=2s S shelter loose block: height -42.85 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 0) | dry: inside GWTEST S shelter base
+2026-12-22 02:01:30.114: GWTEST S t=2s S heavy: height -27.01 m, vertical -1.66 m/s | tanks 1/1, slider 100.0, authority 0.375, mass 1335033 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:30.114: GWTEST S t=2s S bare hull: height -12.74 m, vertical -6.18 m/s | tanks 0/0, slider NaN, authority 0.000, mass 17500 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 0 kg (now 0)
+2026-12-22 02:01:30.115: GWTEST S t=2s S big tank large: height -26.47 m, vertical 6.08 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 27498 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 64000000 kg (now 64000000)
+2026-12-22 02:01:30.115: GWTEST S t=2s S big tank small: height -16.09 m, vertical 6.24 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 3846 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 3200000 kg (now 3200000)
+2026-12-22 02:01:30.116: GWTEST S t=2s S default tank: height -6.54 m, vertical 6.09 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:31.111: GWTEST S t=3s S raft: height 0.20 m, vertical -0.65 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 412939)
+2026-12-22 02:01:31.112: GWTEST S t=3s S hold 150: height -33.88 m, vertical 0.04 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0079, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:31.112: GWTEST S t=3s S dive 180: height -30.46 m, vertical -3.31 m/s | tanks 1/1, slider 180.0, authority 1.000, mass 38833 kg, target 0.500, current 0.500, holding False, trim 0.0000, tank virtual mass 180 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:31.113: GWTEST S t=3s S surface 100: height -11.71 m, vertical 6.36 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:31.113: GWTEST S t=3s S shelter loose block: height -42.85 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 0) | dry: inside GWTEST S shelter base
+2026-12-22 02:01:31.114: GWTEST S t=3s S heavy: height -28.69 m, vertical -1.70 m/s | tanks 1/1, slider 100.0, authority 0.375, mass 1335033 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:31.114: GWTEST S t=3s S bare hull: height -19.04 m, vertical -6.37 m/s | tanks 0/0, slider NaN, authority 0.000, mass 17500 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 0 kg (now 0)
+2026-12-22 02:01:31.114: GWTEST S t=3s S big tank large: height -20.18 m, vertical 6.29 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 27498 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 64000000 kg (now 64000000)
+2026-12-22 02:01:31.115: GWTEST S t=3s S big tank small: height -9.80 m, vertical 6.46 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 3846 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 3200000 kg (now 3200000)
+2026-12-22 02:01:31.115: GWTEST S t=3s S default tank: height -0.36 m, vertical 4.64 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 892197)
+2026-12-22 02:01:31.117: GWTEST PASS inside the closed base counts as dry: GWTEST S shelter base
+2026-12-22 02:01:31.117: GWTEST PASS 40 m above the base is open water: yes
+2026-12-22 02:01:31.121: GWTEST PASS under water the thruster is switched off and the propeller runs: under water (-9 m): thruster off, propeller on; in the air (168 m): thruster on, propeller off
+2026-12-22 02:01:31.122: GWTEST PASS in the air the thruster runs and the propeller is switched off: under water (-9 m): thruster off, propeller on; in the air (168 m): thruster on, propeller off
+2026-12-22 02:01:31.122: GWTEST PASS the water remembers what it switched off (2)
+2026-12-22 02:01:31.123: GWTEST PASS under water the powered propeller is on and working (enabled True, working True)
+2026-12-22 02:01:31.124: GWTEST propeller sub before the run: -25.2 m, tilt 2 deg, mass 13678 kg
+2026-12-22 02:01:32.111: GWTEST diag S big tank large t=4s: height -13.79 m, vertical 6.33 m/s, spin 0.00 rad/s, tilt 0 deg
+2026-12-22 02:01:32.111: GWTEST diag S big tank small t=4s: height -3.40 m, vertical 6.50 m/s, spin 0.00 rad/s, tilt 0 deg
+2026-12-22 02:01:32.111: GWTEST PASS ThrustersWorkUnderwater on: the thruster under water is switched back on: under water (-9 m): thruster on, propeller on; in the air (134 m): thruster on, propeller off
+2026-12-22 02:01:33.111: GWTEST S t=5s S raft: height 0.00 m, vertical 0.01 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 501324)
+2026-12-22 02:01:33.112: GWTEST S t=5s S hold 150: height -33.81 m, vertical 0.03 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0043, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:33.112: GWTEST S t=5s S dive 180: height -37.12 m, vertical -3.34 m/s | tanks 1/1, slider 180.0, authority 1.000, mass 38833 kg, target 0.500, current 0.500, holding False, trim 0.0000, tank virtual mass 180 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:33.113: GWTEST S t=5s S surface 100: height -0.85 m, vertical 1.53 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 860168)
+2026-12-22 02:01:33.113: GWTEST S t=5s S shelter loose block: height -42.85 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 0) | dry: inside GWTEST S shelter base
+2026-12-22 02:01:33.114: GWTEST S t=5s S heavy: height -32.11 m, vertical -1.72 m/s | tanks 1/1, slider 100.0, authority 0.375, mass 1335033 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:33.114: GWTEST S t=5s S bare hull: height -31.84 m, vertical -6.42 m/s | tanks 0/0, slider NaN, authority 0.000, mass 17500 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 0 kg (now 0)
+2026-12-22 02:01:33.114: GWTEST diag S big tank large t=5s: height -7.38 m, vertical 6.34 m/s, spin 0.02 rad/s, tilt 1 deg
+2026-12-22 02:01:33.114: GWTEST S t=5s S big tank large: height -7.38 m, vertical 6.34 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 27498 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 64000000 kg (now 64000000)
+2026-12-22 02:01:33.115: GWTEST diag S big tank small t=5s: height -0.01 m, vertical -0.34 m/s, spin 0.08 rad/s, tilt 4 deg
+2026-12-22 02:01:33.115: GWTEST S t=5s S big tank small: height -0.01 m, vertical -0.34 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 3846 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 3200000 kg (now 1565830)
+2026-12-22 02:01:33.116: GWTEST S t=5s S default tank: height -0.05 m, vertical -0.07 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 521495)
+2026-12-22 02:01:34.111: GWTEST diag S big tank large t=6s: height -1.60 m, vertical 3.15 m/s, spin 0.04 rad/s, tilt 3 deg
+2026-12-22 02:01:34.111: GWTEST diag S big tank small t=6s: height -0.48 m, vertical 0.05 m/s, spin 0.17 rad/s, tilt 10 deg
+2026-12-22 02:01:34.115: GWTEST PASS hold sub: 1 tank (test lift 1,000 t), target lift 1.0: tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0032, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:34.116: GWTEST PASS dive sub at 180: target lift 0.5: tanks 1/1, slider 180.0, authority 1.000, mass 38833 kg, target 0.500, current 0.500, holding False, trim 0.0000, tank virtual mass 180 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:34.119: GWTEST PASS sub text at slider 180 says how to float: GWTEST S dive 180: 100% under water. 1 of 1 ballast tanks switched on, 1 not wrecked. They lift 1000 t, the ship weighs 39 t. Slider 180 kg = DIVE. To float, drag the slider down to 100 (0 = rise fast). Lift 0.50 x weight (target 0.50). No propellers.
+2026-12-22 02:01:34.120: GWTEST PASS heavy hull: the tank lifts 1,000 t of 1335 t (expect authority 0.37): tanks 1/1, slider 100.0, authority 0.375, mass 1335033 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:34.120: GWTEST PASS bare hull: no tanks, no lift: tanks 0/0, slider NaN, authority 0.000, mass 17500 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 0 kg (now 0)
+2026-12-22 02:01:34.121: GWTEST PASS S big tank large: the water sees one working 3x3x3 tank with its own lift (64000 t test size): tanks 1/1, slider 100.0, authority 1.000, mass 27498 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 64000000 kg (now 49206350)
+2026-12-22 02:01:34.121: GWTEST PASS S big tank small: the water sees one working 3x3x3 tank with its own lift (3200 t test size): tanks 1/1, slider 100.0, authority 1.000, mass 3846 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 3200000 kg (now 2610465)
+2026-12-22 02:01:34.122: GWTEST PASS a tank with the game's default settings starts at slider 100 (normal boat): virtual mass 100 kg, tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 512052)
+2026-12-22 02:01:34.123: GWTEST PASS sub text for the default tank says NORMAL: GWTEST S default tank: 51% under water. 1 of 1 ballast tanks switched on, 1 not wrecked. They lift 1000 t, the ship weighs 2 t. Slider 100 kg = NORMAL (floats like a boat). Lift 2.00 x weight (target 2.00). No propellers.
+2026-12-22 02:01:34.124: GWTEST PASS sub next to a lone tank (20 m away) finds it: GWTEST S default tank
+2026-12-22 02:01:34.125: GWTEST PASS sub 3 km from any tank finds none: none
+2026-12-22 02:01:34.125: GWTEST PASS ThrustersWorkUnderwater off again: switched off again: under water (-10 m): thruster off, propeller on; in the air (34 m): thruster off, propeller off
+2026-12-22 02:01:34.125: GWTEST PASS a thruster the player switched off is left off (still in the air): under water (-10 m): thruster off, propeller on; in the air (34 m): thruster off, propeller off
+2026-12-22 02:01:34.126: GWTEST PASS a powered propeller pushes the ship under water: moved 69.6 m in 3 s, depth -25.2 m -> -25.4 m, 29.6 m/s, tilt 3 deg, propeller working
+2026-12-22 02:01:35.111: GWTEST diag S big tank large t=7s: height -0.40 m, vertical 0.33 m/s, spin 0.02 rad/s, tilt 4 deg
+2026-12-22 02:01:35.112: GWTEST diag S big tank small t=7s: height -0.35 m, vertical 0.26 m/s, spin 0.33 rad/s, tilt 24 deg
+2026-12-22 02:01:36.111: GWTEST diag S big tank large t=8s: height -0.16 m, vertical 0.06 m/s, spin 0.02 rad/s, tilt 6 deg
+2026-12-22 02:01:36.111: GWTEST diag S big tank small t=8s: height -0.20 m, vertical 0.18 m/s, spin 0.28 rad/s, tilt 44 deg
+2026-12-22 02:01:37.111: GWTEST diag S big tank large t=9s: height -0.07 m, vertical -0.02 m/s, spin 0.02 rad/s, tilt 7 deg
+2026-12-22 02:01:37.111: GWTEST diag S big tank small t=9s: height -0.17 m, vertical 0.07 m/s, spin 0.03 rad/s, tilt 52 deg
+2026-12-22 02:01:38.111: GWTEST S t=10s S raft: height 0.00 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 499990)
+2026-12-22 02:01:38.112: GWTEST S t=10s S hold 150: height -33.74 m, vertical 0.01 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0007, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:38.112: GWTEST S t=10s S dive 180: height -53.83 m, vertical -3.34 m/s | tanks 1/1, slider 180.0, authority 1.000, mass 38833 kg, target 0.500, current 0.500, holding False, trim 0.0000, tank virtual mass 180 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:38.113: GWTEST S t=10s S surface 100: height -0.01 m, vertical 0.01 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 503646)
+2026-12-22 02:01:38.113: GWTEST S t=10s S shelter loose block: height -42.85 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 0) | dry: inside GWTEST S shelter base
+2026-12-22 02:01:38.114: GWTEST S t=10s S heavy: height -40.68 m, vertical -1.72 m/s | tanks 1/1, slider 100.0, authority 0.375, mass 1335033 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:38.114: GWTEST S t=10s S bare hull: height -63.90 m, vertical -6.42 m/s | tanks 0/0, slider NaN, authority 0.000, mass 17500 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 0 kg (now 0)
+2026-12-22 02:01:38.114: GWTEST diag S big tank large t=10s: height -0.03 m, vertical -0.06 m/s, spin 0.02 rad/s, tilt 8 deg
+2026-12-22 02:01:38.115: GWTEST S t=10s S big tank large: height -0.03 m, vertical -0.06 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 27498 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 64000000 kg (now 32341112)
+2026-12-22 02:01:38.115: GWTEST diag S big tank small t=10s: height -0.18 m, vertical 0.08 m/s, spin 0.01 rad/s, tilt 52 deg
+2026-12-22 02:01:38.115: GWTEST S t=10s S big tank small: height -0.18 m, vertical 0.08 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 3846 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 3200000 kg (now 2004056)
+2026-12-22 02:01:38.116: GWTEST S t=10s S default tank: height -0.03 m, vertical -0.09 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 513731)
+2026-12-22 02:01:38.116: GWTEST S t=10s script engine: Water ON. Oceans: GWWastelandS4 (dry areas 3 of 3 on). In water now: 12 grids (11 with ballast tanks), 0 players, 0 items (13 near the sea, 1 kept dry). Surface: Models/GW/GW_SeaSphere.mwm (3968 triangles). Sim speed 1.00. Grids updated every tick. 1 thrusters/propellers switched off by the water.
+2026-12-22 02:01:39.112: GWTEST diag S big tank large t=11s: height -0.02 m, vertical -0.07 m/s, spin 0.02 rad/s, tilt 9 deg
+2026-12-22 02:01:39.112: GWTEST diag S big tank small t=11s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:01:40.111: GWTEST diag S big tank large t=12s: height -0.01 m, vertical -0.07 m/s, spin 0.02 rad/s, tilt 10 deg
+2026-12-22 02:01:40.111: GWTEST diag S big tank small t=12s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:01:41.111: GWTEST diag S big tank large t=13s: height 0.00 m, vertical -0.08 m/s, spin 0.02 rad/s, tilt 11 deg
+2026-12-22 02:01:41.112: GWTEST diag S big tank small t=13s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:01:42.110: GWTEST diag S big tank large t=14s: height 0.00 m, vertical -0.09 m/s, spin 0.02 rad/s, tilt 12 deg
+2026-12-22 02:01:42.111: GWTEST diag S big tank small t=14s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:01:43.111: GWTEST S t=15s S raft: height 0.00 m, vertical -0.01 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 500862)
+2026-12-22 02:01:43.111: GWTEST S t=15s S hold 150: height -33.72 m, vertical 0.00 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim -0.0002, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:43.112: GWTEST S t=15s S dive 180: height -70.53 m, vertical -3.34 m/s | tanks 1/1, slider 180.0, authority 1.000, mass 38833 kg, target 0.500, current 0.500, holding False, trim 0.0000, tank virtual mass 180 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:43.112: GWTEST S t=15s S surface 100: height 0.00 m, vertical 0.01 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 500015)
+2026-12-22 02:01:43.113: GWTEST S t=15s S shelter loose block: height -42.84 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 0) | dry: inside GWTEST S shelter base
+2026-12-22 02:01:43.113: GWTEST S t=15s S heavy: height -49.26 m, vertical -1.72 m/s | tanks 1/1, slider 100.0, authority 0.375, mass 1335033 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:43.114: GWTEST S t=15s S bare hull: height -95.97 m, vertical -6.42 m/s | tanks 0/0, slider NaN, authority 0.000, mass 17500 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 0 kg (now 0)
+2026-12-22 02:01:43.114: GWTEST diag S big tank large t=15s: height -0.01 m, vertical -0.09 m/s, spin 0.02 rad/s, tilt 13 deg
+2026-12-22 02:01:43.114: GWTEST S t=15s S big tank large: height -0.01 m, vertical -0.09 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 27498 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 64000000 kg (now 32100416)
+2026-12-22 02:01:43.115: GWTEST diag S big tank small t=15s: height -0.20 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:01:43.115: GWTEST S t=15s S big tank small: height -0.20 m, vertical 0.08 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 3846 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 3200000 kg (now 2028879)
+2026-12-22 02:01:43.115: GWTEST S t=15s S default tank: height -0.03 m, vertical -0.09 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 515363)
+2026-12-22 02:01:44.111: GWTEST diag S big tank large t=16s: height -0.01 m, vertical -0.08 m/s, spin 0.02 rad/s, tilt 14 deg
+2026-12-22 02:01:44.112: GWTEST diag S big tank small t=16s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:01:45.111: GWTEST diag S big tank large t=17s: height 0.00 m, vertical -0.08 m/s, spin 0.02 rad/s, tilt 16 deg
+2026-12-22 02:01:45.111: GWTEST diag S big tank small t=17s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:01:46.110: GWTEST diag S big tank large t=18s: height 0.00 m, vertical -0.09 m/s, spin 0.02 rad/s, tilt 17 deg
+2026-12-22 02:01:46.111: GWTEST diag S big tank small t=18s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:01:47.111: GWTEST diag S big tank large t=19s: height -0.01 m, vertical -0.09 m/s, spin 0.02 rad/s, tilt 18 deg
+2026-12-22 02:01:47.111: GWTEST diag S big tank small t=19s: height -0.20 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:01:48.111: GWTEST S t=20s S raft: height -0.01 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 502496)
+2026-12-22 02:01:48.112: GWTEST S t=20s S hold 150: height -33.72 m, vertical 0.00 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0000, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:48.112: GWTEST S t=20s S dive 180: height -87.23 m, vertical -3.34 m/s | tanks 1/1, slider 180.0, authority 1.000, mass 38833 kg, target 0.500, current 0.500, holding False, trim 0.0000, tank virtual mass 180 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:48.113: GWTEST S t=20s S surface 100: height 0.00 m, vertical -0.01 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 500798)
+2026-12-22 02:01:48.113: GWTEST S t=20s S shelter loose block: height -42.84 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 0) | dry: inside GWTEST S shelter base
+2026-12-22 02:01:48.114: GWTEST S t=20s S heavy: height -57.83 m, vertical -1.72 m/s | tanks 1/1, slider 100.0, authority 0.375, mass 1335033 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:48.114: GWTEST S t=20s S bare hull: height -128.03 m, vertical -6.42 m/s | tanks 0/0, slider NaN, authority 0.000, mass 17500 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 0 kg (now 0)
+2026-12-22 02:01:48.114: GWTEST diag S big tank large t=20s: height -0.01 m, vertical -0.08 m/s, spin 0.02 rad/s, tilt 19 deg
+2026-12-22 02:01:48.115: GWTEST S t=20s S big tank large: height -0.01 m, vertical -0.08 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 27498 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 64000000 kg (now 32115021)
+2026-12-22 02:01:48.115: GWTEST diag S big tank small t=20s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:01:48.115: GWTEST S t=20s S big tank small: height -0.19 m, vertical 0.08 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 3846 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 3200000 kg (now 2026871)
+2026-12-22 02:01:48.116: GWTEST S t=20s S default tank: height -0.03 m, vertical -0.09 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 515187)
+2026-12-22 02:01:48.116: GWTEST S t=20s script engine: Water ON. Oceans: GWWastelandS4 (dry areas 3 of 3 on). In water now: 12 grids (11 with ballast tanks), 0 players, 0 items (13 near the sea, 1 kept dry). Surface: Models/GW/GW_SeaSphere.mwm (3968 triangles). Sim speed 1.00. Grids updated every tick. 1 thrusters/propellers switched off by the water.
+2026-12-22 02:01:49.110: GWTEST diag S big tank large t=21s: height 0.00 m, vertical -0.08 m/s, spin 0.02 rad/s, tilt 20 deg
+2026-12-22 02:01:49.111: GWTEST diag S big tank small t=21s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:01:50.111: GWTEST diag S big tank large t=22s: height 0.00 m, vertical -0.08 m/s, spin 0.02 rad/s, tilt 21 deg
+2026-12-22 02:01:50.111: GWTEST diag S big tank small t=22s: height -0.20 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:01:51.111: GWTEST diag S big tank large t=23s: height -0.01 m, vertical -0.09 m/s, spin 0.02 rad/s, tilt 22 deg
+2026-12-22 02:01:51.111: GWTEST diag S big tank small t=23s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:01:52.111: GWTEST diag S big tank large t=24s: height -0.01 m, vertical -0.08 m/s, spin 0.02 rad/s, tilt 24 deg
+2026-12-22 02:01:52.111: GWTEST diag S big tank small t=24s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:01:53.110: GWTEST S t=25s S raft: height -0.01 m, vertical 0.01 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 502215)
+2026-12-22 02:01:53.111: GWTEST S t=25s S hold 150: height -33.72 m, vertical 0.00 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0000, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:53.112: GWTEST S t=25s S dive 180: height -103.93 m, vertical -3.34 m/s | tanks 1/1, slider 180.0, authority 1.000, mass 38833 kg, target 0.500, current 0.500, holding False, trim 0.0000, tank virtual mass 180 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:53.112: GWTEST S t=25s S surface 100: height -0.01 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 504137)
+2026-12-22 02:01:53.112: GWTEST S t=25s S shelter loose block: height -42.84 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 0) | dry: inside GWTEST S shelter base
+2026-12-22 02:01:53.113: GWTEST S t=25s S heavy: height -66.40 m, vertical -1.72 m/s | tanks 1/1, slider 100.0, authority 0.375, mass 1335033 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:53.113: GWTEST S t=25s S bare hull: height -160.09 m, vertical -6.42 m/s | tanks 0/0, slider NaN, authority 0.000, mass 17500 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 0 kg (now 0)
+2026-12-22 02:01:53.114: GWTEST diag S big tank large t=25s: height -0.01 m, vertical -0.07 m/s, spin 0.02 rad/s, tilt 25 deg
+2026-12-22 02:01:53.114: GWTEST S t=25s S big tank large: height -0.01 m, vertical -0.07 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 27498 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 64000000 kg (now 32095249)
+2026-12-22 02:01:53.115: GWTEST diag S big tank small t=25s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:01:53.115: GWTEST S t=25s S big tank small: height -0.19 m, vertical 0.08 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 3846 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 3200000 kg (now 2026981)
+2026-12-22 02:01:53.115: GWTEST S t=25s S default tank: height -0.03 m, vertical -0.09 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 514476)
+2026-12-22 02:01:54.111: GWTEST diag S big tank large t=26s: height 0.00 m, vertical -0.08 m/s, spin 0.02 rad/s, tilt 26 deg
+2026-12-22 02:01:54.112: GWTEST diag S big tank small t=26s: height -0.20 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:01:55.111: GWTEST diag S big tank large t=27s: height 0.00 m, vertical -0.09 m/s, spin 0.02 rad/s, tilt 27 deg
+2026-12-22 02:01:55.111: GWTEST diag S big tank small t=27s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:01:56.111: GWTEST diag S big tank large t=28s: height -0.01 m, vertical -0.09 m/s, spin 0.02 rad/s, tilt 28 deg
+2026-12-22 02:01:56.112: GWTEST diag S big tank small t=28s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:01:57.111: GWTEST diag S big tank large t=29s: height -0.01 m, vertical -0.08 m/s, spin 0.02 rad/s, tilt 30 deg
+2026-12-22 02:01:57.111: GWTEST diag S big tank small t=29s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:01:58.111: GWTEST S t=30s S raft: height 0.00 m, vertical 0.01 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 500481)
+2026-12-22 02:01:58.111: GWTEST S t=30s S hold 150: height -33.72 m, vertical 0.00 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0000, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:58.112: GWTEST S t=30s S dive 180: height -120.64 m, vertical -3.34 m/s | tanks 1/1, slider 180.0, authority 1.000, mass 38833 kg, target 0.500, current 0.500, holding False, trim 0.0000, tank virtual mass 180 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:58.112: GWTEST S t=30s S surface 100: height -0.01 m, vertical 0.01 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 502832)
+2026-12-22 02:01:58.113: GWTEST S t=30s S shelter loose block: height -42.83 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 0) | dry: inside GWTEST S shelter base
+2026-12-22 02:01:58.113: GWTEST S t=30s S heavy: height -74.98 m, vertical -1.72 m/s | tanks 1/1, slider 100.0, authority 0.375, mass 1335033 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:01:58.114: GWTEST S t=30s S bare hull: height -192.16 m, vertical -6.42 m/s | tanks 0/0, slider NaN, authority 0.000, mass 17500 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 0 kg (now 0)
+2026-12-22 02:01:58.114: GWTEST diag S big tank large t=30s: height 0.00 m, vertical -0.08 m/s, spin 0.02 rad/s, tilt 31 deg
+2026-12-22 02:01:58.114: GWTEST S t=30s S big tank large: height 0.00 m, vertical -0.08 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 27498 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 64000000 kg (now 32069157)
+2026-12-22 02:01:58.115: GWTEST diag S big tank small t=30s: height -0.20 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:01:58.115: GWTEST S t=30s S big tank small: height -0.20 m, vertical 0.08 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 3846 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 3200000 kg (now 2028297)
+2026-12-22 02:01:58.116: GWTEST S t=30s S default tank: height -0.03 m, vertical -0.09 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 513110)
+2026-12-22 02:01:58.116: GWTEST S t=30s script engine: Water ON. Oceans: GWWastelandS4 (dry areas 3 of 3 on). In water now: 12 grids (11 with ballast tanks), 0 players, 0 items (13 near the sea, 1 kept dry). Surface: Models/GW/GW_SeaSphere.mwm (3968 triangles). Sim speed 1.00. Grids updated every tick. 1 thrusters/propellers switched off by the water.
+2026-12-22 02:01:59.110: GWTEST diag S big tank large t=31s: height 0.00 m, vertical -0.08 m/s, spin 0.02 rad/s, tilt 32 deg
+2026-12-22 02:01:59.111: GWTEST diag S big tank small t=31s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:02:00.111: GWTEST diag S big tank large t=32s: height -0.01 m, vertical -0.09 m/s, spin 0.02 rad/s, tilt 33 deg
+2026-12-22 02:02:00.112: GWTEST diag S big tank small t=32s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:02:01.111: GWTEST diag S big tank large t=33s: height -0.01 m, vertical -0.08 m/s, spin 0.02 rad/s, tilt 35 deg
+2026-12-22 02:02:01.112: GWTEST diag S big tank small t=33s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:02:02.111: GWTEST diag S big tank large t=34s: height -0.01 m, vertical -0.08 m/s, spin 0.02 rad/s, tilt 36 deg
+2026-12-22 02:02:02.112: GWTEST diag S big tank small t=34s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:02:03.111: GWTEST S t=35s S raft: height 0.00 m, vertical -0.01 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 500137)
+2026-12-22 02:02:03.112: GWTEST S t=35s S hold 150: height -33.72 m, vertical 0.00 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0000, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:03.112: GWTEST S t=35s S dive 180: height -137.34 m, vertical -3.34 m/s | tanks 1/1, slider 180.0, authority 1.000, mass 38833 kg, target 0.500, current 0.500, holding False, trim 0.0000, tank virtual mass 180 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:03.113: GWTEST S t=35s S surface 100: height 0.00 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 499693)
+2026-12-22 02:02:03.113: GWTEST S t=35s S shelter loose block: height -42.83 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 0) | dry: inside GWTEST S shelter base
+2026-12-22 02:02:03.114: GWTEST S t=35s S heavy: height -83.55 m, vertical -1.72 m/s | tanks 1/1, slider 100.0, authority 0.375, mass 1335033 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:03.114: GWTEST S t=35s S bare hull: height -224.22 m, vertical -6.42 m/s | tanks 0/0, slider NaN, authority 0.000, mass 17500 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 0 kg (now 0)
+2026-12-22 02:02:03.115: GWTEST diag S big tank large t=35s: height 0.00 m, vertical -0.08 m/s, spin 0.02 rad/s, tilt 37 deg
+2026-12-22 02:02:03.115: GWTEST S t=35s S big tank large: height 0.00 m, vertical -0.08 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 27498 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 64000000 kg (now 32050686)
+2026-12-22 02:02:03.115: GWTEST diag S big tank small t=35s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:02:03.116: GWTEST S t=35s S big tank small: height -0.19 m, vertical 0.08 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 3846 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 3200000 kg (now 2027389)
+2026-12-22 02:02:03.116: GWTEST S t=35s S default tank: height -0.02 m, vertical -0.09 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 511180)
+2026-12-22 02:02:04.111: GWTEST diag S big tank large t=36s: height 0.00 m, vertical -0.09 m/s, spin 0.02 rad/s, tilt 39 deg
+2026-12-22 02:02:04.111: GWTEST diag S big tank small t=36s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:02:05.110: GWTEST diag S big tank large t=37s: height -0.01 m, vertical -0.09 m/s, spin 0.02 rad/s, tilt 40 deg
+2026-12-22 02:02:05.111: GWTEST diag S big tank small t=37s: height -0.20 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:02:06.111: GWTEST diag S big tank large t=38s: height -0.01 m, vertical -0.08 m/s, spin 0.03 rad/s, tilt 41 deg
+2026-12-22 02:02:06.111: GWTEST diag S big tank small t=38s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:02:07.111: GWTEST diag S big tank large t=39s: height -0.01 m, vertical -0.07 m/s, spin 0.03 rad/s, tilt 43 deg
+2026-12-22 02:02:07.111: GWTEST diag S big tank small t=39s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:02:08.111: GWTEST S t=40s S raft: height 0.00 m, vertical -0.01 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 501745)
+2026-12-22 02:02:08.112: GWTEST S t=40s S hold 150: height -33.72 m, vertical 0.00 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0000, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:08.112: GWTEST S t=40s S dive 180: height -154.04 m, vertical -3.34 m/s | tanks 1/1, slider 180.0, authority 1.000, mass 38833 kg, target 0.500, current 0.500, holding False, trim 0.0000, tank virtual mass 180 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:08.113: GWTEST S t=40s S surface 100: height 0.00 m, vertical -0.01 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 501484)
+2026-12-22 02:02:08.113: GWTEST S t=40s S shelter loose block: height -42.83 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 0) | dry: inside GWTEST S shelter base
+2026-12-22 02:02:08.114: GWTEST S t=40s S heavy: height -92.13 m, vertical -1.72 m/s | tanks 1/1, slider 100.0, authority 0.375, mass 1335033 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:08.115: GWTEST S t=40s S bare hull: height -256.28 m, vertical -6.42 m/s | tanks 0/0, slider NaN, authority 0.000, mass 17500 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 0 kg (now 0)
+2026-12-22 02:02:08.115: GWTEST diag S big tank large t=40s: height 0.00 m, vertical -0.08 m/s, spin 0.03 rad/s, tilt 44 deg
+2026-12-22 02:02:08.115: GWTEST S t=40s S big tank large: height 0.00 m, vertical -0.08 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 27498 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 64000000 kg (now 32040876)
+2026-12-22 02:02:08.116: GWTEST diag S big tank small t=40s: height -0.19 m, vertical 0.08 m/s, spin 0.00 rad/s, tilt 52 deg
+2026-12-22 02:02:08.116: GWTEST S t=40s S big tank small: height -0.19 m, vertical 0.08 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 3846 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 3200000 kg (now 2027174)
+2026-12-22 02:02:08.116: GWTEST S t=40s S default tank: height -0.03 m, vertical -0.09 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 1833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 513649)
+2026-12-22 02:02:08.117: GWTEST S t=40s script engine: Water ON. Oceans: GWWastelandS4 (dry areas 3 of 3 on). In water now: 12 grids (11 with ballast tanks), 0 players, 0 items (13 near the sea, 1 kept dry). Surface: Models/GW/GW_SeaSphere.mwm (3968 triangles). Sim speed 1.00. Grids updated every tick. 1 thrusters/propellers switched off by the water.
+2026-12-22 02:02:09.110: GWTEST PASS floats at the waterline, no double lift: S raft: start -5.4 m, at 10 s 0.0 m, end 0.00 m (last 10 s -0.01..0.00), vertical -0.01 m/s
+2026-12-22 02:02:09.111: GWTEST PASS holds its depth: S hold 150: start -33.9 m, at 10 s -33.7 m, end -33.72 m (last 10 s -33.72..-33.72), vertical 0.00 m/s
+2026-12-22 02:02:09.111: GWTEST PASS a new submarine is caught at once and stays near where it was put: S hold 150: put at -33.62 m, after 1 s -33.92 m, end -33.72 m
+2026-12-22 02:02:09.111: GWTEST PASS hold-depth auto trim stays small (under 6% of the weight): tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0000, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:09.112: GWTEST PASS dives: S dive 180: start -24.2 m, at 10 s -53.8 m, end -154.04 m (last 10 s -154.04..-120.64), vertical -3.34 m/s
+2026-12-22 02:02:09.112: GWTEST PASS surfaces and floats: S surface 100: start -23.6 m, at 10 s 0.0 m, end 0.00 m (last 10 s -0.01..0.00), vertical -0.01 m/s
+2026-12-22 02:02:09.112: GWTEST PASS stays dry (does not float up): S shelter loose block: start -42.8 m, at 10 s -42.8 m, end -42.83 m (last 10 s -42.83..-42.83), vertical 0.00 m/s
+2026-12-22 02:02:09.112: GWTEST PASS sinks (1.3: tanks too small or none): S heavy: start -25.4 m, at 10 s -40.7 m, end -92.13 m (last 10 s -92.13..-74.98), vertical -1.72 m/s
+2026-12-22 02:02:09.113: GWTEST PASS sinks (1.3: tanks too small or none): S bare hull: start -6.9 m, at 10 s -63.9 m, end -256.28 m (last 10 s -256.28..-192.16), vertical -6.42 m/s
+2026-12-22 02:02:09.113: GWTEST PASS surfaces and floats: S big tank large: start -32.2 m, at 10 s 0.0 m, end 0.00 m (last 10 s -0.01..0.00), vertical -0.08 m/s
+2026-12-22 02:02:09.113: GWTEST PASS surfaces and floats: S big tank small: start -21.8 m, at 10 s -0.2 m, end -0.19 m (last 10 s -0.20..-0.19), vertical 0.08 m/s
+2026-12-22 02:02:09.113: GWTEST PASS surfaces and floats: S default tank: start -12.3 m, at 10 s 0.0 m, end -0.03 m (last 10 s -0.03..-0.02), vertical -0.09 m/s
+2026-12-22 02:02:10.116: GWTEST spawned L raft: ok, mass 18833.2 kg, static False
+2026-12-22 02:02:10.122: GWTEST spawned L hold 150: ok, mass 38833.2 kg, static False
+2026-12-22 02:02:10.128: GWTEST spawned L dive 200: ok, mass 38833.2 kg, static False
+2026-12-22 02:02:10.134: GWTEST spawned L surface 100: ok, mass 38833.2 kg, static False
+2026-12-22 02:02:10.140: GWTEST spawned L blow 0: ok, mass 38833.2 kg, static False
+2026-12-22 02:02:11.111: GWTEST L t=1s L raft: height -4.68 m, vertical 4.74 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:11.111: GWTEST L t=1s L hold 150: height -33.62 m, vertical -0.16 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0000, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:11.112: GWTEST L t=1s L dive 200: height -25.60 m, vertical -5.40 m/s | tanks 1/1, slider 200.0, authority 1.000, mass 38833 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 200 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:11.112: GWTEST L t=1s L surface 100: height -22.94 m, vertical 4.74 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:11.113: GWTEST L t=1s L blow 0: height -16.08 m, vertical 9.74 m/s | tanks 1/1, slider 0.0, authority 1.000, mass 38833 kg, target 3.000, current 3.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:12.110: GWTEST L t=2s L raft: height 0.19 m, vertical 4.87 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 464415)
+2026-12-22 02:02:12.111: GWTEST L t=2s L hold 150: height -33.72 m, vertical -0.10 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0052, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:12.112: GWTEST L t=2s L dive 200: height -31.51 m, vertical -5.91 m/s | tanks 1/1, slider 200.0, authority 1.000, mass 38833 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 200 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:12.112: GWTEST L t=2s L surface 100: height -17.27 m, vertical 5.68 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:12.113: GWTEST L t=2s L blow 0: height -5.13 m, vertical 10.95 m/s | tanks 1/1, slider 0.0, authority 1.000, mass 38833 kg, target 3.000, current 3.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:13.110: GWTEST L t=3s L raft: height 0.10 m, vertical -0.09 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 454423)
+2026-12-22 02:02:13.111: GWTEST L t=3s L hold 150: height -33.71 m, vertical 0.01 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0048, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:13.112: GWTEST L t=3s L dive 200: height -37.83 m, vertical -6.32 m/s | tanks 1/1, slider 200.0, authority 1.000, mass 38833 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 200 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:13.112: GWTEST L t=3s L surface 100: height -10.98 m, vertical 6.29 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:13.113: GWTEST L t=3s L blow 0: height 0.92 m, vertical 6.05 m/s | tanks 1/1, slider 0.0, authority 1.000, mass 38833 kg, target 3.000, current 3.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 1000000 kg (now 150171)
+2026-12-22 02:02:15.111: GWTEST L t=5s L raft: height 0.00 m, vertical 0.02 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 500652)
+2026-12-22 02:02:15.116: GWTEST L t=5s L hold 150: height -33.67 m, vertical 0.02 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0027, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:15.117: GWTEST L t=5s L dive 200: height -50.64 m, vertical -6.41 m/s | tanks 1/1, slider 200.0, authority 1.000, mass 38833 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 200 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:15.117: GWTEST L t=5s L surface 100: height -0.78 m, vertical 3.81 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 836687)
+2026-12-22 02:02:15.118: GWTEST L t=5s L blow 0: height 1.18 m, vertical 0.10 m/s | tanks 1/1, slider 0.0, authority 1.000, mass 38833 kg, target 3.000, current 3.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 1000000 kg (now 30429)
+2026-12-22 02:02:16.112: GWTEST PASS lag protection on: grids updated every 4 ticks (5 grids near the sea)
+2026-12-22 02:02:16.112: GWTEST PASS status shows the lag protection: Water ON. Oceans: GWWastelandS4 (dry areas 3 of 3 on). In water now: 5 grids (5 with ballast tanks), 0 players, 0 items (5 near the sea, 0 kept dry). Surface: Models/GW/GW_SeaSphere.mwm (3968 triangles). Sim speed 1.00. Lag protection: grids updated every 4 ticks (5 grids near the sea).
+2026-12-22 02:02:20.111: GWTEST L t=10s L raft: height 0.00 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 500372)
+2026-12-22 02:02:20.112: GWTEST L t=10s L hold 150: height -33.61 m, vertical 0.01 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0000, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:20.112: GWTEST L t=10s L dive 200: height -82.69 m, vertical -6.41 m/s | tanks 1/1, slider 200.0, authority 1.000, mass 38833 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 200 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:20.113: GWTEST L t=10s L surface 100: height -0.01 m, vertical 0.01 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 504927)
+2026-12-22 02:02:20.113: GWTEST L t=10s L blow 0: height 1.16 m, vertical 0.00 m/s | tanks 1/1, slider 0.0, authority 1.000, mass 38833 kg, target 3.000, current 3.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 1000000 kg (now 39600)
+2026-12-22 02:02:20.113: GWTEST L t=10s script engine: Water ON. Oceans: GWWastelandS4 (dry areas 3 of 3 on). In water now: 5 grids (5 with ballast tanks), 0 players, 0 items (5 near the sea, 0 kept dry). Surface: Models/GW/GW_SeaSphere.mwm (3968 triangles). Sim speed 1.00. Lag protection: grids updated every 4 ticks (5 grids near the sea).
+2026-12-22 02:02:25.110: GWTEST L t=15s L raft: height 0.00 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 501456)
+2026-12-22 02:02:25.111: GWTEST L t=15s L hold 150: height -33.60 m, vertical 0.00 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0000, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:25.112: GWTEST L t=15s L dive 200: height -114.74 m, vertical -6.41 m/s | tanks 1/1, slider 200.0, authority 1.000, mass 38833 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 200 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:25.112: GWTEST L t=15s L surface 100: height 0.00 m, vertical 0.01 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 501231)
+2026-12-22 02:02:25.113: GWTEST L t=15s L blow 0: height 1.16 m, vertical 0.00 m/s | tanks 1/1, slider 0.0, authority 1.000, mass 38833 kg, target 3.000, current 3.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 1000000 kg (now 39292)
+2026-12-22 02:02:30.111: GWTEST L t=20s L raft: height 0.00 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 502324)
+2026-12-22 02:02:30.111: GWTEST L t=20s L hold 150: height -33.60 m, vertical 0.00 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0000, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:30.112: GWTEST L t=20s L dive 200: height -146.80 m, vertical -6.41 m/s | tanks 1/1, slider 200.0, authority 1.000, mass 38833 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 200 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:30.112: GWTEST L t=20s L surface 100: height 0.00 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 500335)
+2026-12-22 02:02:30.113: GWTEST L t=20s L blow 0: height 1.16 m, vertical 0.00 m/s | tanks 1/1, slider 0.0, authority 1.000, mass 38833 kg, target 3.000, current 3.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 1000000 kg (now 38447)
+2026-12-22 02:02:30.113: GWTEST L t=20s script engine: Water ON. Oceans: GWWastelandS4 (dry areas 3 of 3 on). In water now: 5 grids (5 with ballast tanks), 0 players, 0 items (5 near the sea, 0 kept dry). Surface: Models/GW/GW_SeaSphere.mwm (3968 triangles). Sim speed 1.00. Lag protection: grids updated every 4 ticks (5 grids near the sea).
+2026-12-22 02:02:35.110: GWTEST L t=25s L raft: height 0.00 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 501523)
+2026-12-22 02:02:35.111: GWTEST L t=25s L hold 150: height -33.59 m, vertical 0.00 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0000, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:35.111: GWTEST L t=25s L dive 200: height -178.85 m, vertical -6.41 m/s | tanks 1/1, slider 200.0, authority 1.000, mass 38833 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 200 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:35.112: GWTEST L t=25s L surface 100: height 0.00 m, vertical -0.01 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 502997)
+2026-12-22 02:02:35.112: GWTEST L t=25s L blow 0: height 1.16 m, vertical 0.00 m/s | tanks 1/1, slider 0.0, authority 1.000, mass 38833 kg, target 3.000, current 3.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 1000000 kg (now 38137)
+2026-12-22 02:02:40.110: GWTEST L t=30s L raft: height 0.00 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 500396)
+2026-12-22 02:02:40.111: GWTEST L t=30s L hold 150: height -33.59 m, vertical 0.00 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0000, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:40.111: GWTEST L t=30s L dive 200: height -210.91 m, vertical -6.41 m/s | tanks 1/1, slider 200.0, authority 1.000, mass 38833 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 200 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:40.112: GWTEST L t=30s L surface 100: height 0.00 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 503485)
+2026-12-22 02:02:40.112: GWTEST L t=30s L blow 0: height 1.16 m, vertical 0.00 m/s | tanks 1/1, slider 0.0, authority 1.000, mass 38833 kg, target 3.000, current 3.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 1000000 kg (now 38890)
+2026-12-22 02:02:40.113: GWTEST L t=30s script engine: Water ON. Oceans: GWWastelandS4 (dry areas 3 of 3 on). In water now: 5 grids (5 with ballast tanks), 0 players, 0 items (5 near the sea, 0 kept dry). Surface: Models/GW/GW_SeaSphere.mwm (3968 triangles). Sim speed 1.00. Lag protection: grids updated every 4 ticks (5 grids near the sea).
+2026-12-22 02:02:45.111: GWTEST L t=35s L raft: height 0.00 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 500833)
+2026-12-22 02:02:45.111: GWTEST L t=35s L hold 150: height -33.58 m, vertical 0.00 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0000, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:45.112: GWTEST L t=35s L dive 200: height -242.96 m, vertical -6.41 m/s | tanks 1/1, slider 200.0, authority 1.000, mass 38833 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 200 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:45.112: GWTEST L t=35s L surface 100: height 0.00 m, vertical 0.01 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 500745)
+2026-12-22 02:02:45.113: GWTEST L t=35s L blow 0: height 1.16 m, vertical 0.00 m/s | tanks 1/1, slider 0.0, authority 1.000, mass 38833 kg, target 3.000, current 3.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 1000000 kg (now 39490)
+2026-12-22 02:02:50.110: GWTEST L t=40s L raft: height 0.00 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 18833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 502100)
+2026-12-22 02:02:50.111: GWTEST L t=40s L hold 150: height -33.58 m, vertical 0.00 m/s | tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0000, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:50.112: GWTEST L t=40s L dive 200: height -275.02 m, vertical -6.41 m/s | tanks 1/1, slider 200.0, authority 1.000, mass 38833 kg, target 0.000, current 0.000, holding False, trim 0.0000, tank virtual mass 200 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:50.112: GWTEST L t=40s L surface 100: height 0.00 m, vertical 0.00 m/s | tanks 1/1, slider 100.0, authority 1.000, mass 38833 kg, target 2.000, current 2.000, holding False, trim 0.0000, tank virtual mass 100 kg, tank lift 1000000 kg (now 500670)
+2026-12-22 02:02:50.113: GWTEST L t=40s L blow 0: height 1.16 m, vertical 0.00 m/s | tanks 1/1, slider 0.0, authority 1.000, mass 38833 kg, target 3.000, current 3.000, holding False, trim 0.0000, tank virtual mass 0 kg, tank lift 1000000 kg (now 38983)
+2026-12-22 02:02:50.113: GWTEST L t=40s script engine: Water ON. Oceans: GWWastelandS4 (dry areas 3 of 3 on). In water now: 5 grids (5 with ballast tanks), 0 players, 0 items (5 near the sea, 0 kept dry). Surface: Models/GW/GW_SeaSphere.mwm (3968 triangles). Sim speed 1.00. Lag protection: grids updated every 4 ticks (5 grids near the sea).
+2026-12-22 02:02:51.110: GWTEST PASS floats at the waterline, no double lift: L raft: start -4.7 m, at 10 s 0.0 m, end 0.00 m (last 10 s 0.00..0.00), vertical 0.00 m/s
+2026-12-22 02:02:51.112: GWTEST PASS holds its depth: L hold 150: start -33.6 m, at 10 s -33.6 m, end -33.58 m (last 10 s -33.59..-33.58), vertical 0.00 m/s
+2026-12-22 02:02:51.112: GWTEST PASS a new submarine is caught at once and stays near where it was put: L hold 150: put at -33.62 m, after 1 s -33.62 m, end -33.58 m
+2026-12-22 02:02:51.112: GWTEST PASS hold-depth auto trim stays small (under 6% of the weight): tanks 1/1, slider 150.0, authority 1.000, mass 38833 kg, target 1.000, current 1.000, holding True, trim 0.0000, tank virtual mass 150 kg, tank lift 1000000 kg (now 1000000)
+2026-12-22 02:02:51.112: GWTEST PASS dives: L dive 200: start -25.6 m, at 10 s -82.7 m, end -275.02 m (last 10 s -275.02..-210.91), vertical -6.41 m/s
+2026-12-22 02:02:51.114: GWTEST PASS surfaces and floats: L surface 100: start -22.9 m, at 10 s 0.0 m, end 0.00 m (last 10 s 0.00..0.00), vertical 0.00 m/s
+2026-12-22 02:02:51.114: GWTEST PASS blown tanks float higher: L blow 0: start -16.1 m, at 10 s 1.2 m, end 1.16 m (last 10 s 1.16..1.16), vertical 0.00 m/s
+2026-12-22 02:02:51.114: GWTEST PASS blown tanks ride higher than normal (1.16 vs 0.00 m)
+2026-12-22 02:02:51.115: GWTEST RESULT PASS
+2026-12-22 02:02:51.115: GWTEST DONE

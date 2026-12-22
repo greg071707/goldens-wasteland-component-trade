@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-16"?>
+<WaterSettings xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Enabled>true</Enabled>
+  <Planets>
+    <string>GWWastelandS4</string>
+  </Planets>
+  <SeaLevelMeters>0</SeaLevelMeters>
+  <MatchVisibleSurface>true</MatchVisibleSurface>
+  <SurfaceModel>Models/Environment/Sky/CloudSphere.mwm</SurfaceModel>
+  <Buoyancy>2</Buoyancy>
+  <HullBuoyancy>0</HullBuoyancy>
+  <SelfRighting>0.5</SelfRighting>
+  <LinearDrag>0.6</LinearDrag>
+  <QuadraticDrag>0.02</QuadraticDrag>
+  <VerticalDrag>0.8</VerticalDrag>
+  <AngularDrag>1.5</AngularDrag>
+  <SurfaceDamping>3</SurfaceDamping>
+  <MinGridHeight>2.5</MinGridHeight>
+  <MaxFloatingMassKg>0</MaxFloatingMassKg>
+  <FloatPlayers>true</FloatPlayers>
+  <PlayerBuoyancy>1.3</PlayerBuoyancy>
+  <PlayerDrag>1.5</PlayerDrag>
+  <TopUpHydrogenInWater>false</TopUpHydrogenInWater>
+  <FloatItems>true</FloatItems>
+  <ScanIntervalTicks>60</ScanIntervalTicks>
+  <DryUnderground>true</DryUnderground>
+  <DryInsideGrids>true</DryInsideGrids>
+  <UseBuiltInDryZones>true</UseBuiltInDryZones>
+  <ExtraDryZones />
+  <Ballast>true</Ballast>
+  <BallastSubtypes>
+    <string>GW_BallastTankLarge</string>
+    <string>GW_BallastTank3x3Large</string>
+    <string>GW_BallastTankSmall</string>
+    <string>GW_BallastTank3x3Small</string>
+  </BallastSubtypes>
+  <BallastChangePerSecond>0.5</BallastChangePerSecond>
+  <BallastLift>
+    <string>GW_BallastTankLarge=40</string>
+    <string>GW_BallastTank3x3Large=2560</string>
+    <string>GW_BallastTankSmall=1</string>
+    <string>GW_BallastTank3x3Small=64</string>
+  </BallastLift>
+  <DefaultBallastLiftTonnes>40</DefaultBallastLiftTonnes>
+  <BallastExtraLift>1</BallastExtraLift>
+  <SubmarineHud>true</SubmarineHud>
+  <HudOff />
+  <ThrustersWorkUnderwater>false</ThrustersWorkUnderwater>
+  <PropellerSubtypes>
+    <string>GW_PropellerLarge</string>
+    <string>GW_PropellerSmall</string>
+  </PropellerSubtypes>
+  <PropellersNeedWater>true</PropellersNeedWater>
+  <MaxGridsEveryTick>120</MaxGridsEveryTick>
+  <DebrisMaxBlocks>3</DebrisMaxBlocks>
+  <LowSimSpeed>0.6</LowSimSpeed>
+  <CostBudgetMs>1.5</CostBudgetMs>
+  <MaxFloatingItems>300</MaxFloatingItems>
+</WaterSettings>

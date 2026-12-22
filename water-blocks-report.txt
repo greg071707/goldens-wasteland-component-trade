@@ -1,0 +1,8 @@
+read 1576 block definitions from se_ds/Content
+Large grid 3x3x3 blocks without DLC: tanks ['LargeHydrogenTank'], containers ['LargeBlockLargeContainer'], others ['JumpDrive/LargePrototechJumpDrive', 'LargeGatlingTurret/', 'LargeMissileTurret/', 'LargeMissileTurret/LargeCalibreTurret', 'Reactor/LargeBlockLargeGenerator', 'Thrust/LargeBlockLargeHydrogenThrust', 'WindTurbine/LargeBlockWindTurbine']
+GW_BallastTank3x3Large: shape from LargeHydrogenTank (size (3, 3, 3), model Models\Cubes\Large\HydrogenTank.mwm, 3 build stages, 10 mount points)
+Small grid 3x3x3 blocks without DLC: tanks ['OxygenTankSmall'], containers ['SmallBlockMediumContainer'], others ['Cockpit/OpenCockpitSmall', 'Cockpit/PassengerSeatSmall', 'Cockpit/SmallBlockCockpit', 'Collector/CollectorSmall', 'Conveyor/SmallShipConveyorHub', 'ConveyorConnector/ConveyorTubeCurvedMedium', 'ConveyorConnector/ConveyorTubeMedium', 'FunctionalBlock/SmallBlockPrototechMicroEmitter', 'LaserAntenna/SmallBlockLaserAntenna', 'MotorAdvancedRotor/MediumHingeHead', 'MotorAdvancedStator/MediumHinge', 'Reactor/SmallBlockLargeGenerator', 'Thrust/SmallBlockLargeHydrogenThrust']
+GW_BallastTank3x3Small: shape from OxygenTankSmall (size (3, 3, 3), model Models\Cubes\Small\OxygenStorage.mwm, 2 build stages, 10 mount points)
+GW_PropellerLarge: copy of LargeBlockSmallAtmosphericThrust (size (1, 1, 3), type Atmospheric, power 2.4 MW), force 648000 -> 486000 N, influence 0.3..1, effectiveness 0..1, needs atmosphere true
+GW_PropellerSmall: copy of SmallBlockSmallAtmosphericThrust (size (1, 1, 3), type Atmospheric, power 0.600 MW), force 96000 -> 72000 N, influence 0.3..1, effectiveness 0..1, needs atmosphere true
+wrote repo/gwballast/mod/Data/GW_WaterBlocks_Generated.sbc
