@@ -507,6 +507,71 @@ def _joint_coupling(m, S, z):
     m.box(S["trim"], (-1.02, MCONV_Y + 0.6, z - 0.06), (1.02, MCONV_Y + 0.72, z + 0.06))
 
 
+
+def _clip_poly(poly, axis, val, keep_less):
+    """Sutherland-Hodgman: keep the part of poly (list of (pos, normal)) with p[axis] <= val (keep_less) or >= val."""
+    out = []
+    n = len(poly)
+    for i in range(n):
+        (a, na), (b, nb) = poly[i], poly[(i + 1) % n]
+        da = (val - a[axis]) if keep_less else (a[axis] - val)
+        db = (val - b[axis]) if keep_less else (b[axis] - val)
+        if da >= 0:
+            out.append((a, na))
+        if (da >= 0) != (db >= 0):
+            t = da / (da - db)
+            out.append((a + (b - a) * t, na + (nb - na) * t))
+    return out
+
+
+def cut_box(m, lo, hi):
+    """Cut the box lo..hi out of every surface of m (so a port recess on a block face is open, not covered by the
+    wall it sits in). Triangles are split along the box planes; the parts inside the box are dropped."""
+    lo, hi = np.asarray(lo, float), np.asarray(hi, float)
+    # the outside of a box as 6 disjoint convex regions: each a list of (axis, value, keep_less)
+    regions = [[(0, lo[0], True)], [(0, hi[0], False)],
+               [(0, lo[0], False), (0, hi[0], True), (1, lo[1], True)], [(0, lo[0], False), (0, hi[0], True), (1, hi[1], False)],
+               [(0, lo[0], False), (0, hi[0], True), (1, lo[1], False), (1, hi[1], True), (2, lo[2], True)],
+               [(0, lo[0], False), (0, hi[0], True), (1, lo[1], False), (1, hi[1], True), (2, hi[2], False)]]
+    for mat, (P, N, T) in m.parts.items():
+        tg = m.tg.get(mat, [])
+        newT, newG = [], []
+        for k, (ia, ib, ic) in enumerate(T):
+            g = tg[k] if k < len(tg) else -1
+            V = [np.asarray(P[i], float) for i in (ia, ib, ic)]
+            bmin, bmax = np.min(V, 0), np.max(V, 0)
+            if np.any(bmax <= lo + 1e-9) or np.any(bmin >= hi - 1e-9):
+                newT.append((ia, ib, ic)); newG.append(g)
+                continue
+            for reg in regions:
+                poly = [(V[j], np.asarray(N[i], float)) for j, i in enumerate((ia, ib, ic))]
+                for ax, val, kl in reg:
+                    poly = _clip_poly(poly, ax, val, kl)
+                    if len(poly) < 3:
+                        break
+                if len(poly) < 3:
+                    continue
+                for j in range(1, len(poly) - 1):
+                    tri = (poly[0], poly[j], poly[j + 1])
+                    if np.linalg.norm(np.cross(tri[1][0] - tri[0][0], tri[2][0] - tri[0][0])) < 1e-10:
+                        continue
+                    base = len(P)
+                    for q, nq in tri:
+                        P.append(q); N.append(nq / (np.linalg.norm(nq) or 1.0))
+                    newT.append((base, base + 1, base + 2)); newG.append(g)
+        T[:] = newT
+        m.tg[mat] = newG
+    return m
+
+
+def open_joint_ports(m, z, normal_z):
+    """Open the wall behind both joint ports on the face at z, so the game conveyor ports show (not a flat panel)."""
+    hw = 1.08
+    d = PORT_DEPTH["L"]
+    za, zb = (z - 0.05, z + d - 0.008) if normal_z < 0 else (z - d + 0.008, z + 0.05)
+    for py in (MYA, MCONV_Y):
+        cut_box(m, (-hw, py - hw, za), (hw, py + hw, zb))
+
 def marine_v16(kind, style=None):
     """kind: "Link" (mid+mid), "Front" (front+mid+mid), "Back" (mid+mid+back). One block, one V16 (two V8 sections)."""
     st = style or MARINE_STYLE
@@ -542,6 +607,10 @@ def marine_v16(kind, style=None):
         z = hi
     for zj in joints:
         _joint_coupling(out, S, zj)
+    if kind in ("Link", "Back"):
+        open_joint_ports(out, -total / 2, -1)
+    if kind in ("Link", "Front"):
+        open_joint_ports(out, total / 2, 1)
     return out, subs
 
 
