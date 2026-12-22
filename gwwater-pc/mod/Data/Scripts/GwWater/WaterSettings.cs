@@ -39,6 +39,14 @@ namespace GoldensWasteland.Water
         // 1.4: the same, but forward and back along a ship's propellers. Lower = propellers move ships faster.
         // Sideways, and for ships without propellers, LinearDrag counts.
         public double ForwardDrag = 0.25;
+        // 1.4: heavy ships glide. Above GlideFromTonnes the drag along the propellers shrinks with the ship's weight:
+        // times (GlideFromTonnes / weight) ^ HeavyShipGlide. At 0.5 a 6,000 t ship has about an eighth of the drag per
+        // tonne, so 10 large propellers bring it to 30 m/s. 0 = every tonne costs the same (propellers per tonne).
+        public double HeavyShipGlide = 0.5;
+        public double GlideFromTonnes = 100;
+        // 1.4: above this speed (m/s) the water holds a propeller ship back hard, however many propellers it has, so
+        // small boats stay steerable. 0 = no limit.
+        public double PropellerTopSpeed = 45;
         // ... plus this much per m/s (fast boats top out around 15-20 m/s).
         public double QuadraticDrag = 0.02;
         // Extra damping on bobbing up and down.
@@ -113,8 +121,6 @@ namespace GoldensWasteland.Water
 
         // ---- calm water for players (new in 1.4, server plugin)
 
-        // Ships and wrecks that lie still in the water go to sleep until something touches or changes them.
-        public bool RestWhenCalm = true;
         // A pilot's own game guesses his ship's motion without knowing about the water, so it jerks. On: while his
         // ship is in the water he sees the server's motion instead (smooth, but steering reacts a ping later).
         public bool SmoothPilotInWater = true;
@@ -181,6 +187,9 @@ namespace GoldensWasteland.Water
             SelfRighting = Range(SelfRighting, 0, 1, 0.5);
             LinearDrag = Range(LinearDrag, 0, 10, 0.6);
             ForwardDrag = Range(ForwardDrag, 0, 10, 0.25);
+            HeavyShipGlide = Range(HeavyShipGlide, 0, 1, 0.5);
+            GlideFromTonnes = Range(GlideFromTonnes, 1, 1000000, 100);
+            PropellerTopSpeed = Range(PropellerTopSpeed, 0, 300, 45);
             QuadraticDrag = Range(QuadraticDrag, 0, 1, 0.02);
             VerticalDrag = Range(VerticalDrag, 0, 10, 0.8);
             AngularDrag = Range(AngularDrag, 0, 10, 1.5);

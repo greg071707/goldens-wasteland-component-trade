@@ -7,20 +7,23 @@
 - **Smooth piloting in the water** (`SmoothPilotInWater`). The pilot's game normally guesses the ship's movement ahead,
   but it knows nothing about the water. While a piloted ship is in the sea the server's movement is used instead, so
   the ship reacts a touch later but doesn't jump back. Plugin only; the log says if a game update breaks it.
-- **Floating things fall asleep** (`RestWhenCalm`). A grid that has been still for 3 seconds with nobody flying it stops
-  being simulated and sent to players, until something touches it, its thrust, weight or tanks change, or a setting does.
 - **One push per ship per tick** instead of up to nine plus one per tank. The result is the same to the last digit.
-- **Stronger propellers**: 1,200 kN large and 180 kN small (were 486 and 72), same power. Water drag along the way the
-  propellers push is a quarter of what it was (`ForwardDrag`), so one large propeller moves a 93 t boat at 29 m/s and a
-  495 t boat at 10.5 m/s. The Submarine panel shows the top speed to expect, or says to add propellers.
+- **Stronger propellers**: 1,200 kN large and 180 kN small (were 486 and 72), same power, and the water drags less along
+  the way they push (`ForwardDrag`).
+- **Heavy ships glide** (`HeavyShipGlide`): above 100 t the drag per tonne shrinks with the ship's weight, so a 6,000 t
+  ship reaches 30 m/s with 10 large propellers (24 MW), or about 20 when fully under water. Small boats feel the old drag,
+  and above 45 m/s the water holds every propeller ship back (`PropellerTopSpeed`), however many propellers it has.
+  The Submarine panel shows the top speed to expect, or says to add propellers.
 - **Propellers no longer flicker at the waterline**: they start when the blades touch the water and stop only when the
   whole block is out of it.
 
 | 1.4 setting | Default | Meaning |
 |---|---|---|
 | `ForwardDrag` | 0.25 | Share of the water drag that is left along the way the propellers push (1 = the 1.3 drag) |
+| `HeavyShipGlide` | 0.5 | How much heavy ships glide: drag x (`GlideFromTonnes` / weight) ^ this. 0 = off |
+| `GlideFromTonnes` | 100 | Ships up to this weight get the full drag |
+| `PropellerTopSpeed` | 45 | m/s where the water starts to hold propeller ships back. 0 = no limit |
 | `CalmPlayers` | true | Leave players alone who stand or use a jetpack |
-| `RestWhenCalm` | true | Let still, unpiloted grids fall asleep |
 | `SmoothPilotInWater` | true | The pilot's game follows the server while the ship is in the sea |
 
 **1.3.1 (after the first live test):** a tank that won't come up is almost always set to dive. The slider is the
@@ -227,9 +230,9 @@ and then with only the PC script:
 - (1.2) NaN, Infinity, huge or negative settings and path tricks in `SurfaceModel` are pulled into the safe range,
   and `set` refuses NaN/Infinity.
 
-- (1.4) a still raft falls asleep, wakes when its tank changes, and still sits at the waterline; one large propeller
-  moves about 100 t and 500 t ships at the expected speed and never switches off on the way; the game's prediction is
-  really off for a piloted ship.
+- (1.4) four ships run flat out: about 100 t and 500 t with one large propeller, 6,000 t with ten, and a tiny boat
+  with three. Each must reach its speed, stay upright and keep its propellers running; the game's prediction is really
+  off for a piloted ship.
 
 Results are pushed to the `<branch>-ci-out` branch (`summary.txt`, full server log, the built plugin zip).
 

@@ -93,7 +93,6 @@ namespace GoldensWasteland.Water
             }
             if (_t == 6 * Sec) { StartCalibration(); return; }
             if (_t == 8 * Sec) { StartPhaseP(); return; }
-            if (_t == 30 * Sec || _t == 45 * Sec || _t == 47 * Sec) RestChecks(_t < 47 * Sec, _t == 45 * Sec);
             if (_t == 49 * Sec) { MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|smooth"); EndPhase(); MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|status"); return; }
             if (_t == 50 * Sec) { MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|off"); return; }
             if (_t == 54 * Sec) { StartPhaseS(); return; }
@@ -102,7 +101,7 @@ namespace GoldensWasteland.Water
             if (_t == 137 * Sec) { EndPhase(); W.Engine.Settings.MaxGridsEveryTick = _savedMaxGrids; return; }
             if (_t == 138 * Sec) { StartPhaseD(); return; }
             if (_phase == "D" && _phaseStart >= 0) StepPhaseD();
-            if (_t == 170 * Sec) { EndPhaseD(); Finish(null); return; }
+            if (_t == 190 * Sec) { EndPhaseD(); Finish(null); return; }
             if (_calibStart >= 0) Calibrate();
             if (_phaseStart >= 0 && (_t - _phaseStart) % Sec == 0) Observe();
             if (_phase == "S" && _t - _phaseStart == 6 * Sec) EngineChecksS();
@@ -266,8 +265,6 @@ namespace GoldensWasteland.Water
             SpawnSub("P surface 100", o - _dir * 30 - _side * 90, 100, true, Expect.Surface);
             SpawnSub("P blow 0", o - _dir * 30 - _side * 180, 0, true, Expect.FloatHigh);
             SpawnSub("P tank off", o - _dir * 15 + _fwd * 90, 200, false, Expect.Surface);
-            _wake = Build("P wake", o - _dir * 6 + _fwd * 180, _fwd, _dir, 5, 3, 5, false, 200, false, "LargeBlockArmorBlock", false);
-            if (_wake != null) _statics.Add(_wake);
             SpawnShelter("P shelter", o - _dir * 40 - _fwd * 120);
             // a raft in the open-pit mine, 30 m above its floor: must fall, not float up 1,700 m
             var mine = _ocean.Zones[0];
@@ -404,6 +401,19 @@ namespace GoldensWasteland.Water
             return null;
         }
 
+        private static List<IMyThrust> PropellersOf(IMyCubeGrid g)
+        {
+            var found = new List<IMyThrust>();
+            var mg = g as MyCubeGrid;
+            if (mg == null) return found;
+            foreach (var b in mg.GetFatBlocks())
+            {
+                var t = b as IMyThrust;
+                if (t != null && t.BlockDefinition.SubtypeName == "GW_PropellerLarge") found.Add(t);
+            }
+            return found;
+        }
+
         // How far a grid moved across the sea (not up or down) since a point.
         private Vector3D Flat(Vector3D from, Vector3D to)
         {
@@ -497,36 +507,22 @@ namespace GoldensWasteland.Water
 
         // ------------------------------------------------------------------ 1.4
 
-        // 1.4: a floating hull that has settled is asleep; switching its tank on (slider 200 = dive) wakes it.
-        private void RestChecks(bool asleep, bool change)
-        {
-            foreach (var p in _probes)
-                if (p.Phase == "P" && p.Name == "P surface 100" && p.Grid != null)
-                    MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|rest " + p.Grid.EntityId + " yes");
-            if (_wake == null) { Check(false, "calm water: the wake-up test ship is there"); return; }
-            MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|rest " + _wake.EntityId + (asleep ? " yes" : " no"));
-            string n;
-            double h = W.HeightAboveSea(_wake.GetPosition(), out n);
-            var t = FirstTank(_wake);
-            if (change && t != null) t.Enabled = true;
-            if (!asleep) Check(h < -0.3, string.Format("calm water: the ship told to dive wakes up and goes down: {0:0.00} m", h));
-        }
-
-        private IMyCubeGrid _wake;
-
         // Phase D: propeller ships with the shipped settings. Each is a slab with enough tanks, a battery and one
         // propeller through its middle, run flat out for 20 s.
-        private class Drive { public string Name; public IMyCubeGrid Grid; public IMyThrust Prop; public double Min, Max; public int Offs, OnTicks, Ticks; public bool WasOn; public Vector3D Start; }
+        private class Drive { public string Name; public IMyCubeGrid Grid; public List<IMyThrust> Props; public double Min, Max; public int Offs, OnTicks, Ticks; public bool WasOn; public Vector3D Start; }
         private readonly List<Drive> _drives = new List<Drive>();
 
         private void StartPhaseD()
         {
             _phase = "D"; _phaseStart = _t;
             var o = _c + _dir * _seaR;
-            AddDrive("D 100 t", o - _side * 500, false, 5, 5, "LargeHeavyBlockArmorBlock", 20, 34);
-            AddDrive("D 500 t", o + _side * 500, true, 7, 7, "LargeHeavyBlockArmorBlock", 7, 13);
+            AddDrive("D 100 t", o - _side * 500, 1, 5, 5, "LargeHeavyBlockArmorBlock", 20, 34);
+            AddDrive("D 500 t", o + _side * 500, 3, 7, 7, "LargeHeavyBlockArmorBlock", 14, 21);
+            // a real capital ship and a tiny overpowered boat: the first must reach 30 m/s, the second stay steerable
+            AddDrive("D 6000 t", o - _side * 1100, 7, 13, 21, "LargeHeavyBlockArmorBlock", 30, 40, 10);
+            AddDrive("D light boat", o + _side * 1000, 1, 3, 5, "LargeBlockArmorBlock", 35, 55, 3);
             var s = W.Engine.Settings;
-            Check(Math.Abs(WaterEngine.TopSpeed(s, 1200000, 500000, 0.5) - 10.5) < 1.5 && Math.Abs(WaterEngine.TopSpeed(s, 1200000, 100000, 0.5) - 29) < 3,
+            Check(Math.Abs(WaterEngine.TopSpeed(s, 1200000, 500000, 0.5) - 17.7) < 1 && Math.Abs(WaterEngine.TopSpeed(s, 12000000, 6000000, 0.5) - 33.6) < 1 && WaterEngine.TopSpeed(s, 24000000, 6000000, 1) > 30 && WaterEngine.TopSpeed(s, 12000000, 30000, 0.5) == 45 && Math.Abs(WaterEngine.TopSpeed(s, 1200000, 100000, 0.5) - 29) < 3,
                 string.Format("top speed estimate: 500 t {0:0.0} m/s, 100 t {1:0.0} m/s", WaterEngine.TopSpeed(s, 1200000, 500000, 0.5), WaterEngine.TopSpeed(s, 1200000, 100000, 0.5)));
             // a propeller whose middle is at the waterline keeps running, and nothing flickers around it
             Check(!WaterEngine.KeepOff(s, true, false, 0.3, 2.5) && !WaterEngine.KeepOff(s, true, true, 0.3, 2.5) && WaterEngine.KeepOff(s, true, false, 1.3, 2.5) &&
@@ -536,12 +532,12 @@ namespace GoldensWasteland.Water
                   "thrusters stop under water and come back a little above it");
             var te = new WaterEngine();
             te.Settings.Clamp();
-            Check(te.SetValue("ForwardDrag", "0.4") == null && te.SetValue("CalmPlayers", "off") == null && te.SetValue("RestWhenCalm", "off") == null &&
-                  te.SetValue("SmoothPilotInWater", "off") == null && te.ListSettings().Contains("ForwardDrag 0.4, CalmPlayers False, RestWhenCalm False, SmoothPilotInWater False"),
+            Check(te.SetValue("ForwardDrag", "0.4") == null && te.SetValue("CalmPlayers", "off") == null &&
+                  te.SetValue("SmoothPilotInWater", "off") == null && te.ListSettings().Contains("ForwardDrag 0.4, CalmPlayers False, SmoothPilotInWater False"),
                   "the 1.4 settings can be set and are listed");
         }
 
-        private void AddDrive(string name, Vector3D pos, bool tall, int w, int l, string armor, double min, double max)
+        private void AddDrive(string name, Vector3D pos, int tall, int w, int l, string armor, double min, double max, int props = 1)
         {
             var orient = new SerializableBlockOrientation(Base6Directions.Direction.Forward, Base6Directions.Direction.Up);
             var extra = new List<MyObjectBuilder_CubeBlock>
@@ -551,12 +547,27 @@ namespace GoldensWasteland.Water
                 // a battery on the other side too, so the ship is balanced; the propeller sits behind, on the centre line
                 new MyObjectBuilder_BatteryBlock { SubtypeName = "LargeBlockBatteryBlock", Min = new SerializableVector3I(w / 2 + 1, 0, 0), BlockOrientation = orient,
                                                    Enabled = true, CurrentStoredPower = 3f, ProducerEnabled = true },
-                new MyObjectBuilder_Thrust { SubtypeName = "GW_PropellerLarge", Min = new SerializableVector3I(0, 0, l / 2 + 1), BlockOrientation = orient, Enabled = true },
             };
-            var g = Build(name, AtDepth(pos, -0.5), _fwd, _dir, w, tall ? 3 : 1, l, false, 100, true, armor, false, extra);
-            var prop = PropellerOf(g);
-            if (g == null || prop == null) { Check(false, name + ": built with its propeller"); return; }
-            _drives.Add(new Drive { Name = name, Grid = g, Prop = prop, Min = min, Max = max });
+            // the propellers sit behind, evenly around the centre line; ten of them in two rows low on a tall hull
+            int rows = props > 5 ? 2 : 1, perRow = props / rows, step = rows > 1 ? 2 : 1;
+            for (int i = 0; i < props; i++)
+                extra.Add(new MyObjectBuilder_Thrust { SubtypeName = "GW_PropellerLarge", BlockOrientation = orient, Enabled = true,
+                    Min = new SerializableVector3I((i % perRow - perRow / 2) * step, rows > 1 ? -tall / 2 + i / perRow : 0, l / 2 + 1) });
+            _tankCells.Clear();
+            if (props > 5)
+            {
+                foreach (int z in new[] { -1, 1 })
+                    foreach (int x in new[] { -w / 2 - 1, w / 2 + 1 })
+                        extra.Add(new MyObjectBuilder_BatteryBlock { SubtypeName = "LargeBlockBatteryBlock", Min = new SerializableVector3I(x, 0, z), BlockOrientation = orient,
+                                                                    Enabled = true, CurrentStoredPower = 3f, ProducerEnabled = true });
+                for (int x = -6; x <= 6; x += 4)
+                    for (int z = -8; z <= 8; z += 4) _tankCells.Add(new Vector3I(x, -tall / 2, z));
+            }
+            var g = Build(name, AtDepth(pos, -0.5), _fwd, _dir, w, tall, l, false, 100, true, armor, false, extra);
+            _tankCells.Clear();
+            var made = PropellersOf(g);
+            if (made.Count != props) { Check(false, name + ": built with its " + props + " propellers, got " + made.Count); return; }
+            _drives.Add(new Drive { Name = name, Grid = g, Props = made, Min = min, Max = max });
         }
 
         private void StepPhaseD()
@@ -565,20 +576,22 @@ namespace GoldensWasteland.Water
             foreach (var d in _drives)
             {
                 if (d.Grid.Physics == null) continue;
-                if (since == 8 * Sec) { d.Prop.ThrustOverridePercentage = 1f; d.Start = d.Grid.Physics.CenterOfMassWorld; d.WasOn = d.Prop.Enabled; }
+                if (since == 8 * Sec) { foreach (var p in d.Props) p.ThrustOverridePercentage = 1f; d.Start = d.Grid.Physics.CenterOfMassWorld; d.WasOn = true; }
                 if (since > 8 * Sec)
                 {
                     d.Ticks++;
-                    if (d.Prop.IsWorking) d.OnTicks++;
-                    if (d.WasOn && !d.Prop.Enabled) d.Offs++;
-                    d.WasOn = d.Prop.Enabled;
+                    bool on = true;
+                    foreach (var p in d.Props) if (!p.IsWorking) on = false;
+                    if (on) d.OnTicks++;
+                    if (d.WasOn && !on) d.Offs++;
+                    d.WasOn = on;
                 }
                 if (since % (5 * Sec) == 0)
                 {
                     string n;
                     Log(string.Format("D t={0}s {1}: {2:0.0} m/s, mass {3:0} t, height {4:0.0} m, propeller {5:0.0} m, tilt {6:0} deg | {7}", since / Sec, d.Name,
                         d.Grid.Physics.LinearVelocity.Length(), d.Grid.Physics.Mass / 1000, W.HeightAboveSea(d.Grid.Physics.CenterOfMassWorld, out n),
-                        W.HeightAboveSea(d.Prop.GetPosition(), out n), TiltDeg(d.Grid), W.Engine.SubText(d.Grid)));
+                        W.HeightAboveSea(d.Props[0].GetPosition(), out n), TiltDeg(d.Grid), W.Engine.SubText(d.Grid)));
                 }
             }
         }
@@ -590,12 +603,13 @@ namespace GoldensWasteland.Water
                 if (d.Grid.Physics == null) { Check(false, d.Name + ": gone"); continue; }
                 Vector3D vel = d.Grid.Physics.LinearVelocity, up = Vector3D.Normalize(d.Grid.Physics.CenterOfMassWorld - _c);
                 double v = (vel - up * Vector3D.Dot(vel, up)).Length();
-                Check(v >= d.Min && v <= d.Max, string.Format("{0}: one large propeller reaches {1:0.0} m/s with {2:0} t (want {3:0}..{4:0}), moved {5:0} m",
-                    d.Name, v, d.Grid.Physics.Mass / 1000, d.Min, d.Max, (d.Grid.Physics.CenterOfMassWorld - d.Start).Length()));
-                Check(d.Offs <= 1 && d.OnTicks > d.Ticks * 0.9, string.Format("{0}: the propeller keeps running: on {1} of {2} ticks, switched off {3} times", d.Name, d.OnTicks, d.Ticks, d.Offs));
+                Check(v >= d.Min && v <= d.Max, string.Format("{0}: {6} large propeller(s) reach {1:0.0} m/s with {2:0} t (want {3:0}..{4:0}), moved {5:0} m, tilt {7:0} deg",
+                    d.Name, v, d.Grid.Physics.Mass / 1000, d.Min, d.Max, (d.Grid.Physics.CenterOfMassWorld - d.Start).Length(), d.Props.Count, TiltDeg(d.Grid)));
+                Check(TiltDeg(d.Grid) < 30, string.Format("{0}: stays upright flat out: tilt {1:0} deg", d.Name, TiltDeg(d.Grid)));
+                Check(d.Offs <= 1 && d.OnTicks > d.Ticks * 0.9, string.Format("{0}: the propellers keep running: on {1} of {2} ticks, switched off {3} times", d.Name, d.OnTicks, d.Ticks, d.Offs));
                 d.Grid.Close();
             }
-            Check(_drives.Count == 2, "both propeller ships were built");
+            Check(_drives.Count == 4, "all four propeller ships were built");
         }
 
         private void LagChecks()
@@ -871,6 +885,8 @@ namespace GoldensWasteland.Water
             if (hollow) _shelterCheck.Add(new ShelterCheck { Base = grid, Center = pos, Up = up, Phase = _phase });
         }
 
+        private readonly HashSet<Vector3I> _tankCells = new HashSet<Vector3I>();   // more tanks for the next Build
+
         private IMyCubeGrid Build(string name, Vector3D pos, Vector3D forward, Vector3D up, int sx, int sy, int sz, bool isStatic,
                                   float slider, bool tankOn, string armor, bool hollow, List<MyObjectBuilder_CubeBlock> extra = null)
         {
@@ -891,7 +907,7 @@ namespace GoldensWasteland.Water
                         if (hollow && !shell) continue;
                         var at = new SerializableVector3I(x, y, z);
                         var orient = new SerializableBlockOrientation(Base6Directions.Direction.Forward, Base6Directions.Direction.Up);
-                        if (slider >= 0 && x == 0 && y == 0 && z == 0)
+                        if (slider >= 0 && (x == 0 && y == 0 && z == 0 || _tankCells.Contains(new Vector3I(x, y, z))))
                         {
                             ob.CubeBlocks.Add(new MyObjectBuilder_SpaceBall
                             {

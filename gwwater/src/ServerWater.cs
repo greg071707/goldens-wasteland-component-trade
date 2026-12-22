@@ -43,22 +43,6 @@ namespace GwWater
             ScriptState = "";
             Engine.IsServer = true;
             Engine.Log = s => Info(s);
-            Engine.IsAwake = g => { var b = BodyOf(g); return b == null || b.IsActive; };
-            Engine.PutToSleep = g =>
-            {
-                var b = BodyOf(g);
-                if (b == null) return;
-                g.Physics.LinearVelocity = Vector3.Zero;
-                g.Physics.AngularVelocity = Vector3.Zero;
-                b.Deactivate();
-            };
-            Engine.WakeUp = g => { var b = BodyOf(g); if (b != null && !b.IsActive) b.Activate(); };
-        }
-
-        private static Havok.HkRigidBody BodyOf(IMyCubeGrid g)
-        {
-            var grid = g as Sandbox.Game.Entities.MyCubeGrid;
-            return grid == null || grid.Physics == null ? null : grid.Physics.RigidBody;
         }
 
         // ---------------------------------------------------------------- settings
@@ -233,7 +217,7 @@ namespace GwWater
         }
 
         // Called when the host stops driving the water while the session goes on.
-        public void Stop() { SmoothPilot.Grids = null; Engine.HideAllHud(); Engine.WakeAll(); }
+        public void Stop() { SmoothPilot.Grids = null; Engine.HideAllHud(); }
 
         public bool ScriptPresent { get { return _tick - _scriptSeenTick < 180; } }
 

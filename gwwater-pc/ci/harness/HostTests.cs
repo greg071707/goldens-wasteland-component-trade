@@ -48,18 +48,5 @@ namespace DsHarness
             }
             catch (Exception e) { Check(false, "smooth piloting: " + e); }
         }
-
-        // "<grid id> <yes|no>": is this grid's physics asleep?
-        public static void Rest(ServerWater water, string args)
-        {
-            var parts = args.Split(' ');
-            IMyEntity e;
-            MyAPIGateway.Entities.TryGetEntityById(long.Parse(parts[0]), out e);
-            var g = e as IMyCubeGrid;
-            bool want = parts[1] == "yes";
-            bool awake = g == null || water.Engine.IsAwake(g);
-            Check(g != null && awake != want, "calm water: " + (g == null ? "grid gone" : g.DisplayName) + " is " +
-                  (awake ? "awake" : "asleep") + " (expect " + (want ? "asleep" : "awake") + "), resting grids " + water.Engine.GridsResting + ", " + water.Engine.RestInfo(g));
-        }
     }
 }
