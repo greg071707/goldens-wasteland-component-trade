@@ -534,15 +534,21 @@ def cut_box(m, lo, hi):
                [(0, lo[0], False), (0, hi[0], True), (1, lo[1], False), (1, hi[1], True), (2, lo[2], True)],
                [(0, lo[0], False), (0, hi[0], True), (1, lo[1], False), (1, hi[1], True), (2, hi[2], False)]]
     for mat, (P, N, T) in m.parts.items():
+        if not T:
+            continue
         tg = m.tg.get(mat, [])
+        PA = np.asarray(P, float)
+        TV = PA[np.asarray(T, int)]                                     # (ntri, 3, 3)
+        hit = ~(np.any(TV.max(1) <= lo + 1e-9, 1) | np.any(TV.min(1) >= hi - 1e-9, 1))
+        if not hit.any():
+            continue
         newT, newG = [], []
         for k, (ia, ib, ic) in enumerate(T):
             g = tg[k] if k < len(tg) else -1
-            V = [np.asarray(P[i], float) for i in (ia, ib, ic)]
-            bmin, bmax = np.min(V, 0), np.max(V, 0)
-            if np.any(bmax <= lo + 1e-9) or np.any(bmin >= hi - 1e-9):
+            if not hit[k]:
                 newT.append((ia, ib, ic)); newG.append(g)
                 continue
+            V = [PA[i] for i in (ia, ib, ic)]
             for reg in regions:
                 poly = [(V[j], np.asarray(N[i], float)) for j, i in enumerate((ia, ib, ic))]
                 for ax, val, kl in reg:
