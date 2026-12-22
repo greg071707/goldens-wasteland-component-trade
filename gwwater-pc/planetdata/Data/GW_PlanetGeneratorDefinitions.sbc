@@ -271,7 +271,7 @@
 			<CloudLayer>
 				<Model>Models/GW/GW_SeaSphere.mwm</Model>
 				<Textures>
-					<Texture>Textures/GW/Water/GW_Sea_tropical.dds</Texture>
+					<Texture>Textures/GW/Water/GW_Sea_storm.dds</Texture>
 				</Textures>
 				<RelativeAltitude>-1.0</RelativeAltitude>
 				<RotationAxis>
@@ -295,7 +295,7 @@
 			<CloudLayer>
 				<Model>Models/GW/GW_SeaFoam.mwm</Model>
 				<Textures>
-					<Texture>Textures/GW/Water/GW_Sea_tropicalFoam.dds</Texture>
+					<Texture>Textures/GW/Water/GW_Sea_stormFoam.dds</Texture>
 				</Textures>
 				<RelativeAltitude>-0.9999</RelativeAltitude>
 				<RotationAxis>
