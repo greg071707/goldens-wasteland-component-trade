@@ -1,4 +1,4 @@
-# GW Oil Industry (mod) — v0.9
+# GW Oil Industry (mod) — v0.10
 
 Crude oil as a new power source for Golden's Wasteland. Data-only mod (no scripts), so it works on Xbox and PC.
 Everything lives in the build menu under **GW Oil Industry**, with one G-menu slot per block family.
@@ -28,7 +28,7 @@ Crude Oil (mined like ice, solid ore)
 | Fuel Oil | Ore (so the engine pulls it over conveyors) | Distillation, Bitumen coking | Marine Diesel Engine fuel (0.25 MWh/kg) |
 | Naphtha | Ingot | Distillation | Plastic |
 | Bitumen | Ingot | Distillation | Coking in the tower: 10 kg → 3 Refined Diesel + 4 Fuel Oil + 2 Gravel |
-| Shaft Power | Gas (internal) | Marine Diesel Engine | large, small (3x4x6) | V16 on a skid (since 0.6): closed crankcase with doors, two banks of 8 cylinders with the 16 crossheads + piston rods exposed (move), camshaft in an open trough in the V (turns), twin turbochargers with visible compressor wheels (turn), front damper and flywheel (turn), walkway with control stand | bottom + both sides at the front (from the heater), shaft flange at the back | Hydrogen-engine type since 0.5 so the parts move; passes the heater's output through to the Shaft Generator |
+| Shaft Power | Gas (internal) | Fuel Oil Heater (passed through the Marine Diesel Engine and Drive Shafts) | Shaft Generator |
 | GW Caged Ladder | large, small (same size as the game's ladder) | Yellow stringers, knurled rungs, wall brackets, U-shaped safety cage | none | Ladder block (climbable, new in 0.6). Ladders drawn on other blocks were removed because only ladder blocks can be climbed |
 | Plastic | Component | Assembler, 3 Naphtha each | Pumps, thrusters, jet engines, marine engine, generators, cracker, jerry can |
 | Diesel | Gas | Diesel Pump | Diesel Tanks, Thrusters, Jet Engines, Generator, Jerry Can |
@@ -49,10 +49,10 @@ Build-menu icons are 3D renders of the models. Parts marked (moves) animate in g
 | Diesel Thruster / Large Diesel Thruster | large, small | Turbo-rocket: armoured back housing, window band showing the compressor (moves), combustor cans, bell nozzle | 2 on the back (mount) face, small ones also bottom | Same thrust as hydrogen, 1/3 the litres |
 | Diesel Jet Engine / Large Diesel Jet Engine | large, small | Intake housing with scoops and louvres, nacelle, petal nozzle; compressor + turbine rotor (moves) | 2 on the back / bottom | Atmosphere only, 25% more push |
 | Fuel Oil Heater | large 1x2x1, small 1x2x1 | Purifier skid: steam heater shell, disc-stack separator with motor, sludge tank | bottom (Fuel Oil in) + top (to the engine) | Gas-generator type: turns Fuel Oil into the engine's working fuel (shaft power), one heater per engine (new in 0.5) |
-| Marine Diesel Engine | large, small (3x4x6) | Open-frame cargo-ship two-stroke: crossheads and piston rods (move), crankshaft and flywheel (turn), A-frames, 6 cylinder covers, receivers, turbocharger, walkway | bottom + both sides at the front (from the heater), shaft flange at the back | Hydrogen-engine type since 0.5 so the parts move; passes the heater's output through to the Shaft Generator |
-| Shaft Generator | large, small (3x3x4) | Finned drum stator, end bells, cooler with fan (moves), terminal cabinet with lights, brake-disc couplings (move), yellow calipers | both shaft ends | 300 MW large / 15 MW small |
-| Drive Shaft / Drive Shaft (3 long) | large, small | Base frame, bearing pedestals, open yellow cage, shaft with flanges (moves) | both ends | Carries shaft power from engine to generator and spins while it flows |
-| Diesel Generator | large, small | Genset: skid, engine with 8 valve springs (move up and down), exhaust + turbo, radiator fan (moves), alternator | large: bottom + back; small: 2 bottom | 2x hydrogen engine output |
+| Marine Diesel Engine | large, small (3x4x6) | V16 on a skid: closed crankcase with doors, two banks of 8 cylinders with the 16 crossheads + piston rods exposed (move), camshaft in an open trough in the V (turns), twin turbochargers with visible compressor wheels (turn), front damper with a belt drive to the alternator and water pump (all turn), flyball governor on the gear case (turns), two charge-air fans and the flywheel (turn), walkway with control stand | bottom + both sides at the front (from the heater), shaft flange at the back | Hydrogen-engine type since 0.5 so the parts move; passes the heater's output through to the Shaft Generator |
+| Shaft Generator | large, small (3x3x4) | Finned drum stator, end bells, cooler with a big and a small fan (both move), terminal cabinet with lights, brake-disc couplings (move, both now turn the same way as the engine), yellow calipers, yellow direction arrows on the skid | both shaft ends | 300 MW large / 15 MW small |
+| Drive Shaft / Drive Shaft (3 long) | large, small | Base frame, bearing pedestals, open yellow cage, shaft with flanges (moves), yellow direction arrows on the base rails | both ends | Carries shaft power from engine to generator and spins while it flows |
+| Diesel Generator | large, small | Genset: skid, engine with 8 valve springs (move up and down), front belt drive with crank, water pump and charging alternator pulleys (turn), exhaust + turbo, radiator fan (moves), alternator | large: bottom + back; small: 2 bottom | 2x hydrogen engine output |
 
 ## Balance numbers
 - Diesel energy: 0.0047 MWh per litre (hydrogen 0.001556, so 3x).
@@ -79,12 +79,25 @@ Build-menu icons are 3D renders of the models. Parts marked (moves) animate in g
   MyTranslationRecurringAnimator), so they should slide along the bank. Ladder climb uses the vanilla ladder's climb points.
 - Moving parts: spin axes, speeds and the valve-spring travel need a look in game (settings in `make_mod.py`: propeller() for
   thrusters/jets, AnimationSpeed / PistonAnimation* for generators and shafts).
+- 0.10: shaft direction: all shaft-line parts spin about block +Z; check one engine -> drive shaft -> generator line with the
+  yellow arrows all pointing away from the engine. The new pulleys, governor and fans are Propeller subparts like the others.
 - All conveyor ports are placed by our script (v0.4 drops the vanilla models' port positions).
 - Models have no custom collision shape, so blocks collide as their full box.
 - Diesel Generator fuel use with the new gas (it keeps the hydrogen engine's fuel settings).
 - The Catalytic Cracker also fits vanilla refineries' upgrade ports (the game can't limit an upgrade module to one block).
 - The crude oil deposit uses base-game dark stone textures as a placeholder look.
 - Crude Oil spawns in asteroids. On a planet it only appears once the planet's ore map lists `CrudeOil_01`.
+
+## 0.10 (2026-12-21): polish (details in `POLISH-NOTES.md` at the repo root)
+- Shaft line: every shaft part (engine flywheel and damper, drive shafts, both generator couplings) now spins about the
+  block's +Z, so a line turns the same way all along. The Shaft Generator's input coupling used to turn backwards. Drive
+  Shafts and the Shaft Generator carry yellow arrows: lay the line with all arrows pointing away from the engine.
+- No more blinking faces: every model and build stage is checked by `models-src/check_coplanar.py` (main model and
+  subparts together) and comes out at zero faces closer than 4 mm; `design.py` separates them automatically.
+- New moving parts: V16 belt drive (crank pulley, alternator with fan, water pump) and flyball governor; second cooler
+  fan on the Shaft Generator; belt drive with three pulleys on the Diesel Generator.
+- Rounder round parts (at least 16 sides on anything 10 cm across or more), new detail on the shaft-line blocks.
+- Same block ids, recipes, balance and ports.
 
 ## 0.9 (2026-12-21): Xbox performance
 - Every block model and build stage over 1,500 triangles now has two distance detail levels (LODs), like the base-game
@@ -135,5 +148,8 @@ rubber track pads, incendiary ammo, lubricant.
    writes `mod/Models/*.mwm` with the game's exporter (`modelmaker/`) and commits them. Port positions come from the
    vanilla models listed in `models-src/probe-models.txt` (`models-probe/dummies.txt`).
    `models-src/make_lods.py gwm-out` then adds the LOD files (needs `pip install pyfqmr scipy numpy`).
-2. Icons: `python3 models-src/design.py /tmp/gwm --icons models-src/icons` renders the build-menu icons.
+2. Icons: `python3 models-src/design.py /tmp/gwm --icons models-src/icons` renders the build-menu icons
+   (add `--jobs 8` to build 8 models at once). Without the game's port meshes (`models-probe/meshes`, only on the GitHub
+   runner) it draws stand-in ports and says so.
+   Z-fighting check: `python3 models-src/check_coplanar.py /tmp/gwm` (must say `TOTAL 0`; `-v` lists the places).
 3. `python3 mod-src/make_mod.py` writes `mod/Data`, `mod/Textures`, `thumb.jpg`, `metadata.mod`.

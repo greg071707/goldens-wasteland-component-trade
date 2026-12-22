@@ -25,7 +25,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 VAN = os.path.join(HERE, "..", "vanilla")
 MOD = os.path.join(HERE, "..", "mod")
-VERSION = "0.9"
+VERSION = "0.10"
 ICONS_3D = os.path.join(HERE, "..", "models-src", "icons")   # renders made by models-src/design.py --icons
 
 CUBES = "".join(open(f, encoding="utf-8-sig").read() for f in sorted(glob.glob(os.path.join(VAN, "CubeBlocks", "*.sbc"))))
@@ -272,11 +272,13 @@ HEATER_DESC = ("Fuel oil heater and purifier. Pulls Fuel Oil over conveyors (bot
                "(top port) to the Marine Diesel Engine. One heater feeds one full-load engine: %g kg of Fuel Oil per second.")
 ENGINE_DESC = ("V16 marine diesel engine, the heart of an oil power plant. Takes heated fuel from a Fuel Oil Heater "
                "(ports at the front: bottom and both sides) and turns its output shaft at the back; all 16 crossheads, the camshaft, "
-               "both turbochargers, the damper and the flywheel move while it runs. Connect a Shaft Generator straight onto the shaft flange, or run Drive Shafts to it.")
+               "both turbochargers, the damper with its belt drive (alternator and water pump), the flyball governor, the charge-air fans "
+               "and the flywheel move while it runs. Connect a Shaft Generator straight onto the shaft flange, or run Drive Shafts to it. "
+               "Every block of a shaft line turns the same way when the yellow arrows on them all point the same way (away from the engine).")
 
 
 GEN_DESC = ("Shaft-driven generator. Put it on the Marine Diesel Engine's shaft flange (same floor level) or at the end of a Drive Shaft line. "
-            "Gives %g MW at full load, the same as a large reactor.")
+            "Gives %g MW at full load, the same as a large reactor. Place it with its yellow arrows pointing away from the engine.")
 
 
 V16_ORDER = (0, 4, 2, 6, 1, 5, 3, 7)
@@ -337,7 +339,8 @@ make("SmallHydrogenEngine", "GWShaftGeneratorSmall", "Shaft Generator", GEN_DESC
      comps=[("SteelPlate", 20), ("Construction", 10), ("LargeTube", 3), ("Motor", 6), ("Superconductor", 4),
             ("GWPlastic", 3), ("Computer", 6), ("PowerCell", 1), ("SteelPlate", 6)])
 SHAFT_DESC = ("Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power "
-              "through to the next block and spins while shaft power is flowing.")
+              "through to the next block and spins while shaft power is flowing. Lay every shaft with its yellow arrows pointing away "
+              "from the engine so the whole line turns the same way.")
 
 
 def drive_shaft(d):

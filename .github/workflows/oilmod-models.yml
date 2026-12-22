@@ -75,8 +75,10 @@ jobs:
       - name: Design models (geometry text files) and distance LODs
         run: |
           pip install -q pillow numpy scipy pyfqmr
-          python oilmod/models-src/design.py gwm-out
+          python oilmod/models-src/design.py gwm-out --jobs 4
           if ($LASTEXITCODE -ne 0) { throw "design failed" }
+          python oilmod/models-src/check_coplanar.py gwm-out | Select-Object -Last 40
+          Write-Host "(z-fighting check above is a report only; it does not stop the build)"
           python oilmod/models-src/make_lods.py gwm-out
           if ($LASTEXITCODE -ne 0) { throw "LODs failed" }
           Copy-Item oilmod/models-src/probe-models.txt gwm-out/

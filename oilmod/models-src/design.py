@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """GW Oil Industry model designs: real-world style equipment, built from simple primitives.
 
-    python3 design.py <gwm out dir> [--icons <icon dir>] [--preview <png dir>] [--only name,...]
+    python3 design.py <gwm out dir> [--icons <icon dir>] [--preview <png dir>] [--only name,...] [--jobs N]
 
 Writes one .gwm per model (+ 3 build stages) for oilmod/modelmaker, and renders SE-style build-menu icons.
 Ports: every conveyor port / upgrade port of the vanilla model we take dummies from gets a matching port flange,
@@ -12,11 +12,14 @@ import os
 import re
 import sys
 
-import numpy as np
+if "--jobs" in sys.argv:          # one maths thread per worker, or N workers x all cores fight over the CPU
+    for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+        os.environ.setdefault(_v, "1")
+import numpy as np  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from geom import Mesh, write_gwm, construction_stage, render_icon, rot_to, fix_coplanar  # noqa: E402
+from geom import Mesh, write_gwm, construction_stage, render_icon, rot_to, fix_coplanar, separate, fights  # noqa: E402
 
 # materials (base-game, from the probe)
 PAINT = "PaintedMetal_Colorable"       # takes the player's colour
@@ -1166,6 +1169,8 @@ def build(name):
     mesh.moved = fix_coplanar(mesh, half)
     for sname, smesh, R, t in subs:
         fix_coplanar(smesh)
+    # z-fighting: faces closer than 4 mm (exactly coplanar or nearly), main model and subparts together in block space
+    mesh.sep = separate_all([(mesh, np.eye(3), np.zeros(3))] + [(smesh, R, t) for sname, smesh, R, t in subs], half)
     full = Mesh().merge(mesh)
     out = []
     for sname, smesh, R, t in subs:
@@ -1176,42 +1181,85 @@ def build(name):
     return mesh, src, out, full
 
 
+def separate_all(pieces, half, rounds=6):
+    """geom.separate() again while fights are left in the meshes (counted on the result with geom.fights, the same count
+    check_coplanar.py gives the written file): each round starts from the moved parts, so the next one usually clears
+    what the last could not. If some are still stuck, up to 3 wider rounds (6.5 mm gap, 15 mm moves) shake them loose,
+    each followed by normal rounds. Returns (parts moved in all rounds, fights left)."""
+    moved = 0
+    for wide in range(4):
+        if wide:
+            moved += separate(pieces, half, gap=0.0065, maxmove=0.015)[0]
+        for _ in range(rounds if not wide else 2):
+            m, _left = separate(pieces, half)
+            moved += m
+            left = fights(pieces)
+            if not left:
+                return moved, 0
+    return moved, left
+
+
+def make_one(name, out, icons=None, preview=None):
+    """Build one model: write its .gwm, subpart and build-stage files, icon and preview. Returns the log line."""
+    mesh, src, subs, full = build(name)
+    if name in globals().get("ICON_ONLY", {}):
+        if icons:
+            os.makedirs(icons, exist_ok=True)
+            render_icon(full, ICON_COLORS, 256).save(os.path.join(icons, name + ".png"))
+        return None
+    nv = write_gwm(mesh, os.path.join(out, "GWOil_" + name + ".gwm"), src)
+    for f, smesh in subs:
+        write_gwm(smesh, os.path.join(out, f + ".gwm"), "-")
+    line = "%-28s %6d tris %7d verts  fix %s sep %s" % (name, mesh.tri_count(), nv, getattr(mesh, "moved", ""), getattr(mesh, "sep", ""))
+    half = ext(src) if src != "-" else BIG_HALF.get(name)
+    if half is not None:
+        half = np.asarray(half, float)
+        mn, mx = full.bounds()
+        over = np.maximum(mx - half, -half - mn)
+        line += "  overhang x%.2f y%.2f z%.2f" % tuple(over)
+        for k, frac in enumerate((0.33, 0.66, 1.0)):
+            st = construction_stage(full, frac * 0.85 if k < 2 else 0.97, SCAFFOLD, half)
+            left = separate_all([(st, np.eye(3), np.zeros(3))], half)[1]
+            if left:
+                line += "  C%d left %d" % (k + 1, left)
+            write_gwm(st, os.path.join(out, "GWOil_%s_C%d.gwm" % (name, k + 1)), src)
+    if icons:
+        os.makedirs(icons, exist_ok=True)
+        render_icon(full, ICON_COLORS, 256).save(os.path.join(icons, name + ".png"))
+    if preview:
+        os.makedirs(preview, exist_ok=True)
+        render_icon(full, ICON_COLORS, 512, 2).save(os.path.join(preview, name + ".png"))
+    return line
+
+
+def _job(a):
+    return make_one(*a)
+
+
 def main():
+    """design.py [out dir] [--icons dir] [--preview dir] [--only A,B] [--jobs N]   (--jobs: build N models at once)"""
     args = sys.argv[1:]
     out = args[0] if args and not args[0].startswith("--") else os.path.join(HERE, "out")
     icons = args[args.index("--icons") + 1] if "--icons" in args else None
     preview = args[args.index("--preview") + 1] if "--preview" in args else None
     only = set(args[args.index("--only") + 1].split(",")) if "--only" in args else None
+    jobs = int(args[args.index("--jobs") + 1]) if "--jobs" in args else 1
     os.makedirs(out, exist_ok=True)
-    for name, fn in MODELS.items():
-        if only and name not in only:
-            continue
-        mesh, src, subs, full = build(name)
-        if name in globals().get("ICON_ONLY", {}):
-            if icons:
-                os.makedirs(icons, exist_ok=True)
-                render_icon(full, ICON_COLORS, 256).save(os.path.join(icons, name + ".png"))
-            continue
-        nv = write_gwm(mesh, os.path.join(out, "GWOil_" + name + ".gwm"), src)
-        for f, smesh in subs:
-            write_gwm(smesh, os.path.join(out, f + ".gwm"), "-")
-        line = "%-28s %6d tris %7d verts  fix %s" % (name, mesh.tri_count(), nv, getattr(mesh, "moved", ""))
-        half = ext(src) if src != "-" else BIG_HALF.get(name)
-        if half is not None:
-            half = np.asarray(half, float)
-            mn, mx = full.bounds()
-            over = np.maximum(mx - half, -half - mn)
-            line += "  overhang x%.2f y%.2f z%.2f" % tuple(over)
-            for k, frac in enumerate((0.33, 0.66, 1.0)):
-                st = construction_stage(full, frac * 0.85 if k < 2 else 0.97, SCAFFOLD, half)
-                write_gwm(st, os.path.join(out, "GWOil_%s_C%d.gwm" % (name, k + 1)), src)
-        print(line)
-        if icons:
-            os.makedirs(icons, exist_ok=True)
-            render_icon(full, ICON_COLORS, 256).save(os.path.join(icons, name + ".png"))
-        if preview:
-            os.makedirs(preview, exist_ok=True)
-            render_icon(full, ICON_COLORS, 512, 2).save(os.path.join(preview, name + ".png"))
+    names = [n for n in MODELS if not only or n in only]
+    work = [(n, out, icons, preview) for n in names]
+    if jobs > 1:
+        import multiprocessing as mp
+        import scipy.spatial  # noqa: F401  load it once before forking: importing it inside a forked worker can fail on macOS
+        ctx = mp.get_context(os.environ.get("GWOIL_MP") or ("fork" if "fork" in mp.get_all_start_methods() else "spawn"))  # Windows: spawn
+        with ctx.Pool(jobs) as pool:
+            for line in pool.imap_unordered(_job, work):
+                if line:
+                    print(line, flush=True)
+    else:
+        for w in work:
+            line = make_one(*w)
+            if line:
+                print(line, flush=True)
 
 
 if __name__ == "__main__" and not os.environ.get("NOMAIN"):

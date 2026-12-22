@@ -1296,7 +1296,7 @@
                 <SubtypeId>GWMarineEngineLarge</SubtypeId>
             </Id>
             <DisplayName>Marine Diesel Engine</DisplayName>
-            <Description>V16 marine diesel engine, the heart of an oil power plant. Takes heated fuel from a Fuel Oil Heater (ports at the front: bottom and both sides) and turns its output shaft at the back; all 16 crossheads, the camshaft, both turbochargers, the damper and the flywheel move while it runs. Connect a Shaft Generator straight onto the shaft flange, or run Drive Shafts to it.</Description>
+            <Description>V16 marine diesel engine, the heart of an oil power plant. Takes heated fuel from a Fuel Oil Heater (ports at the front: bottom and both sides) and turns its output shaft at the back; all 16 crossheads, the camshaft, both turbochargers, the damper with its belt drive (alternator and water pump), the flyball governor, the charge-air fans and the flywheel move while it runs. Connect a Shaft Generator straight onto the shaft flange, or run Drive Shafts to it. Every block of a shaft line turns the same way when the yellow arrows on them all point the same way (away from the engine).</Description>
             <Public>true</Public>
             <Icon>Textures\GUI\Icons\GWOil_GWMarineEngineLarge.dds</Icon>
             <CubeSize>Large</CubeSize>
@@ -1385,7 +1385,7 @@
                 <SubtypeId>GWMarineEngineSmall</SubtypeId>
             </Id>
             <DisplayName>Marine Diesel Engine</DisplayName>
-            <Description>V16 marine diesel engine, the heart of an oil power plant. Takes heated fuel from a Fuel Oil Heater (ports at the front: bottom and both sides) and turns its output shaft at the back; all 16 crossheads, the camshaft, both turbochargers, the damper and the flywheel move while it runs. Connect a Shaft Generator straight onto the shaft flange, or run Drive Shafts to it.</Description>
+            <Description>V16 marine diesel engine, the heart of an oil power plant. Takes heated fuel from a Fuel Oil Heater (ports at the front: bottom and both sides) and turns its output shaft at the back; all 16 crossheads, the camshaft, both turbochargers, the damper with its belt drive (alternator and water pump), the flyball governor, the charge-air fans and the flywheel move while it runs. Connect a Shaft Generator straight onto the shaft flange, or run Drive Shafts to it. Every block of a shaft line turns the same way when the yellow arrows on them all point the same way (away from the engine).</Description>
             <Public>true</Public>
             <Icon>Textures\GUI\Icons\GWOil_GWMarineEngineSmall.dds</Icon>
             <CubeSize>Small</CubeSize>
@@ -1473,7 +1473,7 @@
                 <SubtypeId>GWShaftGeneratorLarge</SubtypeId>
             </Id>
             <DisplayName>Shaft Generator</DisplayName>
-            <Description>Shaft-driven generator. Put it on the Marine Diesel Engine's shaft flange (same floor level) or at the end of a Drive Shaft line. Gives 300 MW at full load, the same as a large reactor.</Description>
+            <Description>Shaft-driven generator. Put it on the Marine Diesel Engine's shaft flange (same floor level) or at the end of a Drive Shaft line. Gives 300 MW at full load, the same as a large reactor. Place it with its yellow arrows pointing away from the engine.</Description>
             <Public>true</Public>
             <Icon>Textures\GUI\Icons\GWOil_GWShaftGeneratorLarge.dds</Icon>
             <CubeSize>Large</CubeSize>
@@ -1556,7 +1556,7 @@
                 <SubtypeId>GWShaftGeneratorSmall</SubtypeId>
             </Id>
             <DisplayName>Shaft Generator</DisplayName>
-            <Description>Shaft-driven generator. Put it on the Marine Diesel Engine's shaft flange (same floor level) or at the end of a Drive Shaft line. Gives 15 MW at full load, the same as a large reactor.</Description>
+            <Description>Shaft-driven generator. Put it on the Marine Diesel Engine's shaft flange (same floor level) or at the end of a Drive Shaft line. Gives 15 MW at full load, the same as a large reactor. Place it with its yellow arrows pointing away from the engine.</Description>
             <Public>true</Public>
             <Icon>Textures\GUI\Icons\GWOil_GWShaftGeneratorSmall.dds</Icon>
             <CubeSize>Small</CubeSize>
@@ -1624,7 +1624,7 @@
                 <SubtypeId>GWDriveShaftLarge</SubtypeId>
             </Id>
             <DisplayName>Drive Shaft</DisplayName>
-            <Description>Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power through to the next block and spins while shaft power is flowing.</Description>
+            <Description>Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power through to the next block and spins while shaft power is flowing. Lay every shaft with its yellow arrows pointing away from the engine so the whole line turns the same way.</Description>
             <Public>true</Public>
             <Icon>Textures\GUI\Icons\GWOil_GWDriveShaftLarge.dds</Icon>
             <CubeSize>Large</CubeSize>
@@ -1703,7 +1703,7 @@
                 <SubtypeId>GWDriveShaftLarge3</SubtypeId>
             </Id>
             <DisplayName>Drive Shaft (3 long)</DisplayName>
-            <Description>Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power through to the next block and spins while shaft power is flowing.</Description>
+            <Description>Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power through to the next block and spins while shaft power is flowing. Lay every shaft with its yellow arrows pointing away from the engine so the whole line turns the same way.</Description>
             <Public>true</Public>
             <Icon>Textures\GUI\Icons\GWOil_GWDriveShaftLarge3.dds</Icon>
             <CubeSize>Large</CubeSize>
@@ -1782,7 +1782,7 @@
                 <SubtypeId>GWDriveShaftSmall</SubtypeId>
             </Id>
             <DisplayName>Drive Shaft</DisplayName>
-            <Description>Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power through to the next block and spins while shaft power is flowing.</Description>
+            <Description>Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power through to the next block and spins while shaft power is flowing. Lay every shaft with its yellow arrows pointing away from the engine so the whole line turns the same way.</Description>
             <Public>true</Public>
             <Icon>Textures\GUI\Icons\GWOil_GWDriveShaftSmall.dds</Icon>
             <CubeSize>Small</CubeSize>
@@ -1846,7 +1846,7 @@
                 <SubtypeId>GWDriveShaftSmall3</SubtypeId>
             </Id>
             <DisplayName>Drive Shaft (3 long)</DisplayName>
-            <Description>Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power through to the next block and spins while shaft power is flowing.</Description>
+            <Description>Drive shaft between a Marine Diesel Engine and a Shaft Generator. Flanges at both ends; it carries the engine's shaft power through to the next block and spins while shaft power is flowing. Lay every shaft with its yellow arrows pointing away from the engine so the whole line turns the same way.</Description>
             <Public>true</Public>
             <Icon>Textures\GUI\Icons\GWOil_GWDriveShaftSmall3.dds</Icon>
             <CubeSize>Small</CubeSize>

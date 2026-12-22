@@ -124,6 +124,103 @@ def blades(m, mat, n, r_in, r_out, z, chord, twist_deg, thick, axis_mat=None):
     return m
 
 
+def flow_arrow(m, pos, normal, direction, length, width, mat=None):
+    """Yellow arrow plate on a surface (pos on the surface, normal out of it) pointing along direction: shows which way
+    round a shaft-line block has to go (all Propeller parts of the line spin about +Z, so the arrows must agree)."""
+    mat = mat or YELLOW
+    n = np.asarray(normal, float)
+    d = np.asarray(direction, float)
+    d = d / np.linalg.norm(d)
+    s = np.cross(n, d)
+    pos = np.asarray(pos, float)
+    t = max(width * 0.06, 0.004)
+    hl = length * 0.42                                          # head length
+    sl = length - hl
+    tail = pos - d * length / 2
+    m.obox(mat, tail + d * sl / 2 + n * t / 2, d * sl / 2, s * width * 0.18, n * t / 2)
+    m.prism(mat, [(0, -width / 2), (hl, 0), (0, width / 2)], tail + d * sl, d, s, n, t)
+    return m
+
+
+# v0.10 moving-parts kit (all spin about the subpart's +Z: HydrogenEngine-type blocks turn every Propeller* part)
+
+def pulley(r, w, mat=None, hub=None, spokes=0):
+    """Grooved belt pulley about +Z from z = 0 to z = w: two flanges, groove, hub with bolts, paint mark."""
+    mat, hub = mat or STEEL, hub or DARK
+    p = Mesh()
+    fw = w * 0.22
+    p.cyl(mat, mat, (0, 0, 0), (0, 0, 1), r, fw, 32)
+    p.cyl(mat, mat, (0, 0, w - fw), (0, 0, 1), r, fw, 32)
+    p.cyl(VDARK, None, (0, 0, fw - w * 0.01), (0, 0, 1), r * 0.86, w - 2 * fw + w * 0.02, 32)      # belt groove
+    if spokes:
+        p.cyl(mat, mat, (0, 0, w * 0.35), (0, 0, 1), r * 0.62, w * 0.3, 28)
+        for k in range(spokes):                                         # lightening holes read as spokes
+            a = 2 * math.pi * (k + 0.5) / spokes
+            p.cyl(VDARK, VDARK, (r * 0.42 * math.cos(a), r * 0.42 * math.sin(a), w * 0.34), (0, 0, 1), r * 0.12, w * 0.32, 12)
+    p.cyl(hub, hub, (0, 0, w), (0, 0, 1), r * 0.36, w * 0.18, 20)
+    p.bolts_ring(mat, (0, 0, w * 1.18), (0, 0, 1), r * 0.24, 6, r * 0.05)
+    p.cyl(SHINY, SHINY, (0, 0, w * 1.18), (0, 0, 1), r * 0.1, w * 0.06, 12)
+    a = 0.6
+    p.obox(YELLOW, (r * 0.78 * math.cos(a), r * 0.78 * math.sin(a), w * 1.005), np.array([math.cos(a), math.sin(a), 0]) * r * 0.12,
+           np.array([-math.sin(a), math.cos(a), 0]) * r * 0.035, np.array([0, 0, w * 0.012]))
+    return p
+
+
+def belt(m, pulleys, normal, z_off, r_belt, mat=None):
+    """Static round belt wrapped round pulleys [(centre, radius)] lying in the plane with the given normal (the
+    pulley grooves are at centre + normal*z_off). The pulleys spin under it, so a static belt still reads as running."""
+    mat = mat or RUBBER
+    u, w, n = frame_axes(normal)
+    cs = [np.asarray(c, float) + n * z_off for c, r in pulleys]
+    rs = [r for c, r in pulleys]
+    g = sum(cs) / len(cs)
+    ang = [math.atan2((c - g) @ w, (c - g) @ u) for c in cs]
+    order = sorted(range(len(cs)), key=lambda i: ang[i])                # counter-clockwise round the loop
+    P2 = [np.array([(cs[i] - g) @ u, (cs[i] - g) @ w]) for i in order]
+    R = [rs[i] + r_belt * 0.4 for i in order]
+    k = len(P2)
+    nrm = []
+    for i in range(k):                                                  # outer tangent from pulley i to i+1
+        a, b = P2[i], P2[(i + 1) % k]
+        L = np.linalg.norm(b - a)
+        d = (b - a) / L
+        dr = np.array([d[1], -d[0]])                                   # right of travel = outside of the loop
+        sp = (R[i] - R[(i + 1) % k]) / L
+        nn = dr * math.sqrt(max(0.0, 1 - sp * sp)) + d * sp
+        nrm.append(nn)
+        p0 = a + nn * R[i]
+        p1 = b + nn * R[(i + 1) % k]
+        q0 = g + u * p0[0] + w * p0[1]
+        q1 = g + u * p1[0] + w * p1[1]
+        m.cyl(mat, None, q0, q1 - q0, r_belt, float(np.linalg.norm(q1 - q0)), 10)
+    for i in range(k):                                                  # wrap round each pulley
+        n_in, n_out = nrm[i - 1], nrm[i]
+        a_in, a_out = math.atan2(n_in[1], n_in[0]), math.atan2(n_out[1], n_out[0])
+        sweep = (a_out - a_in) % (2 * math.pi)
+        c = g + u * P2[i][0] + w * P2[i][1]
+        m.torus_arc(mat, c, n, u * n_in[0] + w * n_in[1], R[i], r_belt, sweep, 24, 10)
+    return m
+
+
+def governor(sc):
+    """Flyball (Watt) governor head turning about +Z: spindle, top cap, two arms with weights, sliding sleeve."""
+    g = Mesh()
+    g.cyl(SHINY, None, (0, 0, 0), (0, 0, 1), 0.035 * sc, 0.62 * sc, 12)
+    g.cyl(DARK, DARK, (0, 0, 0.6 * sc), (0, 0, 1), 0.08 * sc, 0.06 * sc, 16)
+    g.cyl(STEEL, STEEL, (0, 0, 0.18 * sc), (0, 0, 1), 0.07 * sc, 0.08 * sc, 16)                    # sleeve
+    for k in (-1, 1):
+        top = np.array([0, 0, 0.6 * sc])
+        ball = np.array([k * 0.24 * sc, 0, 0.36 * sc])
+        g.beam(STEEL, top, ball, 0.022 * sc, 0.022 * sc, (0, 1, 0))
+        g.beam(STEEL, (k * 0.06 * sc, 0, 0.24 * sc), (ball + top) / 2, 0.016 * sc, 0.016 * sc, (0, 1, 0))
+        g.sphere(SHINY, ball, 0.075 * sc, 16)
+    g.box(YELLOW, (-0.012 * sc, 0.075 * sc, 0.6 * sc), (0.012 * sc, 0.081 * sc, 0.66 * sc))
+    return g
+
+
+FLIP_X = np.diag([1.0, -1.0, -1.0])        # 180 degrees about X: a part built facing +Z then faces -Z but still spins about +Z
+
+
 def sub(name, mesh, origin, axis=(0, 0, 1), up=None):
     """A subpart: mesh in its own space (spins about its +Z); placed at origin with its Z along axis."""
     u, w, n = frame_axes(axis, up)
@@ -550,11 +647,24 @@ def shaft_generator4():
         cp.cyl(DARK, DARK, (0, 0, 0.35), (0, 0, 1), 0.95, 0.25, 32)
         cp.bolts_ring(STEEL, (0, 0, 0.6), (0, 0, 1), 0.75, 8, 0.08)
         cp.box(YELLOW, (0.55, -0.08, 0.36), (0.95, 0.08, 0.61))       # paint mark shows it turning
-        subs.append(sub("Propeller%s" % ("Out" if s > 0 else "In"), cp, (0, 0, s * 4.0), (0, 0, s)))
+        # v0.10: both couplings spin about block +Z like every other shaft-line part (engine flywheel, drive shaft);
+        # the input one used to be placed with its Z along -Z and so turned the other way. Its mesh is turned
+        # 180 degrees about X instead, so it still faces out of the machine.
+        if s < 0:
+            cp = cp.transformed(np.diag([1.0, -1.0, -1.0]))
+        subs.append(sub("Propeller%s" % ("Out" if s > 0 else "In"), cp, (0, 0, s * 4.0), (0, 0, 1)))
         # brake caliper (static) clamping the disc
         m.bevel_box(YELLOW, (-0.25, 1.1, s * 4.15 - 0.2), (0.25, 1.55, s * 4.15 + 0.2), 0.05)
+    for sx in (-1, 1):                                         # shaft-line direction: engine side (-Z) to output (+Z)
+        for z in (-2.0, 2.0):
+            flow_arrow(m, (sx * 3.2, -HY + 0.5, z), (0, 1, 0), (0, 0, 1), 0.9, 0.34)
     fan = fan_rotor(1.1, 7)
     subs.append(sub("PropellerFan", fan, (0, ct + 0.19, 0.6), (0, 1, 0)))
+    f2 = np.array([0.95, ct, -1.6])                                    # v0.10: second, smaller exciter cooling fan
+    m.tube(DARK, f2, (0, 1, 0), 0.6, 0.54, 0.28, 36)
+    m.cyl(VDARK, VDARK, f2 + [0, -0.01, 0], (0, 1, 0), 0.54, 0.02, 36)
+    grille_disc(m, f2 + [0, 0.28, 0], (0, 1, 0), 0.56, 8)
+    subs.append(sub("PropellerFan2", fan_rotor(0.5, 5), f2 + [0, 0.15, 0], (0, 1, 0)))
     port(m, "L", (0, 0, -HZ), (0, 0, -1)); port(m, "L", (0, 0, HZ), (0, 0, 1))
     return m, subs
 
@@ -589,6 +699,9 @@ def drive_shaft4(cells):
         nameplate(m, (0.72, 0.82, zi), (0, 0, -sz), (0, 1, 0), 0.5, 0.2, lines=2, seed=40 + sz)
     for sx in (-1, 1):                                                  # hazard edges along the base
         hazard(m, (sx * 1.052, -H + 0.1, -HZ + 0.62), (sx * 1.052, -H + 0.1, HZ - 0.62), (sx, 0, 0), 0.1)
+        for z in [zz + dz for zz in zs for dz in (-0.47, 0.47)]:        # shaft-line direction arrows (towards +Z)
+            if abs(z) + 0.17 < HZ - 0.62:
+                flow_arrow(m, (sx * 0.95, -H + 0.32, z), (0, 1, 0), (0, 0, 1), 0.32, 0.17)
     for z in zs:                                                        # bearing temperature sensors
         jbox(m, (-0.81, -0.75, z), (-1, 0, 0), (0, 1, 0), 0.2, 0.22, 0.08, label=False,
              to=[(-0.86, -1.0, z), (-0.86, -1.0, z + 0.5), (-0.86, -H + 0.2, z + 0.5)])
@@ -642,6 +755,16 @@ def genset4(hx, hy, hz, kind):
                 pv.torus_arc(SHINY, (0, 0.02 * s + j * 0.035 * s, 0), (0, 1, 0), (1, 0, 0), 0.085 * s, 0.012 * s, 2 * math.pi, 10, 5)
             pv.box(DARK, (-0.04 * s, 0.16 * s, -0.12 * s), (0.04 * s, 0.2 * s, 0.12 * s))
             subs.append(("Piston%d%d" % (i, int(xo > 0)), pv, np.eye(3), np.array([xo, y0 + 1.17 * s, z])))
+    # v0.10: belt drive on the engine front: crank pulley, water pump and charging alternator, all spinning
+    fz = zf
+    bc = [((0, y0 + 0.3 * s, fz), 0.15 * s), ((0, y0 + 0.78 * s, fz), 0.11 * s), ((-0.62 * s, y0 + 0.62 * s, fz), 0.075 * s)]
+    belt(m, bc, (0, 0, -1), 0.1 * s, 0.014 * s)
+    m.cyl(SCR_D, SCR_D, (0, y0 + 0.78 * s, fz), (0, 0, -1), 0.13 * s, 0.03 * s, 20)                    # pump body
+    m.ccyl(PAINT, PAINT, (-0.62 * s, y0 + 0.62 * s, fz - 0.04 * s), (0, 0, 1), 0.12 * s, 0.24 * s, 0.02 * s, 20)   # alternator
+    m.box(DARK, (-0.56 * s, y0 + 0.56 * s, fz + 0.05 * s), (-0.5 * s, y0 + 0.68 * s, fz + 0.15 * s))        # its bracket
+    for (c, r), nm in zip(bc, ("Crank", "WaterPump", "Charger")):
+        pl = pulley(r, 0.07 * s, spokes=4 if r > 0.1 * s else 0).transformed(FLIP_X)
+        subs.append(sub("Propeller" + nm, pl, np.asarray(c) - [0, 0, 0.065 * s], (0, 0, 1)))
     # injection pump on +X with a steel line to every cylinder, oil filter, dipstick, maker's plate
     ipc = np.array([0.66 * s, y0 + 0.55 * s, zf + 0.42 * s])
     m.bevel_box(DARK, ipc - [0.08 * s, 0.22 * s, 0.22 * s], ipc + [0.08 * s, 0.22 * s, 0.22 * s], 0.025 * s)
@@ -1059,6 +1182,36 @@ def v16_engine():
     for k in range(8):
         a = 2 * math.pi * k / 8
         dmp.box(YELLOW, (0.85 * math.cos(a) - 0.04, 0.85 * math.sin(a) - 0.04, -0.37), (0.85 * math.cos(a) + 0.04, 0.85 * math.sin(a) + 0.04, -0.35))
+    # v0.10: belt drive in front of the damper (crank pulley on the damper turns with it; alternator and water pump
+    # pulleys are their own spinning parts) and a flyball governor on the gear case
+    dmp.merge(pulley(0.42, 0.17, spokes=5), FLIP_X, (0, 0, -0.43))
+    belt(m, [((0, ya, -6.6), 0.42), ((-0.82, 0.72, -6.6), 0.21), ((0.82, 0.72, -6.6), 0.24)], (0, 0, -1), 0.515, 0.035)
+    for sx, rr, nm in ((-1, 0.21, "Alternator"), (1, 0.24, "WaterPump")):
+        c = np.array([sx * 0.82, 0.72, -6.6])
+        m.bevel_box(DARK, (sx * 0.82 - 0.24, -0.1, -6.66), (sx * 0.82 + 0.24, 0.5, -6.6), 0.03)          # bracket on the case
+        if sx < 0:
+            m.cyl(PAINT, PAINT, c + [0, 0, -0.06], (0, 0, -1), 0.34, 0.24, 28)                           # alternator body
+            for z in (-0.13, -0.22):
+                m.cyl(DARK, None, c + [0, 0, z], (0, 0, 1), 0.355, 0.035, 28)
+            m.box(VDARK, c + [-0.12, 0.3, -0.26], c + [0.12, 0.42, -0.1])                                # terminal block
+            m.pipe(RUBBER, [c + [0, 0.42, -0.18], c + [0, 0.52, -0.18], np.array([-0.55, 1.24, -6.25]), np.array([-0.55, 0.2, -6.25])], 0.035, 0.12, 8)
+        else:
+            m.cyl(SCR_D, SCR_D, c + [0, 0, -0.06], (0, 0, -1), 0.26, 0.28, 24)                          # water pump body
+            m.pipe(DARK, [c + [0.22, 0, -0.2], c + [0.25, 0, -0.2], c + [0.25, -0.6, -0.2], c + [0.25, -0.6, 0.0]], 0.09, 0.15, 12)
+        pw = pulley(rr, 0.15)
+        if sx < 0:                                                    # alternator cooling fan behind its pulley
+            blades(pw, STEEL, 9, rr * 0.4, rr * 1.35, -0.08, rr * 0.4, 30, 0.012)
+        subs.append(sub("Propeller" + nm, pw.transformed(FLIP_X), c + [0, 0, -0.44], (0, 0, 1)))
+    gc = np.array([0.0, 0.2, -6.3])
+    m.cyl(DARK, DARK, gc, (0, 1, 0), 0.22, 0.16, 24)                                                     # governor base
+    m.bolts_ring(STEEL, gc + [0, 0.16, 0], (0, 1, 0), 0.17, 6, 0.025)
+    m.cyl(STEEL, STEEL, gc + [0, 0.16, 0], (0, 1, 0), 0.1, 0.1, 16)
+    for a in (0.8, 0.8 + 2 * math.pi / 3, 0.8 + 4 * math.pi / 3):                                        # guard posts + ring
+        q = np.array([0.4 * math.cos(a), 0, 0.4 * math.sin(a)])
+        m.beam(DARK, gc + q + [0, 0.02, 0], gc + q + [0, 1.2, 0], 0.035)
+    m.torus_arc(YELLOW, gc + [0, 1.2, 0], (0, 1, 0), (1, 0, 0), 0.4, 0.02, 2 * math.pi, 28, 6)
+    g = governor(1.0)
+    subs.append(("PropellerGovernor", g, np.column_stack([[1.0, 0, 0], [0, 0, -1.0], [0, 1.0, 0]]), gc + [0, 0.26, 0]))
     subs.append(("PropellerDamper", dmp, np.eye(3), np.array([0.0, ya, -6.6])))
     for sx in (-1, 1):
         x0, x1 = sorted((sx * 2.85, sx * (HX - d)))

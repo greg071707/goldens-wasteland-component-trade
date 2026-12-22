@@ -4,17 +4,21 @@ Space Engineers model space: +X right, +Y up, -Z forward (the block's front). Un
 """
 import math
 
+import os
 import numpy as np
 
 
 # Smoothness: round primitives get at least enough segments that no edge along the circumference is longer than
 # SMOOTH_EDGE metres (models are designed at large-grid size), capped at SMOOTH_MAX segments.
-SMOOTH_EDGE = 0.11
+SMOOTH_EDGE = 0.095          # v0.10: was 0.11
 SMOOTH_MAX = 72
+SMOOTH_MIN_R, SMOOTH_MIN_SEG = 0.1, 16   # v0.10: round parts 10 cm across or more get at least 16 sides all round
 
 
 def _seg(seg, r, ang=2 * math.pi, lo=None):
     need = int(math.ceil(abs(ang) * max(r, 0.0) / SMOOTH_EDGE))
+    if r >= SMOOTH_MIN_R:
+        need = max(need, int(math.ceil(SMOOTH_MIN_SEG * abs(ang) / (2 * math.pi))))
     full = max(3, int(round(SMOOTH_MAX * abs(ang) / (2 * math.pi))))
     return max(seg if lo is None else lo, min(need, full))
 
@@ -233,6 +237,20 @@ class Mesh:
                 pts.append(q)
         return self.hull(mat, pts)
 
+    def prism(self, mat, pts, ctr, u, w, n, t):
+        """Convex polygon pts [(a, b)] in the plane (ctr, u, w), extruded from ctr to ctr + n*t (a closed solid)."""
+        ctr, u, w, n = (np.asarray(v, float) for v in (ctr, u, w, n))
+        lo = [ctr + u * a + w * b for a, b in pts]
+        hi = [p + n * t for p in lo]
+        k = len(pts)
+        for i in range(1, k - 1):
+            self.tri(mat, lo[0], lo[i + 1], lo[i])
+            self.tri(mat, hi[0], hi[i], hi[i + 1])
+        for i in range(k):
+            j = (i + 1) % k
+            self.quad(mat, lo[i], lo[j], hi[j], hi[i])
+        return self
+
     def slab(self, mat, ctr, u, w, n, hw, hh, t, b, base=0.0):
         """Plate with chamfered top edges (12 triangles): bottom rectangle at ctr + n*base with half sizes hw, hh
         along u, w; top face at + n*t, inset by b."""
@@ -443,19 +461,13 @@ class Mesh:
 TWO_SIDED = {"GenericGlass", "GlassOutside", "GratingMetallic", "Grating"}
 
 
-def write_gwm(mesh, path, source="-", uv_scale=0.5, one_sided=True):
-    """Write the text format read by oilmod/modelmaker. Faces of closed convex primitives and back-to-back coplanar
-    faces are written one-sided (outward); everything else double-sided. Winding follows the game: seen from the side
-    its normal points to, a triangle runs clockwise ((b-a)x(c-a) points away from the viewer)."""
-    lines = ["SOURCE " + source]
-    if getattr(mesh, "nosrcports", False):
-        lines.append("NOSRCPORTS")
-    for d in getattr(mesh, "dummies", []):
-        name, r1, r2, r3, t = d[:5]
-        data = d[5] if len(d) > 5 else {}
-        lines.append("DUMMY " + name + " " + " ".join("%.5f" % v for v in list(r1) + list(r2) + list(r3) + list(t)) +
-                     "".join(" %s=%s" % kv for kv in data.items()))
-    vi = 0
+def game_tris(mesh, uv_scale=0.5, one_sided=True, meta=False):
+    """The triangles exactly as write_gwm writes them: yields (mat, [(p, n, uv)] * 3 in written order, gid)
+    (meta=True: (mat, tri, gid, triangle index, side)). Sides listed in mesh.hidden {(mat, index, side)} are faces
+    found completely covered by a face a few millimetres in front of them (see separate) and are not written.
+    Faces of closed convex primitives and back-to-back coplanar faces come out one-sided (outward); everything else
+    double-sided (two triangles). Winding follows the game: seen from the side its normal points to, a triangle runs
+    clockwise ((b-a)x(c-a) points away from the viewer)."""
     outward = getattr(mesh, "outward", {}) if one_sided else {}
     convex = {g for g, r in outward.items() if r == "convex"}
     cen = {}
@@ -468,7 +480,6 @@ def write_gwm(mesh, path, source="-", uv_scale=0.5, one_sided=True):
                     cs = cen.setdefault(gid, [np.zeros(3), 0])
                     cs[0] = cs[0] + P[a] + P[b] + P[c]; cs[1] += 3
     for mat, (P, N, T) in mesh.parts.items():
-        lines.append("M " + mat)
         g = mesh.tg.get(mat, [])
         for ti, (a, b, c) in enumerate(T):
             tri = []
@@ -511,16 +522,38 @@ def write_gwm(mesh, path, source="-", uv_scale=0.5, one_sided=True):
                 sides = (1,)
             else:
                 sides = (1, -1)
+            hidden = getattr(mesh, "hidden", None)
             for side in sides:
+                if hidden and (mat, ti, side) in hidden:
+                    continue
                 # game winding (checked on vanilla meshes): a front face's (b-a)x(c-a) points against its normal
                 same = agree if side == 1 else not agree
                 order = (0, 2, 1) if same else (0, 1, 2)
-                for k in order:
-                    p, n, uv = tri[k]
-                    nn = n * side
-                    lines.append("V %.4f %.4f %.4f %.4f %.4f %.4f %.4f %.4f" % (p[0], p[1], p[2], nn[0], nn[1], nn[2], uv[0], uv[1]))
-                lines.append("T %d %d %d" % (vi, vi + 1, vi + 2))
-                vi += 3
+                out = [(tri[k][0], tri[k][1] * side, tri[k][2]) for k in order]
+                yield (mat, out, gid, ti, side) if meta else (mat, out, gid)
+
+
+def write_gwm(mesh, path, source="-", uv_scale=0.5, one_sided=True):
+    """Write the text format read by oilmod/modelmaker (triangles from game_tris: same winding rules)."""
+    lines = ["SOURCE " + source]
+    if getattr(mesh, "nosrcports", False):
+        lines.append("NOSRCPORTS")
+    for d in getattr(mesh, "dummies", []):
+        name, r1, r2, r3, t = d[:5]
+        data = d[5] if len(d) > 5 else {}
+        lines.append("DUMMY " + name + " " + " ".join("%.5f" % v for v in list(r1) + list(r2) + list(r3) + list(t)) +
+                     "".join(" %s=%s" % kv for kv in data.items()))
+    vi = 0
+    bymat = {mat: [] for mat in mesh.parts}       # every material keeps its "M" line, in the same order as before
+    for mat, tri, gid in game_tris(mesh, uv_scale, one_sided):
+        bymat[mat].append(tri)
+    for mat, tris in bymat.items():
+        lines.append("M " + mat)
+        for tri in tris:
+            for p, nn, uv in tri:
+                lines.append("V %.5f %.5f %.5f %.4f %.4f %.4f %.4f %.4f" % (p[0], p[1], p[2], nn[0], nn[1], nn[2], uv[0], uv[1]))
+            lines.append("T %d %d %d" % (vi, vi + 1, vi + 2))
+            vi += 3
     with open(path, "w") as f:
         f.write("\n".join(lines) + "\n")
     return vi
@@ -696,7 +729,7 @@ def _rule_cyl(a, k):
 
 
 _RULES = {"box": "convex", "obox": "convex", "bevel_box": "convex", "bevel_obox": "convex", "hull": "convex", "slab": "convex",
-          "beam": "convex", "torus_arc": "normal", "dome": "normal",
+          "beam": "convex", "prism": "convex", "torus_arc": "normal", "dome": "normal",
           "cyl": _rule_cyl, "frustum": _rule_frustum,
           "ccyl": lambda a, k: "convex" if _arg(a, k, 1, "cap") is not None else None}
 
@@ -901,3 +934,325 @@ def _outward_side(TR, V, n):
         else:
             return 0
     return votes.pop() if len(votes) == 1 else 0
+
+
+# ------------------------------------------------------------------------------- near-coplanar separation (v0.10)
+
+def separate(pieces, half=None, gap=0.0045, check=0.00395, window=0.015, outer=6, passes=60, maxmove=0.009):
+    """Z-fighting fix on the finished model, main mesh and subparts together in block space.
+
+    pieces: [(mesh, R, t)] (main mesh first, R = I, t = 0; subparts placed like their dummies at rest).
+    Works on exactly the triangles write_gwm writes. Every pair of parallel faces that overlap and are visible from the
+    same side becomes a constraint along their normal: the faces must end up at least `gap` apart, in the order they
+    already have (a decal stays on top, a recess stays behind; exactly coplanar faces put the smaller part on the
+    outside of the bigger one). Pairs up to `window` apart are constraints too, so a move cannot create a new fight.
+    The smaller primitive of a pair gives way, either by moving along the normal or by growing a few millimetres
+    along it (a trim flush with both sides of a box can only be fixed by growing), by at most `maxmove` per pass
+    (less than `window`, so no unseen face gets in the way). Main-model primitives stay inside the block. Returns (primitives changed, problems left at `check`)."""
+    from check_coplanar import find_clashes, front_normals
+    P, UV, NR, mid, own, back = [], [], [], [], [], []
+    names = {}
+    for pi, (m, R, t) in enumerate(pieces):
+        R = np.asarray(R, float)
+        t = np.asarray(t, float)
+        for mat, tri, gid, ti, side in game_tris(m, meta=True):
+            P.append([R @ p + t for p, n, uv in tri])
+            NR.append([R @ n for p, n, uv in tri])
+            UV.append([uv for p, n, uv in tri])
+            mid.append(names.setdefault(mat, len(names)))
+            own.append(pi * 10 ** 7 + max(gid, 0))
+            back.append((pi, mat, ti, side))
+    if not P:
+        return 0, 0
+    P, UV, NR = np.array(P, float), np.array(UV, float), np.array(NR, float)
+    mid, own = np.array(mid), np.array(own)
+    keys, inv = np.unique(own, return_inverse=True)
+    inv = inv.reshape(-1)
+    K = len(keys)
+    order = np.argsort(inv, kind="stable")
+    rows = np.split(order, np.nonzero(np.diff(inv[order]))[0] + 1)          # triangles of each primitive
+    hb = None if half is None else np.asarray(half, float) + 1e-4
+    ismain = keys // 10 ** 7 == 0
+    changes = [[] for _ in range(K)]                                         # [(axis, x, delta, centre, h)]
+    h_first = {}                                                             # extent of a part along an axis at the start
+    left = 0
+    for it in range(outer):
+        pts = [P[r].reshape(-1, 3) for r in rows]
+        lo = np.array([q.min(0) for q in pts])
+        hi = np.array([q.max(0) for q in pts])
+        cen = (lo + hi) / 2
+        diag = np.linalg.norm(hi - lo, axis=1)
+        f, _, _ = front_normals(P)
+        pairs = find_clashes(P, mid, UV, NR, window, owner=own)
+        if not pairs:
+            left = 0
+            break
+        tc = P.mean(1)
+        axes, cons = {}, {}
+        hcache = {}
+
+        def hk(k, akey):
+            v = hcache.get((k, akey))
+            if v is None:
+                pr = pts[k] @ axes[akey]
+                v = hcache[(k, akey)] = ((pr.max() - pr.min()) / 2, (pr.max() + pr.min()) / 2)
+                h_first.setdefault((keys[k], akey), v[0])
+            return v
+
+        coplanar_dir = {}
+        for i, j, d in pairs:
+            n = f[i]
+            r = np.round(n, 3)
+            nz = r[np.nonzero(np.abs(r) > 1e-9)[0][0]]
+            a = n if nz > 0 else -n
+            akey = tuple(np.round(a * 200).astype(int))
+            axes.setdefault(akey, a)
+            sgn = 1.0 if n @ axes[akey] > 0 else -1.0
+            ki, kj = inv[i], inv[j]
+
+            def cpos(t_, k):
+                h, c = hk(k, akey)
+                return 0.0 if h < 1e-4 else float((tc[t_] @ axes[akey] - c) / h)
+            ci, cj = cpos(i, ki), cpos(j, kj)
+            if d < 1e-5:                       # coplanar: the smaller one goes outside the bigger one
+                small, big, cs, cb = (kj, ki, cj, ci) if diag[kj] <= diag[ki] else (ki, kj, ci, cj)
+                pk = (akey, min(ki, kj), max(ki, kj))
+                if pk not in coplanar_dir:
+                    coplanar_dir[pk] = (np.sign(cb) if abs(cb) > 0.25 else sgn)
+                sigma = coplanar_dir[pk]
+                ck = (akey, big, round(cb, 2), small, round(cs, 2), sigma)
+            else:
+                ck = (akey, ki, round(ci, 2), kj, round(cj, 2), sgn)
+            rhs = gap - d
+            if cons.get(ck, -1) < rhs:
+                cons[ck] = rhs
+        X = {}
+        Dl = {}
+
+        def D(k, akey, c):
+            return X.get((k, akey), 0.0) + c * Dl.get((k, akey), 0.0)
+
+        def fits(k, akey, x, dl):
+            if not ismain[k] or hb is None:
+                return True
+            a = axes[akey]
+            h, c = hk(k, akey)
+            sh = a * x
+            grow = np.abs(a) * dl
+            lim = np.maximum(hb, np.maximum(np.abs(lo[k]), np.abs(hi[k])))   # parts already sticking out may not go further
+            return not ((np.abs(lo[k] + sh - grow) > lim).any() or (np.abs(hi[k] + sh + grow) > lim).any())
+
+        clist = list(cons.items())
+        def apply(k, akey, c, dirn, amt):
+            """Move face (primitive k, relative position c) by dirn*amt along the axis, by growing or moving k."""
+            x0, d0 = X.get((k, akey), 0.0), Dl.get((k, akey), 0.0)
+            h = hk(k, akey)[0]
+            if abs(c) > 0.5:                   # grow (face on the outside of the move) or shrink (face moving inwards)
+                d1 = d0 + np.sign(dirn * c) * amt / abs(c)
+                if abs(d1) <= min(0.45 * h, maxmove) and h + d1 >= 0.5 * h_first[(keys[k], akey)] and \
+                        fits(k, akey, x0, max(d1, 0.0)):
+                    Dl[(k, akey)] = d1
+                    return True
+            x1 = x0 + dirn * amt
+            if abs(x1) <= maxmove and fits(k, akey, x1, d0):
+                X[(k, akey)] = x1
+                return True
+            return False
+
+        npass = 0
+        for npass in range(1, passes + 1):
+            bad = 0
+            for (akey, kA, cA, kB, cB, sigma), rhs in clist:
+                viol = rhs + 1e-5 - sigma * (D(kB, akey, cB) - D(kA, akey, cA))
+                if viol <= 2e-5:
+                    continue
+                bad += 1
+                wA, wB = 1 / max(diag[kA], 1e-3), 1 / max(diag[kB], 1e-3)
+                sB = viol * wB / (wA + wB)
+                okB = apply(kB, akey, cB, sigma, sB)
+                okA = apply(kA, akey, cA, -sigma, viol - sB)
+                if not okB and okA:
+                    apply(kA, akey, cA, -sigma, sB)
+                elif okB and not okA:
+                    apply(kB, akey, cB, sigma, viol - sB)
+            if not bad:
+                break
+        if not X and not Dl:
+            break
+        touched = set()
+        for (k, akey) in set(X) | set(Dl):
+            x = X.get((k, akey), 0.0)
+            dl = Dl.get((k, akey), 0.0)
+            if abs(x) < 1e-9 and abs(dl) < 1e-9:
+                continue
+            a = axes[akey]
+            h, c = hk(k, akey)
+            changes[k].append((a, x, dl, c, h))
+            r = rows[k]
+            Q = P[r]
+            proj = Q @ a - c
+            Q = Q + a * x + (a[None, None, :] * (proj[..., None] * (dl / h if h > 1e-9 else 0.0)))
+            P[r] = Q
+            touched.add(k)
+        left = len(find_clashes(P, mid, UV, NR, check, owner=own))
+        if not left:
+            break
+    planes = [[] for _ in range(K)]
+    left = len(find_clashes(P, mid, UV, NR, check))       # every fight counts now, also inside one part
+    if left:                    # next: push or pull single face planes (the rest of the part stretches along)
+        left = _plane_fix(P, mid, UV, NR, own, inv, rows, planes, gap, check, ismain, hb)
+    if left:                    # last resort: a face completely covered by faces just in front of it is hidden: drop it
+        left = _drop_hidden(pieces, P, mid, UV, NR, own, back, check)
+    # bake into the meshes (same affine changes, applied in block space)
+    moved = 0
+    for k in range(K):
+        if not changes[k] and not planes[k]:
+            continue
+        moved += 1
+        pi, gid = divmod(int(keys[k]), 10 ** 7)
+        m, R, t = pieces[pi]
+        R = np.asarray(R, float)
+        t = np.asarray(t, float)
+        for mat, (Pm, Nm, Tm) in m.parts.items():
+            g = m.tg.get(mat, [])
+            seen = set()
+            for ti, tri in enumerate(Tm):
+                if max(g[ti] if ti < len(g) else -1, 0) != gid:
+                    continue
+                for vi in tri:
+                    if vi in seen:
+                        continue
+                    seen.add(vi)
+                    v = R @ np.asarray(Pm[vi], float) + t
+                    for a, x, dl, c, h in changes[k]:
+                        v = v + a * x + a * ((v @ a - c) * (dl / h if h > 1e-9 else 0.0))
+                    for n, off, sh in planes[k]:
+                        if abs(v @ n - off) < 3e-4:
+                            v = v + n * sh
+                    Pm[vi] = R.T @ (v - t)
+    return moved, left
+
+
+def fights(pieces, check=0.00395):
+    """Z-fights left in the meshes as they will be written (main mesh and subparts in block space): the same count as
+    check_coplanar.py gives for the written files. separate() counts on its own working copy; this counts the result."""
+    from check_coplanar import find_clashes
+    P, UV, NR, mid, names = [], [], [], [], {}
+    for m, R, t in pieces:
+        R, t = np.asarray(R, float), np.asarray(t, float)
+        for mat, tri, gid in game_tris(m):
+            P.append([R @ p + t for p, n, uv in tri])
+            NR.append([R @ n for p, n, uv in tri])
+            UV.append([uv for p, n, uv in tri])
+            mid.append(names.setdefault(mat, len(names)))
+    if not P:
+        return 0
+    return len(find_clashes(np.array(P, float), np.array(mid), np.array(UV, float), np.array(NR, float), check))
+
+
+def _drop_hidden(pieces, P, mid, UV, NR, own, back, check, cover=0.015):
+    """For every face still fighting, look whether the faces in front of it (same direction, less than `cover`
+    ahead, same model piece so it holds while subparts turn) cover it completely; such a face can never be seen, so it
+    is listed in the mesh's `hidden` set and not written. Returns the number of fights left."""
+    from check_coplanar import find_clashes, front_normals, _basis, _bary
+    clashes = find_clashes(P, mid, UV, NR, check)
+    if not clashes:
+        return 0
+    f, _, _ = front_normals(P)
+    piece = own // 10 ** 7
+    near = find_clashes(P, mid * 0 + np.arange(len(mid)), UV, NR, cover, owner=own)  # every overlap, any material
+    ahead = {}
+    for i, j, d in near:
+        if piece[i] == piece[j]:
+            ahead.setdefault(i, []).append(j)          # j is in front of i
+    rear = sorted({i for i, j, d in clashes})
+    dropped = set()
+    for i in rear:
+        js = [j for j in ahead.get(i, []) if j not in dropped]
+        if not js:
+            continue
+        u, v = _basis(f[i])
+        T = np.stack([P[i] @ u, P[i] @ v], -1)
+        c = T.mean(0)
+        pts = [c] + [T[k] * 0.97 + c * 0.03 for k in range(3)] + [(T[k] + T[(k + 1) % 3]) / 2 * 0.97 + c * 0.03 for k in range(3)]
+        pts += [(T[k] + c) / 2 for k in range(3)]
+        pts = np.array(pts)
+        Q = np.stack([np.stack([P[j] @ u, P[j] @ v], -1) for j in js])            # (m,3,2)
+        covered = np.zeros(len(pts), bool)
+        for q in Q:
+            w = _bary(pts, np.repeat(q[None], len(pts), 0))
+            covered |= w.min(1) > -1e-6
+        if covered.all():
+            dropped.add(i)
+    for i in dropped:
+        pi, mat, ti, side = back[i]
+        m = pieces[pi][0]
+        if not hasattr(m, "hidden"):
+            m.hidden = set()
+        m.hidden.add((mat, ti, side))
+    keep = np.array([k not in dropped for k in range(len(P))])
+    if not dropped:
+        return len(clashes)
+    idx = np.nonzero(keep)[0]
+    return len(find_clashes(P[idx], mid[idx], UV[idx], NR[idx], check))
+
+
+def _plane_fix(P, mid, UV, NR, own, inv, rows, planes, gap, check, ismain, hb, rounds=25):
+    """Fights the whole-part moves could not settle: move just the face plane of one part (every vertex of that part
+    lying in the plane, so side walls stretch along and no crack opens) away from the other face, keeping their
+    order. Of the possible moves (front face forward or rear face back, by the missing distance or by a full gap more)
+    the one that leaves the fewest fights around that part is taken, if it helps; main-model parts stay inside the
+    block. Returns fights left."""
+    from check_coplanar import find_clashes, front_normals
+    tlo, thi = P.min(1), P.max(1)
+
+    def local(k, Q):
+        """fights involving part k if its triangles were Q"""
+        r = rows[k]
+        lo, hi = Q.reshape(-1, 3).min(0) - 0.02, Q.reshape(-1, 3).max(0) + 0.02
+        near = np.nonzero(((tlo <= hi) & (thi >= lo)).all(1))[0]
+        near = near[inv[near] != k]
+        idx = np.concatenate([r, near])
+        PP = np.concatenate([Q, P[near]])
+        return len(find_clashes(PP, mid[idx], UV[idx], NR[idx], check))
+
+    for _ in range(rounds):
+        clashes = find_clashes(P, mid, UV, NR, check)
+        if not clashes:
+            return 0
+        f, _, _ = front_normals(P)
+        done = set()
+        for i, j, d in clashes:
+            ki, kj = inv[i], inv[j]
+            if ki in done or kj in done:
+                continue
+            n = f[i]
+            best = None
+            for k, t, sgn in ((kj, j, 1.0), (ki, i, -1.0)):           # front face forward or rear face back
+                r = rows[k]
+                Q = P[r]
+                off = float(P[t][0] @ n)
+                mask = np.abs(Q @ n - off) < 3e-4
+                base = local(k, Q)
+                th = np.ptp(Q @ n)
+                for need in (gap - d + 1e-5, 2 * gap - d, 3 * gap - d, -(gap + d + 1e-5)):   # last: pass the other face
+                    Q2 = Q + mask[..., None] * (n * sgn * need)
+                    if np.ptp(Q2 @ n) < 0.5 * th - 1e-6:                 # never flatten a part (or turn it inside out)
+                        continue
+                    if ismain[k] and hb is not None:
+                        lim = np.maximum(hb, np.abs(Q.reshape(-1, 3)).max(0))
+                        if (np.abs(Q2.reshape(-1, 3)) > lim).any():
+                            continue
+                    score = local(k, Q2) - base
+                    if best is None or score < best[0]:
+                        best = (score, k, Q2, n, off, sgn * need)
+            if best is None or best[0] >= 0:
+                continue
+            _, k, Q2, n, off, sh = best
+            P[rows[k]] = Q2
+            tlo[rows[k]], thi[rows[k]] = Q2.min(1), Q2.max(1)
+            planes[k].append((n, off, float(sh)))
+            done.add(k)
+        if not done:
+            break
+    return len(find_clashes(P, mid, UV, NR, check))
