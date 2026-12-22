@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PluginManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Name>GwVehicles</Name>
+  <Guid>e9a4b2c7-1d58-4f3e-8b6a-0c2d7f9e4a16</Guid>
+  <Repository>greg071707/goldens-wasteland-component-trade</Repository>
+  <Version>v1.0.0</Version>
+</PluginManifest>

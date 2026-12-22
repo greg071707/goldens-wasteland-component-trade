@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PluginManifest xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Name>GwCombat</Name>
+  <Guid>a5c7e3f9-6b21-4d84-9e0a-3f8b1c6d2e57</Guid>
+  <Repository>greg071707/goldens-wasteland-component-trade</Repository>
+  <Version>v1.0.0</Version>
+</PluginManifest>
