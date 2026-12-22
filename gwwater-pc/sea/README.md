@@ -5,6 +5,7 @@ The planet draws its sea as a cloud layer. Everything here is data only (no scri
 - `make_textures.py` paints the three looks (`tropical`, `storm`, `wasteland`). Original art, made from maths.
 - `find_dry_cuts.py` finds where the sea needs holes over the planet's three dry pits (result: `dry_cuts.json`).
 - `make_sea.py` builds the models and DDS textures.
+- `build_planet.py <newest planet zip> out <look> <new zip>` does the whole job on a downloaded planet mod and checks it.
 - `set_sea_look.py` puts the sea into the planet definition, and switches the look by name.
 
 ```
