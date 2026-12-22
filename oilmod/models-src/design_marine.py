@@ -486,11 +486,73 @@ def marine_back(style=None):
 
 
 MARINE_PIECES = {"Front": (marine_front, (MHX, MHY, 1.25)), "Mid": (marine_mid, (MHX, MHY, 2.5)), "Back": (marine_back, (MHX, MHY, 1.25))}
-for _p, (_fn, _h) in MARINE_PIECES.items():
+
+
+# ------------------------------------------------------------------------------------------- v0.12 full V16 blocks
+# Greg's ask (2026-12-22): every block is a whole working V16. "Link" V16 = two middle sections (16 cylinders) with the
+# shaft + conveyor ports on both ends, so Link V16s chain front to back into longer engines. "Front End" V16 = closed
+# front (gear case, turbos, fuel inlets) + 16 cylinders, ports at the back. "Back End" V16 = 16 cylinders + flywheel and
+# output flange, ports at the front. Front End + Back End = a 32-cylinder engine that looks like one piece; put Link V16s
+# between them for longer ones. On every joint face the shaft port is one block above the conveyor port, centred.
+
+def _joint_coupling(m, S, z):
+    """Inside one block, where two sections meet: shaft coupling and a conveyor duct instead of a pair of ports."""
+    d = PORT_DEPTH["L"] + 0.02
+    m.cyl(S["flange"], S["flange"], (0, MYA, z - d), _Z, 0.95, 2 * d, 36)                       # coupling flange pair
+    m.cyl(STEEL, STEEL, (0, MYA, z - 0.05), _Z, 1.0, 0.1, 36)
+    for k in range(10):
+        a = 2 * math.pi * k / 10
+        m.cyl(SHINY, SHINY, (0.82 * math.cos(a), MYA + 0.82 * math.sin(a), z - 0.12), _Z, 0.05, 0.24, 8)
+    m.bevel_box(S["dark"], (-1.0, MCONV_Y - 1.0, z - d), (1.0, MCONV_Y + 1.0, z + d), 0.05)     # conveyor duct
+    m.box(S["trim"], (-1.02, MCONV_Y + 0.6, z - 0.06), (1.02, MCONV_Y + 0.72, z + 0.06))
+
+
+def marine_v16(kind, style=None):
+    """kind: "Link" (mid+mid), "Front" (front+mid+mid), "Back" (mid+mid+back). One block, one V16 (two V8 sections)."""
+    st = style or MARINE_STYLE
+    S = _ms(st)
+    parts = {"Link": ["Mid", "Mid"], "Front": ["Front", "Mid", "Mid"], "Back": ["Mid", "Mid", "Back"]}[kind]
+    halves = [MARINE_PIECES[p][1][2] for p in parts]
+    total = 2 * sum(halves)
+    out, subs = Mesh(), []
+    out.ports, out.dummies = [], []
+    z, mid_no, joints = -total / 2, 0, []
+    for name, h in zip(parts, halves):
+        m, ps = MARINE_PIECES[name][0](st)
+        t = np.array([0, 0, z + h])
+        lo, hi = z, z + 2 * h
+        out.merge(m, None, t)
+        for k, p, n, l, u in m.__dict__.get("ports", []):
+            q = p + t
+            internal = abs(q[2] - lo) < 1e-6 and lo > -total / 2 + 1e-6 or abs(q[2] - hi) < 1e-6 and hi < total / 2 - 1e-6
+            if not internal:
+                out.ports.append((k, q, n, l, u))
+        out.dummies += [(d[0], d[1], d[2], d[3], d[4] + t) + tuple(d[5:]) for d in m.dummies]
+        for nm, sm, R, tt in ps:
+            if name == "Mid":
+                if nm.startswith("Piston"):
+                    nm = "Piston%s%d" % (nm[6], int(nm[7:]) + 4 * mid_no)
+                elif nm == "Camshaft" and mid_no:
+                    nm = "Camshaft%d" % (mid_no + 1)
+            subs.append((nm, sm, R, tt + t))
+        if name == "Mid":
+            mid_no += 1
+        if hi < total / 2 - 1e-6:
+            joints.append(hi)
+        z = hi
+    for zj in joints:
+        _joint_coupling(out, S, zj)
+    return out, subs
+
+
+MARINE_V16 = {"Mid": "Link", "Front": "Front", "Back": "Back"}      # block id part -> kind (ids kept from 0.11)
+for _p, _k in MARINE_V16.items():
+    _h = (MHX, MHY, sum(MARINE_PIECES[p][1][2] for p in {"Link": ["Mid", "Mid"], "Front": ["Front", "Mid", "Mid"],
+                                                           "Back": ["Mid", "Mid", "Back"]}[_k]))
     BIG_HALF["GWMarine%sLarge" % _p] = _h
     BIG_HALF["GWMarine%sSmall" % _p] = tuple(v * 0.2 for v in _h)
-    MODELS["GWMarine%sLarge" % _p] = (lambda f: lambda: _gen(f, False))(_fn)
-    MODELS["GWMarine%sSmall" % _p] = (lambda f: lambda: _gen(f, True))(_fn)
+    MODELS["GWMarine%sLarge" % _p] = (lambda k: lambda: _gen(lambda: marine_v16(k), False))(_k)
+    MODELS["GWMarine%sSmall" % _p] = (lambda k: lambda: _gen(lambda: marine_v16(k), True))(_k)
 
 
 def marine_assembly(style, mids=2):

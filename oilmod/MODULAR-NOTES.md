@@ -186,3 +186,17 @@ Every block stays far under the V16 on its own, and the LOD step (`make_lods.py`
   may be a few cm off. A step that small is walkable.
 - The V8 piston pattern on the middle sections uses the same naming as the V16 (`PistonL*`, `PistonR*`, offsets in that
   order).
+
+## 0.12: full V16 blocks (Greg, 2026-12-22)
+
+Greg wanted whole engines that link, not slices. The three blocks keep the 0.11 ids but each is now a full working V16
+built from the sections above (`marine_v16` in `models-src/design_marine.py`):
+
+| Block | Id | Size | Built from | Ports |
+|---|---|---|---|---|
+| Marine V16 Engine (Front End) | `GWMarineFrontLarge` / `Small` | 3x4x5 | front + 2 middles | fuel inlets bottom + sides; shaft + conveyor at the back |
+| Marine V16 Engine (Link) | `GWMarineMidLarge` / `Small` | 3x4x4 | 2 middles | shaft + conveyor on both ends |
+| Marine V16 Engine (Back End) | `GWMarineBackLarge` / `Small` | 3x4x5 | 2 middles + back | shaft + conveyor at the front; output shaft flange at the back |
+
+Each makes 300 MW large / 15 MW small. Inside a block the section joints get a shaft coupling and a conveyor duct
+instead of ports. Pistons are PistonL0-7 / PistonR0-7 with the one-piece V16 firing order; camshafts Camshaft, Camshaft2.
