@@ -9,7 +9,7 @@ Writes <out> (normally gwballast/mod/Data/GW_WaterBlocks_Generated.sbc) with:
     small grid "Medium Cargo Container"), so only vanilla models are used and the mod stays data-only (Xbox
     friendly). GwWater gives them 64 times the lift of a 1x1x1 tank.
   - GW_PropellerLarge / GW_PropellerSmall: electric propellers, copies of the vanilla small atmospheric thruster
-    (a spinning fan, runs on electricity) at PROPELLER_FORCE of its force. They keep the vanilla atmosphere curve
+    (a spinning fan, runs on electricity) with PROPELLER_FORCE newtons. They keep the vanilla atmosphere curve
     (full strength in air as thick as at sea level, nothing in space), so they are never a free space thruster;
     near the sea GwWater switches them off out of the water and every other thruster off under water.
 
@@ -26,7 +26,10 @@ XSI = 'http://www.w3.org/2001/XMLSchema-instance'
 ET.register_namespace('xsi', XSI)
 ET.register_namespace('xsd', 'http://www.w3.org/2001/XMLSchema')
 
-PROPELLER_FORCE = 0.75     # share of the vanilla small atmospheric thruster's force (water drag does the rest)
+# Newtons, chosen with GwWater 1.4's water drag: one large propeller moves a half-sunk 500 t ship at about 10 m/s and
+# a 100 t one at about 28 m/s; one small propeller moves a 20 t boat at about 24 m/s. (Up to 1.3 a propeller had 75%
+# of the vanilla small atmospheric thruster's force, too little to move a loaded ship.) Power use stays vanilla.
+PROPELLER_FORCE = {'Large': 1200000, 'Small': 180000}
 
 TANK_DESC = ('Big submarine ballast tank (3x3x3). Lifts {lift} when fully under water with its slider at 0: 64 times a '
              '1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, '
@@ -34,7 +37,7 @@ TANK_DESC = ('Big submarine ballast tank (3x3x3). Lifts {lift} when fully under 
              'Works on servers running GwWater (Golden\'s Wasteland).')
 PROP_DESC = ('Electric propeller. Pushes a ship through water. Near the sea it only runs under water (it switches '
              'itself off above the water), and under water every other thruster stops, so boats and submarines need '
-             'propellers. Away from the sea it is a weak atmospheric thruster; in space it does nothing. '
+             'propellers. In space it does nothing. '
              'Works on servers running GwWater (Golden\'s Wasteland).')
 
 
@@ -196,10 +199,10 @@ def make_propeller(defs, cube_size, subtype):
         for e in d.findall(tag):
             d.remove(e)
     force = float(d.findtext('ForceMagnitude'))
-    set_text(d, 'ForceMagnitude', '%.0f' % (force * PROPELLER_FORCE))
+    set_text(d, 'ForceMagnitude', '%d' % PROPELLER_FORCE[cube_size])
     # The vanilla atmosphere curve stays: full strength in thick air (sea level and below, so under water), no
-    # thrust in space. GwWater switches propellers off out of the water near the sea; far from it they are only a
-    # weaker atmospheric thruster, so they never become a free electric space thruster.
+    # thrust in space. GwWater switches propellers off out of the water near the sea; far from it they are an
+    # atmospheric thruster, so they never become a free electric space thruster.
     # no exhaust that burns things behind it
     set_text(d, 'FlameDamageLengthScale', '0')
     set_text(d, 'FlameDamage', '0')

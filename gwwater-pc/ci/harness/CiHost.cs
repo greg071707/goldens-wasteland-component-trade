@@ -63,8 +63,10 @@ namespace DsHarness
             if (s == null || !s.StartsWith("GwWater.Ci|", StringComparison.Ordinal) || _water == null) return;
             var cmd = s.Substring("GwWater.Ci|".Length);
             if (cmd == "on") { _active = true; Log("plugin host ON"); }
-            else if (cmd == "off") { _active = false; _water.Engine.HideAllHud(); Log("plugin host OFF"); }
+            else if (cmd == "off") { _active = false; _water.Stop(); Log("plugin host OFF"); }
             else if (cmd == "status") Log("status: " + _water.StatusText() + " | zones: " + _water.Engine.ZonesText().Replace('\n', ' '));
+            else if (cmd == "smooth") HostTests.Smooth();
+            else if (cmd.StartsWith("rest ", StringComparison.Ordinal)) HostTests.Rest(_water, cmd.Substring(5));
             else if (cmd.StartsWith("set ", StringComparison.Ordinal))
             {
                 // "set <name> <value>": the test changes a plugin setting (1.3: test-size tank lift)

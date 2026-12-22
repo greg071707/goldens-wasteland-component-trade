@@ -25,7 +25,7 @@ namespace GoldensWasteland.Water
     // model, and calls Update() 60 times a second on the game thread.
     public class WaterEngine
     {
-        public const string Version = "1.3.1";
+        public const string Version = "1.4.0";
 
         // In-process message id shared by the plugin and the PC script, so they never both push things up.
         public const long ModMessageId = 4721347213L;
@@ -58,6 +58,15 @@ namespace GoldensWasteland.Water
         public int Stride = 1;
         public string StrideWhy = "";
         public int GridErrors;
+
+        // 1.4 calm water. Set by a host that can put a grid's physics to sleep (the server plugin). When not set,
+        // floating grids simply never rest.
+        public Func<IMyCubeGrid, bool> IsAwake;
+        public Action<IMyCubeGrid> PutToSleep, WakeUp;
+        public int GridsResting;
+        // Grids a player is steering in the water right now (replaced once a second, never changed in place, so the
+        // host may read it from another thread). The host keeps those players' games from guessing the ship's motion.
+        public HashSet<long> PilotedInWater = new HashSet<long>();
         private double _simRatio = 1;
         private int _costStep;
 
@@ -185,8 +194,19 @@ namespace GoldensWasteland.Water
         private class TankCache
         {
             public int BlocksCount = -1, Revision = -1, Stamp, Age;
+            public Vector3 PropellerAxis;       // grid-local direction most propeller force works along; zero = none
             public readonly List<BallastBlock> Tanks = new List<BallastBlock>();
             public readonly List<IMyThrust> Thrusters = new List<IMyThrust>();
+        }
+
+        // 1.4: a grid that has settled in the water is left alone until something disturbs it.
+        private class RestState
+        {
+            public int Calm;                    // ticks it has been still
+            public bool Resting;
+            public double Current, Submerged;   // tank lift and depth when it went to rest
+            public float Mass;
+            public int Revision;
         }
 
         private class HudState
@@ -207,6 +227,9 @@ namespace GoldensWasteland.Water
         private readonly Dictionary<long, GridFloater> _floaterById = new Dictionary<long, GridFloater>();
         // tick of each grid's last update: under lag protection the push covers exactly the ticks since then
         private readonly Dictionary<long, int> _lastFloatTick = new Dictionary<long, int>();
+        private readonly Dictionary<long, RestState> _rest = new Dictionary<long, RestState>();
+        private readonly HashSet<long> _piloted = new HashSet<long>();              // grids with someone at the controls
+        private readonly Dictionary<long, int> _pilotedWetAt = new Dictionary<long, int>();
         private readonly List<ItemFloater> _items = new List<ItemFloater>();
         private readonly List<bool> _itemDry = new List<bool>();
         private readonly List<IMyCubeGrid> _shelters = new List<IMyCubeGrid>();
@@ -277,6 +300,8 @@ namespace GoldensWasteland.Water
             {
                 if (_hud.Count > 0) HideAllHud();
                 if (_thrustOff.Count > 0 && IsServer) RestoreAllThrusters();
+                if (_rest.Count > 0) WakeAll();
+                if (PilotedInWater.Count > 0) PilotedInWater = new HashSet<long>();
                 GridsInWater = SubsInWater = PlayersInWater = ItemsInWater = DryNow = 0;
                 _lastScan = _tick - 1000000;
                 return;
@@ -297,9 +322,10 @@ namespace GoldensWasteland.Water
             if (_oceans.Count == 0) return;
 
             if (_tick % 60 == 0) UpdateStride();
+            if (IsServer && _tick % 20 == 5) UpdatePiloted();
             int stride = Stride;
 
-            int g = 0, subs = 0;
+            int g = 0, subs = 0, resting = 0;
             for (int i = 0; i < _grids.Count; i++)
             {
                 var f = _grids[i];
@@ -311,6 +337,12 @@ namespace GoldensWasteland.Water
                     f.Group.AdvanceTick = _tick;
                 }
                 int s = f.Debris ? Math.Max(stride, 4) : stride;
+                if (StillResting(f))
+                {
+                    g++; resting++;
+                    if (f.Group != null && f.Group.Working > 0) subs++;
+                    continue;
+                }
                 if (s <= 1 || (f.Phase + _tick) % s == 0)
                 {
                     try { FloatGrid(f, StepsSinceLast(f, s)); }
@@ -328,7 +360,7 @@ namespace GoldensWasteland.Water
                     if (f.Group != null && f.Group.Working > 0) subs++;
                 }
             }
-            GridsInWater = g; SubsInWater = subs;
+            GridsInWater = g; SubsInWater = subs; GridsResting = resting;
 
             if (IsServer && Settings.FloatItems && (stride <= 1 || _tick % 2 == 0))
             {
@@ -579,6 +611,9 @@ namespace GoldensWasteland.Water
             _removeScratch.Clear();
             foreach (var kv in _lastFloatTick) if (!_floaterById.ContainsKey(kv.Key)) _removeScratch.Add(kv.Key);
             foreach (var id in _removeScratch) _lastFloatTick.Remove(id);
+            _removeScratch.Clear();
+            foreach (var kv in _rest) if (!_floaterById.ContainsKey(kv.Key)) _removeScratch.Add(kv.Key);
+            foreach (var id in _removeScratch) { Wake(id, _rest[id]); _rest.Remove(id); }
 
             Candidates = _grids.Count + _items.Count;
         }
@@ -872,6 +907,7 @@ namespace GoldensWasteland.Water
                 var th = b as IMyThrust;
                 if (th != null) tc.Thrusters.Add(th);
             }
+            tc.PropellerAxis = AxisOf(tc.Thrusters, g);
             tc.BlocksCount = mg.BlocksCount;
             tc.Revision = Revision;
             tc.Age = 0;
@@ -1016,24 +1052,25 @@ namespace GoldensWasteland.Water
             double hullKg = Settings.HullBuoyancy * mass * sub;
             double wantKg = mass * Math.Max(0, factor) * sub;
             double liftKg = Math.Min(wantKg, capKg + hullKg);
-            float lift = (float)(liftKg * g * steps);
-            float spread = (float)MathHelper.Clamp(Settings.SelfRighting, 0, 1);
+            double lift = liftKg * g * steps;
+            double spread = MathHelper.Clamp(Settings.SelfRighting, 0, 1);
+            // 1.4: every part of the lift points straight up, so many pushes at different spots are exactly the same as
+            // one push at their weighted middle: the same lift and the same righting turn, with one call to the
+            // physics instead of up to nine (plus one for every tank).
+            double pushSum = 0;
+            Vector3D pushAt = Vector3D.Zero;    // weighted offset from the centre of mass
             if (lift > 0)
             {
-                if (spread < 1)
-                    phys.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, up * lift * (1 - spread), com, null);
-                if (spread > 0)
+                pushSum += lift;
+                double wSum = 0;
+                Vector3D arm = Vector3D.Zero;
+                for (int i = 0; i < 8; i++)
                 {
-                    double wSum = 0;
-                    for (int i = 0; i < 8; i++) wSum += MathHelper.Clamp(_cornerDepth[i] / height, 0, 1);
-                    if (wSum > 1e-6)
-                        for (int i = 0; i < 8; i++)
-                        {
-                            double w = MathHelper.Clamp(_cornerDepth[i] / height, 0, 1);
-                            if (w <= 0) continue;
-                            phys.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, up * (float)(lift * spread * w / wSum), _corners[i], null);
-                        }
+                    double w = MathHelper.Clamp(_cornerDepth[i] / height, 0, 1);
+                    wSum += w;
+                    arm += (_corners[i] - com) * w;
                 }
+                if (wSum > 1e-6) pushAt += arm * (lift * spread / wSum);
             }
 
             // the game pulls every working tank down with its "virtual mass" (the slider value in kg) as if it
@@ -1045,10 +1082,15 @@ namespace GoldensWasteland.Water
                 {
                     var t = tanks[i];
                     if (t == null || t.Closed || t.MarkedForClose || t.CubeGrid != grid || !t.IsWorking) continue;
-                    float vm = ((IngameBallastBlock)t).VirtualMass;
-                    if (vm > 0) phys.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, up * (float)(vm * g * sub * steps), t.GetPosition(), null);
+                    double vm = ((IngameBallastBlock)t).VirtualMass;
+                    if (vm <= 0) continue;
+                    double push = vm * g * sub * steps;
+                    pushSum += push;
+                    pushAt += (t.GetPosition() - com) * push;
                 }
             }
+            if (pushSum > 0)
+                phys.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, up * (float)pushSum, com + pushAt / pushSum, null);
 
             // water drag: slows the grid down, more the faster it goes
             // 1.3 waves: at the waterline bobbing and rocking also make waves, which takes their energy away. Without
@@ -1063,6 +1105,22 @@ namespace GoldensWasteland.Water
                 float vert = Vector3.Dot(v, up);
                 float kv = (float)Math.Min(0.5, (Settings.VerticalDrag * sub + Settings.SurfaceDamping * surfW) * dt);
                 Vector3 dv = -v * k - up * vert * kv;
+                // 1.4: a hull with propellers slips through the water along them and still resists sideways, so
+                // propellers move a ship properly while it does not slide around like on ice.
+                TankCache pc;
+                if (Settings.ForwardDrag < Settings.LinearDrag && _tankCache.TryGetValue(grid.EntityId, out pc) &&
+                    pc.PropellerAxis.LengthSquared() > 0.5f)
+                {
+                    Vector3 axis = Vector3.TransformNormal(pc.PropellerAxis, (Matrix)wm);
+                    axis -= up * Vector3.Dot(axis, up);     // level travel only: diving and surfacing keep their speed
+                    float al = axis.Length();
+                    if (al > 0.5f)
+                    {
+                        axis /= al;
+                        float kf = (float)Math.Min(0.5, (Settings.ForwardDrag + Settings.QuadraticDrag * speed) * sub * dt);
+                        dv += axis * (Vector3.Dot(v, axis) * (k - kf));
+                    }
+                }
                 phys.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, dv * (mass / Dt), com, null);
             }
             Vector3 av = phys.AngularVelocity;
@@ -1078,7 +1136,109 @@ namespace GoldensWasteland.Water
                 phys.AngularVelocity = av;
             }
             f.InWater = true; f.Submerged = sub;
+            if (IsServer && Settings.RestWhenCalm) TryRest(f, phys.LinearVelocity, phys.AngularVelocity, mass, steps);
             return true;
+        }
+
+        // ------------------------------------------------------------------ calm water (1.4)
+
+        private const float RestSpeed = 0.05f, RestSpin = 0.01f;
+        private const int RestAfterTicks = 180;
+
+        // Grids someone is steering, and the ones among them that are in the water (kept 2 s after they leave it, so a
+        // ship skipping over the surface does not switch back and forth).
+        private void UpdatePiloted()
+        {
+            _piloted.Clear();
+            _players.Clear();
+            MyAPIGateway.Players.GetPlayers(_players);
+            foreach (var p in _players)
+            {
+                if (p == null || p.Controller == null || p.Controller.ControlledEntity == null) continue;
+                var block = p.Controller.ControlledEntity.Entity as IMyCubeBlock;
+                if (block == null || block.CubeGrid == null) continue;
+                long id = block.CubeGrid.EntityId;
+                _piloted.Add(id);
+                GridFloater f;
+                if (!p.IsBot && _floaterById.TryGetValue(id, out f) && f.InWater) _pilotedWetAt[id] = _tick;
+            }
+            _players.Clear();
+            if (_pilotedWetAt.Count == 0 && PilotedInWater.Count == 0) return;
+            var wet = new HashSet<long>();
+            _removeScratch.Clear();
+            foreach (var kv in _pilotedWetAt)
+                if (_tick - kv.Value > 120 || !_piloted.Contains(kv.Key)) _removeScratch.Add(kv.Key);
+                else wet.Add(kv.Key);
+            foreach (var id in _removeScratch) _pilotedWetAt.Remove(id);
+            PilotedInWater = wet;
+        }
+
+        // A lone grid that has been still for 3 s, with nobody steering and no thruster pushing, goes to sleep: no
+        // more pushes, and the server stops sending its tiny movements to every player near it.
+        private void TryRest(GridFloater f, Vector3 v, Vector3 av, float mass, int steps)
+        {
+            if (IsAwake == null || PutToSleep == null || WakeUp == null) return;
+            long id = f.Grid.EntityId;
+            var bg = f.Group;
+            RestState r;
+            _rest.TryGetValue(id, out r);
+            bool calm = v.LengthSquared() < RestSpeed * RestSpeed && av.LengthSquared() < RestSpin * RestSpin &&
+                        bg != null && bg.Members.Count == 1 && Math.Abs(bg.Current - bg.Target) < 1e-6 &&
+                        !_piloted.Contains(id) && !Pushing(f.Grid);
+            if (!calm) { if (r != null) r.Calm = 0; return; }
+            if (r == null) { r = new RestState(); _rest[id] = r; }
+            r.Calm += steps;
+            if (r.Calm < RestAfterTicks) return;
+            r.Calm = 0;
+            r.Resting = true;
+            r.Current = bg.Current; r.Submerged = f.Submerged; r.Mass = mass; r.Revision = Revision;
+            PutToSleep(f.Grid);
+        }
+
+        // true while a resting grid can stay asleep. Anything that would change how it floats wakes it.
+        private bool StillResting(GridFloater f)
+        {
+            RestState r;
+            if (_rest.Count == 0 || !_rest.TryGetValue(f.Grid.EntityId, out r) || !r.Resting) return false;
+            var grid = f.Grid;
+            bool stay = !grid.MarkedForClose && !grid.Closed && grid.Physics != null && !grid.IsStatic && grid.Physics.Enabled &&
+                        Settings.RestWhenCalm && r.Revision == Revision && f.Dry == null && f.Group != null &&
+                        f.Group.Members.Count == 1 && Math.Abs(f.Group.Current - r.Current) < 1e-6 &&
+                        Math.Abs(f.Group.Target - r.Current) < 1e-6 && Math.Abs(grid.Physics.Mass - r.Mass) < 0.5f &&
+                        !_piloted.Contains(grid.EntityId) && IsAwake != null && !IsAwake(grid) &&
+                        ((f.Phase + _tick) % 10 != 0 || !Pushing(grid));
+            if (stay) { f.InWater = true; f.Submerged = r.Submerged; return true; }
+            Wake(grid.EntityId, r);
+            return false;
+        }
+
+        private bool Pushing(IMyCubeGrid grid)
+        {
+            var list = ThrustersOf(grid);
+            for (int i = 0; i < list.Count; i++)
+            {
+                var t = list[i];
+                if (t != null && !t.Closed && t.IsWorking && (t.CurrentThrust > 1 || t.ThrustOverridePercentage > 0)) return true;
+            }
+            return false;
+        }
+
+        private void Wake(long id, RestState r)
+        {
+            if (!r.Resting) return;
+            r.Resting = false; r.Calm = 0;
+            IMyEntity e;
+            var g = MyAPIGateway.Entities.TryGetEntityById(id, out e) ? e as IMyCubeGrid : null;
+            if (g == null || g.MarkedForClose || g.Closed || g.Physics == null || WakeUp == null) return;
+            WakeUp(g);
+        }
+
+        // Nothing may stay hanging in the water when the water is switched off or the host stops.
+        public void WakeAll()
+        {
+            foreach (var kv in _rest) Wake(kv.Key, kv.Value);
+            _rest.Clear();
+            GridsResting = 0;
         }
 
         // ------------------------------------------------------------------ small things: items, players
@@ -1132,7 +1292,21 @@ namespace GoldensWasteland.Water
             var o = OceanAt(pos);
             if (o == null || o.Height(pos, Surface) > 0.9) return false;
             if (DryReason(o, pos, UpAt(pos, o), null) != null) return false;
+            if (!PushesPlayer(c)) return true;
             return FloatSimple(c, o, 0.9, Settings.PlayerBuoyancy, Settings.PlayerDrag, step);
+        }
+
+        // 1.4: a player's own game moves his character, and it knows nothing about the water. Pushing him while his
+        // jetpack holds him still, or while he stands on something, makes the two games correct each other all the
+        // time (the shaking and lag Xbox players saw). So only a player who is really swimming is pushed.
+        public bool PushesPlayer(IMyCharacter c)
+        {
+            if (!Settings.CalmPlayers) return true;
+            var ctl = c as VRage.Game.ModAPI.Interfaces.IMyControllableEntity;
+            if (ctl != null && ctl.EnabledThrusts) return false;
+            var m = c.CurrentMovementState;
+            return m == MyCharacterMovementEnum.Falling || m == MyCharacterMovementEnum.Jump ||
+                   m == MyCharacterMovementEnum.Flying || m == MyCharacterMovementEnum.Died;
         }
 
         // Height of a point above (+) or below (-) sea level, or NaN when no ocean planet is near.
@@ -1271,12 +1445,51 @@ namespace GoldensWasteland.Water
                 || (sub != null && sub.StartsWith(PropellerPrefix, StringComparison.Ordinal));
         }
 
-        // true when the water must keep this thruster switched off: a normal thruster under water, or a propeller
-        // out of the water.
-        private bool MustBeOff(IMyThrust t, bool underWater)
+        // Height (m) of the block's narrowest side: a propeller's blades reach about half of this from its centre.
+        public static double BladeSize(IMyThrust t)
         {
-            if (IsPropeller(t)) return Settings.PropellersNeedWater && !underWater;
-            return !Settings.ThrustersWorkUnderwater && underWater;
+            var b = (IMyCubeBlock)t;
+            Vector3I d = b.Max - b.Min + Vector3I.One;
+            return Math.Max(1, Math.Min(d.X, Math.Min(d.Y, d.Z))) * b.CubeGrid.GridSize;
+        }
+
+        // Whether the water keeps this thruster switched off, for its centre at this height above the water.
+        // 1.4: a propeller runs as long as part of it is in the water (before, one whose middle sat on the waterline
+        // switched on and off with every ripple). The switch-off and switch-on heights differ, so nothing flickers.
+        public static bool KeepOff(WaterSettings s, bool propeller, bool isOff, double height, double bladeSize)
+        {
+            if (propeller) return s.PropellersNeedWater && height > bladeSize * (isOff ? 0.2 : 0.45);
+            return !s.ThrustersWorkUnderwater && height < (isOff ? bladeSize * 0.25 : 0);
+        }
+
+        private bool MustBeOff(IMyThrust t, double height)
+        {
+            return KeepOff(Settings, IsPropeller(t), _thrustOff.Contains(t.EntityId), height, BladeSize(t));
+        }
+
+        // The grid-local axis most of the propeller force works along (zero without propellers).
+        private Vector3 AxisOf(List<IMyThrust> thrusters, IMyCubeGrid g)
+        {
+            Vector3 sum = Vector3.Zero;
+            for (int i = 0; i < thrusters.Count; i++)
+            {
+                var t = thrusters[i];
+                if (t == null || t.Closed || !t.IsFunctional || !IsPropeller(t)) continue;
+                sum += Vector3.Abs(Base6Directions.GetVector(t.Orientation.Forward)) * t.MaxThrust;
+            }
+            if (sum.LengthSquared() < 1) return Vector3.Zero;
+            if (sum.X >= sum.Y && sum.X >= sum.Z) return Vector3.Right;
+            return sum.Y >= sum.Z ? Vector3.Up : Vector3.Backward;
+        }
+
+        // Steady speed (m/s) of a ship pushed by this force: where the push equals the water's drag.
+        public static double TopSpeed(WaterSettings s, double force, double mass, double submerged)
+        {
+            if (force <= 0 || mass <= 0) return 0;
+            double a = force / mass / Math.Max(0.05, submerged);
+            double k1 = Math.Min(s.ForwardDrag, s.LinearDrag), k2 = s.QuadraticDrag;
+            if (k2 < 1e-6) return k1 < 1e-6 ? 1000 : a / k1;
+            return (-k1 + Math.Sqrt(k1 * k1 + 4 * k2 * a)) / (2 * k2);
         }
 
         // Twice a second (server): switch thrusters off under water and propellers off out of it, and switch back
@@ -1296,8 +1509,8 @@ namespace GoldensWasteland.Water
                     if (t == null || t.Closed || t.MarkedForClose || t.CubeGrid != f.Grid) continue;
                     _thrustSeen.Add(t.EntityId);
                     if (!t.IsFunctional) continue;
-                    bool under = f.Dry == null && f.Ocean.Height(t.GetPosition(), Surface) < 0;
-                    Apply(t, MustBeOff(t, under), f.Grid);
+                    double h = f.Dry == null ? f.Ocean.Height(t.GetPosition(), Surface) : 1e6;
+                    Apply(t, MustBeOff(t, h), f.Grid);
                 }
             }
             // thrusters switched off earlier on grids no longer near the sea (towed away, or loaded from a restart)
@@ -1314,8 +1527,9 @@ namespace GoldensWasteland.Water
                     if (t == null || t.Closed || t.MarkedForClose) { _thrustOff.Remove(id); ThrustersDirty = true; continue; }
                     var pos = t.GetPosition();
                     var o = OceanAt(pos);
-                    bool under = o != null && o.Height(pos, Surface) < 0 && DryReason(o, pos, UpAt(pos, o), null) == null;
-                    Apply(t, MustBeOff(t, under), t.CubeGrid);
+                    double h = o == null ? 1e6 : o.Height(pos, Surface);
+                    if (h < 100 && DryReason(o, pos, UpAt(pos, o), null) != null) h = 1e6;
+                    Apply(t, MustBeOff(t, h), t.CubeGrid);
                 }
             }
             if (_notifyGrid.Count > 0) NotifyPilots();
@@ -1407,16 +1621,46 @@ namespace GoldensWasteland.Water
         {
             if (grid == null) return "";
             var list = ThrustersOf(grid);
-            int stopped = 0, props = 0, propsOn = 0;
+            int stopped = 0, props = 0, propsOn = 0, noPower = 0;
+            double fx = 0, fy = 0, fz = 0;      // full force per direction pair; opposite propellers do not add up
+            double rx = 0, ry = 0, rz = 0;
             for (int i = 0; i < list.Count; i++)
             {
                 var t = list[i];
                 if (t == null || t.Closed) continue;
-                if (IsPropeller(t)) { props++; if (t.IsWorking) propsOn++; }
-                else if (_thrustOff.Contains(t.EntityId)) stopped++;
+                if (!IsPropeller(t)) { if (_thrustOff.Contains(t.EntityId)) stopped++; continue; }
+                props++;
+                if (!t.IsWorking) { if (t.IsFunctional && t.Enabled) noPower++; continue; }
+                propsOn++;
+                switch (t.Orientation.Forward)
+                {
+                    case Base6Directions.Direction.Right: fx += t.MaxThrust; break;
+                    case Base6Directions.Direction.Left: rx += t.MaxThrust; break;
+                    case Base6Directions.Direction.Up: fy += t.MaxThrust; break;
+                    case Base6Directions.Direction.Down: ry += t.MaxThrust; break;
+                    case Base6Directions.Direction.Backward: fz += t.MaxThrust; break;
+                    default: rz += t.MaxThrust; break;
+                }
             }
             if (props == 0 && stopped == 0) return "No propellers";
-            return string.Format(CultureInfo.InvariantCulture, "Propellers {0}/{1} on{2}", propsOn, props,
+            string more = "";
+            if (noPower > 0) more = propsOn == 0 ? ": NO POWER" : ", " + noPower + " without power";
+            if (propsOn > 0)
+            {
+                GridFloater f;
+                double mass = grid.Physics == null ? 0 : grid.Physics.Mass, sub = 1;
+                if (_floaterById.TryGetValue(grid.EntityId, out f))
+                {
+                    if (f.Group != null && f.Group.Mass > 0) mass = f.Group.Mass;
+                    if (f.InWater) sub = f.Submerged;
+                }
+                double push = Math.Max(Math.Max(Math.Max(fx, rx), Math.Max(fy, ry)), Math.Max(fz, rz));
+                double top = TopSpeed(Settings, push, mass, sub);
+                more += top < 3
+                    ? ", TOO WEAK for this weight: add propellers"
+                    : string.Format(CultureInfo.InvariantCulture, ", about {0:0} m/s flat out", Math.Min(top, 100));
+            }
+            return string.Format(CultureInfo.InvariantCulture, "Propellers {0}/{1} on{2}{3}", propsOn, props, more,
                 stopped > 0 ? ", " + stopped + " thruster" + (stopped == 1 ? "" : "s") + " off under water" : "");
         }
 
@@ -1443,6 +1687,7 @@ namespace GoldensWasteland.Water
             }
             sb.AppendFormat(CultureInfo.InvariantCulture, "In water now: {0} grids ({1} with ballast tanks), {2} players, {3} items ({4} near the sea, {5} kept dry). ",
                 GridsInWater, SubsInWater, PlayersInWater, ItemsInWater, Candidates, DryNow);
+            if (GridsResting > 0) sb.Append(GridsResting).Append(" of the grids are calm and resting. ");
             sb.Append("Surface: ").Append(SurfaceInfo).Append(". ");
             sb.AppendFormat(CultureInfo.InvariantCulture, "Sim speed {0:0.00}. ", _simRatio);
             if (Stride > 1) sb.Append("Lag protection: grids updated every ").Append(Stride).Append(" ticks (").Append(StrideWhy).Append("). ");
@@ -1599,7 +1844,8 @@ namespace GoldensWasteland.Water
                 "DryInsideGrids {18}, UseBuiltInDryZones {19}, Ballast {20}, BallastChangePerSecond {21}, HullBuoyancy {22}, " +
                 "DefaultBallastLiftTonnes {23}, BallastExtraLift {24}, SubmarineHud {25}, Planets {26}, BallastSubtypes {27}, " +
                 "MaxGridsEveryTick {28}, DebrisMaxBlocks {29}, LowSimSpeed {30}, CostBudgetMs {31}, MaxFloatingItems {32}, " +
-                "BallastLift {33}, ThrustersWorkUnderwater {34}, PropellersNeedWater {35}, PropellerSubtypes {36}, SurfaceDamping {37}",
+                "BallastLift {33}, ThrustersWorkUnderwater {34}, PropellersNeedWater {35}, PropellerSubtypes {36}, SurfaceDamping {37}, " +
+                "ForwardDrag {38}, CalmPlayers {39}, RestWhenCalm {40}, SmoothPilotInWater {41}",
                 s.Enabled, s.SeaLevelMeters, s.Buoyancy, s.SelfRighting, s.LinearDrag, s.QuadraticDrag, s.VerticalDrag,
                 s.AngularDrag, s.MinGridHeight, s.MaxFloatingMassKg, s.FloatPlayers, s.PlayerBuoyancy, s.PlayerDrag,
                 s.TopUpHydrogenInWater, s.FloatItems, s.MatchVisibleSurface, s.ScanIntervalTicks, s.DryUnderground,
@@ -1608,7 +1854,7 @@ namespace GoldensWasteland.Water
                 s.AllPlanets ? "*" : string.Join(",", s.Planets), string.Join(",", s.BallastSubtypes),
                 s.MaxGridsEveryTick, s.DebrisMaxBlocks, s.LowSimSpeed, s.CostBudgetMs, s.MaxFloatingItems,
                 string.Join(",", s.BallastLift), s.ThrustersWorkUnderwater, s.PropellersNeedWater, string.Join(",", s.PropellerSubtypes),
-                s.SurfaceDamping);
+                s.SurfaceDamping, s.ForwardDrag, s.CalmPlayers, s.RestWhenCalm, s.SmoothPilotInWater);
         }
 
         // Changes one setting by name (no reflection, so it also works in a mod script).
@@ -1628,6 +1874,10 @@ namespace GoldensWasteland.Water
                 case "buoyancy": if (!isD) break; s.Buoyancy = d; return null;
                 case "selfrighting": if (!isD) break; s.SelfRighting = d; return null;
                 case "lineardrag": if (!isD) break; s.LinearDrag = d; return null;
+                case "forwarddrag": if (!isD) break; s.ForwardDrag = d; return null;
+                case "calmplayers": if (!isB) break; s.CalmPlayers = b; return null;
+                case "restwhencalm": if (!isB) break; s.RestWhenCalm = b; return null;
+                case "smoothpilotinwater": if (!isB) break; s.SmoothPilotInWater = b; return null;
                 case "quadraticdrag": if (!isD) break; s.QuadraticDrag = d; return null;
                 case "verticaldrag": if (!isD) break; s.VerticalDrag = d; return null;
                 case "angulardrag": if (!isD) break; s.AngularDrag = d; return null;

@@ -37,6 +37,10 @@ namespace DsHarness
                 Console.WriteLine("HARNESS: patched MySession.Update (GwWater plugin stand-in)");
             }
             else Console.WriteLine("HARNESS: MySession.Update(MyTimeSpan) not found, plugin stand-in OFF");
+            // 1.4: the same patch the plugin makes with Torch
+            var send = GwWater.SmoothPilot.Find();
+            if (send != null) harmony.Patch(send, prefix: new HarmonyMethod(GwWater.SmoothPilot.PrefixMethod));
+            Console.WriteLine("HARNESS: smooth piloting " + GwWater.SmoothPilot.State);
             var exe = Assembly.LoadFrom(Path.Combine(dir, "SpaceEngineersDedicated.exe"));
             var main = exe.EntryPoint;
             object ret = main.Invoke(null, main.GetParameters().Length == 0 ? null : new object[] { args });

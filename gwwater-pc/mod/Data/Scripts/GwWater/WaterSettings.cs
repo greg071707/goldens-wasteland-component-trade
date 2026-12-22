@@ -36,6 +36,9 @@ namespace GoldensWasteland.Water
         public double SelfRighting = 0.5;
         // Share of speed lost per second at full depth ...
         public double LinearDrag = 0.6;
+        // 1.4: the same, but forward and back along a ship's propellers. Lower = propellers move ships faster.
+        // Sideways, and for ships without propellers, LinearDrag counts.
+        public double ForwardDrag = 0.25;
         // ... plus this much per m/s (fast boats top out around 15-20 m/s).
         public double QuadraticDrag = 0.02;
         // Extra damping on bobbing up and down.
@@ -54,6 +57,8 @@ namespace GoldensWasteland.Water
         public bool FloatPlayers = true;
         public double PlayerBuoyancy = 1.3;
         public double PlayerDrag = 1.5;
+        // 1.4: only push players who are really swimming, not while the jetpack is on or they stand on something.
+        public bool CalmPlayers = true;
         // Keep players' hydrogen full while they swim, so the jetpack never runs dry at sea.
         public bool TopUpHydrogenInWater = false;
 
@@ -105,6 +110,14 @@ namespace GoldensWasteland.Water
         // Propeller blocks (electric thrusters from the GW Ballast Tank mod). They only work in water.
         public List<string> PropellerSubtypes;
         public bool PropellersNeedWater = true;
+
+        // ---- calm water for players (new in 1.4, server plugin)
+
+        // Ships and wrecks that lie still in the water go to sleep until something touches or changes them.
+        public bool RestWhenCalm = true;
+        // A pilot's own game guesses his ship's motion without knowing about the water, so it jerks. On: while his
+        // ship is in the water he sees the server's motion instead (smooth, but steering reacts a ping later).
+        public bool SmoothPilotInWater = true;
 
         // ---- performance and lag protection (new in 1.2)
 
@@ -167,6 +180,7 @@ namespace GoldensWasteland.Water
             Buoyancy = Range(Buoyancy, 0, 10, 2.0);
             SelfRighting = Range(SelfRighting, 0, 1, 0.5);
             LinearDrag = Range(LinearDrag, 0, 10, 0.6);
+            ForwardDrag = Range(ForwardDrag, 0, 10, 0.25);
             QuadraticDrag = Range(QuadraticDrag, 0, 1, 0.02);
             VerticalDrag = Range(VerticalDrag, 0, 10, 0.8);
             AngularDrag = Range(AngularDrag, 0, 10, 1.5);

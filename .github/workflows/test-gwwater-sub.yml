@@ -1,9 +1,9 @@
-name: GwWater 1.3 - build plugin, check scripts, dedicated server water + submarine test
+name: GwWater - build plugin, check scripts, dedicated server water + submarine test
 
 on:
   workflow_dispatch:
   push:
-    branches: [gwwater-sub]
+    branches: [gwwater-sub, gwwater-1.4]
     paths:
       - 'gwwater/**'
       - 'gwwater-pc/**'
@@ -174,7 +174,7 @@ jobs:
           "done=$done" | Out-File -Append -Encoding utf8 out/summary.txt
           exit 0
 
-      - name: Publish results (and the built plugin) to branch gwwater-sub-ci-out
+      - name: Publish results (and the built plugin) to branch ${{ github.ref_name }}-ci-out
         if: always()
         run: |
           if (-not (Test-Path out)) { New-Item -ItemType Directory -Force out | Out-Null; "no output" | Out-File out/summary.txt }
@@ -183,15 +183,15 @@ jobs:
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git config core.longpaths true
-          git checkout --orphan gwwater-sub-ci-out
+          git checkout --orphan ${{ github.ref_name }}-ci-out
           git rm -rq --cached .
           Get-ChildItem -Force | Where-Object { $_.Name -ne '.git' } | Remove-Item -Recurse -Force
           Copy-Item -Recurse ../out/* .
           git add -A
           git commit -qm "GwWater sub CI output ${{ github.run_id }}"
-          git push -f origin gwwater-sub-ci-out
+          git push -f origin ${{ github.ref_name }}-ci-out
 
       - name: Pass or fail
         run: |
           $s = Get-Content out/summary.txt -Raw
-          if ($s -notmatch 'GWTEST RESULT PASS') { throw "Water test did not pass. See branch gwwater-sub-ci-out." }
+          if ($s -notmatch 'GWTEST RESULT PASS') { throw "Water test did not pass. See branch ${{ github.ref_name }}-ci-out." }

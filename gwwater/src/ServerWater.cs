@@ -43,6 +43,22 @@ namespace GwWater
             ScriptState = "";
             Engine.IsServer = true;
             Engine.Log = s => Info(s);
+            Engine.IsAwake = g => { var b = BodyOf(g); return b == null || b.IsActive; };
+            Engine.PutToSleep = g =>
+            {
+                var b = BodyOf(g);
+                if (b == null) return;
+                g.Physics.LinearVelocity = Vector3.Zero;
+                g.Physics.AngularVelocity = Vector3.Zero;
+                b.Deactivate();
+            };
+            Engine.WakeUp = g => { var b = BodyOf(g); if (b != null && !b.IsActive) b.Activate(); };
+        }
+
+        private static Havok.HkRigidBody BodyOf(IMyCubeGrid g)
+        {
+            var grid = g as Sandbox.Game.Entities.MyCubeGrid;
+            return grid == null || grid.Physics == null ? null : grid.Physics.RigidBody;
         }
 
         // ---------------------------------------------------------------- settings
@@ -126,6 +142,7 @@ namespace GwWater
             if (!Loaded) return;
             Loaded = false;
             try { Engine.HideAllHud(); } catch (Exception) { }
+            SmoothPilot.Grids = null;
             try { SaveThrusters(); } catch (Exception) { }   // not switched back on: the saved world keeps them off
             try { Engine.Detach(); } catch (Exception) { }
             if (MyAPIGateway.Utilities != null)
@@ -155,7 +172,7 @@ namespace GwWater
         {
             if (!Loaded || MyAPIGateway.Session == null) return;
             _tick++;
-            if (_tick < _pausedUntil) return;
+            if (_tick < _pausedUntil) { SmoothPilot.Grids = null; return; }
             _watch.Restart();
             try
             {
@@ -163,6 +180,8 @@ namespace GwWater
                 // pause, because the script takes over while the plugin is quiet and must stand by again at once
                 if (_tick % 60 == 1 || _tick == _pausedUntil) SendSignal();
                 Engine.Update();
+                // PC players with the planet's water script work the water out themselves: leave their games alone
+                SmoothPilot.Grids = Settings.Enabled && Settings.SmoothPilotInWater && !ScriptPresent ? Engine.PilotedInWater : null;
                 if (_tick % 600 == 300 && Engine.ThrustersDirty) SaveThrusters();
             }
             catch (Exception e)
@@ -213,12 +232,16 @@ namespace GwWater
             ScriptState = s.Substring(WaterEngine.ScriptTag.Length + 1);
         }
 
+        // Called when the host stops driving the water while the session goes on.
+        public void Stop() { SmoothPilot.Grids = null; Engine.HideAllHud(); Engine.WakeAll(); }
+
         public bool ScriptPresent { get { return _tick - _scriptSeenTick < 180; } }
 
         public string StatusText()
         {
             var text = Engine.StatusText() + " Cost " + AvgMs.ToString("0.000") + " ms per tick.";
             if (ScriptPresent) text += " The PC planet's water script is in this world and stands by (" + ScriptState + ").";
+            text += " Smooth piloting: " + (Settings.SmoothPilotInWater ? SmoothPilot.State : "off") + ".";
             if (FaultText.Length > 0) text += " " + FaultText;
             return text;
         }

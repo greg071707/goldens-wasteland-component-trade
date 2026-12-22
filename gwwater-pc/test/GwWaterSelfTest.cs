@@ -79,7 +79,12 @@ namespace GoldensWasteland.Water
                 if (_planet == null || W == null) Finish("setup");
                 return;
             }
-            if (_t == 4 * Sec) { Setup(); return; }
+            if (_t == 4 * Sec)
+            {
+                MyAPIGateway.Utilities.RegisterMessageHandler(WaterEngine.ModMessageId, m => { if (m as string == "GwWater.CiFail") _ok = false; });
+                Setup();
+                return;
+            }
             if (_t == 5 * Sec)
             {
                 MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|set BallastLift " + TestLift);
@@ -88,12 +93,16 @@ namespace GoldensWasteland.Water
             }
             if (_t == 6 * Sec) { StartCalibration(); return; }
             if (_t == 8 * Sec) { StartPhaseP(); return; }
-            if (_t == 49 * Sec) { EndPhase(); MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|status"); return; }
+            if (_t == 45 * Sec || _t == 47 * Sec) RestChecks(_t == 45 * Sec);
+            if (_t == 49 * Sec) { MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|smooth"); EndPhase(); MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|status"); return; }
             if (_t == 50 * Sec) { MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|off"); return; }
             if (_t == 54 * Sec) { StartPhaseS(); return; }
             if (_t == 95 * Sec) { EndPhase(); return; }
             if (_t == 96 * Sec) { StartPhaseL(); return; }
-            if (_t == 137 * Sec) { EndPhase(); W.Engine.Settings.MaxGridsEveryTick = _savedMaxGrids; Finish(null); return; }
+            if (_t == 137 * Sec) { EndPhase(); W.Engine.Settings.MaxGridsEveryTick = _savedMaxGrids; return; }
+            if (_t == 138 * Sec) { StartPhaseD(); return; }
+            if (_phase == "D" && _phaseStart >= 0) StepPhaseD();
+            if (_t == 170 * Sec) { EndPhaseD(); Finish(null); return; }
             if (_calibStart >= 0) Calibrate();
             if (_phaseStart >= 0 && (_t - _phaseStart) % Sec == 0) Observe();
             if (_phase == "S" && _t - _phaseStart == 6 * Sec) EngineChecksS();
@@ -482,6 +491,104 @@ namespace GoldensWasteland.Water
                     pp.ThrustOverridePercentage = 0f;
                 }
             }
+        }
+
+        // ------------------------------------------------------------------ 1.4
+
+        // 1.4: a raft that has settled is asleep; closing its tank's valve or changing the slider wakes it.
+        private void RestChecks(bool first)
+        {
+            foreach (var p in _probes)
+            {
+                if (p.Phase != "P" || p.Name != "P raft" || p.Grid == null) continue;
+                MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|rest " + p.Grid.EntityId + (first ? " yes" : " no"));
+                var t = FirstTank(p.Grid);
+                if (first && t != null) t.VirtualMass = 130; // sits lower: it must wake up and move
+            }
+        }
+
+        // Phase D: propeller ships with the shipped settings. Each is a slab with enough tanks, a battery and one
+        // propeller through its middle, run flat out for 20 s.
+        private class Drive { public string Name; public IMyCubeGrid Grid; public IMyThrust Prop; public double Min, Max; public int Offs, OnTicks, Ticks; public bool WasOn; public Vector3D Start; }
+        private readonly List<Drive> _drives = new List<Drive>();
+
+        private void StartPhaseD()
+        {
+            _phase = "D"; _phaseStart = _t;
+            var o = _c + _dir * _seaR;
+            AddDrive("D 100 t", o - _side * 500, false, 5, 5, "LargeHeavyBlockArmorBlock", 20, 34);
+            AddDrive("D 500 t", o + _side * 500, true, 7, 7, "LargeHeavyBlockArmorBlock", 7, 13);
+            var s = W.Engine.Settings;
+            Check(Math.Abs(WaterEngine.TopSpeed(s, 1200000, 500000, 0.5) - 10.5) < 1.5 && Math.Abs(WaterEngine.TopSpeed(s, 1200000, 100000, 0.5) - 29) < 3,
+                string.Format("top speed estimate: 500 t {0:0.0} m/s, 100 t {1:0.0} m/s", WaterEngine.TopSpeed(s, 1200000, 500000, 0.5), WaterEngine.TopSpeed(s, 1200000, 100000, 0.5)));
+            // a propeller whose middle is at the waterline keeps running, and nothing flickers around it
+            Check(!WaterEngine.KeepOff(s, true, false, 0.3, 2.5) && !WaterEngine.KeepOff(s, true, true, 0.3, 2.5) && WaterEngine.KeepOff(s, true, false, 1.3, 2.5) &&
+                  WaterEngine.KeepOff(s, true, true, 0.8, 2.5) && !WaterEngine.KeepOff(s, true, false, 0.8, 2.5) && !WaterEngine.KeepOff(s, true, false, 6, 17.5),
+                  "propellers run while part of them is in the water and don't flicker at the waterline");
+            Check(WaterEngine.KeepOff(s, false, false, -0.1, 2.5) && WaterEngine.KeepOff(s, false, true, 0.3, 2.5) && !WaterEngine.KeepOff(s, false, true, 1, 2.5) && !WaterEngine.KeepOff(s, false, false, 0.3, 2.5),
+                  "thrusters stop under water and come back a little above it");
+            var te = new WaterEngine();
+            te.Settings.Clamp();
+            Check(te.SetValue("ForwardDrag", "0.4") == null && te.SetValue("CalmPlayers", "off") == null && te.SetValue("RestWhenCalm", "off") == null &&
+                  te.SetValue("SmoothPilotInWater", "off") == null && te.ListSettings().Contains("ForwardDrag 0.4, CalmPlayers False, RestWhenCalm False, SmoothPilotInWater False"),
+                  "the 1.4 settings can be set and are listed");
+        }
+
+        private void AddDrive(string name, Vector3D pos, bool tall, int w, int l, string armor, double min, double max)
+        {
+            var orient = new SerializableBlockOrientation(Base6Directions.Direction.Forward, Base6Directions.Direction.Up);
+            var extra = new List<MyObjectBuilder_CubeBlock>
+            {
+                new MyObjectBuilder_BatteryBlock { SubtypeName = "LargeBlockBatteryBlock", Min = new SerializableVector3I(-w / 2 - 1, 0, 0), BlockOrientation = orient,
+                                                   Enabled = true, CurrentStoredPower = 3f, ProducerEnabled = true },
+                // a battery on the other side too, so the ship is balanced; the propeller sits behind, on the centre line
+                new MyObjectBuilder_BatteryBlock { SubtypeName = "LargeBlockBatteryBlock", Min = new SerializableVector3I(w / 2 + 1, 0, 0), BlockOrientation = orient,
+                                                   Enabled = true, CurrentStoredPower = 3f, ProducerEnabled = true },
+                new MyObjectBuilder_Thrust { SubtypeName = "GW_PropellerLarge", Min = new SerializableVector3I(0, 0, l / 2 + 1), BlockOrientation = orient, Enabled = true },
+            };
+            var g = Build(name, AtDepth(pos, -0.5), _fwd, _dir, w, tall ? 3 : 1, l, false, 100, true, armor, false, extra);
+            var prop = PropellerOf(g);
+            if (g == null || prop == null) { Check(false, name + ": built with its propeller"); return; }
+            _drives.Add(new Drive { Name = name, Grid = g, Prop = prop, Min = min, Max = max });
+        }
+
+        private void StepPhaseD()
+        {
+            int since = _t - _phaseStart;
+            foreach (var d in _drives)
+            {
+                if (d.Grid.Physics == null) continue;
+                if (since == 8 * Sec) { d.Prop.ThrustOverridePercentage = 1f; d.Start = d.Grid.Physics.CenterOfMassWorld; d.WasOn = d.Prop.Enabled; }
+                if (since > 8 * Sec)
+                {
+                    d.Ticks++;
+                    if (d.Prop.IsWorking) d.OnTicks++;
+                    if (d.WasOn && !d.Prop.Enabled) d.Offs++;
+                    d.WasOn = d.Prop.Enabled;
+                }
+                if (since % (5 * Sec) == 0)
+                {
+                    string n;
+                    Log(string.Format("D t={0}s {1}: {2:0.0} m/s, mass {3:0} t, height {4:0.0} m, propeller {5:0.0} m, tilt {6:0} deg | {7}", since / Sec, d.Name,
+                        d.Grid.Physics.LinearVelocity.Length(), d.Grid.Physics.Mass / 1000, W.HeightAboveSea(d.Grid.Physics.CenterOfMassWorld, out n),
+                        W.HeightAboveSea(d.Prop.GetPosition(), out n), TiltDeg(d.Grid), W.Engine.SubText(d.Grid)));
+                }
+            }
+        }
+
+        private void EndPhaseD()
+        {
+            foreach (var d in _drives)
+            {
+                if (d.Grid.Physics == null) { Check(false, d.Name + ": gone"); continue; }
+                Vector3D vel = d.Grid.Physics.LinearVelocity, up = Vector3D.Normalize(d.Grid.Physics.CenterOfMassWorld - _c);
+                double v = (vel - up * Vector3D.Dot(vel, up)).Length();
+                Check(v >= d.Min && v <= d.Max, string.Format("{0}: one large propeller reaches {1:0.0} m/s with {2:0} t (want {3:0}..{4:0}), moved {5:0} m",
+                    d.Name, v, d.Grid.Physics.Mass / 1000, d.Min, d.Max, (d.Grid.Physics.CenterOfMassWorld - d.Start).Length()));
+                Check(d.Offs <= 1 && d.OnTicks > d.Ticks * 0.9, string.Format("{0}: the propeller keeps running: on {1} of {2} ticks, switched off {3} times", d.Name, d.OnTicks, d.Ticks, d.Offs));
+                d.Grid.Close();
+            }
+            Check(_drives.Count == 2, "both propeller ships were built");
         }
 
         private void LagChecks()

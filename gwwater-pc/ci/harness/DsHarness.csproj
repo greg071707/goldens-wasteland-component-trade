@@ -21,6 +21,7 @@
     <Compile Include="*.cs" />
     <!-- the GwWater plugin's server code (minus Torch) and the shared water engine -->
     <Compile Include="..\..\..\gwwater\src\ServerWater.cs" Link="Plugin\ServerWater.cs" />
+    <Compile Include="..\..\..\gwwater\src\SmoothPilot.cs" Link="Plugin\SmoothPilot.cs" />
     <Compile Include="..\..\mod\Data\Scripts\GwWater\WaterEngine.cs" Link="Shared\WaterEngine.cs" />
     <Compile Include="..\..\mod\Data\Scripts\GwWater\WaterSettings.cs" Link="Shared\WaterSettings.cs" />
     <Compile Include="..\..\mod\Data\Scripts\GwWater\SeaSurface.cs" Link="Shared\SeaSurface.cs" />
