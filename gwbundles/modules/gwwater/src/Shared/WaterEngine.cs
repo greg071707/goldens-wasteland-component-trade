@@ -25,7 +25,7 @@ namespace GoldensWasteland.Water
     // model, and calls Update() 60 times a second on the game thread.
     public class WaterEngine
     {
-        public const string Version = "1.3.0";
+        public const string Version = "1.3.1";
 
         // In-process message id shared by the plugin and the PC script, so they never both push things up.
         public const long ModMessageId = 4721347213L;
@@ -1051,18 +1051,32 @@ namespace GoldensWasteland.Water
             }
 
             // water drag: slows the grid down, more the faster it goes
+            // 1.3 waves: at the waterline bobbing and rocking also make waves, which takes their energy away. Without
+            // this a small, light grid (a lone small-grid 3x3x3 tank in the test) could rock and bob for ever,
+            // because the corner lift is only a rough copy of real buoyancy. Strongest half in the water, nothing
+            // when fully under water (dive speeds stay the same) or out of it.
+            float surfW = (float)(4 * sub * (1 - sub));
             float speed = v.Length();
             if (speed > 0.01f)
             {
                 float k = (float)Math.Min(0.5, (Settings.LinearDrag + Settings.QuadraticDrag * speed) * sub * dt);
                 float vert = Vector3.Dot(v, up);
-                float kv = (float)Math.Min(0.5, Settings.VerticalDrag * sub * dt);
+                float kv = (float)Math.Min(0.5, (Settings.VerticalDrag * sub + Settings.SurfaceDamping * surfW) * dt);
                 Vector3 dv = -v * k - up * vert * kv;
                 phys.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, dv * (mass / Dt), com, null);
             }
             Vector3 av = phys.AngularVelocity;
             if (av.LengthSquared() > 1e-6f)
-                phys.AngularVelocity = av * (float)(1 - Math.Min(0.5, Settings.AngularDrag * sub * dt));
+            {
+                av *= (float)(1 - Math.Min(0.5, Settings.AngularDrag * sub * dt));
+                if (surfW > 0 && Settings.SurfaceDamping > 0)
+                {
+                    // rocking (pitch and roll) only: turning on the spot is left alone
+                    Vector3 turn = up * Vector3.Dot(av, up);
+                    av = turn + (av - turn) * (float)(1 - Math.Min(0.5, Settings.SurfaceDamping * surfW * dt));
+                }
+                phys.AngularVelocity = av;
+            }
             f.InWater = true; f.Submerged = sub;
             return true;
         }
@@ -1450,9 +1464,30 @@ namespace GoldensWasteland.Water
             return string.Format(CultureInfo.InvariantCulture, "{0:0.0} m under water ({1}).", -h, o.Name);
         }
 
+        // 1.3.1: "sub" also works for a player standing next to a grid with Ballast Tanks (a lone tank has no seat).
+        public const double NearbyTankMeters = 50;
+
+        // The grid with Ballast Tanks nearest to pos (0 m when pos is inside its box), among the grids near the sea.
+        // null when none is within maxMeters.
+        public IMyCubeGrid NearestTankGrid(Vector3D pos, double maxMeters)
+        {
+            IMyCubeGrid best = null;
+            double bestD = maxMeters;
+            for (int i = 0; i < _grids.Count; i++)
+            {
+                var f = _grids[i];
+                var g = f.Grid;
+                if (g == null || g.MarkedForClose || g.Closed || f.Group == null || f.Group.Tanks == 0) continue;
+                var box = g.WorldAABB;
+                double d = Vector3D.Distance(pos, Vector3D.Clamp(pos, box.Min, box.Max));
+                if (d <= bestD) { bestD = d; best = g; }
+            }
+            return best;
+        }
+
         public string SubText(IMyCubeGrid grid)
         {
-            if (grid == null) return "Sit in your submarine's cockpit first.";
+            if (grid == null) return "Sit in your submarine's cockpit (or stand next to its Ballast Tanks) first.";
             GridFloater f;
             if (!_floaterById.TryGetValue(grid.EntityId, out f)) return grid.DisplayName + " is not near the sea.";
             var bg = f.Group;
@@ -1463,15 +1498,26 @@ namespace GoldensWasteland.Water
             else if (f.InWater) sb.AppendFormat(CultureInfo.InvariantCulture, "{0:0}% under water. ", f.Submerged * 100);
             else sb.Append("above the water. ");
             if (bg.Functional == 0)
+            {
+                // tanks that are still being built count as wrecked: no lift until they are welded up
+                if (bg.Tanks > 0)
+                    sb.Append(bg.Tanks == 1 ? "Its ballast tank is" : "All " + bg.Tanks + " of its ballast tanks are")
+                      .Append(" wrecked or not fully built: no lift until welded up. ");
                 sb.Append(Settings.HullBuoyancy > 0
                     ? "No working ballast tanks: it floats on its hull (lift " + Settings.HullBuoyancy.ToString("0.0#", CultureInfo.InvariantCulture) + " x weight)."
                     : "No working ballast tanks: it sinks. Only Ballast Tanks make a ship float.");
+            }
             else
             {
                 sb.AppendFormat(CultureInfo.InvariantCulture, "{0} of {1} ballast tanks switched on, {2} not wrecked. They lift {3:0} t, the ship weighs {4:0} t{5}. ",
                     bg.Working, bg.Tanks, bg.Functional, bg.CapFull / 1000, bg.Mass / 1000, bg.CapFull < bg.Mass ? " (too heavy: add tanks)" : "");
                 if (!double.IsNaN(bg.Slider))
+                {
                     sb.AppendFormat(CultureInfo.InvariantCulture, "Slider {0:0} kg = {1}. ", bg.Slider, SliderMeaning(bg.Slider));
+                    // the slider is the vanilla "Virtual Mass" one: more mass = more water in the tanks = it sinks
+                    if (bg.Slider > HoldBandHigh) sb.Append("To float, drag the slider down to 100 (0 = rise fast). ");
+                    else if (bg.Slider >= HoldBandLow) sb.Append("It stays at this depth: drag the slider below 140 to come up. ");
+                }
                 sb.AppendFormat(CultureInfo.InvariantCulture, "Lift {0:0.00} x weight (target {1:0.00}).", bg.Current, bg.Target);
             }
             sb.Append(' ').Append(ThrusterLine(grid)).Append('.');
@@ -1553,7 +1599,7 @@ namespace GoldensWasteland.Water
                 "DryInsideGrids {18}, UseBuiltInDryZones {19}, Ballast {20}, BallastChangePerSecond {21}, HullBuoyancy {22}, " +
                 "DefaultBallastLiftTonnes {23}, BallastExtraLift {24}, SubmarineHud {25}, Planets {26}, BallastSubtypes {27}, " +
                 "MaxGridsEveryTick {28}, DebrisMaxBlocks {29}, LowSimSpeed {30}, CostBudgetMs {31}, MaxFloatingItems {32}, " +
-                "BallastLift {33}, ThrustersWorkUnderwater {34}, PropellersNeedWater {35}, PropellerSubtypes {36}",
+                "BallastLift {33}, ThrustersWorkUnderwater {34}, PropellersNeedWater {35}, PropellerSubtypes {36}, SurfaceDamping {37}",
                 s.Enabled, s.SeaLevelMeters, s.Buoyancy, s.SelfRighting, s.LinearDrag, s.QuadraticDrag, s.VerticalDrag,
                 s.AngularDrag, s.MinGridHeight, s.MaxFloatingMassKg, s.FloatPlayers, s.PlayerBuoyancy, s.PlayerDrag,
                 s.TopUpHydrogenInWater, s.FloatItems, s.MatchVisibleSurface, s.ScanIntervalTicks, s.DryUnderground,
@@ -1561,7 +1607,8 @@ namespace GoldensWasteland.Water
                 s.DefaultBallastLiftTonnes, s.BallastExtraLift, s.SubmarineHud,
                 s.AllPlanets ? "*" : string.Join(",", s.Planets), string.Join(",", s.BallastSubtypes),
                 s.MaxGridsEveryTick, s.DebrisMaxBlocks, s.LowSimSpeed, s.CostBudgetMs, s.MaxFloatingItems,
-                string.Join(",", s.BallastLift), s.ThrustersWorkUnderwater, s.PropellersNeedWater, string.Join(",", s.PropellerSubtypes));
+                string.Join(",", s.BallastLift), s.ThrustersWorkUnderwater, s.PropellersNeedWater, string.Join(",", s.PropellerSubtypes),
+                s.SurfaceDamping);
         }
 
         // Changes one setting by name (no reflection, so it also works in a mod script).
@@ -1584,6 +1631,7 @@ namespace GoldensWasteland.Water
                 case "quadraticdrag": if (!isD) break; s.QuadraticDrag = d; return null;
                 case "verticaldrag": if (!isD) break; s.VerticalDrag = d; return null;
                 case "angulardrag": if (!isD) break; s.AngularDrag = d; return null;
+                case "surfacedamping": if (!isD) break; s.SurfaceDamping = d; return null;
                 case "mingridheight": if (!isD) break; s.MinGridHeight = d; return null;
                 case "maxfloatingmasskg": if (!isD) break; s.MaxFloatingMassKg = d; return null;
                 case "floatplayers": if (!isB) break; s.FloatPlayers = b; return null;

@@ -17,7 +17,7 @@ modules inside one plugin, so they share work instead of each doing it alone:
 | **GwCommunity** – players, economy, events | GwTrade, GwConquest, KillFeed, JoinLeaveNotifier, GwRaidTargets, GwRemote | GwStore, GwFactionIcons 1.1, GwLiveMap, GwMusic |
 | **GwCombat** – weapons, missiles, infantry | GwWarheads, GwMissileSpeed, InterceptorCoordinator, GwGore, GwCollision, GwInfantry 1.12.0 | GwHacking, GwArmor |
 | **GwVehicles** | GwTracks, GwAiWheels, GwMultigridProjector (`!mgp`) | GwInstantProjector (`!print`), GwCrashStop 2.0, GwWheelStow 0.3.2 |
-| **GwWorld** | GwSolarNight | GwWater 1.3, GwCaves, GwVoxelRefill, GwSpiders (Season 4) |
+| **GwWorld** | GwSolarNight | GwWater 1.3.1, GwCaves, GwVoxelRefill, GwSpiders (Season 4) |
 
 **Not merged** (third-party, not ours to change, keep them as they are): Concealment, CrunchUtils, Essentials,
 EOS Limit Bypass (Keen-Crossplay-Bypass), Performance-Improvements, Profiler, SE-Discord-Bridge, and the GW Multigrid
