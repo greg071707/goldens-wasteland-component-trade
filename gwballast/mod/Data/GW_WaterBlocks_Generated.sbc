@@ -119,7 +119,7 @@
       </Id>
       <DisplayName>Propeller</DisplayName>
       <Icon>Textures\GUI\Icons\Cubes\AtmosphericThrusterSmall.dds</Icon>
-      <Description>Electric propeller. Pushes a ship through water. Near the sea it only runs under water (it switches itself off above the water), and under water every other thruster stops, so boats and submarines need propellers. Away from the sea it is a weak atmospheric thruster; in space it does nothing. Works on servers running GwWater (Golden's Wasteland).</Description>
+      <Description>Electric propeller. Pushes a ship through water. Near the sea it only runs under water (it switches itself off above the water), and under water every other thruster stops, so boats and submarines need propellers. In space it does nothing. Works on servers running GwWater (Golden's Wasteland).</Description>
       <CubeSize>Large</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -168,7 +168,7 @@
       <EdgeType>Light</EdgeType>
       <BuildTimeSeconds>40</BuildTimeSeconds>
       <ResourceSinkGroup>Thrust</ResourceSinkGroup>
-      <ForceMagnitude>486000</ForceMagnitude>
+      <ForceMagnitude>1200000</ForceMagnitude>
       <MaxPowerConsumption>2.4</MaxPowerConsumption>
       <MinPowerConsumption>0.000002</MinPowerConsumption>
       <SlowdownFactor>1</SlowdownFactor>
@@ -227,7 +227,7 @@
       </Id>
       <DisplayName>Propeller</DisplayName>
       <Icon>Textures\GUI\Icons\Cubes\SmallAtmosphericThrusterSmall.dds</Icon>
-      <Description>Electric propeller. Pushes a ship through water. Near the sea it only runs under water (it switches itself off above the water), and under water every other thruster stops, so boats and submarines need propellers. Away from the sea it is a weak atmospheric thruster; in space it does nothing. Works on servers running GwWater (Golden's Wasteland).</Description>
+      <Description>Electric propeller. Pushes a ship through water. Near the sea it only runs under water (it switches itself off above the water), and under water every other thruster stops, so boats and submarines need propellers. In space it does nothing. Works on servers running GwWater (Golden's Wasteland).</Description>
       <CubeSize>Small</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -275,7 +275,7 @@
       <BuildTimeSeconds>10</BuildTimeSeconds>
       <EdgeType>Light</EdgeType>
       <ResourceSinkGroup>Thrust</ResourceSinkGroup>
-      <ForceMagnitude>72000</ForceMagnitude>
+      <ForceMagnitude>180000</ForceMagnitude>
       <MaxPowerConsumption>0.600</MaxPowerConsumption>
       <MinPowerConsumption>0.000002</MinPowerConsumption>
       <SlowdownFactor>1</SlowdownFactor>

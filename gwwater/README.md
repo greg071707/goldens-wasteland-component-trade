@@ -1,4 +1,27 @@
-# GwWater 1.3 (Torch plugin)
+# GwWater 1.4 (Torch plugin)
+
+**New in 1.4: calmer water and propellers that push** (needs GW Ballast Tank mod 1.2 for the new propeller force):
+
+- **The water leaves standing and hovering players alone** (`CalmPlayers`). It only pushes a player who is falling,
+  jumping or drifting without a jetpack. Before, a hovering player's own game and the server kept correcting each other.
+- **Smooth piloting in the water** (`SmoothPilotInWater`). The pilot's game normally guesses the ship's movement ahead,
+  but it knows nothing about the water. While a piloted ship is in the sea the server's movement is used instead, so
+  the ship reacts a touch later but doesn't jump back. Plugin only; the log says if a game update breaks it.
+- **Floating things fall asleep** (`RestWhenCalm`). A grid that has been still for 3 seconds with nobody flying it stops
+  being simulated and sent to players, until something touches it, its thrust, weight or tanks change, or a setting does.
+- **One push per ship per tick** instead of up to nine plus one per tank. The result is the same to the last digit.
+- **Stronger propellers**: 1,200 kN large and 180 kN small (were 486 and 72), same power. Water drag along the way the
+  propellers push is a quarter of what it was (`ForwardDrag`), so one large propeller moves a 93 t boat at 29 m/s and a
+  495 t boat at 10.5 m/s. The Submarine panel shows the top speed to expect, or says to add propellers.
+- **Propellers no longer flicker at the waterline**: they start when the blades touch the water and stop only when the
+  whole block is out of it.
+
+| 1.4 setting | Default | Meaning |
+|---|---|---|
+| `ForwardDrag` | 0.25 | Share of the water drag that is left along the way the propellers push (1 = the 1.3 drag) |
+| `CalmPlayers` | true | Leave players alone who stand or use a jetpack |
+| `RestWhenCalm` | true | Let still, unpiloted grids fall asleep |
+| `SmoothPilotInWater` | true | The pilot's game follows the server while the ship is in the sea |
 
 **1.3.1 (after the first live test):** a tank that won't come up is almost always set to dive. The slider is the
 vanilla "Virtual Mass" one, so more mass means more water in the tank: **200 = full dive (no lift), 100 = normal
@@ -20,7 +43,7 @@ the slider is in the dive or hold range, and says when a tank is not fully welde
   in `Instance/GwWater-thrusters.txt` so a restart keeps it right). The pilot gets a short on-screen note.
 - **Electric propellers** (GW Ballast Tank mod 1.1) are the only thrusters that work under water. Near the sea
   they only work in water (switched off above it). They are copies of the small atmospheric thruster (a fan, runs
-  on power) at 75% force with the vanilla atmosphere curve, so far from the sea they are only a weaker
+  on power) with 1.85 times its force and the vanilla atmosphere curve, so far from the sea they are an ordinary
   atmospheric thruster and in space they do nothing (never a free electric space thruster).
 - The Submarine panel shows tank lift vs ship weight ("TOO HEAVY, add tanks") and propellers/thrusters.
 - **Waves calm boats down.** Bobbing and rocking at the waterline now die out in 2-3 seconds instead of 10-20
@@ -79,9 +102,9 @@ ocean floor is about 900 to 1,000 m below it.
 
 ## Install / upgrade
 
-1. Take `GwWater-1.3.1-plugin.zip` (manifest.xml + GwWater.dll). Upload it, as it is, to the Torch server's
-   `Plugins` folder and delete the old GwWater zip. Same plugin GUID, so Torch replaces 1.0-1.2.
-2. Add the **GW Ballast Tank** mod to the server's mod list if you want submarines.
+1. Take `GwWater-1.4.0-plugin.zip` (manifest.xml + GwWater.dll). Upload it, as it is, to the Torch server's
+   `Plugins` folder and delete the old GwWater zip. Same plugin GUID, so Torch replaces 1.0-1.3.
+2. Add the **GW Ballast Tank** mod (1.2, before the plugin) to the server's mod list if you want submarines.
 3. Restart. `Instance/GwWater.json` keeps your 1.0 settings; the new settings are added with their defaults.
 4. Optional: the planet 1.5.1 update cuts holes in the visible sea over the two mines and the chasm, so they no
    longer look flooded (the physics treats them as dry either way).
@@ -204,12 +227,16 @@ and then with only the PC script:
 - (1.2) NaN, Infinity, huge or negative settings and path tricks in `SurfaceModel` are pulled into the safe range,
   and `set` refuses NaN/Infinity.
 
-Results are pushed to the `gwwater-sub-ci-out` branch (`summary.txt`, full server log, the built plugin zip).
+- (1.4) a still raft falls asleep, wakes when its tank changes, and still sits at the waterline; one large propeller
+  moves about 100 t and 500 t ships at the expected speed and never switches off on the way; the game's prediction is
+  really off for a piloted ship.
+
+Results are pushed to the `<branch>-ci-out` branch (`summary.txt`, full server log, the built plugin zip).
 
 ## Known limits
 
-- Console and PC pilots: the server moves the ship, so the pilot's own screen may wobble slightly as the server
-  corrects it. Other players see it smoothly. Not yet tried by a person on the live server.
+- Console and PC pilots: in the sea the server moves the ship, so steering answers as late as the connection is slow.
+  1.4's smoother piloting has not yet been tried by a person on the live server.
 - The visible sea is one sphere at 0 m. In a shaft or tunnel dug below sea level on land, the water surface
   still shows across the shaft at 0 m (the physics treats it as dry, so nothing floats there).
 - The visible sea is made of about 4,000 flat triangles, so it sits up to ~150 m below a perfect sphere in the

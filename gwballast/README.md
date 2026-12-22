@@ -1,7 +1,9 @@
-# GW Ballast Tank (submarines) 1.1
+# GW Ballast Tank (submarines) 1.2
+
+**1.2**: stronger propellers (large 1,200 kN, small 180 kN, same power), for GwWater 1.4.
 
 **1.1** adds the **3x3x3 Ballast Tank** (large and small grid, 64 times the lift of a 1x1x1 tank) and the electric
-**Propeller** (large and small grid, a 75% copy of the small atmospheric thruster with the vanilla atmosphere curve,
+**Propeller** (large and small grid, a copy of the small atmospheric thruster with 1.85 times the force and the vanilla atmosphere curve,
 so it does nothing in space), the only thruster that works under water with GwWater 1.3. With GwWater 1.3
 Ballast Tanks are the only blocks that make a ship float. Both new blocks use vanilla models only (data-only, Xbox
 friendly). They are written to `mod/Data/GW_WaterBlocks_Generated.sbc` by
@@ -41,8 +43,8 @@ near the surface only gives the part of its lift that is under water. The tonnes
 (`BallastLift`).
 
 **Propellers.** Under water GwWater 1.3 switches off every other thruster, so boats and subs need the
-**Propeller** (large: 486 kN for 2.4 MW, small: 72 kN for 0.6 MW, a 75% copy of the small atmospheric thruster
-that runs on power). Near the sea it only runs in the water; away from the sea it is a weak atmospheric thruster
+**Propeller** (large: 1,200 kN for 2.4 MW, small: 180 kN for 0.6 MW, a copy of the small atmospheric thruster
+that runs on power). Near the sea it only runs in the water; away from the sea it is an ordinary atmospheric thruster
 and in space it does nothing.
 
 **Readout.** While seated in a grid with tanks in the water, players get a small "Submarine" panel (the game's

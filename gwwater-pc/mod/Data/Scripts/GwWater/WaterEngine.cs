@@ -1022,6 +1022,7 @@ namespace GoldensWasteland.Water
             // Read the velocity BEFORE adding any force: AddForce changes LinearVelocity at once, and drag worked out
             // from the pushed velocity fights the lift (that made a neutral submarine sink 0.19 m/s in the first test).
             Vector3 v = phys.LinearVelocity;
+            Vector3 spin = phys.AngularVelocity;
             if (!Finite(v)) return false; // the game's physics already broke this grid: never feed it more
             // Under lag protection the grid is pushed only every few ticks and falls freely in between, so the speed
             // read now is the low point of that cycle. Drag and the hold trim use the cycle's average instead.
@@ -1137,7 +1138,9 @@ namespace GoldensWasteland.Water
                 phys.AngularVelocity = av;
             }
             f.InWater = true; f.Submerged = sub;
-            if (IsServer && Settings.RestWhenCalm) TryRest(f, phys.LinearVelocity, phys.AngularVelocity, mass, steps);
+            // the speeds from before this tick's pushes: a push changes the speed at once, and gravity only takes it back in the
+            // physics step, so right now even a still ship reads 0.16 m/s
+            if (IsServer && Settings.RestWhenCalm) TryRest(f, v, spin, mass, steps);
             return true;
         }
 
@@ -1247,14 +1250,20 @@ namespace GoldensWasteland.Water
             WakeUp(g);
         }
 
-        // For tests and status: how close a grid is to resting.
+        // For tests and status: how close a grid is to resting, and what keeps it awake.
         public string RestInfo(IMyCubeGrid grid)
         {
+            if (grid == null || grid.Physics == null) return "no physics";
             RestState r;
-            if (grid == null || !_rest.TryGetValue(grid.EntityId, out r)) return "never calm";
-            return (r.Resting ? (r.Slept ? "asleep" : "settling") : "calm for " + r.Calm + " ticks") +
-                   (grid.Physics == null ? "" : string.Format(CultureInfo.InvariantCulture, ", {0:0.000} m/s, {1:0.0000} rad/s",
-                       grid.Physics.LinearVelocity.Length(), grid.Physics.AngularVelocity.Length()));
+            string state = !_rest.TryGetValue(grid.EntityId, out r) ? "never calm"
+                         : r.Resting ? (r.Slept ? "asleep" : "settling") : "calm for " + r.Calm + " ticks";
+            GridFloater f;
+            _floaterById.TryGetValue(grid.EntityId, out f);
+            var bg = f == null ? null : f.Group;
+            return state + string.Format(CultureInfo.InvariantCulture, ", {0:0.0000} m/s, {1:0.0000} rad/s, grids in group {2}, tanks {3}{4}{5}",
+                grid.Physics.LinearVelocity.Length(), grid.Physics.AngularVelocity.Length(), bg == null ? -1 : bg.Members.Count,
+                bg == null || Math.Abs(bg.Current - bg.Target) < 1e-6 ? "settled" : "moving",
+                _piloted.Contains(grid.EntityId) ? ", piloted" : "", Pushing(grid) ? ", thrusting" : "");
         }
 
         // Nothing may stay hanging in the water when the water is switched off or the host stops.
