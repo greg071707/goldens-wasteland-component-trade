@@ -19,7 +19,7 @@ namespace GwWater
         public void Help()
         {
             Context.Respond("!water here - how high above (or deep under) the sea you are. " +
-                            "!water sub - ballast tanks of the grid you sit in. " +
+                            "!water sub - ballast tanks of the grid you sit in (or the nearest one with tanks). " +
                             "!water hud on|off - the Submarine panel while you pilot a grid with ballast tanks. " +
                             "Admins: !water status, on, off, sealevel <m>, set <name> <value>, reload, dryzones, dryhere <radius m> [name], dryremove <number>.");
         }
@@ -40,13 +40,15 @@ namespace GwWater
             Context.Respond(W.Here(ch.WorldAABB.Center));
         }
 
-        [Command("sub", "Shows the ballast tanks of the grid you are sitting in.")]
+        [Command("sub", "Shows the ballast tanks of the grid you are sitting in, or of the nearest grid with tanks.")]
         [Permission(MyPromoteLevel.None)]
         public void Sub()
         {
             var p = Context.Player;
             var seat = p == null || p.Controller == null || p.Controller.ControlledEntity == null ? null : p.Controller.ControlledEntity.Entity as IMyShipController;
-            Context.Respond(W.Sub(seat == null ? null : seat.CubeGrid));
+            if (seat != null) { Context.Respond(W.Sub(seat.CubeGrid)); return; }
+            var ch = p == null ? null : p.Character;
+            Context.Respond(ch == null ? W.Sub(null) : W.SubNear(ch.WorldAABB.Center));
         }
 
         [Command("hud", "Turns the Submarine panel on or off for you: !water hud on|off")]

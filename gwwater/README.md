@@ -1,5 +1,12 @@
 # GwWater 1.3 (Torch plugin)
 
+**1.3.1 (after the first live test):** a tank that won't come up is almost always set to dive. The slider is the
+vanilla "Virtual Mass" one, so more mass means more water in the tank: **200 = full dive (no lift), 100 = normal
+boat, 0 = blow the tanks (rise fast).** A newly built tank starts at 100 (checked in the CI test). `!water sub`
+now also works when you stand next to a lone tank (no cockpit needed, within 50 m), tells you how to float when
+the slider is in the dive or hold range, and says when a tank is not fully welded (no lift until it is). Every
+`GW_Propeller_*` block (GW Ship Propellers mod) counts as a propeller.
+
 **New in 1.3: real submarine building rules** (needs GW Ballast Tank mod 1.1):
 
 - **Only Ballast Tanks make a ship float.** A hull, rover or wreck without working tanks sinks (`HullBuoyancy` 0;
@@ -72,7 +79,7 @@ ocean floor is about 900 to 1,000 m below it.
 
 ## Install / upgrade
 
-1. Take `GwWater-1.3.0-plugin.zip` (manifest.xml + GwWater.dll). Upload it, as it is, to the Torch server's
+1. Take `GwWater-1.3.1-plugin.zip` (manifest.xml + GwWater.dll). Upload it, as it is, to the Torch server's
    `Plugins` folder and delete the old GwWater zip. Same plugin GUID, so Torch replaces 1.0-1.2.
 2. Add the **GW Ballast Tank** mod to the server's mod list if you want submarines.
 3. Restart. `Instance/GwWater.json` keeps your 1.0 settings; the new settings are added with their defaults.
@@ -88,7 +95,7 @@ the PC script (1.1/1.2) find each other: while this plugin runs, the script stan
 |---|---|---|
 | `!water help` | everyone | Lists the commands |
 | `!water here` | everyone | How high above (or deep under) sea level you are, and whether the spot is dry |
-| `!water sub` | everyone | The ballast tanks of the grid you sit in: slider, lift, control |
+| `!water sub` | everyone | The ballast tanks of the grid you sit in (or of the nearest grid with tanks within 50 m): slider, lift, control |
 | `!water hud on` / `off` | everyone | Shows or hides your Submarine panel |
 | `!water status` | admin | On/off, what is floating, cost per tick, whether the PC script is in the world |
 | `!water sealevel <m>` | admin | Moves sea level (0 = coastline) |

@@ -25,7 +25,7 @@ namespace GoldensWasteland.Water
     // model, and calls Update() 60 times a second on the game thread.
     public class WaterEngine
     {
-        public const string Version = "1.3.0";
+        public const string Version = "1.3.1";
 
         // In-process message id shared by the plugin and the PC script, so they never both push things up.
         public const long ModMessageId = 4721347213L;
@@ -1464,9 +1464,30 @@ namespace GoldensWasteland.Water
             return string.Format(CultureInfo.InvariantCulture, "{0:0.0} m under water ({1}).", -h, o.Name);
         }
 
+        // 1.3.1: "sub" also works for a player standing next to a grid with Ballast Tanks (a lone tank has no seat).
+        public const double NearbyTankMeters = 50;
+
+        // The grid with Ballast Tanks nearest to pos (0 m when pos is inside its box), among the grids near the sea.
+        // null when none is within maxMeters.
+        public IMyCubeGrid NearestTankGrid(Vector3D pos, double maxMeters)
+        {
+            IMyCubeGrid best = null;
+            double bestD = maxMeters;
+            for (int i = 0; i < _grids.Count; i++)
+            {
+                var f = _grids[i];
+                var g = f.Grid;
+                if (g == null || g.MarkedForClose || g.Closed || f.Group == null || f.Group.Tanks == 0) continue;
+                var box = g.WorldAABB;
+                double d = Vector3D.Distance(pos, Vector3D.Clamp(pos, box.Min, box.Max));
+                if (d <= bestD) { bestD = d; best = g; }
+            }
+            return best;
+        }
+
         public string SubText(IMyCubeGrid grid)
         {
-            if (grid == null) return "Sit in your submarine's cockpit first.";
+            if (grid == null) return "Sit in your submarine's cockpit (or stand next to its Ballast Tanks) first.";
             GridFloater f;
             if (!_floaterById.TryGetValue(grid.EntityId, out f)) return grid.DisplayName + " is not near the sea.";
             var bg = f.Group;
@@ -1477,15 +1498,26 @@ namespace GoldensWasteland.Water
             else if (f.InWater) sb.AppendFormat(CultureInfo.InvariantCulture, "{0:0}% under water. ", f.Submerged * 100);
             else sb.Append("above the water. ");
             if (bg.Functional == 0)
+            {
+                // tanks that are still being built count as wrecked: no lift until they are welded up
+                if (bg.Tanks > 0)
+                    sb.Append(bg.Tanks == 1 ? "Its ballast tank is" : "All " + bg.Tanks + " of its ballast tanks are")
+                      .Append(" wrecked or not fully built: no lift until welded up. ");
                 sb.Append(Settings.HullBuoyancy > 0
                     ? "No working ballast tanks: it floats on its hull (lift " + Settings.HullBuoyancy.ToString("0.0#", CultureInfo.InvariantCulture) + " x weight)."
                     : "No working ballast tanks: it sinks. Only Ballast Tanks make a ship float.");
+            }
             else
             {
                 sb.AppendFormat(CultureInfo.InvariantCulture, "{0} of {1} ballast tanks switched on, {2} not wrecked. They lift {3:0} t, the ship weighs {4:0} t{5}. ",
                     bg.Working, bg.Tanks, bg.Functional, bg.CapFull / 1000, bg.Mass / 1000, bg.CapFull < bg.Mass ? " (too heavy: add tanks)" : "");
                 if (!double.IsNaN(bg.Slider))
+                {
                     sb.AppendFormat(CultureInfo.InvariantCulture, "Slider {0:0} kg = {1}. ", bg.Slider, SliderMeaning(bg.Slider));
+                    // the slider is the vanilla "Virtual Mass" one: more mass = more water in the tanks = it sinks
+                    if (bg.Slider > HoldBandHigh) sb.Append("To float, drag the slider down to 100 (0 = rise fast). ");
+                    else if (bg.Slider >= HoldBandLow) sb.Append("It stays at this depth: drag the slider below 140 to come up. ");
+                }
                 sb.AppendFormat(CultureInfo.InvariantCulture, "Lift {0:0.00} x weight (target {1:0.00}).", bg.Current, bg.Target);
             }
             sb.Append(' ').Append(ThrusterLine(grid)).Append('.');

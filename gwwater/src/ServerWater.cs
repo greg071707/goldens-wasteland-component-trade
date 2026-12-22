@@ -242,5 +242,14 @@ namespace GwWater
         public string Here(Vector3D pos) { return Engine.HereText(pos); }
 
         public string Sub(IMyCubeGrid grid) { return Engine.SubText(grid) + " " + WaterEngine.SliderHelp(); }
+
+        // 1.3.1: a player who is not sitting in a grid gets the nearest grid with Ballast Tanks (a lone tank has no seat).
+        public string SubNear(Vector3D pos)
+        {
+            var g = Engine.NearestTankGrid(pos, WaterEngine.NearbyTankMeters);
+            if (g == null)
+                return "Sit in your submarine's cockpit, or stand within " + WaterEngine.NearbyTankMeters + " m of a grid with Ballast Tanks in or near the sea. " + WaterEngine.SliderHelp();
+            return "Nearest grid with Ballast Tanks: " + Sub(g);
+        }
     }
 }

@@ -288,6 +288,9 @@ namespace GoldensWasteland.Water
             // 1.3: the generated 3x3x3 tanks spawn as working blocks and float a ship (large and small grid)
             SpawnSingle("S big tank large", o - _dir * 25 + _side * 300, MyCubeSize.Large, "GW_BallastTank3x3Large", Expect.Surface);
             SpawnSingle("S big tank small", o - _dir * 10 + _side * 360, MyCubeSize.Small, "GW_BallastTank3x3Small", Expect.Surface);
+            // 1.3.1: a tank as a player builds it (the game's default slider, not set by the test) floats like a boat.
+            // The live server's first tank sat at slider 200 (full dive): this shows the default is not the cause.
+            SpawnSingle("S default tank", AtDepth(o + _fwd * 260, -15), MyCubeSize.Large, "GW_BallastTankLarge", Expect.Surface, false);
         }
 
         private int _savedMaxGrids = 120;
@@ -347,7 +350,7 @@ namespace GoldensWasteland.Water
         }
 
         // A grid that is a single block (the 3x3x3 Ballast Tank at slider 100), watched like the other probes.
-        private void SpawnSingle(string name, Vector3D pos, MyCubeSize size, string subtype, Expect expect)
+        private void SpawnSingle(string name, Vector3D pos, MyCubeSize size, string subtype, Expect expect, bool setSlider = true)
         {
             var ob = new MyObjectBuilder_CubeGrid
             {
@@ -357,12 +360,14 @@ namespace GoldensWasteland.Water
                 PositionAndOrientation = new MyPositionAndOrientation(pos, _fwd, _dir),
                 DisplayName = "GWTEST " + name,
             };
-            ob.CubeBlocks.Add(new MyObjectBuilder_SpaceBall
+            var tank = new MyObjectBuilder_SpaceBall
             {
                 SubtypeName = subtype, Min = new SerializableVector3I(0, 0, 0),
                 BlockOrientation = new SerializableBlockOrientation(Base6Directions.Direction.Forward, Base6Directions.Direction.Up),
-                VirtualMass = 100, Enabled = true
-            });
+                Enabled = true
+            };
+            if (setSlider) tank.VirtualMass = 100; // else: the object builder's default, as for a block a player builds
+            ob.CubeBlocks.Add(tank);
             MyAPIGateway.Entities.RemapObjectBuilder(ob);
             var grid = MyAPIGateway.Entities.CreateFromObjectBuilderAndAdd(ob) as IMyCubeGrid;
             var mg = grid as MyCubeGrid;
@@ -370,7 +375,7 @@ namespace GoldensWasteland.Water
             if (grid != null && grid.Physics != null)
                 Log(string.Format("{0}: box {1}, centre of mass {2:0.00} m from the box centre ({3})", name, grid.LocalAABB.Size,
                     (grid.Physics.CenterOfMassLocal - grid.LocalAABB.Center).Length(), grid.Physics.CenterOfMassLocal - grid.LocalAABB.Center));
-            Check(grid != null && mg != null && mg.BlocksCount == 1 && grid.Physics != null, name + ": the 3x3x3 tank spawns as a grid with physics");
+            Check(grid != null && mg != null && mg.BlocksCount == 1 && grid.Physics != null, name + ": the tank spawns as a one-block grid with physics");
             if (grid == null) return;
             string ocean;
             _probes.Add(new Probe { Name = name, Grid = grid, Expect = expect, Phase = _phase, SpawnH = W.HeightAboveSea(pos, out ocean) });
@@ -506,7 +511,24 @@ namespace GoldensWasteland.Water
                 if (p.Name == "S bare hull")
                     Check(bg != null && bg.Functional == 0 && bg.Target == 0, "bare hull: no tanks, no lift: " + Describe(bg));
                 if (p.Name == "S dive 180")
+                {
                     Check(bg != null && Near2(bg.Target, 0.5), "dive sub at 180: target lift 0.5: " + Describe(bg));
+                    var txt = e.SubText(p.Grid);
+                    Check(txt.Contains("drag the slider down to 100"), "sub text at slider 180 says how to float: " + txt);
+                }
+                if (p.Name == "S default tank")
+                {
+                    var t = FirstTank(p.Grid);
+                    float vm = t == null ? -1 : t.VirtualMass;
+                    Check(t != null && Math.Abs(vm - 100) < 0.01 && bg != null && Near2(bg.Slider, 100) && Near2(bg.Target, e.Settings.Buoyancy),
+                          "a tank with the game's default settings starts at slider 100 (normal boat): virtual mass " + vm + " kg, " + Describe(bg));
+                    var txt = e.SubText(p.Grid);
+                    Check(txt.Contains("NORMAL"), "sub text for the default tank says NORMAL: " + txt);
+                    var near = e.NearestTankGrid(p.Grid.WorldAABB.Center + _fwd * 20, WaterEngine.NearbyTankMeters);
+                    Check(near == p.Grid, "sub next to a lone tank (20 m away) finds it: " + (near == null ? "none" : near.DisplayName));
+                    var far = e.NearestTankGrid(_c + _dir * (_seaR + 3000), WaterEngine.NearbyTankMeters);
+                    Check(far == null, "sub 3 km from any tank finds none: " + (far == null ? "none" : far.DisplayName));
+                }
                 if (p.Name == "S heavy")
                 {
                     double expectAuth = bg == null || bg.Mass <= 0 ? 0 : Math.Min(1, 1000000.0 / (2.0 * bg.Mass));
@@ -517,6 +539,18 @@ namespace GoldensWasteland.Water
         }
 
         private static bool Near2(double a, double b) { return Math.Abs(a - b) < 0.02; }
+
+        private static SpaceEngineers.Game.ModAPI.IMySpaceBall FirstTank(IMyCubeGrid g)
+        {
+            var mg = g as MyCubeGrid;
+            if (mg == null) return null;
+            foreach (var b in mg.GetFatBlocks())
+            {
+                var t = b as SpaceEngineers.Game.ModAPI.IMySpaceBall;
+                if (t != null) return t;
+            }
+            return null;
+        }
 
         private static string Describe(WaterEngine.BallastGroup bg)
         {

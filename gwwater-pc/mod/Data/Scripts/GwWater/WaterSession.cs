@@ -321,7 +321,7 @@ namespace GoldensWasteland.Water
 
             if (first == "" || first == "here") { Reply(HereText()); return; }
             if (first == "help") { Reply(HelpText()); return; }
-            if (first == "sub") { Reply(Engine.SubText(MyGrid()) + "\n" + WaterEngine.SliderHelp()); return; }
+            if (first == "sub") { Reply(SubTextHere() + "\n" + WaterEngine.SliderHelp()); return; }
 
             if (_isServer)
             {
@@ -329,6 +329,16 @@ namespace GoldensWasteland.Water
                 Reply(RunCommand(args, me != null ? me.SteamUserId : 0, me != null ? me.IdentityId : 0, true));
             }
             else SendToServer('C', args);
+        }
+
+        // the grid you sit in, else (1.3.1) the nearest grid with Ballast Tanks: a lone tank has no seat
+        private string SubTextHere()
+        {
+            var g = MyGrid();
+            if (g != null) return Engine.SubText(g);
+            var me = MyAPIGateway.Session.Player != null ? MyAPIGateway.Session.Player.Character : null;
+            var near = me != null ? Engine.NearestTankGrid(me.WorldAABB.Center, WaterEngine.NearbyTankMeters) : null;
+            return near != null ? "Nearest grid with Ballast Tanks: " + Engine.SubText(near) : Engine.SubText(null);
         }
 
         private static IMyCubeGrid MyGrid()
@@ -348,7 +358,7 @@ namespace GoldensWasteland.Water
         private static string HelpText()
         {
             return "/water - how high above (or deep under) the sea you are\n" +
-                   "/water sub - ballast tanks of the grid you are sitting in\n" +
+                   "/water sub - ballast tanks of the grid you are sitting in (or the nearest one with tanks)\n" +
                    "/water hud on|off - the Submarine panel while you pilot a grid with ballast tanks\n" +
                    "/water status - what is floating\n" +
                    "Admins: /water on|off, /water sealevel <m>, /water set <name> <value>, /water set (list), /water reload, " +
