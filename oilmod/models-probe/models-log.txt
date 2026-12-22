@@ -28,18 +28,18 @@ OK GWOil_GWCagedLadderSmall_C3_LOD2     1965 verts    655 tris 4 parts  havok   
 OK GWOil_GWCagedLadderSmall_Cage        5652 verts   1884 tris 1 parts  havok      0 B  size {X:1.3 Y:2.5 Z:0.9499999}  256 KB  LODs Models\GWOil_GWCagedLadderSmall_Cage_LOD1 @17.5m, Models\GWOil_GWCagedLadderSmall_Cage_LOD2 @50m
 OK GWOil_GWCagedLadderSmall_Cage_LOD1   1974 verts    658 tris 1 parts  havok      0 B  size {X:1.3 Y:2.5 Z:0.94603}  64 KB
 OK GWOil_GWCagedLadderSmall_Cage_LOD2    678 verts    226 tris 1 parts  havok      0 B  size {X:1.2906 Y:2.5 Z:0.925}  32 KB
-OK GWOil_GWCatalyticCracker            33438 verts  11146 tris 11 parts  havok      0 B  size {X:2.462 Y:2.4788 Z:4.9}  2048 KB  LODs Models\GWOil_GWCatalyticCracker_LOD1 @34.3m, Models\GWOil_GWCatalyticCracker_LOD2 @98m
-OK GWOil_GWCatalyticCracker_C1          8322 verts   2774 tris 8 parts  havok      0 B  size {X:2.4775 Y:1.07 Z:4.9}  512 KB  LODs Models\GWOil_GWCatalyticCracker_C1_LOD1 @34.3m, Models\GWOil_GWCatalyticCracker_C1_LOD2 @98m
-OK GWOil_GWCatalyticCracker_C1_LOD1     3540 verts   1180 tris 8 parts  havok      0 B  size {X:2.4725 Y:1.07 Z:4.9}  128 KB
-OK GWOil_GWCatalyticCracker_C1_LOD2     1035 verts    345 tris 8 parts  havok      0 B  size {X:2.4725 Y:1.08161 Z:4.90563}  64 KB
-OK GWOil_GWCatalyticCracker_C2         16698 verts   5566 tris 10 parts  havok      0 B  size {X:2.4995 Y:2.19815 Z:4.9}  1024 KB  LODs Models\GWOil_GWCatalyticCracker_C2_LOD1 @34.3m, Models\GWOil_GWCatalyticCracker_C2_LOD2 @98m
-OK GWOil_GWCatalyticCracker_C2_LOD1     8220 verts   2740 tris 10 parts  havok      0 B  size {X:2.4995 Y:2.19815 Z:4.9}  512 KB
-OK GWOil_GWCatalyticCracker_C2_LOD2     2055 verts    685 tris 9 parts  havok      0 B  size {X:2.4775 Y:2.19815 Z:4.91063}  128 KB
+OK GWOil_GWCatalyticCracker            33438 verts  11146 tris 11 parts  havok      0 B  size {X:2.462 Y:2.47728 Z:4.9}  2048 KB  LODs Models\GWOil_GWCatalyticCracker_LOD1 @34.3m, Models\GWOil_GWCatalyticCracker_LOD2 @98m
+OK GWOil_GWCatalyticCracker_C1          8334 verts   2778 tris 8 parts  havok      0 B  size {X:2.4995 Y:1.07 Z:4.9}  512 KB  LODs Models\GWOil_GWCatalyticCracker_C1_LOD1 @34.3m, Models\GWOil_GWCatalyticCracker_C1_LOD2 @98m
+OK GWOil_GWCatalyticCracker_C1_LOD1     3486 verts   1162 tris 8 parts  havok      0 B  size {X:2.4945 Y:1.07 Z:4.9}  128 KB
+OK GWOil_GWCatalyticCracker_C1_LOD2      996 verts    332 tris 8 parts  havok      0 B  size {X:2.4725 Y:1.32206 Z:4.895}  64 KB
+OK GWOil_GWCatalyticCracker_C2         16698 verts   5566 tris 10 parts  havok      0 B  size {X:2.4995 Y:2.19603 Z:4.9}  1024 KB  LODs Models\GWOil_GWCatalyticCracker_C2_LOD1 @34.3m, Models\GWOil_GWCatalyticCracker_C2_LOD2 @98m
+OK GWOil_GWCatalyticCracker_C2_LOD1     8136 verts   2712 tris 10 parts  havok      0 B  size {X:2.4995 Y:2.19603 Z:4.9}  256 KB
+OK GWOil_GWCatalyticCracker_C2_LOD2     2010 verts    670 tris 9 parts  havok      0 B  size {X:2.4775 Y:2.4536 Z:4.9}  128 KB
 OK GWOil_GWCatalyticCracker_C3         33954 verts  11318 tris 11 parts  havok      0 B  size {X:2.4995 Y:2.44857 Z:4.9}  2048 KB  LODs Models\GWOil_GWCatalyticCracker_C3_LOD1 @34.3m, Models\GWOil_GWCatalyticCracker_C3_LOD2 @98m
-OK GWOil_GWCatalyticCracker_C3_LOD1    13776 verts   4592 tris 11 parts  havok      0 B  size {X:2.4995 Y:2.44857 Z:4.9}  512 KB
-OK GWOil_GWCatalyticCracker_C3_LOD2     3759 verts   1253 tris 10 parts  havok      0 B  size {X:2.4775 Y:2.445 Z:4.9}  128 KB
-OK GWOil_GWCatalyticCracker_LOD1       13602 verts   4534 tris 11 parts  havok      0 B  size {X:2.462 Y:2.4788 Z:4.9}  512 KB
-OK GWOil_GWCatalyticCracker_LOD2        3129 verts   1043 tris 10 parts  havok      0 B  size {X:2.44 Y:2.47385 Z:4.87898}  128 KB
+OK GWOil_GWCatalyticCracker_C3_LOD1    13704 verts   4568 tris 11 parts  havok      0 B  size {X:2.4995 Y:2.44857 Z:4.9}  512 KB
+OK GWOil_GWCatalyticCracker_C3_LOD2     3741 verts   1247 tris 10 parts  havok      0 B  size {X:2.4775 Y:2.445 Z:4.9}  128 KB
+OK GWOil_GWCatalyticCracker_LOD1       13530 verts   4510 tris 11 parts  havok      0 B  size {X:2.462 Y:2.47728 Z:4.9}  512 KB
+OK GWOil_GWCatalyticCracker_LOD2        3108 verts   1036 tris 10 parts  havok      0 B  size {X:2.44 Y:2.47233 Z:4.87917}  128 KB
 OK GWOil_GWDieselGeneratorLarge        55974 verts  18658 tris 16 parts  havok      0 B  size {X:2.6698 Y:2.5325 Z:4.99286}  2048 KB  LODs Models\GWOil_GWDieselGeneratorLarge_LOD1 @34.95002m, Models\GWOil_GWDieselGeneratorLarge_LOD2 @99.8572m
 OK GWOil_GWDieselGeneratorLarge_C1     12282 verts   4094 tris 11 parts  havok      0 B  size {X:2.6698 Y:0.84 Z:4.95}  512 KB  LODs Models\GWOil_GWDieselGeneratorLarge_C1_LOD1 @34.65m, Models\GWOil_GWDieselGeneratorLarge_C1_LOD2 @99m
 OK GWOil_GWDieselGeneratorLarge_C1_LOD1   8484 verts   2828 tris 11 parts  havok      0 B  size {X:2.6693 Y:0.84 Z:4.945}  512 KB
@@ -72,9 +72,9 @@ OK GWOil_GWDieselGeneratorSmall_C1_LOD2   1590 verts    530 tris 13 parts  havok
 OK GWOil_GWDieselGeneratorSmall_C2     37656 verts  12552 tris 17 parts  havok      0 B  size {X:1.50404 Y:0.914 Z:1.06792}  2048 KB  LODs Models\GWOil_GWDieselGeneratorSmall_C2_LOD1 @12m, Models\GWOil_GWDieselGeneratorSmall_C2_LOD2 @35m
 OK GWOil_GWDieselGeneratorSmall_C2_LOD1  15882 verts   5294 tris 16 parts  havok      0 B  size {X:1.50573 Y:0.914 Z:1.06772}  512 KB
 OK GWOil_GWDieselGeneratorSmall_C2_LOD2   4431 verts   1477 tris 16 parts  havok      0 B  size {X:1.63542 Y:0.93204 Z:0.99}  256 KB
-OK GWOil_GWDieselGeneratorSmall_C3     65868 verts  21956 tris 17 parts  havok      0 B  size {X:1.50407 Y:0.978 Z:1.06792}  4096 KB  LODs Models\GWOil_GWDieselGeneratorSmall_C3_LOD1 @12m, Models\GWOil_GWDieselGeneratorSmall_C3_LOD2 @35m
-OK GWOil_GWDieselGeneratorSmall_C3_LOD1  25278 verts   8426 tris 17 parts  havok      0 B  size {X:1.50577 Y:0.978 Z:1.06772}  1024 KB
-OK GWOil_GWDieselGeneratorSmall_C3_LOD2   7542 verts   2514 tris 17 parts  havok      0 B  size {X:1.49906 Y:0.978 Z:0.99}  256 KB
+OK GWOil_GWDieselGeneratorSmall_C3     65868 verts  21956 tris 17 parts  havok      0 B  size {X:1.50366 Y:0.978 Z:1.06792}  4096 KB  LODs Models\GWOil_GWDieselGeneratorSmall_C3_LOD1 @12m, Models\GWOil_GWDieselGeneratorSmall_C3_LOD2 @35m
+OK GWOil_GWDieselGeneratorSmall_C3_LOD1  25350 verts   8450 tris 17 parts  havok      0 B  size {X:1.50479 Y:0.978 Z:1.06772}  1024 KB
+OK GWOil_GWDieselGeneratorSmall_C3_LOD2   7653 verts   2551 tris 17 parts  havok      0 B  size {X:1.50317 Y:0.978 Z:0.99}  256 KB
 OK GWOil_GWDieselGeneratorSmall_LOD1   20124 verts   6708 tris 16 parts  havok      0 B  size {X:1.50024 Y:0.96804 Z:1.06772}  1024 KB
 OK GWOil_GWDieselGeneratorSmall_LOD2    4839 verts   1613 tris 16 parts  havok      0 B  size {X:1.49764 Y:0.95505 Z:0.97609}  256 KB
 OK GWOil_GWDieselGeneratorSmall_Piston00   1356 verts    452 tris 3 parts  havok      0 B  size {X:0.0776 Y:0.08 Z:0.096}  64 KB
@@ -91,31 +91,31 @@ OK GWOil_GWDieselGeneratorSmall_PropellerCrank   2916 verts    972 tris 5 parts 
 OK GWOil_GWDieselGeneratorSmall_PropellerFan    408 verts    136 tris 2 parts  havok      0 B  size {X:0.456 Y:0.43204 Z:0.06}  16 KB
 OK GWOil_GWDieselGeneratorSmall_PropellerIntake    444 verts    148 tris 2 parts  havok      0 B  size {X:0.16483 Y:0.16906 Z:0.022}  16 KB
 OK GWOil_GWDieselGeneratorSmall_PropellerWaterPump   2916 verts    972 tris 5 parts  havok      0 B  size {X:0.088 Y:0.088 Z:0.03693}  128 KB
-OK GWOil_GWDieselJetLargeLarge         91176 verts  30392 tris 14 parts  havok      0 B  size {X:7.5 Y:7.61737 Z:12.41025}  4096 KB  LODs Models\GWOil_GWDieselJetLargeLarge_LOD1 @60m, Models\GWOil_GWDieselJetLargeLarge_LOD2 @160m
-OK GWOil_GWDieselJetLargeLarge_C1      26436 verts   8812 tris 13 parts  havok      0 B  size {X:7.425 Y:3.04022 Z:12.40441}  1024 KB  LODs Models\GWOil_GWDieselJetLargeLarge_C1_LOD1 @60m, Models\GWOil_GWDieselJetLargeLarge_C1_LOD2 @160m
-OK GWOil_GWDieselJetLargeLarge_C1_LOD1  11718 verts   3906 tris 13 parts  havok      0 B  size {X:7.395 Y:3.13139 Z:12.40441}  512 KB
-OK GWOil_GWDieselJetLargeLarge_C1_LOD2   3345 verts   1115 tris 13 parts  havok      0 B  size {X:7.395 Y:3.11198 Z:12.40441}  128 KB
-OK GWOil_GWDieselJetLargeLarge_C2      56259 verts  18753 tris 13 parts  havok      0 B  size {X:7.5 Y:7.06478 Z:12.41035}  2048 KB  LODs Models\GWOil_GWDieselJetLargeLarge_C2_LOD1 @60m, Models\GWOil_GWDieselJetLargeLarge_C2_LOD2 @160m
-OK GWOil_GWDieselJetLargeLarge_C2_LOD1  26835 verts   8945 tris 13 parts  havok      0 B  size {X:7.511 Y:7.06478 Z:12.41582}  1024 KB
-OK GWOil_GWDieselJetLargeLarge_C2_LOD2   7284 verts   2428 tris 13 parts  havok      0 B  size {X:7.5 Y:6.95186 Z:12.41035}  256 KB
-OK GWOil_GWDieselJetLargeLarge_C3      92328 verts  30776 tris 13 parts  havok      0 B  size {X:7.5 Y:7.56 Z:12.41025}  4096 KB  LODs Models\GWOil_GWDieselJetLargeLarge_C3_LOD1 @60m, Models\GWOil_GWDieselJetLargeLarge_C3_LOD2 @160m
-OK GWOil_GWDieselJetLargeLarge_C3_LOD1  41868 verts  13956 tris 13 parts  havok      0 B  size {X:7.511 Y:7.56 Z:12.41575}  2048 KB
-OK GWOil_GWDieselJetLargeLarge_C3_LOD2  11832 verts   3944 tris 13 parts  havok      0 B  size {X:7.58207 Y:7.60715 Z:12.41025}  512 KB
-OK GWOil_GWDieselJetLargeLarge_LOD1    40368 verts  13456 tris 14 parts  havok      0 B  size {X:7.53427 Y:7.62287 Z:12.41575}  2048 KB
-OK GWOil_GWDieselJetLargeLarge_LOD2    11478 verts   3826 tris 14 parts  havok      0 B  size {X:7.5 Y:7.61737 Z:12.41025}  512 KB
+OK GWOil_GWDieselJetLargeLarge         91176 verts  30392 tris 14 parts  havok      0 B  size {X:7.5 Y:7.61737 Z:12.41035}  4096 KB  LODs Models\GWOil_GWDieselJetLargeLarge_LOD1 @60m, Models\GWOil_GWDieselJetLargeLarge_LOD2 @160m
+OK GWOil_GWDieselJetLargeLarge_C1      26436 verts   8812 tris 13 parts  havok      0 B  size {X:7.425 Y:3.04022 Z:12.40635}  1024 KB  LODs Models\GWOil_GWDieselJetLargeLarge_C1_LOD1 @60m, Models\GWOil_GWDieselJetLargeLarge_C1_LOD2 @160m
+OK GWOil_GWDieselJetLargeLarge_C1_LOD1  11718 verts   3906 tris 13 parts  havok      0 B  size {X:7.395 Y:3.12809 Z:12.40635}  512 KB
+OK GWOil_GWDieselJetLargeLarge_C1_LOD2   3345 verts   1115 tris 13 parts  havok      0 B  size {X:7.395 Y:3.10868 Z:12.40635}  128 KB
+OK GWOil_GWDieselJetLargeLarge_C2      56259 verts  18753 tris 13 parts  havok      0 B  size {X:7.5 Y:7.06514 Z:12.41035}  2048 KB  LODs Models\GWOil_GWDieselJetLargeLarge_C2_LOD1 @60m, Models\GWOil_GWDieselJetLargeLarge_C2_LOD2 @160m
+OK GWOil_GWDieselJetLargeLarge_C2_LOD1  26835 verts   8945 tris 13 parts  havok      0 B  size {X:7.511 Y:7.06514 Z:12.41575}  1024 KB
+OK GWOil_GWDieselJetLargeLarge_C2_LOD2   7284 verts   2428 tris 13 parts  havok      0 B  size {X:7.5 Y:6.95179 Z:12.41035}  256 KB
+OK GWOil_GWDieselJetLargeLarge_C3      92328 verts  30776 tris 13 parts  havok      0 B  size {X:7.5 Y:7.56002 Z:12.41035}  4096 KB  LODs Models\GWOil_GWDieselJetLargeLarge_C3_LOD1 @60m, Models\GWOil_GWDieselJetLargeLarge_C3_LOD2 @160m
+OK GWOil_GWDieselJetLargeLarge_C3_LOD1  41940 verts  13980 tris 13 parts  havok      0 B  size {X:7.511 Y:7.56002 Z:12.41575}  2048 KB
+OK GWOil_GWDieselJetLargeLarge_C3_LOD2  11904 verts   3968 tris 13 parts  havok      0 B  size {X:7.57917 Y:7.60428 Z:12.41035}  512 KB
+OK GWOil_GWDieselJetLargeLarge_LOD1    40404 verts  13468 tris 14 parts  havok      0 B  size {X:7.53427 Y:7.62287 Z:12.41575}  2048 KB
+OK GWOil_GWDieselJetLargeLarge_LOD2    11508 verts   3836 tris 14 parts  havok      0 B  size {X:7.5 Y:7.61737 Z:12.41035}  512 KB
 OK GWOil_GWDieselJetLargeLarge_Propeller   4068 verts   1356 tris 4 parts  havok      0 B  size {X:5.535 Y:5.54512 Z:8.13675}  128 KB
-OK GWOil_GWDieselJetLargeSmall         42045 verts  14015 tris 13 parts  havok      0 B  size {X:2.64574 Y:2.57287 Z:7.44775}  2048 KB  LODs Models\GWOil_GWDieselJetLargeSmall_LOD1 @52.13425m, Models\GWOil_GWDieselJetLargeSmall_LOD2 @148.955m
+OK GWOil_GWDieselJetLargeSmall         42045 verts  14015 tris 13 parts  havok      0 B  size {X:2.64574 Y:2.57287 Z:7.44982}  2048 KB  LODs Models\GWOil_GWDieselJetLargeSmall_LOD1 @52.14874m, Models\GWOil_GWDieselJetLargeSmall_LOD2 @148.9964m
 OK GWOil_GWDieselJetLargeSmall_C1      17616 verts   5872 tris 12 parts  havok      0 B  size {X:2.64574 Y:1.01375 Z:7.44375}  1024 KB  LODs Models\GWOil_GWDieselJetLargeSmall_C1_LOD1 @52.10625m, Models\GWOil_GWDieselJetLargeSmall_C1_LOD2 @148.875m
-OK GWOil_GWDieselJetLargeSmall_C1_LOD1  11268 verts   3756 tris 12 parts  havok      0 B  size {X:2.64574 Y:1.25131 Z:7.44375}  512 KB
+OK GWOil_GWDieselJetLargeSmall_C1_LOD1  11268 verts   3756 tris 12 parts  havok      0 B  size {X:2.64574 Y:1.2389 Z:7.44375}  512 KB
 OK GWOil_GWDieselJetLargeSmall_C1_LOD2   2550 verts    850 tris 12 parts  havok      0 B  size {X:2.465 Y:1.01571 Z:7.42325}  128 KB
-OK GWOil_GWDieselJetLargeSmall_C2      28050 verts   9350 tris 12 parts  havok      0 B  size {X:2.64574 Y:2.34642 Z:7.44775}  1024 KB  LODs Models\GWOil_GWDieselJetLargeSmall_C2_LOD1 @52.13425m, Models\GWOil_GWDieselJetLargeSmall_C2_LOD2 @148.955m
-OK GWOil_GWDieselJetLargeSmall_C2_LOD1  17076 verts   5692 tris 12 parts  havok      0 B  size {X:2.64574 Y:2.58175 Z:7.44775}  1024 KB
-OK GWOil_GWDieselJetLargeSmall_C2_LOD2   4557 verts   1519 tris 12 parts  havok      0 B  size {X:2.70532 Y:2.35286 Z:7.42725}  256 KB
-OK GWOil_GWDieselJetLargeSmall_C3      43950 verts  14650 tris 12 parts  havok      0 B  size {X:2.64574 Y:2.59287 Z:7.44775}  2048 KB  LODs Models\GWOil_GWDieselJetLargeSmall_C3_LOD1 @52.13425m, Models\GWOil_GWDieselJetLargeSmall_C3_LOD2 @148.955m
-OK GWOil_GWDieselJetLargeSmall_C3_LOD1  26454 verts   8818 tris 12 parts  havok      0 B  size {X:2.64574 Y:2.59287 Z:7.45325}  1024 KB
-OK GWOil_GWDieselJetLargeSmall_C3_LOD2   7551 verts   2517 tris 12 parts  havok      0 B  size {X:2.86107 Y:2.69562 Z:7.47652}  256 KB
-OK GWOil_GWDieselJetLargeSmall_LOD1    25011 verts   8337 tris 13 parts  havok      0 B  size {X:2.64574 Y:2.60164 Z:7.45325}  1024 KB
-OK GWOil_GWDieselJetLargeSmall_LOD2     6813 verts   2271 tris 13 parts  havok      0 B  size {X:2.86338 Y:2.69549 Z:7.45325}  256 KB
+OK GWOil_GWDieselJetLargeSmall_C2      28050 verts   9350 tris 12 parts  havok      0 B  size {X:2.64574 Y:2.34493 Z:7.44775}  1024 KB  LODs Models\GWOil_GWDieselJetLargeSmall_C2_LOD1 @52.13425m, Models\GWOil_GWDieselJetLargeSmall_C2_LOD2 @148.955m
+OK GWOil_GWDieselJetLargeSmall_C2_LOD1  17076 verts   5692 tris 12 parts  havok      0 B  size {X:2.64574 Y:2.56798 Z:7.44775}  1024 KB
+OK GWOil_GWDieselJetLargeSmall_C2_LOD2   4497 verts   1499 tris 12 parts  havok      0 B  size {X:2.70332 Y:2.3537 Z:7.42725}  256 KB
+OK GWOil_GWDieselJetLargeSmall_C3      43968 verts  14656 tris 12 parts  havok      0 B  size {X:2.64574 Y:2.59287 Z:7.44982}  2048 KB  LODs Models\GWOil_GWDieselJetLargeSmall_C3_LOD1 @52.14874m, Models\GWOil_GWDieselJetLargeSmall_C3_LOD2 @148.9964m
+OK GWOil_GWDieselJetLargeSmall_C3_LOD1  26466 verts   8822 tris 12 parts  havok      0 B  size {X:2.64574 Y:2.59287 Z:7.45325}  1024 KB
+OK GWOil_GWDieselJetLargeSmall_C3_LOD2   7551 verts   2517 tris 12 parts  havok      0 B  size {X:2.8566 Y:2.68523 Z:7.47652}  256 KB
+OK GWOil_GWDieselJetLargeSmall_LOD1    25011 verts   8337 tris 13 parts  havok      0 B  size {X:2.64574 Y:2.60164 Z:7.45532}  1024 KB
+OK GWOil_GWDieselJetLargeSmall_LOD2     6813 verts   2271 tris 13 parts  havok      0 B  size {X:2.85258 Y:2.68533 Z:7.45325}  256 KB
 OK GWOil_GWDieselJetLargeSmall_Propeller   2532 verts    844 tris 4 parts  havok      0 B  size {X:1.845 Y:1.84838 Z:4.88365}  128 KB
 OK GWOil_GWDieselJetSmallLarge         30792 verts  10264 tris 13 parts  havok      0 B  size {X:1.5 Y:1.52838 Z:2.48525}  1024 KB  LODs Models\GWOil_GWDieselJetSmallLarge_LOD1 @17.39675m, Models\GWOil_GWDieselJetSmallLarge_LOD2 @49.705m
 OK GWOil_GWDieselJetSmallLarge_C1       9984 verts   3328 tris 12 parts  havok      0 B  size {X:1.485 Y:0.60825 Z:2.48125}  512 KB  LODs Models\GWOil_GWDieselJetSmallLarge_C1_LOD1 @17.36875m, Models\GWOil_GWDieselJetSmallLarge_C1_LOD2 @49.625m
@@ -191,26 +191,26 @@ OK GWOil_GWDieselTankLargeSmall_LOD1   19824 verts   6608 tris 14 parts  havok  
 OK GWOil_GWDieselTankLargeSmall_LOD2    4206 verts   1402 tris 13 parts  havok      0 B  size {X:2.456 Y:5.03427 Z:2.7275}  256 KB
 OK GWOil_GWDieselTankSmall             36870 verts  12290 tris 14 parts  havok      0 B  size {X:2.5 Y:2.46667 Z:2.29666}  2048 KB  LODs Models\GWOil_GWDieselTankSmall_LOD1 @17.5m, Models\GWOil_GWDieselTankSmall_LOD2 @50m
 OK GWOil_GWDieselTankSmall_C1          22032 verts   7344 tris 14 parts  havok      0 B  size {X:2.5 Y:0.90667 Z:2.475}  1024 KB  LODs Models\GWOil_GWDieselTankSmall_C1_LOD1 @17.5m, Models\GWOil_GWDieselTankSmall_C1_LOD2 @50m
-OK GWOil_GWDieselTankSmall_C1_LOD1     13230 verts   4410 tris 14 parts  havok      0 B  size {X:2.50002 Y:0.90667 Z:2.475}  512 KB
-OK GWOil_GWDieselTankSmall_C1_LOD2      2916 verts    972 tris 11 parts  havok      0 B  size {X:2.50302 Y:0.6962301 Z:2.465}  128 KB
+OK GWOil_GWDieselTankSmall_C1_LOD1     13230 verts   4410 tris 14 parts  havok      0 B  size {X:2.50233 Y:0.90667 Z:2.475}  512 KB
+OK GWOil_GWDieselTankSmall_C1_LOD2      2964 verts    988 tris 11 parts  havok      0 B  size {X:2.50535 Y:0.69407 Z:2.465}  128 KB
 OK GWOil_GWDieselTankSmall_C2          29628 verts   9876 tris 14 parts  havok      0 B  size {X:2.5 Y:2.05 Z:2.475}  1024 KB  LODs Models\GWOil_GWDieselTankSmall_C2_LOD1 @17.5m, Models\GWOil_GWDieselTankSmall_C2_LOD2 @50m
-OK GWOil_GWDieselTankSmall_C2_LOD1     17154 verts   5718 tris 14 parts  havok      0 B  size {X:2.50002 Y:2.05 Z:2.475}  1024 KB
-OK GWOil_GWDieselTankSmall_C2_LOD2      4299 verts   1433 tris 11 parts  havok      0 B  size {X:2.50302 Y:1.47769 Z:2.475}  256 KB
+OK GWOil_GWDieselTankSmall_C2_LOD1     17118 verts   5706 tris 14 parts  havok      0 B  size {X:2.50233 Y:2.05 Z:2.475}  1024 KB
+OK GWOil_GWDieselTankSmall_C2_LOD2      4320 verts   1440 tris 11 parts  havok      0 B  size {X:2.50535 Y:1.47553 Z:2.475}  256 KB
 OK GWOil_GWDieselTankSmall_C3          36732 verts  12244 tris 14 parts  havok      0 B  size {X:2.5 Y:2.465 Z:2.475}  2048 KB  LODs Models\GWOil_GWDieselTankSmall_C3_LOD1 @17.5m, Models\GWOil_GWDieselTankSmall_C3_LOD2 @50m
-OK GWOil_GWDieselTankSmall_C3_LOD1     22602 verts   7534 tris 14 parts  havok      0 B  size {X:2.50002 Y:2.465 Z:2.475}  1024 KB
-OK GWOil_GWDieselTankSmall_C3_LOD2      6432 verts   2144 tris 11 parts  havok      0 B  size {X:2.50302 Y:2.46936 Z:2.475}  256 KB
-OK GWOil_GWDieselTankSmall_LOD1        22686 verts   7562 tris 14 parts  havok      0 B  size {X:2.50002 Y:2.47102 Z:2.29589}  1024 KB
-OK GWOil_GWDieselTankSmall_LOD2         5814 verts   1938 tris 12 parts  havok      0 B  size {X:2.50302 Y:2.47103 Z:2.29504}  256 KB
-OK GWOil_GWDieselTankSmallSmall        10476 verts   3492 tris 13 parts  havok      0 B  size {X:1 Y:0.8805 Z:0.47}  512 KB  LODs Models\GWOil_GWDieselTankSmallSmall_LOD1 @12m, Models\GWOil_GWDieselTankSmallSmall_LOD2 @35m
-OK GWOil_GWDieselTankSmallSmall_C1      2664 verts    888 tris 8 parts  havok      0 B  size {X:1 Y:0.4843 Z:0.495}  128 KB
-OK GWOil_GWDieselTankSmallSmall_C2      6678 verts   2226 tris 9 parts  havok      0 B  size {X:1 Y:0.88919 Z:0.495}  256 KB  LODs Models\GWOil_GWDieselTankSmallSmall_C2_LOD1 @12m, Models\GWOil_GWDieselTankSmallSmall_C2_LOD2 @35m
-OK GWOil_GWDieselTankSmallSmall_C2_LOD1   4464 verts   1488 tris 9 parts  havok      0 B  size {X:1 Y:0.88919 Z:0.495}  256 KB
-OK GWOil_GWDieselTankSmallSmall_C2_LOD2   1362 verts    454 tris 9 parts  havok      0 B  size {X:1.00194 Y:0.565 Z:0.495}  64 KB
-OK GWOil_GWDieselTankSmallSmall_C3     11100 verts   3700 tris 13 parts  havok      0 B  size {X:1 Y:0.974 Z:0.495}  512 KB  LODs Models\GWOil_GWDieselTankSmallSmall_C3_LOD1 @12m, Models\GWOil_GWDieselTankSmallSmall_C3_LOD2 @35m
-OK GWOil_GWDieselTankSmallSmall_C3_LOD1   6126 verts   2042 tris 13 parts  havok      0 B  size {X:1 Y:0.974 Z:0.495}  256 KB
-OK GWOil_GWDieselTankSmallSmall_C3_LOD2   2004 verts    668 tris 12 parts  havok      0 B  size {X:1.00194 Y:0.974 Z:0.495}  128 KB
-OK GWOil_GWDieselTankSmallSmall_LOD1    5754 verts   1918 tris 13 parts  havok      0 B  size {X:1 Y:0.88065 Z:0.47}  256 KB
-OK GWOil_GWDieselTankSmallSmall_LOD2    1392 verts    464 tris 12 parts  havok      0 B  size {X:1.00194 Y:0.97922 Z:0.47}  64 KB
+OK GWOil_GWDieselTankSmall_C3_LOD1     22572 verts   7524 tris 14 parts  havok      0 B  size {X:2.50233 Y:2.465 Z:2.475}  1024 KB
+OK GWOil_GWDieselTankSmall_C3_LOD2      6408 verts   2136 tris 11 parts  havok      0 B  size {X:2.50535 Y:2.4672 Z:2.475}  256 KB
+OK GWOil_GWDieselTankSmall_LOD1        22650 verts   7550 tris 14 parts  havok      0 B  size {X:2.50233 Y:2.46887 Z:2.29504}  1024 KB
+OK GWOil_GWDieselTankSmall_LOD2         5790 verts   1930 tris 12 parts  havok      0 B  size {X:2.50535 Y:2.46887 Z:2.29604}  256 KB
+OK GWOil_GWDieselTankSmallSmall        10476 verts   3492 tris 13 parts  havok      0 B  size {X:0.9984 Y:0.8818099 Z:0.47}  512 KB  LODs Models\GWOil_GWDieselTankSmallSmall_LOD1 @12m, Models\GWOil_GWDieselTankSmallSmall_LOD2 @35m
+OK GWOil_GWDieselTankSmallSmall_C1      2652 verts    884 tris 8 parts  havok      0 B  size {X:0.9984 Y:0.48476 Z:0.495}  128 KB
+OK GWOil_GWDieselTankSmallSmall_C2      6678 verts   2226 tris 9 parts  havok      0 B  size {X:0.9984 Y:0.88952 Z:0.495}  256 KB  LODs Models\GWOil_GWDieselTankSmallSmall_C2_LOD1 @12m, Models\GWOil_GWDieselTankSmallSmall_C2_LOD2 @35m
+OK GWOil_GWDieselTankSmallSmall_C2_LOD1   4464 verts   1488 tris 9 parts  havok      0 B  size {X:0.9984 Y:0.88952 Z:0.495}  256 KB
+OK GWOil_GWDieselTankSmallSmall_C2_LOD2   1350 verts    450 tris 9 parts  havok      0 B  size {X:0.99804 Y:0.565 Z:0.495}  64 KB
+OK GWOil_GWDieselTankSmallSmall_C3     11100 verts   3700 tris 13 parts  havok      0 B  size {X:0.9984 Y:0.974 Z:0.495}  512 KB  LODs Models\GWOil_GWDieselTankSmallSmall_C3_LOD1 @12m, Models\GWOil_GWDieselTankSmallSmall_C3_LOD2 @35m
+OK GWOil_GWDieselTankSmallSmall_C3_LOD1   6150 verts   2050 tris 13 parts  havok      0 B  size {X:0.9984 Y:0.974 Z:0.495}  256 KB
+OK GWOil_GWDieselTankSmallSmall_C3_LOD2   2016 verts    672 tris 12 parts  havok      0 B  size {X:0.99804 Y:0.974 Z:0.495}  128 KB
+OK GWOil_GWDieselTankSmallSmall_LOD1    5754 verts   1918 tris 13 parts  havok      0 B  size {X:0.9984 Y:0.88753 Z:0.47}  256 KB
+OK GWOil_GWDieselTankSmallSmall_LOD2    1380 verts    460 tris 12 parts  havok      0 B  size {X:0.99804 Y:0.9610701 Z:0.47}  64 KB
 OK GWOil_GWDieselThrustLargeLarge     131544 verts  43848 tris 14 parts  havok      0 B  size {X:7.5 Y:7.5455 Z:7.5451}  8192 KB  LODs Models\GWOil_GWDieselThrustLargeLarge_LOD1 @52.8185m, Models\GWOil_GWDieselThrustLargeLarge_LOD2 @150.91m
 OK GWOil_GWDieselThrustLargeLarge_C1   41655 verts  13885 tris 13 parts  havok      0 B  size {X:7.425 Y:3.81 Z:7.54509}  2048 KB  LODs Models\GWOil_GWDieselThrustLargeLarge_C1_LOD1 @52.81563m, Models\GWOil_GWDieselThrustLargeLarge_C1_LOD2 @150.9018m
 OK GWOil_GWDieselThrustLargeLarge_C1_LOD1  18477 verts   6159 tris 13 parts  havok      0 B  size {X:7.395 Y:3.81 Z:7.54524}  1024 KB
@@ -282,24 +282,24 @@ OK GWOil_GWDriveShaftLarge3_C2         26979 verts   8993 tris 10 parts  havok  
 OK GWOil_GWDriveShaftLarge3_C2_LOD1    12627 verts   4209 tris 10 parts  havok      0 B  size {X:2.475 Y:2.42 Z:7.5}  512 KB
 OK GWOil_GWDriveShaftLarge3_C2_LOD2     2577 verts    859 tris 9 parts  havok      0 B  size {X:2.475 Y:2.388 Z:7.459}  128 KB
 OK GWOil_GWDriveShaftLarge3_C3         48084 verts  16028 tris 12 parts  havok      0 B  size {X:2.475 Y:2.445 Z:7.5}  2048 KB  LODs Models\GWOil_GWDriveShaftLarge3_C3_LOD1 @52.5m, Models\GWOil_GWDriveShaftLarge3_C3_LOD2 @150m
-OK GWOil_GWDriveShaftLarge3_C3_LOD1    23226 verts   7742 tris 12 parts  havok      0 B  size {X:2.475 Y:2.445 Z:7.511}  1024 KB
-OK GWOil_GWDriveShaftLarge3_C3_LOD2     4782 verts   1594 tris 11 parts  havok      0 B  size {X:2.475 Y:2.445 Z:7.55754}  256 KB
+OK GWOil_GWDriveShaftLarge3_C3_LOD1    23178 verts   7726 tris 12 parts  havok      0 B  size {X:2.475 Y:2.445 Z:7.511}  1024 KB
+OK GWOil_GWDriveShaftLarge3_C3_LOD2     4692 verts   1564 tris 11 parts  havok      0 B  size {X:2.475 Y:2.445 Z:7.55754}  256 KB
 OK GWOil_GWDriveShaftLarge3_LOD1       21717 verts   7239 tris 12 parts  havok      0 B  size {X:2.4 Y:2.48002 Z:7.53427}  1024 KB
 OK GWOil_GWDriveShaftLarge3_LOD2        4473 verts   1491 tris 11 parts  havok      0 B  size {X:2.39086 Y:2.47545 Z:7.53427}  256 KB
-OK GWOil_GWDriveShaftLarge3_Propeller   3072 verts   1024 tris 3 parts  havok      0 B  size {X:1.69871 Y:1.69936 Z:6.27744}  128 KB
-OK GWOil_GWDriveShaftSmall             14472 verts   4824 tris 11 parts  havok      0 B  size {X:0.48 Y:0.496 Z:0.5}  512 KB  LODs Models\GWOil_GWDriveShaftSmall_LOD1 @12m, Models\GWOil_GWDriveShaftSmall_LOD2 @35m
+OK GWOil_GWDriveShaftLarge3_Propeller   3072 verts   1024 tris 3 parts  havok      0 B  size {X:1.69871 Y:1.69936 Z:6.27758}  128 KB
+OK GWOil_GWDriveShaftSmall             14472 verts   4824 tris 11 parts  havok      0 B  size {X:0.48 Y:0.49605 Z:0.5}  512 KB  LODs Models\GWOil_GWDriveShaftSmall_LOD1 @12m, Models\GWOil_GWDriveShaftSmall_LOD2 @35m
 OK GWOil_GWDriveShaftSmall_C1           4953 verts   1651 tris 8 parts  havok      0 B  size {X:0.495 Y:0.254 Z:0.5}  256 KB  LODs Models\GWOil_GWDriveShaftSmall_C1_LOD1 @12m, Models\GWOil_GWDriveShaftSmall_C1_LOD2 @35m
 OK GWOil_GWDriveShaftSmall_C1_LOD1      2589 verts    863 tris 8 parts  havok      0 B  size {X:0.493 Y:0.30081 Z:0.5}  128 KB
-OK GWOil_GWDriveShaftSmall_C1_LOD2       708 verts    236 tris 8 parts  havok      0 B  size {X:0.493 Y:0.2481 Z:0.50318}  32 KB
-OK GWOil_GWDriveShaftSmall_C2           9057 verts   3019 tris 9 parts  havok      0 B  size {X:0.495 Y:0.4843 Z:0.5}  512 KB  LODs Models\GWOil_GWDriveShaftSmall_C2_LOD1 @12m, Models\GWOil_GWDriveShaftSmall_C2_LOD2 @35m
-OK GWOil_GWDriveShaftSmall_C2_LOD1      4527 verts   1509 tris 9 parts  havok      0 B  size {X:0.495 Y:0.4843 Z:0.5}  256 KB
-OK GWOil_GWDriveShaftSmall_C2_LOD2      1443 verts    481 tris 9 parts  havok      0 B  size {X:0.495 Y:0.47956 Z:0.5039}  64 KB
+OK GWOil_GWDriveShaftSmall_C1_LOD2       738 verts    246 tris 8 parts  havok      0 B  size {X:0.493 Y:0.23006 Z:0.50551}  32 KB
+OK GWOil_GWDriveShaftSmall_C2           9057 verts   3019 tris 9 parts  havok      0 B  size {X:0.495 Y:0.4849 Z:0.5}  512 KB  LODs Models\GWOil_GWDriveShaftSmall_C2_LOD1 @12m, Models\GWOil_GWDriveShaftSmall_C2_LOD2 @35m
+OK GWOil_GWDriveShaftSmall_C2_LOD1      4467 verts   1489 tris 9 parts  havok      0 B  size {X:0.495 Y:0.4849 Z:0.5}  256 KB
+OK GWOil_GWDriveShaftSmall_C2_LOD2      1413 verts    471 tris 9 parts  havok      0 B  size {X:0.495 Y:0.52535 Z:0.50629}  64 KB
 OK GWOil_GWDriveShaftSmall_C3          17892 verts   5964 tris 11 parts  havok      0 B  size {X:0.495 Y:0.489 Z:0.5}  1024 KB  LODs Models\GWOil_GWDriveShaftSmall_C3_LOD1 @12m, Models\GWOil_GWDriveShaftSmall_C3_LOD2 @35m
-OK GWOil_GWDriveShaftSmall_C3_LOD1      8748 verts   2916 tris 11 parts  havok      0 B  size {X:0.495 Y:0.489 Z:0.50008}  512 KB
-OK GWOil_GWDriveShaftSmall_C3_LOD2      2592 verts    864 tris 11 parts  havok      0 B  size {X:0.495 Y:0.489 Z:0.50308}  128 KB
-OK GWOil_GWDriveShaftSmall_LOD1         7326 verts   2442 tris 11 parts  havok      0 B  size {X:0.47602 Y:0.496 Z:0.50008}  256 KB
-OK GWOil_GWDriveShaftSmall_LOD2         2196 verts    732 tris 11 parts  havok      0 B  size {X:0.47772 Y:0.49035 Z:0.50308}  128 KB
-OK GWOil_GWDriveShaftSmall_Propeller    2928 verts    976 tris 3 parts  havok      0 B  size {X:0.33974 Y:0.33988 Z:0.25701}  128 KB
+OK GWOil_GWDriveShaftSmall_C3_LOD1      8496 verts   2832 tris 11 parts  havok      0 B  size {X:0.495 Y:0.489 Z:0.50241}  512 KB
+OK GWOil_GWDriveShaftSmall_C3_LOD2      2496 verts    832 tris 11 parts  havok      0 B  size {X:0.495 Y:0.53031 Z:0.50542}  128 KB
+OK GWOil_GWDriveShaftSmall_LOD1         7074 verts   2358 tris 11 parts  havok      0 B  size {X:0.48 Y:0.49605 Z:0.50241}  256 KB
+OK GWOil_GWDriveShaftSmall_LOD2         2028 verts    676 tris 11 parts  havok      0 B  size {X:0.55915 Y:0.5751 Z:0.50542}  128 KB
+OK GWOil_GWDriveShaftSmall_Propeller    2928 verts    976 tris 3 parts  havok      0 B  size {X:0.33974 Y:0.33988 Z:0.2743}  128 KB
 OK GWOil_GWDriveShaftSmall3            31752 verts  10584 tris 11 parts  havok      0 B  size {X:0.48 Y:0.49557 Z:1.5}  1024 KB  LODs Models\GWOil_GWDriveShaftSmall3_LOD1 @12m, Models\GWOil_GWDriveShaftSmall3_LOD2 @35m
 OK GWOil_GWDriveShaftSmall3_C1         13311 verts   4437 tris 8 parts  havok      0 B  size {X:0.495 Y:0.254 Z:1.5}  512 KB  LODs Models\GWOil_GWDriveShaftSmall3_C1_LOD1 @12m, Models\GWOil_GWDriveShaftSmall3_C1_LOD2 @35m
 OK GWOil_GWDriveShaftSmall3_C1_LOD1     5787 verts   1929 tris 8 parts  havok      0 B  size {X:0.493 Y:0.3009 Z:1.5}  256 KB
@@ -325,37 +325,69 @@ OK GWOil_GWFuelOilHeaterLarge_C3_LOD1  12060 verts   4020 tris 15 parts  havok  
 OK GWOil_GWFuelOilHeaterLarge_C3_LOD2   3804 verts   1268 tris 14 parts  havok      0 B  size {X:2.48804 Y:5.02877 Z:2.5815}  128 KB
 OK GWOil_GWFuelOilHeaterLarge_LOD1     16218 verts   5406 tris 15 parts  havok      0 B  size {X:2.4966 Y:5.011 Z:2.5655}  512 KB
 OK GWOil_GWFuelOilHeaterLarge_LOD2      3768 verts   1256 tris 14 parts  havok      0 B  size {X:2.48804 Y:5.03427 Z:2.5815}  128 KB
-OK GWOil_GWFuelOilHeaterSmall          19392 verts   6464 tris 15 parts  havok      0 B  size {X:0.49885 Y:1 Z:0.53133}  1024 KB  LODs Models\GWOil_GWFuelOilHeaterSmall_LOD1 @12m, Models\GWOil_GWFuelOilHeaterSmall_LOD2 @35m
-OK GWOil_GWFuelOilHeaterSmall_C1        4779 verts   1593 tris 12 parts  havok      0 B  size {X:0.49885 Y:0.33683 Z:0.49926}  256 KB  LODs Models\GWOil_GWFuelOilHeaterSmall_C1_LOD1 @12m, Models\GWOil_GWFuelOilHeaterSmall_C1_LOD2 @35m
-OK GWOil_GWFuelOilHeaterSmall_C1_LOD1   2907 verts    969 tris 12 parts  havok      0 B  size {X:0.49885 Y:0.33683 Z:0.49926}  128 KB
-OK GWOil_GWFuelOilHeaterSmall_C1_LOD2   1320 verts    440 tris 12 parts  havok      0 B  size {X:0.49744 Y:0.33683 Z:0.49926}  64 KB
-OK GWOil_GWFuelOilHeaterSmall_C2        6738 verts   2246 tris 13 parts  havok      0 B  size {X:0.49885 Y:0.86375 Z:0.53122}  256 KB  LODs Models\GWOil_GWFuelOilHeaterSmall_C2_LOD1 @12m, Models\GWOil_GWFuelOilHeaterSmall_C2_LOD2 @35m
-OK GWOil_GWFuelOilHeaterSmall_C2_LOD1   3534 verts   1178 tris 13 parts  havok      0 B  size {X:0.49885 Y:0.86375 Z:0.53122}  128 KB
-OK GWOil_GWFuelOilHeaterSmall_C2_LOD2   1674 verts    558 tris 12 parts  havok      0 B  size {X:0.50072 Y:0.565 Z:0.53122}  64 KB
-OK GWOil_GWFuelOilHeaterSmall_C3       19092 verts   6364 tris 15 parts  havok      0 B  size {X:0.49941 Y:1.004 Z:0.53213}  1024 KB  LODs Models\GWOil_GWFuelOilHeaterSmall_C3_LOD1 @12m, Models\GWOil_GWFuelOilHeaterSmall_C3_LOD2 @35m
-OK GWOil_GWFuelOilHeaterSmall_C3_LOD1   9096 verts   3032 tris 15 parts  havok      0 B  size {X:0.49941 Y:1.004 Z:0.53213}  512 KB
-OK GWOil_GWFuelOilHeaterSmall_C3_LOD2   3165 verts   1055 tris 14 parts  havok      0 B  size {X:0.50373 Y:1.004 Z:0.53213}  128 KB
-OK GWOil_GWFuelOilHeaterSmall_LOD1      9042 verts   3014 tris 15 parts  havok      0 B  size {X:0.49885 Y:1.00005 Z:0.53122}  512 KB
-OK GWOil_GWFuelOilHeaterSmall_LOD2      2613 verts    871 tris 14 parts  havok      0 B  size {X:0.50394 Y:1.00305 Z:0.53122}  128 KB
+OK GWOil_GWFuelOilHeaterSmall          19392 verts   6464 tris 15 parts  havok      0 B  size {X:0.49896 Y:1 Z:0.53201}  1024 KB  LODs Models\GWOil_GWFuelOilHeaterSmall_LOD1 @12m, Models\GWOil_GWFuelOilHeaterSmall_LOD2 @35m
+OK GWOil_GWFuelOilHeaterSmall_C1        4779 verts   1593 tris 12 parts  havok      0 B  size {X:0.49759 Y:0.33632 Z:0.49926}  256 KB  LODs Models\GWOil_GWFuelOilHeaterSmall_C1_LOD1 @12m, Models\GWOil_GWFuelOilHeaterSmall_C1_LOD2 @35m
+OK GWOil_GWFuelOilHeaterSmall_C1_LOD1   3525 verts   1175 tris 12 parts  havok      0 B  size {X:0.49759 Y:0.33632 Z:0.49926}  128 KB
+OK GWOil_GWFuelOilHeaterSmall_C1_LOD2   2028 verts    676 tris 12 parts  havok      0 B  size {X:0.49759 Y:0.33632 Z:0.49926}  128 KB
+OK GWOil_GWFuelOilHeaterSmall_C2        6738 verts   2246 tris 13 parts  havok      0 B  size {X:0.49759 Y:0.86375 Z:0.53109}  256 KB  LODs Models\GWOil_GWFuelOilHeaterSmall_C2_LOD1 @12m, Models\GWOil_GWFuelOilHeaterSmall_C2_LOD2 @35m
+OK GWOil_GWFuelOilHeaterSmall_C2_LOD1   4188 verts   1396 tris 13 parts  havok      0 B  size {X:0.49759 Y:0.86375 Z:0.53109}  256 KB
+OK GWOil_GWFuelOilHeaterSmall_C2_LOD2   2388 verts    796 tris 12 parts  havok      0 B  size {X:0.49759 Y:0.565 Z:0.53109}  128 KB
+OK GWOil_GWFuelOilHeaterSmall_C3       19092 verts   6364 tris 15 parts  havok      0 B  size {X:0.49896 Y:1.004 Z:0.53201}  1024 KB  LODs Models\GWOil_GWFuelOilHeaterSmall_C3_LOD1 @12m, Models\GWOil_GWFuelOilHeaterSmall_C3_LOD2 @35m
+OK GWOil_GWFuelOilHeaterSmall_C3_LOD1   9126 verts   3042 tris 15 parts  havok      0 B  size {X:0.49896 Y:1.004 Z:0.53109}  512 KB
+OK GWOil_GWFuelOilHeaterSmall_C3_LOD2   3201 verts   1067 tris 14 parts  havok      0 B  size {X:0.5003099 Y:1.004 Z:0.53109}  128 KB
+OK GWOil_GWFuelOilHeaterSmall_LOD1      9396 verts   3132 tris 15 parts  havok      0 B  size {X:0.49896 Y:1.00239 Z:0.53109}  512 KB
+OK GWOil_GWFuelOilHeaterSmall_LOD2      2685 verts    895 tris 14 parts  havok      0 B  size {X:0.5003099 Y:1.00539 Z:0.53109}  128 KB
 OK GWOil_GWItemBitumen                   300 verts    100 tris 3 parts  havok      0 B  size {X:0.2648 Y:0.11012 Z:0.1619}  16 KB
 OK GWOil_GWItemFuelOil                  2280 verts    760 tris 4 parts  havok      0 B  size {X:0.28492 Y:0.352 Z:0.28492}  128 KB
 OK GWOil_GWItemNaphtha                   756 verts    252 tris 3 parts  havok      0 B  size {X:0.19177 Y:0.285 Z:0.12}  32 KB
 OK GWOil_GWItemPlastic                   732 verts    244 tris 2 parts  havok      0 B  size {X:0.3 Y:0.114 Z:0.20896}  32 KB
 OK GWOil_GWItemRefinedDiesel            2280 verts    760 tris 4 parts  havok      0 B  size {X:0.28492 Y:0.352 Z:0.28492}  128 KB
 OK GWOil_GWJerryCan                      468 verts    156 tris 2 parts  havok      0 B  size {X:0.35 Y:0.494 Z:0.1734}  16 KB
-OK GWOil_GWMarineEngineLarge          183033 verts  61011 tris 18 parts  havok      0 B  size {X:7.50013 Y:9.93 Z:14.94863}  8192 KB  LODs Models\GWOil_GWMarineEngineLarge_LOD1 @60m, Models\GWOil_GWMarineEngineLarge_LOD2 @160m
-OK GWOil_GWMarineEngineLarge_C1        58194 verts  19398 tris 13 parts  havok      0 B  size {X:7.50013 Y:3.81 Z:14.94863}  2048 KB  LODs Models\GWOil_GWMarineEngineLarge_C1_LOD1 @60m, Models\GWOil_GWMarineEngineLarge_C1_LOD2 @160m
-OK GWOil_GWMarineEngineLarge_C1_LOD1   25884 verts   8628 tris 13 parts  havok      0 B  size {X:7.53427 Y:3.81 Z:14.94815}  1024 KB
-OK GWOil_GWMarineEngineLarge_C1_LOD2    3540 verts   1180 tris 11 parts  havok      0 B  size {X:7.49806 Y:3.3305 Z:14.78315}  128 KB
-OK GWOil_GWMarineEngineLarge_C2       115494 verts  38498 tris 18 parts  havok      0 B  size {X:7.50013 Y:6.35625 Z:14.94863}  4096 KB  LODs Models\GWOil_GWMarineEngineLarge_C2_LOD1 @60m, Models\GWOil_GWMarineEngineLarge_C2_LOD2 @160m
-OK GWOil_GWMarineEngineLarge_C2_LOD1   45528 verts  15176 tris 18 parts  havok      0 B  size {X:7.511 Y:6.35625 Z:14.97692}  2048 KB
-OK GWOil_GWMarineEngineLarge_C2_LOD2    8058 verts   2686 tris 15 parts  havok      0 B  size {X:7.49903 Y:5.94664 Z:14.94718}  256 KB
-OK GWOil_GWMarineEngineLarge_C3       215232 verts  71744 tris 19 parts  havok      0 B  size {X:7.50013 Y:9.91 Z:14.94863}  8192 KB  LODs Models\GWOil_GWMarineEngineLarge_C3_LOD1 @60m, Models\GWOil_GWMarineEngineLarge_C3_LOD2 @160m
-OK GWOil_GWMarineEngineLarge_C3_LOD1   89760 verts  29920 tris 19 parts  havok      0 B  size {X:7.511 Y:9.91 Z:14.95365}  4096 KB
-OK GWOil_GWMarineEngineLarge_C3_LOD2   17550 verts   5850 tris 17 parts  havok      0 B  size {X:7.49903 Y:9.76 Z:14.94718}  1024 KB
+OK GWOil_GWMarineBackLarge             43089 verts  14363 tris 14 parts  havok      0 B  size {X:7.5 Y:9.34725 Z:2.5001}  2048 KB  LODs Models\GWOil_GWMarineBackLarge_LOD1 @60m, Models\GWOil_GWMarineBackLarge_LOD2 @160m
+OK GWOil_GWMarineBackLarge_C1           8202 verts   2734 tris 10 parts  havok      0 B  size {X:7.5 Y:3.77 Z:2.5}  512 KB  LODs Models\GWOil_GWMarineBackLarge_C1_LOD1 @52.5m, Models\GWOil_GWMarineBackLarge_C1_LOD2 @150m
+OK GWOil_GWMarineBackLarge_C1_LOD1      5856 verts   1952 tris 10 parts  havok      0 B  size {X:7.5 Y:3.77 Z:2.5055}  256 KB
+OK GWOil_GWMarineBackLarge_C1_LOD2      1302 verts    434 tris 10 parts  havok      0 B  size {X:7.325 Y:3.02 Z:2.52877}  64 KB
+OK GWOil_GWMarineBackLarge_C2          25038 verts   8346 tris 12 parts  havok      0 B  size {X:7.5 Y:6.01144 Z:2.5001}  1024 KB  LODs Models\GWOil_GWMarineBackLarge_C2_LOD1 @52.5m, Models\GWOil_GWMarineBackLarge_C2_LOD2 @150m
+OK GWOil_GWMarineBackLarge_C2_LOD1     17166 verts   5722 tris 12 parts  havok      0 B  size {X:7.325 Y:6.01144 Z:2.53427}  1024 KB
+OK GWOil_GWMarineBackLarge_C2_LOD2      3732 verts   1244 tris 12 parts  havok      0 B  size {X:7.325 Y:5.63 Z:2.53427}  128 KB
+OK GWOil_GWMarineBackLarge_C3          45750 verts  15250 tris 13 parts  havok      0 B  size {X:7.5 Y:9.719999 Z:2.5001}  2048 KB  LODs Models\GWOil_GWMarineBackLarge_C3_LOD1 @60m, Models\GWOil_GWMarineBackLarge_C3_LOD2 @160m
+OK GWOil_GWMarineBackLarge_C3_LOD1     25032 verts   8344 tris 13 parts  havok      0 B  size {X:7.5 Y:9.719999 Z:2.52887}  1024 KB
+OK GWOil_GWMarineBackLarge_C3_LOD2      6510 verts   2170 tris 13 parts  havok      0 B  size {X:7.32619 Y:9.719999 Z:2.52812}  256 KB
+OK GWOil_GWMarineBackLarge_LOD1        23697 verts   7899 tris 14 parts  havok      0 B  size {X:7.5 Y:9.34818 Z:2.53427}  1024 KB
+OK GWOil_GWMarineBackLarge_LOD2         5091 verts   1697 tris 13 parts  havok      0 B  size {X:7.24522 Y:9.03316 Z:2.53427}  256 KB
+OK GWOil_GWMarineBackLarge_PropellerFlywheel   5028 verts   1676 tris 6 parts  havok      0 B  size {X:4.66 Y:4.66 Z:1.08}  256 KB  LODs Models\GWOil_GWMarineBackLarge_PropellerFlywheel_LOD1 @32.62m, Models\GWOil_GWMarineBackLarge_PropellerFlywheel_LOD2 @93.2m
+OK GWOil_GWMarineBackLarge_PropellerFlywheel_LOD1   2304 verts    768 tris 6 parts  havok      0 B  size {X:4.58 Y:4.66 Z:1.08}  128 KB
+OK GWOil_GWMarineBackLarge_PropellerFlywheel_LOD2    582 verts    194 tris 6 parts  havok      0 B  size {X:4.5735 Y:4.58197 Z:1.08}  32 KB
+OK GWOil_GWMarineBackLarge_PropellerIntakeL    444 verts    148 tris 2 parts  havok      0 B  size {X:1.23621 Y:1.268 Z:0.165}  16 KB
+OK GWOil_GWMarineBackLarge_PropellerIntakeR    444 verts    148 tris 2 parts  havok      0 B  size {X:1.23621 Y:1.268 Z:0.165}  16 KB
+OK GWOil_GWMarineBackSmall             25236 verts   8412 tris 13 parts  havok      0 B  size {X:1.5 Y:1.8655 Z:0.5001}  1024 KB  LODs Models\GWOil_GWMarineBackSmall_LOD1 @13.0585m, Models\GWOil_GWMarineBackSmall_LOD2 @37.31m
+OK GWOil_GWMarineBackSmall_C1           3810 verts   1270 tris 9 parts  havok      0 B  size {X:1.5 Y:0.7539999 Z:0.50009}  128 KB
+OK GWOil_GWMarineBackSmall_C2          11694 verts   3898 tris 11 parts  havok      0 B  size {X:1.5 Y:1.19716 Z:0.50009}  512 KB  LODs Models\GWOil_GWMarineBackSmall_C2_LOD1 @12m, Models\GWOil_GWMarineBackSmall_C2_LOD2 @35m
+OK GWOil_GWMarineBackSmall_C2_LOD1      6762 verts   2254 tris 11 parts  havok      0 B  size {X:1.5 Y:1.19716 Z:0.50015}  256 KB
+OK GWOil_GWMarineBackSmall_C2_LOD2      2223 verts    741 tris 11 parts  havok      0 B  size {X:1.48922 Y:1.126 Z:0.50164}  128 KB
+OK GWOil_GWMarineBackSmall_C3          30426 verts  10142 tris 12 parts  havok      0 B  size {X:1.5 Y:1.944 Z:0.5001}  1024 KB  LODs Models\GWOil_GWMarineBackSmall_C3_LOD1 @13.608m, Models\GWOil_GWMarineBackSmall_C3_LOD2 @38.88m
+OK GWOil_GWMarineBackSmall_C3_LOD1     14694 verts   4898 tris 12 parts  havok      0 B  size {X:1.5 Y:1.944 Z:0.50014}  512 KB
+OK GWOil_GWMarineBackSmall_C3_LOD2      4944 verts   1648 tris 12 parts  havok      0 B  size {X:1.48924 Y:1.944 Z:0.50164}  256 KB
+OK GWOil_GWMarineBackSmall_LOD1        12810 verts   4270 tris 13 parts  havok      0 B  size {X:1.5 Y:1.86582 Z:0.50014}  512 KB
+OK GWOil_GWMarineBackSmall_LOD2         3303 verts   1101 tris 12 parts  havok      0 B  size {X:1.4489 Y:1.78304 Z:0.50164}  128 KB
+OK GWOil_GWMarineBackSmall_PropellerFlywheel   5028 verts   1676 tris 6 parts  havok      0 B  size {X:0.932 Y:0.932 Z:0.216}  256 KB  LODs Models\GWOil_GWMarineBackSmall_PropellerFlywheel_LOD1 @12m, Models\GWOil_GWMarineBackSmall_PropellerFlywheel_LOD2 @35m
+OK GWOil_GWMarineBackSmall_PropellerFlywheel_LOD1   2304 verts    768 tris 6 parts  havok      0 B  size {X:0.916 Y:0.932 Z:0.216}  128 KB
+OK GWOil_GWMarineBackSmall_PropellerFlywheel_LOD2    582 verts    194 tris 6 parts  havok      0 B  size {X:0.9147 Y:0.91639 Z:0.216}  32 KB
+OK GWOil_GWMarineBackSmall_PropellerIntakeL    444 verts    148 tris 2 parts  havok      0 B  size {X:0.24724 Y:0.2536 Z:0.02586}  16 KB
+OK GWOil_GWMarineBackSmall_PropellerIntakeR    444 verts    148 tris 2 parts  havok      0 B  size {X:0.24724 Y:0.2536 Z:0.02586}  16 KB
+OK GWOil_GWMarineEngineLarge          183033 verts  61011 tris 18 parts  havok      0 B  size {X:7.5002 Y:9.93 Z:14.94863}  8192 KB  LODs Models\GWOil_GWMarineEngineLarge_LOD1 @60m, Models\GWOil_GWMarineEngineLarge_LOD2 @160m
+OK GWOil_GWMarineEngineLarge_C1        58194 verts  19398 tris 13 parts  havok      0 B  size {X:7.5002 Y:3.81 Z:14.94863}  2048 KB  LODs Models\GWOil_GWMarineEngineLarge_C1_LOD1 @60m, Models\GWOil_GWMarineEngineLarge_C1_LOD2 @160m
+OK GWOil_GWMarineEngineLarge_C1_LOD1   25884 verts   8628 tris 13 parts  havok      0 B  size {X:7.53427 Y:3.81 Z:14.94809}  1024 KB
+OK GWOil_GWMarineEngineLarge_C1_LOD2    3540 verts   1180 tris 11 parts  havok      0 B  size {X:7.49806 Y:3.3305 Z:14.78309}  128 KB
+OK GWOil_GWMarineEngineLarge_C2       115494 verts  38498 tris 18 parts  havok      0 B  size {X:7.5002 Y:6.35705 Z:14.94863}  4096 KB  LODs Models\GWOil_GWMarineEngineLarge_C2_LOD1 @60m, Models\GWOil_GWMarineEngineLarge_C2_LOD2 @160m
+OK GWOil_GWMarineEngineLarge_C2_LOD1   45552 verts  15184 tris 18 parts  havok      0 B  size {X:7.511 Y:6.35705 Z:14.97686}  2048 KB
+OK GWOil_GWMarineEngineLarge_C2_LOD2    8055 verts   2685 tris 15 parts  havok      0 B  size {X:7.49903 Y:5.94629 Z:14.94712}  256 KB
+OK GWOil_GWMarineEngineLarge_C3       215232 verts  71744 tris 19 parts  havok      0 B  size {X:7.5002 Y:9.91 Z:14.94863}  8192 KB  LODs Models\GWOil_GWMarineEngineLarge_C3_LOD1 @60m, Models\GWOil_GWMarineEngineLarge_C3_LOD2 @160m
+OK GWOil_GWMarineEngineLarge_C3_LOD1   89772 verts  29924 tris 19 parts  havok      0 B  size {X:7.511 Y:9.91 Z:14.95359}  4096 KB
+OK GWOil_GWMarineEngineLarge_C3_LOD2   17550 verts   5850 tris 17 parts  havok      0 B  size {X:7.49903 Y:9.76 Z:14.94712}  1024 KB
 OK GWOil_GWMarineEngineLarge_Camshaft   1344 verts    448 tris 3 parts  havok      0 B  size {X:0.61 Y:0.61 Z:11.45}  64 KB
-OK GWOil_GWMarineEngineLarge_LOD1      78321 verts  26107 tris 18 parts  havok      0 B  size {X:7.511 Y:9.935499 Z:14.95365}  4096 KB
-OK GWOil_GWMarineEngineLarge_LOD2      14058 verts   4686 tris 16 parts  havok      0 B  size {X:7.49903 Y:9.929029 Z:14.94718}  512 KB
+OK GWOil_GWMarineEngineLarge_LOD1      78321 verts  26107 tris 18 parts  havok      0 B  size {X:7.511 Y:9.935499 Z:14.95359}  4096 KB
+OK GWOil_GWMarineEngineLarge_LOD2      14049 verts   4683 tris 16 parts  havok      0 B  size {X:7.49903 Y:9.929029 Z:14.94712}  512 KB
 OK GWOil_GWMarineEngineLarge_PistonL0    612 verts    204 tris 5 parts  havok      0 B  size {X:0.72 Y:2.55 Z:0.41}  32 KB
 OK GWOil_GWMarineEngineLarge_PistonL1    612 verts    204 tris 5 parts  havok      0 B  size {X:0.72 Y:2.55 Z:0.41}  32 KB
 OK GWOil_GWMarineEngineLarge_PistonL2    612 verts    204 tris 5 parts  havok      0 B  size {X:0.72 Y:2.55 Z:0.41}  32 KB
@@ -374,9 +406,9 @@ OK GWOil_GWMarineEngineLarge_PistonR6    612 verts    204 tris 5 parts  havok   
 OK GWOil_GWMarineEngineLarge_PistonR7    612 verts    204 tris 5 parts  havok      0 B  size {X:0.72 Y:2.55 Z:0.41}  32 KB
 OK GWOil_GWMarineEngineLarge_PropellerAlternator   2328 verts    776 tris 5 parts  havok      0 B  size {X:0.56337 Y:0.57206 Z:0.2922}  128 KB
 OK GWOil_GWMarineEngineLarge_PropellerDamper   4344 verts   1448 tris 5 parts  havok      0 B  size {X:1.89882 Y:1.8994 Z:0.6474}  256 KB
-OK GWOil_GWMarineEngineLarge_PropellerFlywheel   5028 verts   1676 tris 6 parts  havok      0 B  size {X:4.66 Y:4.66 Z:1.07914}  256 KB  LODs Models\GWOil_GWMarineEngineLarge_PropellerFlywheel_LOD1 @32.62m, Models\GWOil_GWMarineEngineLarge_PropellerFlywheel_LOD2 @93.2m
-OK GWOil_GWMarineEngineLarge_PropellerFlywheel_LOD1   2304 verts    768 tris 6 parts  havok      0 B  size {X:4.58 Y:4.66 Z:1.07914}  128 KB
-OK GWOil_GWMarineEngineLarge_PropellerFlywheel_LOD2    582 verts    194 tris 6 parts  havok      0 B  size {X:4.5735 Y:4.58197 Z:1.07914}  32 KB
+OK GWOil_GWMarineEngineLarge_PropellerFlywheel   5028 verts   1676 tris 6 parts  havok      0 B  size {X:4.66 Y:4.66 Z:1.0771}  256 KB  LODs Models\GWOil_GWMarineEngineLarge_PropellerFlywheel_LOD1 @32.62m, Models\GWOil_GWMarineEngineLarge_PropellerFlywheel_LOD2 @93.2m
+OK GWOil_GWMarineEngineLarge_PropellerFlywheel_LOD1   2304 verts    768 tris 6 parts  havok      0 B  size {X:4.58 Y:4.66 Z:1.0771}  128 KB
+OK GWOil_GWMarineEngineLarge_PropellerFlywheel_LOD2    582 verts    194 tris 6 parts  havok      0 B  size {X:4.5735 Y:4.58197 Z:1.0771}  32 KB
 OK GWOil_GWMarineEngineLarge_PropellerGovernor   3588 verts   1196 tris 4 parts  havok      0 B  size {X:0.63 Y:0.161 Z:0.664}  128 KB
 OK GWOil_GWMarineEngineLarge_PropellerIntakeL    444 verts    148 tris 2 parts  havok      0 B  size {X:1.23621 Y:1.268 Z:0.165}  16 KB
 OK GWOil_GWMarineEngineLarge_PropellerIntakeR    444 verts    148 tris 2 parts  havok      0 B  size {X:1.23621 Y:1.268 Z:0.165}  16 KB
@@ -423,59 +455,135 @@ OK GWOil_GWMarineEngineSmall_PropellerIntakeR    444 verts    148 tris 2 parts  
 OK GWOil_GWMarineEngineSmall_PropellerTurboL    780 verts    260 tris 2 parts  havok      0 B  size {X:0.16067 Y:0.16232 Z:0.05}  32 KB
 OK GWOil_GWMarineEngineSmall_PropellerTurboR    780 verts    260 tris 2 parts  havok      0 B  size {X:0.16067 Y:0.16232 Z:0.05}  32 KB
 OK GWOil_GWMarineEngineSmall_PropellerWaterPump   2004 verts    668 tris 5 parts  havok      0 B  size {X:0.096 Y:0.096 Z:0.04132}  64 KB
+OK GWOil_GWMarineFrontLarge            57888 verts  19296 tris 17 parts  havok      0 B  size {X:7.5 Y:9.93 Z:2.5001}  2048 KB  LODs Models\GWOil_GWMarineFrontLarge_LOD1 @60m, Models\GWOil_GWMarineFrontLarge_LOD2 @160m
+OK GWOil_GWMarineFrontLarge_C1         26916 verts   8972 tris 14 parts  havok      0 B  size {X:7.5 Y:3.02 Z:2.5001}  1024 KB  LODs Models\GWOil_GWMarineFrontLarge_C1_LOD1 @52.5m, Models\GWOil_GWMarineFrontLarge_C1_LOD2 @150m
+OK GWOil_GWMarineFrontLarge_C1_LOD1    20226 verts   6742 tris 14 parts  havok      0 B  size {X:7.511 Y:3.02 Z:2.51855}  1024 KB
+OK GWOil_GWMarineFrontLarge_C1_LOD2     3903 verts   1301 tris 12 parts  havok      0 B  size {X:7.53427 Y:3.02 Z:2.58528}  128 KB
+OK GWOil_GWMarineFrontLarge_C2         43194 verts  14398 tris 16 parts  havok      0 B  size {X:7.5 Y:7.86663 Z:2.5001}  2048 KB  LODs Models\GWOil_GWMarineFrontLarge_C2_LOD1 @55.06641m, Models\GWOil_GWMarineFrontLarge_C2_LOD2 @157.3326m
+OK GWOil_GWMarineFrontLarge_C2_LOD1    28950 verts   9650 tris 16 parts  havok      0 B  size {X:7.511 Y:7.86663 Z:2.52665}  1024 KB
+OK GWOil_GWMarineFrontLarge_C2_LOD2     5727 verts   1909 tris 13 parts  havok      0 B  size {X:7.511 Y:7.86663 Z:2.58528}  256 KB
+OK GWOil_GWMarineFrontLarge_C3         72384 verts  24128 tris 17 parts  havok      0 B  size {X:7.5 Y:9.87 Z:2.5001}  4096 KB  LODs Models\GWOil_GWMarineFrontLarge_C3_LOD1 @60m, Models\GWOil_GWMarineFrontLarge_C3_LOD2 @160m
+OK GWOil_GWMarineFrontLarge_C3_LOD1    41310 verts  13770 tris 17 parts  havok      0 B  size {X:7.511 Y:9.87 Z:2.50336}  2048 KB
+OK GWOil_GWMarineFrontLarge_C3_LOD2     8430 verts   2810 tris 15 parts  havok      0 B  size {X:7.55754 Y:9.87877 Z:2.51825}  512 KB
+OK GWOil_GWMarineFrontLarge_LOD1       36192 verts  12064 tris 17 parts  havok      0 B  size {X:7.511 Y:9.935499 Z:2.50336}  2048 KB
+OK GWOil_GWMarineFrontLarge_LOD2        6975 verts   2325 tris 15 parts  havok      0 B  size {X:7.55754 Y:9.87877 Z:2.5184}  256 KB
+OK GWOil_GWMarineFrontLarge_PropellerAlternator   2328 verts    776 tris 5 parts  havok      0 B  size {X:0.56337 Y:0.57206 Z:0.2922}  128 KB
+OK GWOil_GWMarineFrontLarge_PropellerDamper   4344 verts   1448 tris 5 parts  havok      0 B  size {X:1.89882 Y:1.8994 Z:0.6474}  256 KB
+OK GWOil_GWMarineFrontLarge_PropellerGovernor   3588 verts   1196 tris 4 parts  havok      0 B  size {X:0.63 Y:0.161 Z:0.664}  128 KB
+OK GWOil_GWMarineFrontLarge_PropellerTurboL    780 verts    260 tris 2 parts  havok      0 B  size {X:0.80333 Y:0.81158 Z:0.25}  32 KB
+OK GWOil_GWMarineFrontLarge_PropellerTurboR    780 verts    260 tris 2 parts  havok      0 B  size {X:0.80333 Y:0.81158 Z:0.25}  32 KB
+OK GWOil_GWMarineFrontLarge_PropellerWaterPump   2004 verts    668 tris 5 parts  havok      0 B  size {X:0.48 Y:0.48 Z:0.1866}  64 KB
+OK GWOil_GWMarineFrontSmall            35400 verts  11800 tris 16 parts  havok      0 B  size {X:1.5 Y:1.986 Z:0.50019}  2048 KB  LODs Models\GWOil_GWMarineFrontSmall_LOD1 @13.902m, Models\GWOil_GWMarineFrontSmall_LOD2 @39.72m
+OK GWOil_GWMarineFrontSmall_C1          8910 verts   2970 tris 13 parts  havok      0 B  size {X:1.5 Y:0.604 Z:0.50019}  512 KB  LODs Models\GWOil_GWMarineFrontSmall_C1_LOD1 @12m, Models\GWOil_GWMarineFrontSmall_C1_LOD2 @35m
+OK GWOil_GWMarineFrontSmall_C1_LOD1     6252 verts   2084 tris 13 parts  havok      0 B  size {X:1.50008 Y:0.604 Z:0.50019}  256 KB
+OK GWOil_GWMarineFrontSmall_C1_LOD2     1746 verts    582 tris 11 parts  havok      0 B  size {X:1.50308 Y:0.604 Z:0.58578}  64 KB
+OK GWOil_GWMarineFrontSmall_C2         20694 verts   6898 tris 15 parts  havok      0 B  size {X:1.5 Y:1.57333 Z:0.50019}  1024 KB  LODs Models\GWOil_GWMarineFrontSmall_C2_LOD1 @12m, Models\GWOil_GWMarineFrontSmall_C2_LOD2 @35m
+OK GWOil_GWMarineFrontSmall_C2_LOD1    11496 verts   3832 tris 15 parts  havok      0 B  size {X:1.50005 Y:1.57333 Z:0.50019}  512 KB
+OK GWOil_GWMarineFrontSmall_C2_LOD2     3147 verts   1049 tris 12 parts  havok      0 B  size {X:1.50305 Y:1.57333 Z:0.49973}  128 KB
+OK GWOil_GWMarineFrontSmall_C3         49896 verts  16632 tris 16 parts  havok      0 B  size {X:1.5 Y:1.974 Z:0.50019}  2048 KB  LODs Models\GWOil_GWMarineFrontSmall_C3_LOD1 @13.818m, Models\GWOil_GWMarineFrontSmall_C3_LOD2 @39.48m
+OK GWOil_GWMarineFrontSmall_C3_LOD1    23886 verts   7962 tris 16 parts  havok      0 B  size {X:1.50005 Y:1.974 Z:0.50019}  1024 KB
+OK GWOil_GWMarineFrontSmall_C3_LOD2     5925 verts   1975 tris 14 parts  havok      0 B  size {X:1.50305 Y:1.974 Z:0.5001}  256 KB
+OK GWOil_GWMarineFrontSmall_LOD1       18696 verts   6232 tris 16 parts  havok      0 B  size {X:1.50005 Y:1.98604 Z:0.5001}  1024 KB
+OK GWOil_GWMarineFrontSmall_LOD2        4362 verts   1454 tris 14 parts  havok      0 B  size {X:1.50305 Y:1.98754 Z:0.5001}  256 KB
+OK GWOil_GWMarineFrontSmall_PropellerAlternator   2328 verts    776 tris 5 parts  havok      0 B  size {X:0.11267 Y:0.11442 Z:0.06244}  128 KB
+OK GWOil_GWMarineFrontSmall_PropellerDamper   4344 verts   1448 tris 5 parts  havok      0 B  size {X:0.37976 Y:0.37988 Z:0.12995}  256 KB
+OK GWOil_GWMarineFrontSmall_PropellerGovernor   3588 verts   1196 tris 4 parts  havok      0 B  size {X:0.126 Y:0.0322 Z:0.136}  128 KB
+OK GWOil_GWMarineFrontSmall_PropellerTurboL    780 verts    260 tris 2 parts  havok      0 B  size {X:0.16067 Y:0.16232 Z:0.05}  32 KB
+OK GWOil_GWMarineFrontSmall_PropellerTurboR    780 verts    260 tris 2 parts  havok      0 B  size {X:0.16067 Y:0.16232 Z:0.05}  32 KB
+OK GWOil_GWMarineFrontSmall_PropellerWaterPump   2004 verts    668 tris 5 parts  havok      0 B  size {X:0.096 Y:0.096 Z:0.04132}  64 KB
+OK GWOil_GWMarineMidLarge              50505 verts  16835 tris 12 parts  havok      0 B  size {X:7.5 Y:8.45913 Z:5.00009}  2048 KB  LODs Models\GWOil_GWMarineMidLarge_LOD1 @59.21391m, Models\GWOil_GWMarineMidLarge_LOD2 @160m
+OK GWOil_GWMarineMidLarge_C1           12936 verts   4312 tris 9 parts  havok      0 B  size {X:7.375 Y:3.04 Z:5}  512 KB  LODs Models\GWOil_GWMarineMidLarge_C1_LOD1 @51.625m, Models\GWOil_GWMarineMidLarge_C1_LOD2 @147.5m
+OK GWOil_GWMarineMidLarge_C1_LOD1      10092 verts   3364 tris 9 parts  havok      0 B  size {X:7.375 Y:3.04 Z:5.02511}  512 KB
+OK GWOil_GWMarineMidLarge_C1_LOD2       2037 verts    679 tris 9 parts  havok      0 B  size {X:7.375 Y:3.04 Z:5.02511}  128 KB
+OK GWOil_GWMarineMidLarge_C2           34008 verts  11336 tris 10 parts  havok      0 B  size {X:7.5 Y:5.65 Z:5.00009}  2048 KB  LODs Models\GWOil_GWMarineMidLarge_C2_LOD1 @52.5m, Models\GWOil_GWMarineMidLarge_C2_LOD2 @150m
+OK GWOil_GWMarineMidLarge_C2_LOD1      23034 verts   7678 tris 10 parts  havok      0 B  size {X:7.49542 Y:5.65 Z:5.02511}  1024 KB
+OK GWOil_GWMarineMidLarge_C2_LOD2       4584 verts   1528 tris 10 parts  havok      0 B  size {X:7.49542 Y:5.65 Z:5.03349}  256 KB
+OK GWOil_GWMarineMidLarge_C3           55578 verts  18526 tris 13 parts  havok      0 B  size {X:7.5 Y:9.74 Z:5.00009}  2048 KB  LODs Models\GWOil_GWMarineMidLarge_C3_LOD1 @60m, Models\GWOil_GWMarineMidLarge_C3_LOD2 @160m
+OK GWOil_GWMarineMidLarge_C3_LOD1      30132 verts  10044 tris 13 parts  havok      0 B  size {X:7.49542 Y:9.74 Z:5.02511}  1024 KB
+OK GWOil_GWMarineMidLarge_C3_LOD2       7980 verts   2660 tris 12 parts  havok      0 B  size {X:7.49542 Y:9.74 Z:5.03349}  256 KB
+OK GWOil_GWMarineMidLarge_Camshaft       768 verts    256 tris 3 parts  havok      0 B  size {X:0.61 Y:0.61 Z:4.888}  32 KB
+OK GWOil_GWMarineMidLarge_LOD1         27537 verts   9179 tris 12 parts  havok      0 B  size {X:7.5 Y:8.2887 Z:5.02511}  1024 KB
+OK GWOil_GWMarineMidLarge_LOD2          6507 verts   2169 tris 11 parts  havok      0 B  size {X:7.5 Y:8.20555 Z:5.03349}  256 KB
+OK GWOil_GWMarineMidLarge_PistonL0       612 verts    204 tris 5 parts  havok      0 B  size {X:0.72 Y:2.55 Z:0.41}  32 KB
+OK GWOil_GWMarineMidLarge_PistonL1       612 verts    204 tris 5 parts  havok      0 B  size {X:0.72 Y:2.55 Z:0.41}  32 KB
+OK GWOil_GWMarineMidLarge_PistonL2       612 verts    204 tris 5 parts  havok      0 B  size {X:0.72 Y:2.55 Z:0.41}  32 KB
+OK GWOil_GWMarineMidLarge_PistonL3       612 verts    204 tris 5 parts  havok      0 B  size {X:0.72 Y:2.55 Z:0.41}  32 KB
+OK GWOil_GWMarineMidLarge_PistonR0       612 verts    204 tris 5 parts  havok      0 B  size {X:0.72 Y:2.55 Z:0.41}  32 KB
+OK GWOil_GWMarineMidLarge_PistonR1       612 verts    204 tris 5 parts  havok      0 B  size {X:0.72 Y:2.55 Z:0.41}  32 KB
+OK GWOil_GWMarineMidLarge_PistonR2       612 verts    204 tris 5 parts  havok      0 B  size {X:0.72 Y:2.55 Z:0.41}  32 KB
+OK GWOil_GWMarineMidLarge_PistonR3       612 verts    204 tris 5 parts  havok      0 B  size {X:0.72 Y:2.55 Z:0.41}  32 KB
+OK GWOil_GWMarineMidSmall              32772 verts  10924 tris 11 parts  havok      0 B  size {X:1.5 Y:1.69183 Z:1.0001}  2048 KB  LODs Models\GWOil_GWMarineMidSmall_LOD1 @12m, Models\GWOil_GWMarineMidSmall_LOD2 @35m
+OK GWOil_GWMarineMidSmall_C1            4008 verts   1336 tris 8 parts  havok      0 B  size {X:1.475 Y:0.608 Z:1.00009}  128 KB
+OK GWOil_GWMarineMidSmall_C2           16236 verts   5412 tris 9 parts  havok      0 B  size {X:1.5 Y:1.13 Z:1.0002}  512 KB  LODs Models\GWOil_GWMarineMidSmall_C2_LOD1 @12m, Models\GWOil_GWMarineMidSmall_C2_LOD2 @35m
+OK GWOil_GWMarineMidSmall_C2_LOD1       8916 verts   2972 tris 9 parts  havok      0 B  size {X:1.49315 Y:1.13 Z:1.00368}  512 KB
+OK GWOil_GWMarineMidSmall_C2_LOD2       2346 verts    782 tris 9 parts  havok      0 B  size {X:1.49315 Y:1.13 Z:1.00669}  128 KB
+OK GWOil_GWMarineMidSmall_C3           37950 verts  12650 tris 13 parts  havok      0 B  size {X:1.5 Y:1.948 Z:1.00019}  2048 KB  LODs Models\GWOil_GWMarineMidSmall_C3_LOD1 @13.636m, Models\GWOil_GWMarineMidSmall_C3_LOD2 @38.96m
+OK GWOil_GWMarineMidSmall_C3_LOD1      16188 verts   5396 tris 13 parts  havok      0 B  size {X:1.48698 Y:1.948 Z:1.00384}  512 KB
+OK GWOil_GWMarineMidSmall_C3_LOD2       5244 verts   1748 tris 12 parts  havok      0 B  size {X:1.48698 Y:1.948 Z:1.00686}  256 KB
+OK GWOil_GWMarineMidSmall_Camshaft       768 verts    256 tris 3 parts  havok      0 B  size {X:0.122 Y:0.122 Z:0.968}  32 KB
+OK GWOil_GWMarineMidSmall_LOD1         13578 verts   4526 tris 11 parts  havok      0 B  size {X:1.5 Y:1.6702 Z:1.00368}  512 KB
+OK GWOil_GWMarineMidSmall_LOD2          4233 verts   1411 tris 10 parts  havok      0 B  size {X:1.5 Y:1.67308 Z:1.00669}  256 KB
+OK GWOil_GWMarineMidSmall_PistonL0       612 verts    204 tris 5 parts  havok      0 B  size {X:0.144 Y:0.51 Z:0.08297}  32 KB
+OK GWOil_GWMarineMidSmall_PistonL1       612 verts    204 tris 5 parts  havok      0 B  size {X:0.144 Y:0.51 Z:0.08297}  32 KB
+OK GWOil_GWMarineMidSmall_PistonL2       612 verts    204 tris 5 parts  havok      0 B  size {X:0.144 Y:0.51 Z:0.08297}  32 KB
+OK GWOil_GWMarineMidSmall_PistonL3       612 verts    204 tris 5 parts  havok      0 B  size {X:0.144 Y:0.51 Z:0.08297}  32 KB
+OK GWOil_GWMarineMidSmall_PistonR0       612 verts    204 tris 5 parts  havok      0 B  size {X:0.144 Y:0.51 Z:0.08297}  32 KB
+OK GWOil_GWMarineMidSmall_PistonR1       612 verts    204 tris 5 parts  havok      0 B  size {X:0.144 Y:0.51 Z:0.08297}  32 KB
+OK GWOil_GWMarineMidSmall_PistonR2       612 verts    204 tris 5 parts  havok      0 B  size {X:0.144 Y:0.51 Z:0.08297}  32 KB
+OK GWOil_GWMarineMidSmall_PistonR3       612 verts    204 tris 5 parts  havok      0 B  size {X:0.144 Y:0.51 Z:0.08297}  32 KB
 OK GWOil_GWOilDistillationTower        95772 verts  31924 tris 16 parts  havok      0 B  size {X:5 Y:10.01 Z:5.028}  4096 KB  LODs Models\GWOil_GWOilDistillationTower_LOD1 @60m, Models\GWOil_GWOilDistillationTower_LOD2 @160m
 OK GWOil_GWOilDistillationTower_C1     37314 verts  12438 tris 12 parts  havok      0 B  size {X:5 Y:3.04 Z:5.028}  2048 KB  LODs Models\GWOil_GWOilDistillationTower_C1_LOD1 @35.196m, Models\GWOil_GWOilDistillationTower_C1_LOD2 @100.56m
-OK GWOil_GWOilDistillationTower_C1_LOD1  24576 verts   8192 tris 12 parts  havok      0 B  size {X:5.03427 Y:3.04 Z:5.02501}  1024 KB
-OK GWOil_GWOilDistillationTower_C1_LOD2   4989 verts   1663 tris 12 parts  havok      0 B  size {X:5.05754 Y:3.04 Z:5.33545}  256 KB
+OK GWOil_GWOilDistillationTower_C1_LOD1  24450 verts   8150 tris 12 parts  havok      0 B  size {X:5.03427 Y:3.04 Z:5.02501}  1024 KB
+OK GWOil_GWOilDistillationTower_C1_LOD2   4989 verts   1663 tris 12 parts  havok      0 B  size {X:5.05754 Y:3.04 Z:5.33422}  256 KB
 OK GWOil_GWOilDistillationTower_C2     55923 verts  18641 tris 15 parts  havok      0 B  size {X:5 Y:9.940001 Z:5.028}  2048 KB  LODs Models\GWOil_GWOilDistillationTower_C2_LOD1 @60m, Models\GWOil_GWOilDistillationTower_C2_LOD2 @160m
-OK GWOil_GWOilDistillationTower_C2_LOD1  30477 verts  10159 tris 14 parts  havok      0 B  size {X:5.03427 Y:9.940001 Z:5.02501}  1024 KB
-OK GWOil_GWOilDistillationTower_C2_LOD2   6174 verts   2058 tris 13 parts  havok      0 B  size {X:5.05754 Y:9.940001 Z:5.33545}  256 KB
+OK GWOil_GWOilDistillationTower_C2_LOD1  30501 verts  10167 tris 14 parts  havok      0 B  size {X:5.03427 Y:9.940001 Z:5.02501}  1024 KB
+OK GWOil_GWOilDistillationTower_C2_LOD2   6090 verts   2030 tris 13 parts  havok      0 B  size {X:5.05754 Y:9.940001 Z:5.33422}  256 KB
 OK GWOil_GWOilDistillationTower_C3     91884 verts  30628 tris 16 parts  havok      0 B  size {X:5 Y:9.940001 Z:5.028}  4096 KB  LODs Models\GWOil_GWOilDistillationTower_C3_LOD1 @60m, Models\GWOil_GWOilDistillationTower_C3_LOD2 @160m
-OK GWOil_GWOilDistillationTower_C3_LOD1  44856 verts  14952 tris 15 parts  havok      0 B  size {X:5.03427 Y:9.940001 Z:5.025}  2048 KB
-OK GWOil_GWOilDistillationTower_C3_LOD2  10503 verts   3501 tris 14 parts  havok      0 B  size {X:5.05754 Y:9.940001 Z:5.21579}  512 KB
-OK GWOil_GWOilDistillationTower_LOD1   46086 verts  15362 tris 15 parts  havok      0 B  size {X:5.03427 Y:10.0155 Z:5.02501}  2048 KB
-OK GWOil_GWOilDistillationTower_LOD2   10665 verts   3555 tris 14 parts  havok      0 B  size {X:5.05754 Y:10.00941 Z:5.21579}  512 KB
-OK GWOil_GWOilFieldStill               45420 verts  15140 tris 17 parts  havok      0 B  size {X:2.7496 Y:5.14 Z:2.555}  2048 KB  LODs Models\GWOil_GWOilFieldStill_LOD1 @35.98m, Models\GWOil_GWOilFieldStill_LOD2 @102.8m
-OK GWOil_GWOilFieldStill_C1            11652 verts   3884 tris 12 parts  havok      0 B  size {X:2.475 Y:2.34018 Z:2.555}  512 KB  LODs Models\GWOil_GWOilFieldStill_C1_LOD1 @17.885m, Models\GWOil_GWOilFieldStill_C1_LOD2 @51.1m
-OK GWOil_GWOilFieldStill_C1_LOD1        8592 verts   2864 tris 12 parts  havok      0 B  size {X:2.475 Y:2.34018 Z:2.555}  512 KB
-OK GWOil_GWOilFieldStill_C1_LOD2        1947 verts    649 tris 12 parts  havok      0 B  size {X:2.475 Y:2.63366 Z:2.555}  64 KB
+OK GWOil_GWOilDistillationTower_C3_LOD1  44880 verts  14960 tris 15 parts  havok      0 B  size {X:5.03427 Y:9.940001 Z:5.025}  2048 KB
+OK GWOil_GWOilDistillationTower_C3_LOD2  10419 verts   3473 tris 14 parts  havok      0 B  size {X:5.05754 Y:9.940001 Z:5.21552}  512 KB
+OK GWOil_GWOilDistillationTower_LOD1   46134 verts  15378 tris 15 parts  havok      0 B  size {X:5.03427 Y:10.0155 Z:5.02501}  2048 KB
+OK GWOil_GWOilDistillationTower_LOD2   10581 verts   3527 tris 14 parts  havok      0 B  size {X:5.05754 Y:10.00941 Z:5.21552}  512 KB
+OK GWOil_GWOilFieldStill               45420 verts  15140 tris 17 parts  havok      0 B  size {X:2.7496 Y:5.14002 Z:2.555}  2048 KB  LODs Models\GWOil_GWOilFieldStill_LOD1 @35.98014m, Models\GWOil_GWOilFieldStill_LOD2 @102.8004m
+OK GWOil_GWOilFieldStill_C1            11652 verts   3884 tris 12 parts  havok      0 B  size {X:2.475 Y:2.34129 Z:2.555}  512 KB  LODs Models\GWOil_GWOilFieldStill_C1_LOD1 @17.885m, Models\GWOil_GWOilFieldStill_C1_LOD2 @51.1m
+OK GWOil_GWOilFieldStill_C1_LOD1        8592 verts   2864 tris 12 parts  havok      0 B  size {X:2.475 Y:2.34129 Z:2.555}  512 KB
+OK GWOil_GWOilFieldStill_C1_LOD2        1947 verts    649 tris 12 parts  havok      0 B  size {X:2.475 Y:2.62885 Z:2.555}  64 KB
 OK GWOil_GWOilFieldStill_C2            26112 verts   8704 tris 14 parts  havok      0 B  size {X:2.475 Y:3.76382 Z:2.555}  1024 KB  LODs Models\GWOil_GWOilFieldStill_C2_LOD1 @26.34674m, Models\GWOil_GWOilFieldStill_C2_LOD2 @75.2764m
 OK GWOil_GWOilFieldStill_C2_LOD1       15216 verts   5072 tris 14 parts  havok      0 B  size {X:2.475 Y:3.76382 Z:2.5605}  512 KB
-OK GWOil_GWOilFieldStill_C2_LOD2        3504 verts   1168 tris 14 parts  havok      0 B  size {X:2.92936 Y:3.76382 Z:2.74223}  128 KB
+OK GWOil_GWOilFieldStill_C2_LOD2        3504 verts   1168 tris 14 parts  havok      0 B  size {X:2.92932 Y:3.76382 Z:2.73875}  128 KB
 OK GWOil_GWOilFieldStill_C3            45882 verts  15294 tris 17 parts  havok      0 B  size {X:2.7496 Y:5.02 Z:2.555}  2048 KB  LODs Models\GWOil_GWOilFieldStill_C3_LOD1 @35.14m, Models\GWOil_GWOilFieldStill_C3_LOD2 @100.4m
 OK GWOil_GWOilFieldStill_C3_LOD1       22578 verts   7526 tris 17 parts  havok      0 B  size {X:2.74988 Y:5.02 Z:2.5605}  1024 KB
-OK GWOil_GWOilFieldStill_C3_LOD2        5415 verts   1805 tris 16 parts  havok      0 B  size {X:2.92936 Y:5 Z:2.74222}  256 KB
+OK GWOil_GWOilFieldStill_C3_LOD2        5415 verts   1805 tris 16 parts  havok      0 B  size {X:2.92932 Y:5 Z:2.73875}  256 KB
 OK GWOil_GWOilFieldStill_LOD1          22440 verts   7480 tris 17 parts  havok      0 B  size {X:2.74713 Y:5.1455 Z:2.5605}  1024 KB
-OK GWOil_GWOilFieldStill_LOD2           4863 verts   1621 tris 16 parts  havok      0 B  size {X:2.96457 Y:5.1455 Z:2.74223}  256 KB
+OK GWOil_GWOilFieldStill_LOD2           4863 verts   1621 tris 16 parts  havok      0 B  size {X:2.96454 Y:5.1455 Z:2.73875}  256 KB
 OK GWOil_GWShaftGeneratorLarge         68511 verts  22837 tris 16 parts  havok      0 B  size {X:7.608 Y:7.41295 Z:10}  4096 KB  LODs Models\GWOil_GWShaftGeneratorLarge_LOD1 @60m, Models\GWOil_GWShaftGeneratorLarge_LOD2 @160m
-OK GWOil_GWShaftGeneratorLarge_C1      13890 verts   4630 tris 7 parts  havok      0 B  size {X:7.608 Y:3.93 Z:9.85}  512 KB  LODs Models\GWOil_GWShaftGeneratorLarge_C1_LOD1 @60m, Models\GWOil_GWShaftGeneratorLarge_C1_LOD2 @160m
+OK GWOil_GWShaftGeneratorLarge_C1      13896 verts   4632 tris 7 parts  havok      0 B  size {X:7.608 Y:3.93 Z:9.85}  512 KB  LODs Models\GWOil_GWShaftGeneratorLarge_C1_LOD1 @60m, Models\GWOil_GWShaftGeneratorLarge_C1_LOD2 @160m
 OK GWOil_GWShaftGeneratorLarge_C1_LOD1   5514 verts   1838 tris 7 parts  havok      0 B  size {X:7.6023 Y:3.93 Z:9.82}  256 KB
 OK GWOil_GWShaftGeneratorLarge_C1_LOD2   1410 verts    470 tris 6 parts  havok      0 B  size {X:7.395 Y:2.49623 Z:9.82}  64 KB
-OK GWOil_GWShaftGeneratorLarge_C2      36324 verts  12108 tris 14 parts  havok      0 B  size {X:7.608 Y:5.12909 Z:10}  2048 KB  LODs Models\GWOil_GWShaftGeneratorLarge_C2_LOD1 @60m, Models\GWOil_GWShaftGeneratorLarge_C2_LOD2 @160m
-OK GWOil_GWShaftGeneratorLarge_C2_LOD1  16344 verts   5448 tris 14 parts  havok      0 B  size {X:7.6023 Y:5.12909 Z:10.03427}  1024 KB
-OK GWOil_GWShaftGeneratorLarge_C2_LOD2   4035 verts   1345 tris 12 parts  havok      0 B  size {X:7.425 Y:5.1044 Z:10.03427}  256 KB
-OK GWOil_GWShaftGeneratorLarge_C3      66063 verts  22021 tris 16 parts  havok      0 B  size {X:7.608 Y:7.42572 Z:10}  4096 KB  LODs Models\GWOil_GWShaftGeneratorLarge_C3_LOD1 @60m, Models\GWOil_GWShaftGeneratorLarge_C3_LOD2 @160m
-OK GWOil_GWShaftGeneratorLarge_C3_LOD1  30099 verts  10033 tris 16 parts  havok      0 B  size {X:7.6023 Y:7.42572 Z:10.03427}  1024 KB
-OK GWOil_GWShaftGeneratorLarge_C3_LOD2   8523 verts   2841 tris 14 parts  havok      0 B  size {X:7.425 Y:7.35779 Z:10.03427}  512 KB
-OK GWOil_GWShaftGeneratorLarge_LOD1    29811 verts   9937 tris 16 parts  havok      0 B  size {X:7.6023 Y:7.41297 Z:10.03427}  1024 KB
-OK GWOil_GWShaftGeneratorLarge_LOD2     8295 verts   2765 tris 14 parts  havok      0 B  size {X:7.2 Y:7.3917 Z:10.03427}  512 KB
+OK GWOil_GWShaftGeneratorLarge_C2      36324 verts  12108 tris 14 parts  havok      0 B  size {X:7.608 Y:5.12546 Z:10}  2048 KB  LODs Models\GWOil_GWShaftGeneratorLarge_C2_LOD1 @60m, Models\GWOil_GWShaftGeneratorLarge_C2_LOD2 @160m
+OK GWOil_GWShaftGeneratorLarge_C2_LOD1  16308 verts   5436 tris 14 parts  havok      0 B  size {X:7.6023 Y:5.12546 Z:10.03427}  1024 KB
+OK GWOil_GWShaftGeneratorLarge_C2_LOD2   3987 verts   1329 tris 12 parts  havok      0 B  size {X:7.425 Y:5.1044 Z:10.03427}  128 KB
+OK GWOil_GWShaftGeneratorLarge_C3      66063 verts  22021 tris 16 parts  havok      0 B  size {X:7.608 Y:7.42608 Z:10}  4096 KB  LODs Models\GWOil_GWShaftGeneratorLarge_C3_LOD1 @60m, Models\GWOil_GWShaftGeneratorLarge_C3_LOD2 @160m
+OK GWOil_GWShaftGeneratorLarge_C3_LOD1  30111 verts  10037 tris 16 parts  havok      0 B  size {X:7.6023 Y:7.42608 Z:10.03427}  1024 KB
+OK GWOil_GWShaftGeneratorLarge_C3_LOD2   8529 verts   2843 tris 14 parts  havok      0 B  size {X:7.425 Y:7.35779 Z:10.03427}  512 KB
+OK GWOil_GWShaftGeneratorLarge_LOD1    29799 verts   9933 tris 16 parts  havok      0 B  size {X:7.6023 Y:7.41297 Z:10.03427}  1024 KB
+OK GWOil_GWShaftGeneratorLarge_LOD2     8247 verts   2749 tris 14 parts  havok      0 B  size {X:7.2 Y:7.39168 Z:10.03427}  512 KB
 OK GWOil_GWShaftGeneratorLarge_PropellerFan    456 verts    152 tris 2 parts  havok      0 B  size {X:2.06036 Y:2.11334 Z:0.275}  16 KB
 OK GWOil_GWShaftGeneratorLarge_PropellerFan2    372 verts    124 tris 2 parts  havok      0 B  size {X:0.90476 Y:0.95132 Z:0.125}  16 KB
-OK GWOil_GWShaftGeneratorLarge_PropellerIn   3072 verts   1024 tris 5 parts  havok      0 B  size {X:2.7 Y:2.7 Z:1.16716}  128 KB
-OK GWOil_GWShaftGeneratorLarge_PropellerOut   3072 verts   1024 tris 5 parts  havok      0 B  size {X:2.7 Y:2.7 Z:1.16716}  128 KB
-OK GWOil_GWShaftGeneratorSmall         48024 verts  16008 tris 16 parts  havok      0 B  size {X:1.5216 Y:1.48678 Z:2}  2048 KB  LODs Models\GWOil_GWShaftGeneratorSmall_LOD1 @14m, Models\GWOil_GWShaftGeneratorSmall_LOD2 @40m
-OK GWOil_GWShaftGeneratorSmall_C1      13350 verts   4450 tris 7 parts  havok      0 B  size {X:1.5216 Y:0.786 Z:1.97}  512 KB  LODs Models\GWOil_GWShaftGeneratorSmall_C1_LOD1 @13.79m, Models\GWOil_GWShaftGeneratorSmall_C1_LOD2 @39.4m
-OK GWOil_GWShaftGeneratorSmall_C1_LOD1   5472 verts   1824 tris 7 parts  havok      0 B  size {X:1.52123 Y:0.786 Z:1.964}  256 KB
+OK GWOil_GWShaftGeneratorLarge_PropellerIn   3072 verts   1024 tris 5 parts  havok      0 B  size {X:2.7 Y:2.7 Z:1.16856}  128 KB
+OK GWOil_GWShaftGeneratorLarge_PropellerOut   3072 verts   1024 tris 5 parts  havok      0 B  size {X:2.7 Y:2.7 Z:1.16856}  128 KB
+OK GWOil_GWShaftGeneratorSmall         48024 verts  16008 tris 16 parts  havok      0 B  size {X:1.5216 Y:1.49059 Z:2}  2048 KB  LODs Models\GWOil_GWShaftGeneratorSmall_LOD1 @14m, Models\GWOil_GWShaftGeneratorSmall_LOD2 @40m
+OK GWOil_GWShaftGeneratorSmall_C1      13383 verts   4461 tris 7 parts  havok      0 B  size {X:1.5216 Y:0.786 Z:1.97}  512 KB  LODs Models\GWOil_GWShaftGeneratorSmall_C1_LOD1 @13.79m, Models\GWOil_GWShaftGeneratorSmall_C1_LOD2 @39.4m
+OK GWOil_GWShaftGeneratorSmall_C1_LOD1   5517 verts   1839 tris 7 parts  havok      0 B  size {X:1.52123 Y:0.786 Z:1.964}  256 KB
 OK GWOil_GWShaftGeneratorSmall_C1_LOD2   1380 verts    460 tris 6 parts  havok      0 B  size {X:1.479 Y:0.786 Z:1.964}  64 KB
-OK GWOil_GWShaftGeneratorSmall_C2      28548 verts   9516 tris 14 parts  havok      0 B  size {X:1.5216 Y:1.02575 Z:2}  1024 KB  LODs Models\GWOil_GWShaftGeneratorSmall_C2_LOD1 @14m, Models\GWOil_GWShaftGeneratorSmall_C2_LOD2 @40m
-OK GWOil_GWShaftGeneratorSmall_C2_LOD1  12510 verts   4170 tris 14 parts  havok      0 B  size {X:1.51996 Y:1.02575 Z:2}  512 KB
-OK GWOil_GWShaftGeneratorSmall_C2_LOD2   3372 verts   1124 tris 12 parts  havok      0 B  size {X:1.485 Y:1.02088 Z:2.00309}  128 KB
-OK GWOil_GWShaftGeneratorSmall_C3      46551 verts  15517 tris 16 parts  havok      0 B  size {X:1.5216 Y:1.48631 Z:2}  2048 KB  LODs Models\GWOil_GWShaftGeneratorSmall_C3_LOD1 @14m, Models\GWOil_GWShaftGeneratorSmall_C3_LOD2 @40m
-OK GWOil_GWShaftGeneratorSmall_C3_LOD1  23217 verts   7739 tris 16 parts  havok      0 B  size {X:1.51996 Y:1.48631 Z:2.00009}  1024 KB
-OK GWOil_GWShaftGeneratorSmall_C3_LOD2   7263 verts   2421 tris 14 parts  havok      0 B  size {X:1.485 Y:1.47156 Z:2.00309}  256 KB
-OK GWOil_GWShaftGeneratorSmall_LOD1    21666 verts   7222 tris 16 parts  havok      0 B  size {X:1.51996 Y:1.48743 Z:2.00009}  1024 KB
-OK GWOil_GWShaftGeneratorSmall_LOD2     7023 verts   2341 tris 14 parts  havok      0 B  size {X:1.44 Y:1.48678 Z:2.00309}  256 KB
-OK GWOil_GWShaftGeneratorSmall_PropellerFan    456 verts    152 tris 2 parts  havok      0 B  size {X:0.41207 Y:0.42266 Z:0.06182}  16 KB
-OK GWOil_GWShaftGeneratorSmall_PropellerFan2    372 verts    124 tris 2 parts  havok      0 B  size {X:0.18095 Y:0.19026 Z:0.0196}  16 KB
-OK GWOil_GWShaftGeneratorSmall_PropellerIn   3072 verts   1024 tris 5 parts  havok      0 B  size {X:0.54 Y:0.54 Z:0.23575}  128 KB
-OK GWOil_GWShaftGeneratorSmall_PropellerOut   3072 verts   1024 tris 5 parts  havok      0 B  size {X:0.54 Y:0.54 Z:0.23596}  128 KB
+OK GWOil_GWShaftGeneratorSmall_C2      28608 verts   9536 tris 14 parts  havok      0 B  size {X:1.5216 Y:1.02398 Z:2}  1024 KB  LODs Models\GWOil_GWShaftGeneratorSmall_C2_LOD1 @14m, Models\GWOil_GWShaftGeneratorSmall_C2_LOD2 @40m
+OK GWOil_GWShaftGeneratorSmall_C2_LOD1  12426 verts   4142 tris 14 parts  havok      0 B  size {X:1.51996 Y:1.02398 Z:2.00166}  512 KB
+OK GWOil_GWShaftGeneratorSmall_C2_LOD2   3348 verts   1116 tris 12 parts  havok      0 B  size {X:1.485 Y:1.02088 Z:2.00512}  128 KB
+OK GWOil_GWShaftGeneratorSmall_C3      48681 verts  16227 tris 16 parts  havok      0 B  size {X:1.5216 Y:1.4872 Z:2}  2048 KB  LODs Models\GWOil_GWShaftGeneratorSmall_C3_LOD1 @14m, Models\GWOil_GWShaftGeneratorSmall_C3_LOD2 @40m
+OK GWOil_GWShaftGeneratorSmall_C3_LOD1  23769 verts   7923 tris 16 parts  havok      0 B  size {X:1.51996 Y:1.4872 Z:2.00242}  1024 KB
+OK GWOil_GWShaftGeneratorSmall_C3_LOD2   7449 verts   2483 tris 14 parts  havok      0 B  size {X:1.485 Y:1.46727 Z:2.00543}  256 KB
+OK GWOil_GWShaftGeneratorSmall_LOD1    21504 verts   7168 tris 16 parts  havok      0 B  size {X:1.52123 Y:1.49059 Z:2.00242}  1024 KB
+OK GWOil_GWShaftGeneratorSmall_LOD2     6921 verts   2307 tris 14 parts  havok      0 B  size {X:1.44 Y:1.49059 Z:2.00543}  256 KB
+OK GWOil_GWShaftGeneratorSmall_PropellerFan    456 verts    152 tris 2 parts  havok      0 B  size {X:0.41207 Y:0.42266 Z:0.05936}  16 KB
+OK GWOil_GWShaftGeneratorSmall_PropellerFan2    372 verts    124 tris 2 parts  havok      0 B  size {X:0.18095 Y:0.19026 Z:0.03043}  16 KB
+OK GWOil_GWShaftGeneratorSmall_PropellerIn   3072 verts   1024 tris 5 parts  havok      0 B  size {X:0.54 Y:0.54 Z:0.23593}  128 KB
+OK GWOil_GWShaftGeneratorSmall_PropellerOut   3072 verts   1024 tris 5 parts  havok      0 B  size {X:0.54 Y:0.54 Z:0.23869}  128 KB
