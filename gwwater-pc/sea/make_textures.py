@@ -2,7 +2,7 @@
 
 usage: python -I make_textures.py <out folder> [size, default 2048]
 
-For each style writes <style>_waves_rgb.png (one tile, about 100 m of sea) and <style>_foam_{rgb,a}.png (about 500 m:
+For each style writes <style>_waves_rgb.png (one tile, about 100 m of sea) and <style>_foam_{rgb,a}.png (about 1 km:
 foam streaks and colour patches that hide the tile's repetition). Every image repeats seamlessly.
 make_sea.py turns them into the game's DDS files; its notes say how the game uses the alpha picture.
 """
@@ -126,8 +126,8 @@ def foam(st, n):
     img = mix(img, col(st['crest']), light)
     f = np.clip(f, 0, 1)
     img = mix(img, col(st['foam']), f)
-    # faint patches only show from far away, streaks from about a kilometre (the game fades this layer in with distance)
-    return img, np.clip(np.maximum(0.045 * dark, 0.035 * light) * (1 - f) + 0.8 * f, 0, 1)
+    # patches show from above a kilometre, streaks a little earlier (the game fades this layer in with distance)
+    return img, np.clip(np.maximum(0.17 * dark, 0.13 * light) * (1 - f) + 0.8 * f, 0, 1)
 
 
 def save(path, img, a=None):

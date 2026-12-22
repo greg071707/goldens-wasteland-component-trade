@@ -8,7 +8,7 @@ stretched once around the whole planet (377 km), so no wave could ever be seen. 
 corners with whole-number texture coordinates, so a tile repeats many times across it and still joins up with its
 neighbours. (Coordinates are 16-bit floats: whole numbers this small are exact.)
   GW_SeaSphere.mwm: waves, a tile about 75 to 105 m wide and 100 m long
-  GW_SeaFoam.mwm:   foam streaks and colour patches, about 350 to 490 m
+  GW_SeaFoam.mwm:   foam streaks and colour patches, about 700 to 980 m
 Nearer the poles a quad gets narrower, so it gets fewer tiles across. That changes at a few fixed latitudes only.
 Over the planet's three dry pits the sea gets holes (dry_cuts.json, made by find_dry_cuts.py): those triangles are
 flattened to nothing, or cut in two over land. Everywhere there is real water the triangles are the old ones.
@@ -32,9 +32,9 @@ from PIL import Image
 
 COLS, ROWS = 64, 32
 # tiles across one quad, by the row's latitude (degrees): waves, foam. Tiles down one quad: waves, foam.
-BANDS = [(45.1, 56, 6), (62.0, 40, 4), (73.2, 25, 3), (84.5, 14, 2), (90.1, 6, 1)]
-DOWN = (60, 6)
-WAVE_W, FOAM_W = 1e9, 60          # solid from about 6 m, foam streaks from about 1 km
+BANDS = [(45.1, 56, 3), (62.0, 40, 2), (73.2, 25, 1), (84.5, 14, 1), (90.1, 6, 1)]
+DOWN = (60, 3)
+WAVE_W, FOAM_W = 1e9, 300          # solid from about 6 m, foam streaks from about 700 m, patches from 1 km
 FOAM_ALTITUDE = -0.9999           # a hair above the sea (-1), so it is always drawn on top
 STYLES = ('tropical', 'storm', 'wasteland')
 
