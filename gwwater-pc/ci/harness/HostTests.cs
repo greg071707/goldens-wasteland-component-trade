@@ -59,7 +59,7 @@ namespace DsHarness
             bool want = parts[1] == "yes";
             bool awake = g == null || water.Engine.IsAwake(g);
             Check(g != null && awake != want, "calm water: " + (g == null ? "grid gone" : g.DisplayName) + " is " +
-                  (awake ? "awake" : "asleep") + " (expect " + (want ? "asleep" : "awake") + "), resting grids " + water.Engine.GridsResting);
+                  (awake ? "awake" : "asleep") + " (expect " + (want ? "asleep" : "awake") + "), resting grids " + water.Engine.GridsResting + ", " + water.Engine.RestInfo(g));
         }
     }
 }

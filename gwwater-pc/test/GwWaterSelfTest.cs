@@ -93,7 +93,7 @@ namespace GoldensWasteland.Water
             }
             if (_t == 6 * Sec) { StartCalibration(); return; }
             if (_t == 8 * Sec) { StartPhaseP(); return; }
-            if (_t == 45 * Sec || _t == 47 * Sec) RestChecks(_t == 45 * Sec);
+            if (_t == 30 * Sec || _t == 45 * Sec || _t == 47 * Sec) RestChecks(_t < 47 * Sec, _t == 45 * Sec);
             if (_t == 49 * Sec) { MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|smooth"); EndPhase(); MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|status"); return; }
             if (_t == 50 * Sec) { MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|off"); return; }
             if (_t == 54 * Sec) { StartPhaseS(); return; }
@@ -266,6 +266,8 @@ namespace GoldensWasteland.Water
             SpawnSub("P surface 100", o - _dir * 30 - _side * 90, 100, true, Expect.Surface);
             SpawnSub("P blow 0", o - _dir * 30 - _side * 180, 0, true, Expect.FloatHigh);
             SpawnSub("P tank off", o - _dir * 15 + _fwd * 90, 200, false, Expect.Surface);
+            _wake = Build("P wake", o - _dir * 6 + _fwd * 180, _fwd, _dir, 5, 3, 5, false, 200, false, "LargeBlockArmorBlock", false);
+            if (_wake != null) _statics.Add(_wake);
             SpawnShelter("P shelter", o - _dir * 40 - _fwd * 120);
             // a raft in the open-pit mine, 30 m above its floor: must fall, not float up 1,700 m
             var mine = _ocean.Zones[0];
@@ -495,17 +497,22 @@ namespace GoldensWasteland.Water
 
         // ------------------------------------------------------------------ 1.4
 
-        // 1.4: a raft that has settled is asleep; closing its tank's valve or changing the slider wakes it.
-        private void RestChecks(bool first)
+        // 1.4: a floating hull that has settled is asleep; switching its tank on (slider 200 = dive) wakes it.
+        private void RestChecks(bool asleep, bool change)
         {
             foreach (var p in _probes)
-            {
-                if (p.Phase != "P" || p.Name != "P raft" || p.Grid == null) continue;
-                MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|rest " + p.Grid.EntityId + (first ? " yes" : " no"));
-                var t = FirstTank(p.Grid);
-                if (first && t != null) t.VirtualMass = 130; // sits lower: it must wake up and move
-            }
+                if (p.Phase == "P" && p.Name == "P surface 100" && p.Grid != null)
+                    MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|rest " + p.Grid.EntityId + " yes");
+            if (_wake == null) { Check(false, "calm water: the wake-up test ship is there"); return; }
+            MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|rest " + _wake.EntityId + (asleep ? " yes" : " no"));
+            string n;
+            double h = W.HeightAboveSea(_wake.GetPosition(), out n);
+            var t = FirstTank(_wake);
+            if (change && t != null) t.Enabled = true;
+            if (!asleep) Check(h < -0.3, string.Format("calm water: the ship told to dive wakes up and goes down: {0:0.00} m", h));
         }
+
+        private IMyCubeGrid _wake;
 
         // Phase D: propeller ships with the shipped settings. Each is a slab with enough tanks, a battery and one
         // propeller through its middle, run flat out for 20 s.

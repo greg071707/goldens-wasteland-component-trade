@@ -203,7 +203,8 @@ namespace GoldensWasteland.Water
         private class RestState
         {
             public int Calm;                    // ticks it has been still
-            public bool Resting;
+            public bool Resting, Slept;
+            public int Settling;                // ticks left for the physics to really fall asleep
             public double Current, Submerged;   // tank lift and depth when it went to rest
             public float Mass;
             public int Revision;
@@ -1142,7 +1143,7 @@ namespace GoldensWasteland.Water
 
         // ------------------------------------------------------------------ calm water (1.4)
 
-        private const float RestSpeed = 0.05f, RestSpin = 0.01f;
+        private const float RestSpeed = 0.05f, RestSpin = 0.03f;
         private const int RestAfterTicks = 180;
 
         // Grids someone is steering, and the ones among them that are in the water (kept 2 s after they leave it, so a
@@ -1191,6 +1192,7 @@ namespace GoldensWasteland.Water
             if (r.Calm < RestAfterTicks) return;
             r.Calm = 0;
             r.Resting = true;
+            r.Settling = 10;
             r.Current = bg.Current; r.Submerged = f.Submerged; r.Mass = mass; r.Revision = Revision;
             PutToSleep(f.Grid);
         }
@@ -1205,8 +1207,20 @@ namespace GoldensWasteland.Water
                         Settings.RestWhenCalm && r.Revision == Revision && f.Dry == null && f.Group != null &&
                         f.Group.Members.Count == 1 && Math.Abs(f.Group.Current - r.Current) < 1e-6 &&
                         Math.Abs(f.Group.Target - r.Current) < 1e-6 && Math.Abs(grid.Physics.Mass - r.Mass) < 0.5f &&
-                        !_piloted.Contains(grid.EntityId) && IsAwake != null && !IsAwake(grid) &&
+                        !_piloted.Contains(grid.EntityId) && IsAwake != null && PutToSleep != null &&
                         ((f.Phase + _tick) % 10 != 0 || !Pushing(grid));
+            if (stay && IsAwake(grid))
+            {
+                // The physics goes to sleep at its own next chance, so it is held still for a moment and asked again.
+                // Awake after that means something touched it (or it will not sleep: then it is left alone for 30 s).
+                if (r.Settling > 0 && --r.Settling > 0) PutToSleep(grid);
+                else
+                {
+                    stay = false;
+                    if (r.Settling == 0 && !r.Slept) { Wake(grid.EntityId, r); r.Calm = -1800; return false; }
+                }
+            }
+            else if (stay) { r.Settling = 0; r.Slept = true; }
             if (stay) { f.InWater = true; f.Submerged = r.Submerged; return true; }
             Wake(grid.EntityId, r);
             return false;
@@ -1226,11 +1240,21 @@ namespace GoldensWasteland.Water
         private void Wake(long id, RestState r)
         {
             if (!r.Resting) return;
-            r.Resting = false; r.Calm = 0;
+            r.Resting = false; r.Slept = false; r.Calm = 0;
             IMyEntity e;
             var g = MyAPIGateway.Entities.TryGetEntityById(id, out e) ? e as IMyCubeGrid : null;
             if (g == null || g.MarkedForClose || g.Closed || g.Physics == null || WakeUp == null) return;
             WakeUp(g);
+        }
+
+        // For tests and status: how close a grid is to resting.
+        public string RestInfo(IMyCubeGrid grid)
+        {
+            RestState r;
+            if (grid == null || !_rest.TryGetValue(grid.EntityId, out r)) return "never calm";
+            return (r.Resting ? (r.Slept ? "asleep" : "settling") : "calm for " + r.Calm + " ticks") +
+                   (grid.Physics == null ? "" : string.Format(CultureInfo.InvariantCulture, ", {0:0.000} m/s, {1:0.0000} rad/s",
+                       grid.Physics.LinearVelocity.Length(), grid.Physics.AngularVelocity.Length()));
         }
 
         // Nothing may stay hanging in the water when the water is switched off or the host stops.
