@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Golden's Wasteland Component Trade</title>
-<meta name="description" content="Drop in a Space Engineers blueprint and get the component bill, then request the grid built for you on Golden's Wasteland.">
+<title>Space Engineers Blueprint Cost Calculator | Golden's Wasteland</title>
+<meta name="description" content="Free Space Engineers blueprint cost calculator. Paste a mod.io link or drop in a bp.sbc file and get the full component list, then request the grid on Golden's Wasteland.">
+<link rel="canonical" href="https://greg071707.github.io/goldens-wasteland-component-trade/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Golden's Wasteland">
 <meta property="og:title" content="Golden's Wasteland Component Trade Depot">
@@ -99,8 +100,11 @@ footer{border-top:1px solid var(--line)}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}.hero .dust{animation:none!important}}
 @keyframes drift{to{transform:translateX(-60px)}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+.ad{max-width:728px;margin:28px auto 0;text-align:center}.ad[hidden]{display:none}.ad small{display:block;font-size:12px;opacity:.7;margin-bottom:4px}.ad ins{display:inline-block;width:100%;height:90px}.ad:has(ins[data-ad-status=unfilled]){display:none}
+.about{max-width:820px}.about p{max-width:70ch}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Golden's Wasteland Component Trade", "url": "https://greg071707.github.io/goldens-wasteland-component-trade/", "description": "Free Space Engineers blueprint cost calculator. Paste a mod.io link or drop in a bp.sbc file and get the full component list, then request the grid on Golden's Wasteland.", "applicationCategory": "GameApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 </head>
 <body>
 <header class="hero band">
@@ -335,9 +339,21 @@ footer{border-top:1px solid var(--line)}
   <div class="row" style="margin-top:10px"><button class="btn alt" id="cfgImport">Import</button><span class="muted" id="cfgMsg"></span></div>
  </div>
 </div></section>
+<section id="about" class="band"><div class="wrap"><div class="about">
+ <h2>Space Engineers blueprint cost calculator</h2>
+ <p>This free tool reads a Space Engineers blueprint and lists the components it takes to build: steel plates, construction components, motors, computers and everything else. Players on the Golden's Wasteland server can then trade those components for the finished grid.</p>
+  <details><summary>How do I find out what components a Space Engineers blueprint needs?</summary><p>Publish it to mod.io as Public and paste the link under <a href="#request">Request a grid</a>, or on PC drop the blueprint's <code>bp.sbc</code> file under <a href="#quote">Price a blueprint</a>. You get every component with its count.</p></details>
+  <details><summary>Does it work on Xbox and PlayStation?</summary><p>Yes. Console players paste a mod.io link, so there's no file to find. The blueprint has to be Public on mod.io.</p></details>
+  <details><summary>Is my blueprint file uploaded?</summary><p>No. When you drop in a file, it's read inside your browser. A mod.io or Steam Workshop link is sent to the price bot, which downloads the public blueprint.</p></details>
+  <details><summary>Are modded blocks counted?</summary><p>Yes, for the mods the Golden's Wasteland server runs. Recipes marked <b>est.</b> are approximations.</p></details>
+ <p>Want the same build with fewer blocks or less weight? Try the <a href="https://greg071707.github.io/goldens-blueprint-optimizer/">Blueprint Optimizer</a>. New here? See what's coming on the <a href="https://greg071707.github.io/goldens-wasteland-hub/">Golden's Wasteland server</a>.</p>
+ </div>
+ <aside class="ad" data-ad hidden aria-label="Advertisement"><small>Advertisement</small></aside>
+</div></section>
 </main>
 
-<footer class="band"><div class="wrap muted">Prices are worked out from the blueprint file. The admin double-checks every request in a projector before anything is spawned, and the projector's count is final. Recipes marked <span class="tag est">est.</span> are approximations.</div></footer>
+
+<footer class="band"><div class="wrap muted">Prices are worked out from the blueprint file. The admin double-checks every request in a projector before anything is spawned, and the projector's count is final. Recipes marked <span class="tag est">est.</span> are approximations. <a href="privacy.html">Privacy</a></div></footer>
 <div class="toast" id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -367,14 +383,14 @@ let tT;const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");
 const copy=async(txt)=>{try{await navigator.clipboard.writeText(txt);toast("Copied")}catch(e){toast("Copy blocked: select the text and copy it")}};
 
 const VIEWS=["request","quote","rules","my-requests","admin","server-config"];
-const route=()=>{const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:"request";
+const route=()=>{const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:"request";$("about").hidden=v==="admin"||v==="server-config"||v==="my-requests";
  for(const n of VIEWS)$("v-"+n).classList.toggle("on",n===v);
  document.querySelectorAll(".tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  if(v==="my-requests")renderMine();scrollTo(0,0);};
 addEventListener("hashchange",route);
 
 const applyCfg=()=>{
- $("srvName").textContent=cfg.serverName;document.title=cfg.serverName+" Component Trade";
+ $("srvName").textContent=cfg.serverName;
  $("heroLine").textContent=`Trade components for big, labour-heavy grids: ${cfg.multiplier}% of the parts plus ${fmt(cfg.feeAmount)} ${cfg.feeItem}s per request.`;
  document.querySelectorAll(".chan").forEach(e=>e.textContent=cfg.channel);
  const relayOn=DEMO||/^https:\/\//.test(cfg.relayUrl||"");$("relayGo").hidden=!relayOn;$("mkReq").className=relayOn?"btn ghost":"btn";$("passBox").hidden=!(relayOn&&(cfg.relayNeedsPass||DEMO));$("demoBanner").hidden=!DEMO;
@@ -642,5 +658,6 @@ fetch("recipes.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if
  if(!defs.mods.length&&pack.mods.length)defs.mods=pack.mods.map(m=>({...m}));fillCfgUI();applyCfg();if(lastQuote)renderBill()}).catch(()=>{});
 }
 </script>
+<script type="module" src="ads.js"></script>
 </body>
 </html>
