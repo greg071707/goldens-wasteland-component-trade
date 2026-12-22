@@ -32,6 +32,12 @@
                 <string>HydrogenEngine/GWDriveShaftLarge3</string>
                 <string>HydrogenEngine/GWDriveShaftSmall</string>
                 <string>HydrogenEngine/GWDriveShaftSmall3</string>
+                <string>HydrogenEngine/GWMarineFrontLarge</string>
+                <string>HydrogenEngine/GWMarineMidLarge</string>
+                <string>HydrogenEngine/GWMarineBackLarge</string>
+                <string>HydrogenEngine/GWMarineFrontSmall</string>
+                <string>HydrogenEngine/GWMarineMidSmall</string>
+                <string>HydrogenEngine/GWMarineBackSmall</string>
                 <string>HydrogenEngine/GWDieselGeneratorLarge</string>
                 <string>HydrogenEngine/GWDieselGeneratorSmall</string>
                 <string>UpgradeModule/GWCatalyticCracker</string>
@@ -121,6 +127,20 @@
                 <Block Type="MyObjectBuilder_HydrogenEngine" Subtype="GWDriveShaftLarge3" />
                 <Block Type="MyObjectBuilder_HydrogenEngine" Subtype="GWDriveShaftSmall" />
                 <Block Type="MyObjectBuilder_HydrogenEngine" Subtype="GWDriveShaftSmall3" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWMarineModular" />
+            <Icon>Textures\GUI\Icons\GWOil_GWMarineFrontLarge.dds</Icon>
+            <DisplayName>Modular Marine Diesel Engine</DisplayName>
+            <Description>GW Oil Industry</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_HydrogenEngine" Subtype="GWMarineFrontLarge" />
+                <Block Type="MyObjectBuilder_HydrogenEngine" Subtype="GWMarineMidLarge" />
+                <Block Type="MyObjectBuilder_HydrogenEngine" Subtype="GWMarineBackLarge" />
+                <Block Type="MyObjectBuilder_HydrogenEngine" Subtype="GWMarineFrontSmall" />
+                <Block Type="MyObjectBuilder_HydrogenEngine" Subtype="GWMarineMidSmall" />
+                <Block Type="MyObjectBuilder_HydrogenEngine" Subtype="GWMarineBackSmall" />
             </Blocks>
         </BlockVariantGroup>
         <BlockVariantGroup>

@@ -25,7 +25,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 VAN = os.path.join(HERE, "..", "vanilla")
 MOD = os.path.join(HERE, "..", "mod")
-VERSION = "0.10"
+VERSION = "0.11"
 ICONS_3D = os.path.join(HERE, "..", "models-src", "icons")   # renders made by models-src/design.py --icons
 
 CUBES = "".join(open(f, encoding="utf-8-sig").read() for f in sorted(glob.glob(os.path.join(VAN, "CubeBlocks", "*.sbc"))))
@@ -370,6 +370,77 @@ for src, sub, name, z, comps in [
     make(src, sub, name, SHAFT_DESC, "GWDriveShaft", "GWDriveShaft" + ("3" if z == 3 else ""), "GWDriveShafts",
          edits=[drive_shaft, resize(1, 1, z)], comps=comps)
 
+# ---- Modular Marine Diesel Engine (v0.11): Front End + Middle Sections + Back End in a row --------------------------------
+# All three are hydrogen-engine type (their parts move without scripts) and pass shaft power on through their ports like
+# conveyors, so a whole row is one conveyor line. Each Middle Section burns shaft power from the Fuel Oil Heaters itself and
+# gives half a V16 + Shaft Generator: Front + 2 Middles + Back = 300 MW (large), the same as the one-piece V16 with its
+# generator, from the same fuel (one heater per two sections). The ends keep a token amount so their parts turn. Shaft
+# power the sections don't burn flows on out of the Back End's flange to Drive Shafts / a Shaft Generator, so nothing is
+# lost and no fuel makes more than 0.25 MWh per kg either way. Models: models-src/design_marine.py (MARINE_STYLE picks the look).
+MID_MW = {"Large": GEN_MW["Large"] / 2, "Small": GEN_MW["Small"] / 2}
+V8_ORDER = (0, 2, 1, 3)
+V8_OFFSETS = [o / 4.0 for o in V8_ORDER] + [round((o / 4.0 + 1 / 8.0) % 1, 4) for o in V8_ORDER]   # PistonL0-3, PistonR0-3
+
+
+def marine_section(grid, part):
+    def f(d):
+        d = tag(d, "FuelInfos", """
+                <FuelInfo>
+                    <Id>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
+                    </Id>
+                </FuelInfo>
+            """)
+        d = tag(d, "FuelProductionToCapacityMultiplier", "1")
+        d = tag(d, "AnimationSpeed", "2", add_after="FuelProductionToCapacityMultiplier")
+        if part == "Mid":
+            d = tag(d, "MaxPowerOutput", "%g" % MID_MW[grid])
+            d = tag(d, "FuelCapacity", "%d" % (MID_MW[grid] * 10))
+            d = tag(d, "PistonAnimationMin", "-0.6" if grid == "Large" else "-0.12", add_after="AnimationSpeed")
+            d = tag(d, "PistonAnimationMax", "0", add_after="PistonAnimationMin")
+            d = tag(d, "PistonAnimationOffsets", "".join("\n                <float>%g</float>" % v for v in V8_OFFSETS) + "\n            ",
+                    add_after="PistonAnimationMax")
+        else:
+            d = tag(d, "MaxPowerOutput", "0.01" if grid == "Large" else "0.001")
+            d = tag(d, "FuelCapacity", "50")
+            d = remove(d, "PrimarySound")
+        return d
+    return f
+
+
+MOD_HOW = (" Build it as one engine: a Front End, any number of Middle Sections, then a Back End, in a row on the same floor with "
+           "all yellow arrows pointing to the Back End (then every part turns the same way). The walkways sit at catwalk height: "
+           "vanilla catwalks and half catwalks placed next to it or in line with it continue them, and a GW Caged Ladder from the "
+           "floor reaches them.")
+MOD_DESC = {
+    "Front": "Front end of the Modular Marine Diesel Engine: gear case with the torsional damper, belt drive (alternator and water "
+             "pump), flyball governor and the twin turbochargers. Fuel inlets at the bottom and both sides for the Fuel Oil Heaters; "
+             "the shaft and conveyor ports on its back face join the first Middle Section." + MOD_HOW,
+    "Mid": "Middle section of the Modular Marine Diesel Engine: eight cylinders (four a bank) with their crossheads and camshaft. "
+           "Burns heated fuel from the Fuel Oil Heaters and gives up to %g MW; one heater feeds two sections. Shaft and conveyor "
+           "ports on both ends." + MOD_HOW,
+    "Back": "Back end of the Modular Marine Diesel Engine: flywheel, charge-air cooler with its fans and the output shaft flange. "
+            "Put Drive Shafts or a Shaft Generator on the flange to use the shaft power the sections don't burn." + MOD_HOW,
+}
+MOD_COMPS = {
+    ("Mid", "Large"): [("SteelPlate", 160), ("Construction", 48), ("LargeTube", 24), ("MetalGrid", 32), ("Motor", 24), ("SmallTube", 32),
+                       ("GWPlastic", 16), ("Computer", 6), ("SteelPlate", 40)],
+    ("End", "Large"): [("SteelPlate", 60), ("Construction", 20), ("LargeTube", 8), ("MetalGrid", 12), ("Motor", 10), ("SmallTube", 12),
+                       ("GWPlastic", 6), ("Computer", 6), ("SteelPlate", 15)],
+    ("Mid", "Small"): [("SteelPlate", 12), ("Construction", 8), ("LargeTube", 3), ("MetalGrid", 3), ("Motor", 3), ("SmallTube", 4),
+                       ("GWPlastic", 2), ("Computer", 1), ("SteelPlate", 4)],
+    ("End", "Small"): [("SteelPlate", 5), ("Construction", 3), ("LargeTube", 1), ("MetalGrid", 1), ("Motor", 1), ("SmallTube", 2),
+                       ("GWPlastic", 1), ("Computer", 1), ("SteelPlate", 2)],
+}
+for grid, src in (("Large", "LargeHydrogenEngine"), ("Small", "SmallHydrogenEngine")):
+    for part, name, z in (("Front", "Marine Engine Front End", 1), ("Mid", "Marine Engine Middle Section", 2),
+                          ("Back", "Marine Engine Back End", 1)):
+        desc = MOD_DESC[part] % MID_MW[grid] if part == "Mid" else MOD_DESC[part]
+        make(src, "GWMarine%s%s" % (part, grid), name, desc, "GWMarine" + part, "GWMarine" + part, "GWMarineModular",
+             edits=[marine_section(grid, part), resize(3, 4, z)], comps=MOD_COMPS[("Mid" if part == "Mid" else "End", grid)])
+
+
 # ---- Diesel Generator (hydrogen engine type, burns Diesel) -------------------------------------------------------------
 def engine(d):
     d = tag(d, "FuelInfos", """
@@ -515,7 +586,7 @@ write("GWOil_Audio.sbc", "    <Sounds>\n" + "".join("""        <Sound>
             </Waves>
         </Sound>
 """ % (cue, d_, d_ + 10, v_, cue, cue, cue) for cue, (_f, d_, v_) in SOUNDS.items()) + "    </Sounds>\n")
-BLOCK_SOUND = [("GWMarineEngine", "PrimarySound", "GWMarineV16"), ("GWDieselGenerator", "PrimarySound", "GWDieselGen"),
+BLOCK_SOUND = [("GWMarineEngine", "PrimarySound", "GWMarineV16"), ("GWMarineMid", "PrimarySound", "GWMarineV16"), ("GWDieselGenerator", "PrimarySound", "GWDieselGen"),
                ("GWShaftGenerator", "PrimarySound", "GWShaftGen"), ("GWDriveShaft", "PrimarySound", "GWDriveShaft"),
                ("GWOilDistillationTower", "PrimarySound", "GWTower"), ("GWOilFieldStill", "PrimarySound", "GWTower"),
                ("GWDieselPump", "GenerateSound", "GWPump"), ("GWFuelOilHeater", "GenerateSound", "GWHeater")]
@@ -871,6 +942,7 @@ GROUP_NAMES = {
     "GWMarineEngines": ("Marine Diesel Engines", "GWMarineEngine"),
     "GWShaftGenerators": ("Shaft Generators", "GWShaftGenerator"),
     "GWDriveShafts": ("Drive Shafts", "GWDriveShaft"),
+    "GWMarineModular": ("Modular Marine Diesel Engine", "GWMarineMid"),
     "GWDieselGenerators": ("Diesel Generators", "GWDieselGenerator"),
     "GWCatalyticCrackers": ("Catalytic Cracker", "GWCatalyticCracker"),
     "GWDieselJets": ("Diesel Jet Engines", "GWDieselJet"),

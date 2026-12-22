@@ -1907,6 +1907,465 @@
         <Definition xsi:type="MyObjectBuilder_HydrogenEngineDefinition">
             <Id>
                 <TypeId>HydrogenEngine</TypeId>
+                <SubtypeId>GWMarineFrontLarge</SubtypeId>
+            </Id>
+            <DisplayName>Marine Engine Front End</DisplayName>
+            <Description>Front end of the Modular Marine Diesel Engine: gear case with the torsional damper, belt drive (alternator and water pump), flyball governor and the twin turbochargers. Fuel inlets at the bottom and both sides for the Fuel Oil Heaters; the shaft and conveyor ports on its back face join the first Middle Section. Build it as one engine: a Front End, any number of Middle Sections, then a Back End, in a row on the same floor with all yellow arrows pointing to the Back End (then every part turns the same way). The walkways sit at catwalk height: vanilla catwalks and half catwalks placed next to it or in line with it continue them, and a GW Caged Ladder from the floor reaches them.</Description>
+            <Public>true</Public>
+            <Icon>Textures\GUI\Icons\GWOil_GWMarineFrontLarge.dds</Icon>
+            <CubeSize>Large</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="3" y="4" z="1" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\GWOil_GWMarineFrontLarge.mwm</Model>
+            <Components>
+                <Component Subtype="SteelPlate" Count="60" />
+                <Component Subtype="Construction" Count="20" />
+                <Component Subtype="LargeTube" Count="8" />
+                <Component Subtype="MetalGrid" Count="12" />
+                <Component Subtype="Motor" Count="10" />
+                <Component Subtype="SmallTube" Count="12" />
+                <Component Subtype="GWPlastic" Count="6" />
+                <Component Subtype="Computer" Count="6" />
+                <Component Subtype="SteelPlate" Count="15" />
+            </Components>
+            <CriticalComponent Subtype="PowerCell" Index="0" />
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWMarineFrontLarge_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWMarineFrontLarge_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWMarineFrontLarge_C3.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>GWMarineFront</BlockPairName>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>60</BuildTimeSeconds>
+            <ResourceSinkGroup>Generators</ResourceSinkGroup>
+            <ResourceSourceGroup>Reactors</ResourceSourceGroup>
+            <MaxPowerOutput>0.01</MaxPowerOutput>
+            <FuelCapacity>50</FuelCapacity>
+            <EmissiveColorPreset>Extended</EmissiveColorPreset>
+            <IsAirTight>false</IsAirTight>
+            <InventorySize>
+                <X>1</X>
+                <Y>1</Y>
+                <Z>1</Z>
+            </InventorySize>
+            <FuelInfos>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
+                    </Id>
+                </FuelInfo>
+            </FuelInfos>
+            <FuelProductionToCapacityMultiplier>1</FuelProductionToCapacityMultiplier>
+
+            <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <DestroyEffect>Explosion_Warhead_02</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+
+            <AnimationSpeed>2</AnimationSpeed>
+            <PistonAnimationMin>-0.15</PistonAnimationMin>
+            <PistonAnimationMax>0.01</PistonAnimationMax>
+            <PistonAnimationOffsets>
+                <float>0.5</float>
+                <float>0.0</float>
+                <float>0.0</float>
+                <float>0.0</float>
+                <float>0.5</float>
+                <float>0.0</float>
+                <float>0.5</float>
+                <float>0.5</float>
+                <float>0.0</float>
+                <float>0.5</float>
+            </PistonAnimationOffsets>
+            <AnimationSpinUpSpeed>5</AnimationSpinUpSpeed>
+            <AnimationSpinDownSpeed>5</AnimationSpinDownSpeed>
+            <PCU>25</PCU>
+            <TargetingGroups>
+                <string>PowerSystems</string>
+            </TargetingGroups>
+        </Definition>
+        <Definition xsi:type="MyObjectBuilder_HydrogenEngineDefinition">
+            <Id>
+                <TypeId>HydrogenEngine</TypeId>
+                <SubtypeId>GWMarineMidLarge</SubtypeId>
+            </Id>
+            <DisplayName>Marine Engine Middle Section</DisplayName>
+            <Description>Middle section of the Modular Marine Diesel Engine: eight cylinders (four a bank) with their crossheads and camshaft. Burns heated fuel from the Fuel Oil Heaters and gives up to 150 MW; one heater feeds two sections. Shaft and conveyor ports on both ends. Build it as one engine: a Front End, any number of Middle Sections, then a Back End, in a row on the same floor with all yellow arrows pointing to the Back End (then every part turns the same way). The walkways sit at catwalk height: vanilla catwalks and half catwalks placed next to it or in line with it continue them, and a GW Caged Ladder from the floor reaches them.</Description>
+            <Public>true</Public>
+            <Icon>Textures\GUI\Icons\GWOil_GWMarineMidLarge.dds</Icon>
+            <CubeSize>Large</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="3" y="4" z="2" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\GWOil_GWMarineMidLarge.mwm</Model>
+            <Components>
+                <Component Subtype="SteelPlate" Count="160" />
+                <Component Subtype="Construction" Count="48" />
+                <Component Subtype="LargeTube" Count="24" />
+                <Component Subtype="MetalGrid" Count="32" />
+                <Component Subtype="Motor" Count="24" />
+                <Component Subtype="SmallTube" Count="32" />
+                <Component Subtype="GWPlastic" Count="16" />
+                <Component Subtype="Computer" Count="6" />
+                <Component Subtype="SteelPlate" Count="40" />
+            </Components>
+            <CriticalComponent Subtype="PowerCell" Index="0" />
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWMarineMidLarge_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWMarineMidLarge_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWMarineMidLarge_C3.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>GWMarineMid</BlockPairName>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>60</BuildTimeSeconds>
+            <ResourceSinkGroup>Generators</ResourceSinkGroup>
+            <ResourceSourceGroup>Reactors</ResourceSourceGroup>
+            <MaxPowerOutput>150</MaxPowerOutput>
+            <FuelCapacity>1500</FuelCapacity>
+            <EmissiveColorPreset>Extended</EmissiveColorPreset>
+            <IsAirTight>false</IsAirTight>
+            <InventorySize>
+                <X>1</X>
+                <Y>1</Y>
+                <Z>1</Z>
+            </InventorySize>
+            <FuelInfos>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
+                    </Id>
+                </FuelInfo>
+            </FuelInfos>
+            <FuelProductionToCapacityMultiplier>1</FuelProductionToCapacityMultiplier>
+            <PrimarySound>GWMarineV16</PrimarySound>
+
+            <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <DestroyEffect>Explosion_Warhead_02</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+
+            <AnimationSpeed>2</AnimationSpeed>
+            <PistonAnimationMin>-0.6</PistonAnimationMin>
+            <PistonAnimationMax>0</PistonAnimationMax>
+            <PistonAnimationOffsets>
+                <float>0</float>
+                <float>0.5</float>
+                <float>0.25</float>
+                <float>0.75</float>
+                <float>0.125</float>
+                <float>0.625</float>
+                <float>0.375</float>
+                <float>0.875</float>
+            </PistonAnimationOffsets>
+            <AnimationSpinUpSpeed>5</AnimationSpinUpSpeed>
+            <AnimationSpinDownSpeed>5</AnimationSpinDownSpeed>
+            <PCU>25</PCU>
+            <TargetingGroups>
+                <string>PowerSystems</string>
+            </TargetingGroups>
+        </Definition>
+        <Definition xsi:type="MyObjectBuilder_HydrogenEngineDefinition">
+            <Id>
+                <TypeId>HydrogenEngine</TypeId>
+                <SubtypeId>GWMarineBackLarge</SubtypeId>
+            </Id>
+            <DisplayName>Marine Engine Back End</DisplayName>
+            <Description>Back end of the Modular Marine Diesel Engine: flywheel, charge-air cooler with its fans and the output shaft flange. Put Drive Shafts or a Shaft Generator on the flange to use the shaft power the sections don't burn. Build it as one engine: a Front End, any number of Middle Sections, then a Back End, in a row on the same floor with all yellow arrows pointing to the Back End (then every part turns the same way). The walkways sit at catwalk height: vanilla catwalks and half catwalks placed next to it or in line with it continue them, and a GW Caged Ladder from the floor reaches them.</Description>
+            <Public>true</Public>
+            <Icon>Textures\GUI\Icons\GWOil_GWMarineBackLarge.dds</Icon>
+            <CubeSize>Large</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="3" y="4" z="1" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\GWOil_GWMarineBackLarge.mwm</Model>
+            <Components>
+                <Component Subtype="SteelPlate" Count="60" />
+                <Component Subtype="Construction" Count="20" />
+                <Component Subtype="LargeTube" Count="8" />
+                <Component Subtype="MetalGrid" Count="12" />
+                <Component Subtype="Motor" Count="10" />
+                <Component Subtype="SmallTube" Count="12" />
+                <Component Subtype="GWPlastic" Count="6" />
+                <Component Subtype="Computer" Count="6" />
+                <Component Subtype="SteelPlate" Count="15" />
+            </Components>
+            <CriticalComponent Subtype="PowerCell" Index="0" />
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWMarineBackLarge_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWMarineBackLarge_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWMarineBackLarge_C3.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>GWMarineBack</BlockPairName>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>60</BuildTimeSeconds>
+            <ResourceSinkGroup>Generators</ResourceSinkGroup>
+            <ResourceSourceGroup>Reactors</ResourceSourceGroup>
+            <MaxPowerOutput>0.01</MaxPowerOutput>
+            <FuelCapacity>50</FuelCapacity>
+            <EmissiveColorPreset>Extended</EmissiveColorPreset>
+            <IsAirTight>false</IsAirTight>
+            <InventorySize>
+                <X>1</X>
+                <Y>1</Y>
+                <Z>1</Z>
+            </InventorySize>
+            <FuelInfos>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
+                    </Id>
+                </FuelInfo>
+            </FuelInfos>
+            <FuelProductionToCapacityMultiplier>1</FuelProductionToCapacityMultiplier>
+
+            <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <DestroyEffect>Explosion_Warhead_02</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+
+            <AnimationSpeed>2</AnimationSpeed>
+            <PistonAnimationMin>-0.15</PistonAnimationMin>
+            <PistonAnimationMax>0.01</PistonAnimationMax>
+            <PistonAnimationOffsets>
+                <float>0.5</float>
+                <float>0.0</float>
+                <float>0.0</float>
+                <float>0.0</float>
+                <float>0.5</float>
+                <float>0.0</float>
+                <float>0.5</float>
+                <float>0.5</float>
+                <float>0.0</float>
+                <float>0.5</float>
+            </PistonAnimationOffsets>
+            <AnimationSpinUpSpeed>5</AnimationSpinUpSpeed>
+            <AnimationSpinDownSpeed>5</AnimationSpinDownSpeed>
+            <PCU>25</PCU>
+            <TargetingGroups>
+                <string>PowerSystems</string>
+            </TargetingGroups>
+        </Definition>
+        <Definition xsi:type="MyObjectBuilder_HydrogenEngineDefinition">
+            <Id>
+                <TypeId>HydrogenEngine</TypeId>
+                <SubtypeId>GWMarineFrontSmall</SubtypeId>
+            </Id>
+            <DisplayName>Marine Engine Front End</DisplayName>
+            <Description>Front end of the Modular Marine Diesel Engine: gear case with the torsional damper, belt drive (alternator and water pump), flyball governor and the twin turbochargers. Fuel inlets at the bottom and both sides for the Fuel Oil Heaters; the shaft and conveyor ports on its back face join the first Middle Section. Build it as one engine: a Front End, any number of Middle Sections, then a Back End, in a row on the same floor with all yellow arrows pointing to the Back End (then every part turns the same way). The walkways sit at catwalk height: vanilla catwalks and half catwalks placed next to it or in line with it continue them, and a GW Caged Ladder from the floor reaches them.</Description>
+            <Public>true</Public>
+            <Icon>Textures\GUI\Icons\GWOil_GWMarineFrontSmall.dds</Icon>
+            <CubeSize>Small</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="3" y="4" z="1" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\GWOil_GWMarineFrontSmall.mwm</Model>
+            <Components>
+                <Component Subtype="SteelPlate" Count="5" />
+                <Component Subtype="Construction" Count="3" />
+                <Component Subtype="LargeTube" Count="1" />
+                <Component Subtype="MetalGrid" Count="1" />
+                <Component Subtype="Motor" Count="1" />
+                <Component Subtype="SmallTube" Count="2" />
+                <Component Subtype="GWPlastic" Count="1" />
+                <Component Subtype="Computer" Count="1" />
+                <Component Subtype="SteelPlate" Count="2" />
+            </Components>
+            <CriticalComponent Subtype="PowerCell" Index="0" />
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWMarineFrontSmall_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWMarineFrontSmall_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWMarineFrontSmall_C3.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>GWMarineFront</BlockPairName>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>40</BuildTimeSeconds>
+            <ResourceSinkGroup>Generators</ResourceSinkGroup>
+            <ResourceSourceGroup>Reactors</ResourceSourceGroup>
+            <MaxPowerOutput>0.001</MaxPowerOutput>
+            <FuelCapacity>50</FuelCapacity>
+            <IsAirTight>false</IsAirTight>
+            <InventorySize>
+                <X>1</X>
+                <Y>1</Y>
+                <Z>1</Z>
+            </InventorySize>
+            <FuelInfos>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
+                    </Id>
+                </FuelInfo>
+            </FuelInfos>
+            <FuelProductionToCapacityMultiplier>1</FuelProductionToCapacityMultiplier>
+
+            <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+
+            <AnimationSpeed>2</AnimationSpeed>
+            <AnimationSpinUpSpeed>5</AnimationSpinUpSpeed>
+            <AnimationSpinDownSpeed>5</AnimationSpinDownSpeed>
+            <PCU>25</PCU>
+            <TargetingGroups>
+                <string>PowerSystems</string>
+            </TargetingGroups>
+        </Definition>
+        <Definition xsi:type="MyObjectBuilder_HydrogenEngineDefinition">
+            <Id>
+                <TypeId>HydrogenEngine</TypeId>
+                <SubtypeId>GWMarineMidSmall</SubtypeId>
+            </Id>
+            <DisplayName>Marine Engine Middle Section</DisplayName>
+            <Description>Middle section of the Modular Marine Diesel Engine: eight cylinders (four a bank) with their crossheads and camshaft. Burns heated fuel from the Fuel Oil Heaters and gives up to 7.5 MW; one heater feeds two sections. Shaft and conveyor ports on both ends. Build it as one engine: a Front End, any number of Middle Sections, then a Back End, in a row on the same floor with all yellow arrows pointing to the Back End (then every part turns the same way). The walkways sit at catwalk height: vanilla catwalks and half catwalks placed next to it or in line with it continue them, and a GW Caged Ladder from the floor reaches them.</Description>
+            <Public>true</Public>
+            <Icon>Textures\GUI\Icons\GWOil_GWMarineMidSmall.dds</Icon>
+            <CubeSize>Small</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="3" y="4" z="2" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\GWOil_GWMarineMidSmall.mwm</Model>
+            <Components>
+                <Component Subtype="SteelPlate" Count="12" />
+                <Component Subtype="Construction" Count="8" />
+                <Component Subtype="LargeTube" Count="3" />
+                <Component Subtype="MetalGrid" Count="3" />
+                <Component Subtype="Motor" Count="3" />
+                <Component Subtype="SmallTube" Count="4" />
+                <Component Subtype="GWPlastic" Count="2" />
+                <Component Subtype="Computer" Count="1" />
+                <Component Subtype="SteelPlate" Count="4" />
+            </Components>
+            <CriticalComponent Subtype="PowerCell" Index="0" />
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWMarineMidSmall_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWMarineMidSmall_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWMarineMidSmall_C3.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>GWMarineMid</BlockPairName>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>40</BuildTimeSeconds>
+            <ResourceSinkGroup>Generators</ResourceSinkGroup>
+            <ResourceSourceGroup>Reactors</ResourceSourceGroup>
+            <MaxPowerOutput>7.5</MaxPowerOutput>
+            <FuelCapacity>75</FuelCapacity>
+            <IsAirTight>false</IsAirTight>
+            <InventorySize>
+                <X>1</X>
+                <Y>1</Y>
+                <Z>1</Z>
+            </InventorySize>
+            <FuelInfos>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
+                    </Id>
+                </FuelInfo>
+            </FuelInfos>
+            <FuelProductionToCapacityMultiplier>1</FuelProductionToCapacityMultiplier>
+            <PrimarySound>GWMarineV16</PrimarySound>
+
+            <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+
+            <AnimationSpeed>2</AnimationSpeed>
+            <PistonAnimationMin>-0.12</PistonAnimationMin>
+            <PistonAnimationMax>0</PistonAnimationMax>
+            <PistonAnimationOffsets>
+                <float>0</float>
+                <float>0.5</float>
+                <float>0.25</float>
+                <float>0.75</float>
+                <float>0.125</float>
+                <float>0.625</float>
+                <float>0.375</float>
+                <float>0.875</float>
+            </PistonAnimationOffsets>
+            <AnimationSpinUpSpeed>5</AnimationSpinUpSpeed>
+            <AnimationSpinDownSpeed>5</AnimationSpinDownSpeed>
+            <PCU>25</PCU>
+            <TargetingGroups>
+                <string>PowerSystems</string>
+            </TargetingGroups>
+        </Definition>
+        <Definition xsi:type="MyObjectBuilder_HydrogenEngineDefinition">
+            <Id>
+                <TypeId>HydrogenEngine</TypeId>
+                <SubtypeId>GWMarineBackSmall</SubtypeId>
+            </Id>
+            <DisplayName>Marine Engine Back End</DisplayName>
+            <Description>Back end of the Modular Marine Diesel Engine: flywheel, charge-air cooler with its fans and the output shaft flange. Put Drive Shafts or a Shaft Generator on the flange to use the shaft power the sections don't burn. Build it as one engine: a Front End, any number of Middle Sections, then a Back End, in a row on the same floor with all yellow arrows pointing to the Back End (then every part turns the same way). The walkways sit at catwalk height: vanilla catwalks and half catwalks placed next to it or in line with it continue them, and a GW Caged Ladder from the floor reaches them.</Description>
+            <Public>true</Public>
+            <Icon>Textures\GUI\Icons\GWOil_GWMarineBackSmall.dds</Icon>
+            <CubeSize>Small</CubeSize>
+            <BlockTopology>TriangleMesh</BlockTopology>
+            <Size x="3" y="4" z="1" />
+            <ModelOffset x="0" y="0" z="0" />
+            <Model>Models\GWOil_GWMarineBackSmall.mwm</Model>
+            <Components>
+                <Component Subtype="SteelPlate" Count="5" />
+                <Component Subtype="Construction" Count="3" />
+                <Component Subtype="LargeTube" Count="1" />
+                <Component Subtype="MetalGrid" Count="1" />
+                <Component Subtype="Motor" Count="1" />
+                <Component Subtype="SmallTube" Count="2" />
+                <Component Subtype="GWPlastic" Count="1" />
+                <Component Subtype="Computer" Count="1" />
+                <Component Subtype="SteelPlate" Count="2" />
+            </Components>
+            <CriticalComponent Subtype="PowerCell" Index="0" />
+            <BuildProgressModels>
+                <Model BuildPercentUpperBound="0.33" File="Models\GWOil_GWMarineBackSmall_C1.mwm" />
+                <Model BuildPercentUpperBound="0.66" File="Models\GWOil_GWMarineBackSmall_C2.mwm" />
+                <Model BuildPercentUpperBound="1.00" File="Models\GWOil_GWMarineBackSmall_C3.mwm" />
+            </BuildProgressModels>
+            <BlockPairName>GWMarineBack</BlockPairName>
+            <EdgeType>Light</EdgeType>
+            <BuildTimeSeconds>40</BuildTimeSeconds>
+            <ResourceSinkGroup>Generators</ResourceSinkGroup>
+            <ResourceSourceGroup>Reactors</ResourceSourceGroup>
+            <MaxPowerOutput>0.001</MaxPowerOutput>
+            <FuelCapacity>50</FuelCapacity>
+            <IsAirTight>false</IsAirTight>
+            <InventorySize>
+                <X>1</X>
+                <Y>1</Y>
+                <Z>1</Z>
+            </InventorySize>
+            <FuelInfos>
+                <FuelInfo>
+                    <Id>
+                        <TypeId>GasProperties</TypeId>
+                        <SubtypeId>GWShaftPower</SubtypeId>
+                    </Id>
+                </FuelInfo>
+            </FuelInfos>
+            <FuelProductionToCapacityMultiplier>1</FuelProductionToCapacityMultiplier>
+
+            <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
+            <DamagedSound>ParticleWeapExpl</DamagedSound>
+            <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
+            <DestroySound>WepSmallWarheadExpl</DestroySound>
+
+            <AnimationSpeed>2</AnimationSpeed>
+            <AnimationSpinUpSpeed>5</AnimationSpinUpSpeed>
+            <AnimationSpinDownSpeed>5</AnimationSpinDownSpeed>
+            <PCU>25</PCU>
+            <TargetingGroups>
+                <string>PowerSystems</string>
+            </TargetingGroups>
+        </Definition>
+        <Definition xsi:type="MyObjectBuilder_HydrogenEngineDefinition">
+            <Id>
+                <TypeId>HydrogenEngine</TypeId>
                 <SubtypeId>GWDieselGeneratorLarge</SubtypeId>
             </Id>
             <DisplayName>Diesel Generator</DisplayName>

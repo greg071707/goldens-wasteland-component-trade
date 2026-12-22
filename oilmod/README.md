@@ -1,4 +1,4 @@
-# GW Oil Industry (mod) — v0.10
+# GW Oil Industry (mod) — v0.11
 
 Crude oil as a new power source for Golden's Wasteland. Data-only mod (no scripts), so it works on Xbox and PC.
 Everything lives in the build menu under **GW Oil Industry**, with one G-menu slot per block family.
@@ -34,7 +34,7 @@ Crude Oil (mined like ice, solid ore)
 | Diesel | Gas | Diesel Pump | Diesel Tanks, Thrusters, Jet Engines, Generator, Jerry Can |
 | Diesel Jerry Can | Gas container (like a hydrogen bottle) | Assembler: 20 iron + 2 Plastic | Carry 150 L of Diesel by hand. Optional: nothing needs it |
 
-## Blocks (29)
+## Blocks (35)
 All models are our own (v0.4 redesign), built to look like real equipment rather than copies of the vanilla blocks.
 Conveyor ports use the game's own conveyor port shape (cut from the vanilla conveyor model), at least 2 per block.
 Build-menu icons are 3D renders of the models. Parts marked (moves) animate in game without scripts.
@@ -50,6 +50,7 @@ Build-menu icons are 3D renders of the models. Parts marked (moves) animate in g
 | Diesel Jet Engine / Large Diesel Jet Engine | large, small | Intake housing with scoops and louvres, nacelle, petal nozzle; compressor + turbine rotor (moves) | 2 on the back / bottom | Atmosphere only, 25% more push |
 | Fuel Oil Heater | large 1x2x1, small 1x2x1 | Purifier skid: steam heater shell, disc-stack separator with motor, sludge tank | bottom (Fuel Oil in) + top (to the engine) | Gas-generator type: turns Fuel Oil into the engine's working fuel (shaft power), one heater per engine (new in 0.5) |
 | Marine Diesel Engine | large, small (3x4x6) | V16 on a skid: closed crankcase with doors, two banks of 8 cylinders with the 16 crossheads + piston rods exposed (move), camshaft in an open trough in the V (turns), twin turbochargers with visible compressor wheels (turn), front damper with a belt drive to the alternator and water pump (all turn), flyball governor on the gear case (turns), two charge-air fans and the flywheel (turn), walkway with control stand | bottom + both sides at the front (from the heater), shaft flange at the back | Hydrogen-engine type since 0.5 so the parts move; passes the heater's output through to the Shaft Generator |
+| Modular Marine Diesel Engine: Front End / Middle Section / Back End | large, small (3x4x1 / 3x4x2 / 3x4x1) | The V16 cut into sections that look like one engine when built in a row (front + 2 middles + back = V16 size). Front: gear case, damper + belt drive (alternator, water pump), governor, twin turbos (all turn). Middle: 4 cylinders a bank with crossheads (move) and camshaft (turns). Back: flywheel and cooler fans (turn), output flange. Walkways at catwalk height both sides; yellow direction arrows; style A of 3 (see `MODULAR-NOTES.md`) | every joint face: shaft port (crank axis) + conveyor port (bottom row); front: fuel inlets bottom + sides; back: shaft flange | Hydrogen-engine type. Each Middle Section burns shaft power and gives 150 MW large / 7.5 MW small; the ends only turn. Shaft power flows through the whole row and out of the flange (new in 0.11) |
 | Shaft Generator | large, small (3x3x4) | Finned drum stator, end bells, cooler with a big and a small fan (both move), terminal cabinet with lights, brake-disc couplings (move, both now turn the same way as the engine), yellow calipers, yellow direction arrows on the skid | both shaft ends | 300 MW large / 15 MW small |
 | Drive Shaft / Drive Shaft (3 long) | large, small | Base frame, bearing pedestals, open yellow cage, shaft with flanges (moves), yellow direction arrows on the base rails | both ends | Carries shaft power from engine to generator and spins while it flows |
 | Diesel Generator | large, small | Genset: skid, engine with 8 valve springs (move up and down), front belt drive with crank, water pump and charging alternator pulleys (turn), exhaust + turbo, radiator fan (moves), alternator | large: bottom + back; small: 2 bottom | 2x hydrogen engine output |
@@ -66,6 +67,9 @@ Build-menu icons are 3D renders of the models. Parts marked (moves) animate in g
   up to its fuel rate. The generator keeps 10 s of shaft power as a buffer (flywheel).
 - Per kg of Crude Oil: ~0.08 MWh through either the diesel or the fuel-oil route. Ice through an H2 generator gives
   ~0.03 MWh per kg, so oil is worth ~2.6x ice, paid for with the distillation step.
+- Modular Marine Diesel Engine (0.11): each Middle Section is its own generator, 150 MW large / 7.5 MW small from 1 L of
+  shaft power per MW-second, so Front + 2 Middles + Back = 300 MW = the V16 with its Shaft Generator, from the same fuel
+  (one Fuel Oil Heater per two sections). Shaft power the sections don't burn goes on out of the Back End's flange.
 - All change in one place: the constants at the top of `make_mod.py`.
 
 ## Not tested yet (needs an in-game check)
@@ -81,12 +85,26 @@ Build-menu icons are 3D renders of the models. Parts marked (moves) animate in g
   thrusters/jets, AnimationSpeed / PistonAnimation* for generators and shafts).
 - 0.10: shaft direction: all shaft-line parts spin about block +Z; check one engine -> drive shaft -> generator line with the
   yellow arrows all pointing away from the engine. The new pulleys, governor and fans are Propeller subparts like the others.
+- 0.11 Modular Marine Engine: shaft power through a row of hydrogen-engine blocks (as the V16 and Drive Shafts) with
+  real output on the middle sections; deck height against vanilla / Decorative Pack catwalks (taken from their mount
+  points); the V8 piston pattern of the middle sections.
 - All conveyor ports are placed by our script (v0.4 drops the vanilla models' port positions).
 - Models have no custom collision shape, so blocks collide as their full box.
 - Diesel Generator fuel use with the new gas (it keeps the hydrogen engine's fuel settings).
 - The Catalytic Cracker also fits vanilla refineries' upgrade ports (the game can't limit an upgrade module to one block).
 - The crude oil deposit uses base-game dark stone textures as a placeholder look.
 - Crude Oil spawns in asteroids. On a planet it only appears once the planet's ore map lists `CrudeOil_01`.
+
+## 0.11 (2026-12-21): modular Marine Diesel Engine (details in `MODULAR-NOTES.md` at the repo root)
+- New family in one G-menu slot: Marine Engine Front End, Middle Section and Back End (large and small). Front + any number
+  of middles + back in a row looks like one engine; every joint face has a shaft port and a conveyor port that line up.
+- Middle sections burn shaft power and make power themselves (half a V16 each); the ends only turn. Yellow arrows show the
+  direction: all pointing to the Back End.
+- Walkways at the vanilla catwalk deck height, on the outer half cells, so full and half catwalks continue them; a GW Caged
+  Ladder from the floor reaches them.
+- Three looks to choose from: A classic (in the mod), B modern enclosed, C wasteland. One setting (`MARINE_STYLE` in
+  `models-src/design_marine.py`) switches the models; pictures with `design.py --marine-styles <dir>`.
+- The one-piece V16 is unchanged.
 
 ## 0.10 (2026-12-21): polish (details in `POLISH-NOTES.md` at the repo root)
 - Shaft line: every shaft part (engine flywheel and damper, drive shafts, both generator couplings) now spins about the
@@ -143,7 +161,7 @@ Plastic stays a plain component. Not making: pumpjack/derrick, asphalt blocks, s
 rubber track pads, incendiary ammo, lubricant.
 
 ## Rebuilding
-1. Models: edit `models-src/design_v4.py` (v0.4+ shapes; `design_kit.py` the v0.8 detail kit and plated housings; `design.py`
+1. Models: edit `models-src/design_v4.py` (v0.4+ shapes; `design_marine.py` the modular Marine Engine and its styles; `design_kit.py` the v0.8 detail kit and plated housings; `design.py`
    holds the helpers, older shapes and the build loop) and push; workflow "Oil mod - build models" runs the design on GitHub,
    writes `mod/Models/*.mwm` with the game's exporter (`modelmaker/`) and commits them. Port positions come from the
    vanilla models listed in `models-src/probe-models.txt` (`models-probe/dummies.txt`).

@@ -2,6 +2,7 @@
 """GW Oil Industry model designs: real-world style equipment, built from simple primitives.
 
     python3 design.py <gwm out dir> [--icons <icon dir>] [--preview <png dir>] [--only name,...] [--jobs N]
+    python3 design.py --marine-styles <png dir>     (modular Marine Engine: style-A/B/C.png, front + 2 middles + back)
 
 Writes one .gwm per model (+ 3 build stages) for oilmod/modelmaker, and renders SE-style build-menu icons.
 Ports: every conveyor port / upgrade port of the vanilla model we take dummies from gets a matching port flange,
@@ -1156,6 +1157,7 @@ for _n_, _h_ in (("GWMarineEngine", (3.75, 5.0, 7.5)), ("GWShaftGenerator", (3.7
 
 
 exec(compile(open(os.path.join(HERE, "design_v4.py")).read(), os.path.join(HERE, "design_v4.py"), "exec"))
+exec(compile(open(os.path.join(HERE, "design_marine.py")).read(), os.path.join(HERE, "design_marine.py"), "exec"))
 
 
 def build(name):
@@ -1193,7 +1195,7 @@ def separate_all(pieces, half, rounds=6):
         for _ in range(rounds if not wide else 2):
             m, _left = separate(pieces, half)
             moved += m
-            left = fights(pieces)
+            left = fights(pieces, 0.0042)          # a little over the checker's 3.95 mm: the written file rounds vertices
             if not left:
                 return moved, 0
     return moved, left
@@ -1239,6 +1241,10 @@ def _job(a):
 def main():
     """design.py [out dir] [--icons dir] [--preview dir] [--only A,B] [--jobs N]   (--jobs: build N models at once)"""
     args = sys.argv[1:]
+    if "--marine-styles" in args:
+        for p in marine_style_previews(args[args.index("--marine-styles") + 1]):
+            print(p)
+        return
     out = args[0] if args and not args[0].startswith("--") else os.path.join(HERE, "out")
     icons = args[args.index("--icons") + 1] if "--icons" in args else None
     preview = args[args.index("--preview") + 1] if "--preview" in args else None
