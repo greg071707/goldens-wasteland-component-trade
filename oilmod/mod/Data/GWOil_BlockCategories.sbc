@@ -132,7 +132,7 @@
         <BlockVariantGroup>
             <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWMarineModular" />
             <Icon>Textures\GUI\Icons\GWOil_GWMarineFrontLarge.dds</Icon>
-            <DisplayName>Modular Marine Diesel Engine</DisplayName>
+            <DisplayName>Marine V16 Engines (Front / Link / Back)</DisplayName>
             <Description>GW Oil Industry</Description>
             <Blocks>
                 <Block Type="MyObjectBuilder_HydrogenEngine" Subtype="GWMarineFrontLarge" />
