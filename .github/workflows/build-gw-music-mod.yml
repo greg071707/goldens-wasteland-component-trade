@@ -27,6 +27,9 @@ jobs:
       - name: Tools
         run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
 
+      - name: Download listed songs
+        run: python3 gw-music-mod/fetch_songs.py
+
       - name: Any songs?
         id: songs
         run: echo "n=$(find gw-music-mod/songs -type f ! -name '.gitkeep' | wc -l)" >> "$GITHUB_OUTPUT"

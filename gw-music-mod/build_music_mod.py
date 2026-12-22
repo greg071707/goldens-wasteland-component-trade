@@ -87,6 +87,9 @@ def main():
         with open(os.path.join(work, "metadata.mod"), "w", encoding="utf-8") as f:
             f.write('<?xml version="1.0" encoding="utf-8"?>\n<ModMetadata xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
                     'xmlns:xsd="http://www.w3.org/2001/XMLSchema">\n  <ModVersion>%s</ModVersion>\n</ModMetadata>\n' % version)
+        credits = os.path.join(HERE, "CREDITS.txt")
+        if os.path.exists(credits):
+            shutil.copy(credits, os.path.join(work, "CREDITS.txt"))
         thumb = os.path.join(HERE, "thumb.jpg")
         if os.path.exists(thumb):
             shutil.copy(thumb, os.path.join(work, "thumb.jpg"))

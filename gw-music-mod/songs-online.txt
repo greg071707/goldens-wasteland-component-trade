@@ -1,0 +1,7 @@
+# Songs downloaded by GitHub when the mod is built: Title | download link | credit (shown on mod.io and in CREDITS.txt)
+# Only add music whose license allows sharing it in a public mod.
+Volatile Reaction | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Volatile%20Reaction.mp3 | "Volatile Reaction" Kevin MacLeod (incompetech.com), CC BY 4.0
+Exhilarate | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Exhilarate.mp3 | "Exhilarate" Kevin MacLeod (incompetech.com), CC BY 4.0
+Take a Chance | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Take%20a%20Chance.mp3 | "Take a Chance" Kevin MacLeod (incompetech.com), CC BY 4.0
+Malicious | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Malicious.mp3 | "Malicious" Kevin MacLeod (incompetech.com), CC BY 4.0
+Big Rock | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Big%20Rock.mp3 | "Big Rock" Kevin MacLeod (incompetech.com), CC BY 4.0
