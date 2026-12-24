@@ -1,4 +1,4 @@
-# GwWater 1.4 (Torch plugin)
+# GwWater 1.5 (Torch plugin)
 
 **New in 1.4: calmer water and propellers that push** (needs GW Ballast Tank mod 1.2 for the new propeller force):
 
@@ -103,6 +103,19 @@ The ocean for Golden's Wasteland Season 4 ("GW Wasteland S4" planet, subtype `GW
 Sea level is the planet's coastline: 0 m on the GW Wasteland S4 height maps (the planet's base radius). The
 ocean floor is about 900 to 1,000 m below it.
 
+## New in 1.5: no air under water, and a crush depth
+
+- **No air under water** (`NoOxygenUnderwater`). An open helmet under water uses up health; a closed helmet with oxygen is
+  fine. Sealed rooms with air, dry areas, tunnels under dry land and the open lower decks of a floating ship keep their air.
+- **Crush depth** (`CrushDepth`). Blocks in the lowest `CrushZoneMeters` (200) of the sea break over time, measured up from
+  `DeepestSeaFloorMeters` (1086, the deepest sea floor of GW Wasteland S4), so from 886 m down. That is about 80% of its sea bed.
+  Blocks last about `CrushMinutes` (10) after `CrushGraceSeconds` (60). Pilots, people aboard, swimmers and owners are
+  warned first, from `CrushWarnMeters` (100) above the zone.
+- Not crushed: grids that other plugins or safe zones protect from damage, blocks dug into the rock, and the dry areas.
+- The work is spread out: at most `CrushBlocksPerTick` (12) blocks and `CrushBreaksPerTick` (2) breaks a tick, and no new
+  block is started after 1 ms.
+- Run `!water deep` before switching it on in a world that already has builds: what breaks is gone for good.
+
 ## Install / upgrade
 
 1. Take `GwWater-1.5.0-plugin.zip` (manifest.xml + GwWater.dll). Upload it, as it is, to the Torch server's
@@ -124,6 +137,7 @@ the PC script (1.1/1.2) find each other: while this plugin runs, the script stan
 | `!water sub` | everyone | The ballast tanks of the grid you sit in (or of the nearest grid with tanks within 50 m): slider, lift, control |
 | `!water hud on` / `off` | everyone | Shows or hides your Submarine panel |
 | `!water status` | admin | On/off, what is floating, cost per tick, whether the PC script is in the world |
+| `!water deep` | admin | Crush zone status and the grids that are in it now |
 | `!water sealevel <m>` | admin | Moves sea level (0 = coastline) |
 | `!water set <name> <value>` | admin | Changes a setting live, e.g. `!water set Buoyancy 2.5`. `!water set` alone lists them |
 | `!water on` / `!water off` | admin | Switches the water on or off |
