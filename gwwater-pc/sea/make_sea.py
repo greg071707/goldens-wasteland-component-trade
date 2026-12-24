@@ -28,6 +28,7 @@ import os
 import struct
 import sys
 
+import numpy as np
 from PIL import Image
 
 COLS, ROWS = 64, 32
@@ -204,18 +205,50 @@ def check(src, new, cuts):
     return bad, sorted(bad_lat)
 
 
-def dds(img, path, fmt):
-    """DXT with a full mip chain (Pillow writes one level at a time)."""
+def light(rgb):
+    x = np.asarray(rgb, np.float32) / 255
+    return np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4)
+
+
+def smaller(rgb):
+    """Half the size. Averages light, not sRGB numbers, so thin white foam keeps its brightness from far away."""
+    x = light(rgb)
+    x = (x[0::2, 0::2] + x[1::2, 0::2] + x[0::2, 1::2] + x[1::2, 1::2]) / 4
+    x = np.where(x <= 0.0031308, x * 12.92, 1.055 * x ** (1 / 2.4) - 0.055)
+    return Image.fromarray((np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8))
+
+
+# How far each size of the wave texture is eased toward the look's own average colour, a little darker. From the air and at the
+# horizon the 90 m wave tile otherwise repeats like wallpaper and the averaged foam turns the sea pale grey.
+FAR = {512: 0.05, 256: 0.2, 128: 0.4, 64: 0.65, 32: 0.85, 16: 0.95, 8: 1, 4: 1}
+
+
+def dds(img, path, fmt, colour, far=False):
+    """DXT with a full mip chain (Pillow writes one level at a time).
+
+    img is RGB. colour: a colour texture, whose alpha is "metalness" (none, so 0). The alpha goes in after the
+    shrinking: Pillow multiplies the colour by the alpha when it resizes RGBA, so with alpha 0 every smaller level
+    turned black, and in the game the sea was black from about 50 m away.
+    """
     levels, im, head = [], img, None
+    deep = Image.new('RGB', img.size, tuple(int(v * 0.88 + 0.5) for v in np.asarray(img, np.float32).mean((0, 1)))) if far else None
     while True:
+        level = im
+        if colour:
+            level = Image.blend(im, deep.resize(im.size), FAR.get(im.size[0], 0)) if far else im.copy()
+            level.putalpha(0)
         buf = io.BytesIO()
-        im.save(buf, 'DDS', pixel_format=fmt)
+        level.save(buf, 'DDS', pixel_format=fmt)
+        back = Image.open(io.BytesIO(buf.getvalue())).convert('RGB')
+        back = (light(back) if colour else np.asarray(back, np.float32) / 255).mean((0, 1))
         if head is None:
-            head = bytearray(buf.getvalue()[:128])
+            head, first = bytearray(buf.getvalue()[:128]), back
+        assert np.abs(back - first).max() < 0.15 and back.sum() > first.sum() / 3, \
+            '%s: the %d px level has another colour: %s, not %s' % (path, im.size[0], back, first)
         levels.append(buf.getvalue()[128:])
         if min(im.size) <= 4:
             break
-        im = im.resize((im.size[0] // 2, im.size[1] // 2), Image.BOX)
+        im = smaller(im) if colour else im.resize((im.size[0] // 2, im.size[1] // 2), Image.BOX)
     struct.pack_into('<I', head, 8, struct.unpack_from('<I', head, 8)[0] | 0x20000)
     struct.pack_into('<I', head, 28, len(levels))
     struct.pack_into('<I', head, 108, struct.unpack_from('<I', head, 108)[0] | 0x8 | 0x400000)
@@ -249,11 +282,9 @@ def main():
                 one, rgb = rgb, Image.new('RGB', (rgb.size[0] * 2, rgb.size[1] * 2))
                 for k in range(4):
                     rgb.paste(one, (one.size[0] * (k % 2), one.size[1] * (k // 2)))
-            rgba = rgb.copy()
-            rgba.putalpha(0)   # the colour texture's alpha is "metalness": none
-            dds(rgba, to + '_cm.dds', 'DXT5')
+            dds(rgb, to + '_cm.dds', 'DXT5', True, far=not to.endswith('Foam'))
             a = Image.open(base + '_a.png').convert('L') if tag else Image.new('L', (64, 64), 255)
-            dds(Image.merge('RGB', (a, a, a)), to + '_alphamask.dds', 'DXT1')
+            dds(Image.merge('RGB', (a, a, a)), to + '_alphamask.dds', 'DXT1', False)
             report.append('%s: %d px' % (os.path.basename(to), rgb.size[0]))
     text = '\n'.join(report)
     print(text)
