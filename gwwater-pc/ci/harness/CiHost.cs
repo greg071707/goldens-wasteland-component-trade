@@ -49,6 +49,7 @@ namespace DsHarness
                     Log("ready (inactive until the self-test switches it on), surface " + _water.Engine.SurfaceInfo);
                 }
                 if (_active) _water.Update();
+                DeepTests.Tick();
             }
             catch (Exception e)
             {
@@ -66,6 +67,7 @@ namespace DsHarness
             else if (cmd == "off") { _active = false; _water.Stop(); Log("plugin host OFF"); }
             else if (cmd == "status") Log("status: " + _water.StatusText() + " | zones: " + _water.Engine.ZonesText().Replace('\n', ' '));
             else if (cmd == "smooth") HostTests.Smooth();
+            else if (cmd == "deep") DeepTests.Start(_water);
             else if (cmd.StartsWith("set ", StringComparison.Ordinal))
             {
                 // "set <name> <value>": the test changes a plugin setting (1.3: test-size tank lift)

@@ -36,7 +36,7 @@ namespace GoldensWasteland.Water
         private WaterEngine.Ocean _ocean;
         private Vector3D _dir, _c, _fwd, _side;
         private double _seaR, _floorDepth;
-        private bool _done, _ok = true;
+        private bool _done, _deepDone, _ok = true;
         private readonly List<Probe> _probes = new List<Probe>();
         private int _phaseStart = -1;
         private string _phase = "";
@@ -81,7 +81,7 @@ namespace GoldensWasteland.Water
             }
             if (_t == 4 * Sec)
             {
-                MyAPIGateway.Utilities.RegisterMessageHandler(WaterEngine.ModMessageId, m => { if (m as string == "GwWater.CiFail") _ok = false; });
+                MyAPIGateway.Utilities.RegisterMessageHandler(WaterEngine.ModMessageId, m => { if (m as string == "GwWater.CiFail") _ok = false; if (m as string == "GwWater.DeepDone") _deepDone = true; });
                 Setup();
                 return;
             }
@@ -101,7 +101,15 @@ namespace GoldensWasteland.Water
             if (_t == 137 * Sec) { EndPhase(); W.Engine.Settings.MaxGridsEveryTick = _savedMaxGrids; return; }
             if (_t == 138 * Sec) { StartPhaseD(); return; }
             if (_phase == "D" && _phaseStart >= 0) StepPhaseD();
-            if (_t == 190 * Sec) { EndPhaseD(); Finish(null); return; }
+            if (_t == 190 * Sec)
+            {
+                EndPhaseD();
+                MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|on");
+                return;
+            }
+            if (_t == 193 * Sec) { MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|deep"); return; }
+            if (_t > 193 * Sec && _deepDone) { Finish(null); return; }
+            if (_t == 330 * Sec) { Finish("the deep sea test did not finish"); return; }
             if (_calibStart >= 0) Calibrate();
             if (_phaseStart >= 0 && (_t - _phaseStart) % Sec == 0) Observe();
             if (_phase == "S" && _t - _phaseStart == 6 * Sec) EngineChecksS();

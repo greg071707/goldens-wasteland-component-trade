@@ -25,7 +25,7 @@ namespace GoldensWasteland.Water
     // model, and calls Update() 60 times a second on the game thread.
     public class WaterEngine
     {
-        public const string Version = "1.4.0";
+        public const string Version = "1.5.0";
 
         // In-process message id shared by the plugin and the PC script, so they never both push things up.
         public const long ModMessageId = 4721347213L;
@@ -62,6 +62,11 @@ namespace GoldensWasteland.Water
         // Grids a player is steering in the water right now (replaced once a second, never changed in place, so the
         // host may read it from another thread). The host keeps those players' games from guessing the ship's motion.
         public HashSet<long> PilotedInWater = new HashSet<long>();
+        // 1.5: the grids and oceans of the last scan, for the host's own checks (replaced, never changed in place).
+        public IMyCubeGrid[] GridsNow = new IMyCubeGrid[0];
+        public Ocean[] OceansNow = new Ocean[0];
+        // 1.5: extra words for the depth line of the Submarine panel.
+        public Func<Ocean, Vector3D, string> DepthNote;
         private double _simRatio = 1;
         private int _costStep;
 
@@ -591,6 +596,8 @@ namespace GoldensWasteland.Water
             foreach (var id in _removeScratch) _lastFloatTick.Remove(id);
 
             Candidates = _grids.Count + _items.Count;
+            GridsNow = _shelters.ToArray();
+            OceansNow = _oceans.ToArray();
         }
 
         private void Collect(IMyEntity e)
@@ -1313,6 +1320,7 @@ namespace GoldensWasteland.Water
             {
                 double floorBelow = (pos - o.Center).Length() - o.SeaRadius - TerrainHeight(o, Vector3D.Normalize(pos - o.Center));
                 lines[0] = string.Format(CultureInfo.InvariantCulture, "Depth {0:0} m, sea floor {1:0} m below", -h, Math.Max(0, floorBelow));
+                if (DepthNote != null) lines[0] += DepthNote(o, pos);
             }
             else lines[0] = "Surfaced";
 
@@ -1766,7 +1774,9 @@ namespace GoldensWasteland.Water
                 "MaxGridsEveryTick {28}, DebrisMaxBlocks {29}, LowSimSpeed {30}, CostBudgetMs {31}, MaxFloatingItems {32}, " +
                 "BallastLift {33}, ThrustersWorkUnderwater {34}, PropellersNeedWater {35}, PropellerSubtypes {36}, SurfaceDamping {37}, " +
                 "ForwardDrag {38}, CalmPlayers {39}, SmoothPilotInWater {40}, " +
-                "HeavyShipGlide {41}, GlideFromTonnes {42}, PropellerTopSpeed {43}",
+                "HeavyShipGlide {41}, GlideFromTonnes {42}, PropellerTopSpeed {43}, " +
+                "NoOxygenUnderwater {44}, CrushDepth {45}, CrushZoneMeters {46}, DeepestSeaFloorMeters {47}, CrushMinutes {48}, " +
+                "CrushGraceSeconds {49}, CrushWarnMeters {50}, CrushBlocksPerTick {51}, CrushBreaksPerTick {52}",
                 s.Enabled, s.SeaLevelMeters, s.Buoyancy, s.SelfRighting, s.LinearDrag, s.QuadraticDrag, s.VerticalDrag,
                 s.AngularDrag, s.MinGridHeight, s.MaxFloatingMassKg, s.FloatPlayers, s.PlayerBuoyancy, s.PlayerDrag,
                 s.TopUpHydrogenInWater, s.FloatItems, s.MatchVisibleSurface, s.ScanIntervalTicks, s.DryUnderground,
@@ -1776,7 +1786,9 @@ namespace GoldensWasteland.Water
                 s.MaxGridsEveryTick, s.DebrisMaxBlocks, s.LowSimSpeed, s.CostBudgetMs, s.MaxFloatingItems,
                 string.Join(",", s.BallastLift), s.ThrustersWorkUnderwater, s.PropellersNeedWater, string.Join(",", s.PropellerSubtypes),
                 s.SurfaceDamping, s.ForwardDrag, s.CalmPlayers, s.SmoothPilotInWater,
-                s.HeavyShipGlide, s.GlideFromTonnes, s.PropellerTopSpeed);
+                s.HeavyShipGlide, s.GlideFromTonnes, s.PropellerTopSpeed,
+                s.NoOxygenUnderwater, s.CrushDepth, s.CrushZoneMeters, s.DeepestSeaFloorMeters, s.CrushMinutes,
+                s.CrushGraceSeconds, s.CrushWarnMeters, s.CrushBlocksPerTick, s.CrushBreaksPerTick);
         }
 
         // Changes one setting by name (no reflection, so it also works in a mod script).
@@ -1800,6 +1812,15 @@ namespace GoldensWasteland.Water
                 case "heavyshipglide": if (!isD) break; s.HeavyShipGlide = d; return null;
                 case "glidefromtonnes": if (!isD) break; s.GlideFromTonnes = d; return null;
                 case "propellertopspeed": if (!isD) break; s.PropellerTopSpeed = d; return null;
+                case "nooxygenunderwater": if (!isB) break; s.NoOxygenUnderwater = b; return null;
+                case "crushdepth": if (!isB) break; s.CrushDepth = b; return null;
+                case "crushzonemeters": if (!isD) break; s.CrushZoneMeters = d; return null;
+                case "deepestseafloormeters": if (!isD) break; s.DeepestSeaFloorMeters = d; return null;
+                case "crushminutes": if (!isD) break; s.CrushMinutes = d; return null;
+                case "crushgraceseconds": if (!isD) break; s.CrushGraceSeconds = d; return null;
+                case "crushwarnmeters": if (!isD) break; s.CrushWarnMeters = d; return null;
+                case "crushblockspertick": if (!isI) break; s.CrushBlocksPerTick = i; return null;
+                case "crushbreakspertick": if (!isI) break; s.CrushBreaksPerTick = i; return null;
                 case "calmplayers": if (!isB) break; s.CalmPlayers = b; return null;
                 case "smoothpilotinwater": if (!isB) break; s.SmoothPilotInWater = b; return null;
                 case "quadraticdrag": if (!isD) break; s.QuadraticDrag = d; return null;

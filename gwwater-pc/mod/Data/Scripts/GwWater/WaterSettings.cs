@@ -110,6 +110,25 @@ namespace GoldensWasteland.Water
         // Players who switched that panel off ("!water hud off"), by Steam/Xbox id.
         public List<ulong> HudOff;
 
+        // ---- the deep (new in 1.5, plugin only)
+
+        // No oxygen under the surface. Airtight rooms and cockpits, and closed helmets, work as usual.
+        public bool NoOxygenUnderwater = true;
+        // Blocks in the lowest CrushZoneMeters of the sea slowly break. The zone is measured up from the deepest sea
+        // floor, DeepestSeaFloorMeters below the planet's base radius (1,086 m on GW Wasteland S4, from its height maps).
+        public bool CrushDepth = true;
+        public double CrushZoneMeters = 200;
+        public double DeepestSeaFloorMeters = 1086;
+        // How long an undamaged block lasts there (blocks differ by about a third, so ships come apart bit by bit).
+        public double CrushMinutes = 10;
+        // A ship that enters the zone is only warned for this long.
+        public double CrushGraceSeconds = 60;
+        // Pilots are warned this far above the zone.
+        public double CrushWarnMeters = 100;
+        // Work per tick over all grids together: blocks pressed, and blocks that may break.
+        public int CrushBlocksPerTick = 12;
+        public int CrushBreaksPerTick = 2;
+
         // ---- thrusters and propellers (new in 1.3)
 
         // false: thrusters (hydrogen, ion, atmospheric) under water are switched off by the water and switched back
@@ -207,6 +226,13 @@ namespace GoldensWasteland.Water
             LowSimSpeed = Range(LowSimSpeed, 0, 0.95, 0.6);
             CostBudgetMs = Range(CostBudgetMs, 0, 50, 1.5);
             MaxFloatingItems = Range(MaxFloatingItems, 0, 5000);
+            CrushZoneMeters = Range(CrushZoneMeters, 0, 5000, 200);
+            DeepestSeaFloorMeters = Range(DeepestSeaFloorMeters, 0, 20000, 1086);
+            CrushMinutes = Range(CrushMinutes, 0.5, 1440, 10);
+            CrushGraceSeconds = Range(CrushGraceSeconds, 0, 3600, 60);
+            CrushWarnMeters = Range(CrushWarnMeters, 0, 1000, 100);
+            CrushBlocksPerTick = Range(CrushBlocksPerTick, 1, 200);
+            CrushBreaksPerTick = Range(CrushBreaksPerTick, 1, 50);
         }
 
         // A finite number inside [min, max]; NaN or Infinity becomes the default.

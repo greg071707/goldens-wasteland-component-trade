@@ -17,6 +17,8 @@ namespace GwWater
         public readonly WaterEngine Engine = new WaterEngine();
         public WaterSettings Settings { get { return Engine.Settings; } }
 
+        public readonly DeepSea Deep;
+
         public string ConfigPath;
         public Func<WaterSettings, string> Serialize;
         public Func<string, WaterSettings> Deserialize;
@@ -43,6 +45,7 @@ namespace GwWater
             ScriptState = "";
             Engine.IsServer = true;
             Engine.Log = s => Info(s);
+            Deep = new DeepSea(Engine, s => Info(s), s => Warn(s));
         }
 
         // ---------------------------------------------------------------- settings
@@ -116,6 +119,8 @@ namespace GwWater
             _tick = 0;
             Engine.Revision++;
             Engine.Attach();
+            Deep.Reset();
+            DeepSea.Current = Deep;
             Loaded = true;
             Info("GwWater " + WaterEngine.Version + ": water " + (Settings.Enabled ? "ON" : "OFF") + ", sea level " + Settings.SeaLevelMeters +
                  " m on " + (Settings.AllPlanets ? "all planets" : string.Join(", ", Settings.Planets)) + ", surface " + Engine.SurfaceInfo + ".");
@@ -125,6 +130,8 @@ namespace GwWater
         {
             if (!Loaded) return;
             Loaded = false;
+            DeepSea.Current = null;
+            Deep.Reset();
             try { Engine.HideAllHud(); } catch (Exception) { }
             SmoothPilot.Grids = null;
             try { SaveThrusters(); } catch (Exception) { }   // not switched back on: the saved world keeps them off
@@ -164,6 +171,7 @@ namespace GwWater
                 // pause, because the script takes over while the plugin is quiet and must stand by again at once
                 if (_tick % 60 == 1 || _tick == _pausedUntil) SendSignal();
                 Engine.Update();
+                Deep.Update();
                 // PC players with the planet's water script work the water out themselves: leave their games alone
                 SmoothPilot.Grids = Settings.Enabled && Settings.SmoothPilotInWater && !ScriptPresent ? Engine.PilotedInWater : null;
                 if (_tick % 600 == 300 && Engine.ThrustersDirty) SaveThrusters();
@@ -226,6 +234,7 @@ namespace GwWater
             var text = Engine.StatusText() + " Cost " + AvgMs.ToString("0.000") + " ms per tick.";
             if (ScriptPresent) text += " The PC planet's water script is in this world and stands by (" + ScriptState + ").";
             text += " Smooth piloting: " + (Settings.SmoothPilotInWater ? SmoothPilot.State : "off") + ".";
+            text += " " + Deep.StatusText();
             if (FaultText.Length > 0) text += " " + FaultText;
             return text;
         }
@@ -246,7 +255,7 @@ namespace GwWater
             return "Submarine panel " + (on ? "ON" : "OFF") + ".";
         }
 
-        public string Here(Vector3D pos) { return Engine.HereText(pos); }
+        public string Here(Vector3D pos) { return Engine.HereText(pos) + Deep.HereText(pos); }
 
         public string Sub(IMyCubeGrid grid) { return Engine.SubText(grid) + " " + WaterEngine.SliderHelp(); }
 

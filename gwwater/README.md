@@ -105,7 +105,7 @@ ocean floor is about 900 to 1,000 m below it.
 
 ## Install / upgrade
 
-1. Take `GwWater-1.4.0-plugin.zip` (manifest.xml + GwWater.dll). Upload it, as it is, to the Torch server's
+1. Take `GwWater-1.5.0-plugin.zip` (manifest.xml + GwWater.dll). Upload it, as it is, to the Torch server's
    `Plugins` folder and delete the old GwWater zip. Same plugin GUID, so Torch replaces 1.0-1.3.
 2. Add the **GW Ballast Tank** mod (1.2, before the plugin) to the server's mod list if you want submarines.
 3. Restart. `Instance/GwWater.json` keeps your 1.0 settings; the new settings are added with their defaults.

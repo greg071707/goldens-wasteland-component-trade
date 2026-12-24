@@ -1,0 +1,261 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using GoldensWasteland.Water;
+using GwWater;
+using Sandbox.Common.ObjectBuilders;
+using Sandbox.Game.Entities;
+using Sandbox.Game.Entities.Character;
+using Sandbox.Game.GameSystems;
+using Sandbox.Game.World;
+using Sandbox.ModAPI;
+using VRage;
+using VRage.Game;
+using VRage.Game.ModAPI;
+using VRage.Game.ModAPI.Interfaces;
+using VRage.ModAPI;
+using VRage.ObjectBuilders;
+using VRage.Utils;
+using VRageMath;
+
+namespace DsHarness
+{
+    // CI ONLY. 1.5: air under water and crush depth, on the real game server: real grids, rooms, characters and damage.
+    public static class DeepTests
+    {
+        private static ServerWater _w;
+        private static int _t = -1;
+        private static WaterEngine.Ocean _o;
+        private static Vector3D _dir, _side;
+        private static readonly Dictionary<string, MyCubeGrid> G = new Dictionary<string, MyCubeGrid>();
+        private static readonly Dictionary<string, int> Blocks = new Dictionary<string, int>();
+        private static readonly Dictionary<string, MyCharacter> C = new Dictionary<string, MyCharacter>();
+        private static readonly Dictionary<string, float> Health = new Dictionary<string, float>();
+        private static long _guarded;
+        private static double _bottom;
+
+        private static void Log(string s) { MyLog.Default.WriteLineAndConsole("GWTEST deep: " + s); }
+
+        private static void Check(bool ok, string what)
+        {
+            MyLog.Default.WriteLineAndConsole("GWTEST " + (ok ? "PASS " : "FAIL ") + what);
+            if (!ok) MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.CiFail");
+        }
+
+        public static void Start(ServerWater w) { _w = w; _t = 0; }
+
+        public static void Tick()
+        {
+            if (_t < 0) return;
+            _t++;
+            try { Step(); }
+            catch (Exception e) { Check(false, "deep test: " + e); End(); }
+        }
+
+        private static void End()
+        {
+            _t = -1;
+            MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.DeepDone");
+        }
+
+        private static float Air(Vector3D p) { return MyOxygenProviderSystem.GetOxygenInPoint(p); }
+        private static Vector3D At(double fromCentre, double aside = 0) { return _o.Center + _dir * fromCentre + _side * aside; }
+
+        private static void Step()
+        {
+            if (_t == 1) Setup();
+            else if (_t == 180) AirChecks();
+            else if (_t == 240) Characters();
+            else if (_t == 300) Move("sealed hull", At(Sea() - 60, 300));   // sealed at the surface, then dives
+            else if (_t == 900) CharacterChecks();
+            else if (_t == 60 * 14) Note("after 14 s");
+            else if (_t == 60 * 40) Note("after 40 s");
+            else if (_t == 60 * 85) { CrushChecks(); End(); }
+        }
+
+        private static double Sea() { double h = _o.Height(_o.Center + _dir * _o.SeaRadius, _w.Engine.Surface); return _o.SeaRadius - h; }
+
+        private static void Setup()
+        {
+            var ss = MySession.Static.Settings;
+            ss.GameMode = MyGameModeEnum.Survival; ss.EnableOxygen = true; ss.EnableOxygenPressurization = true; ss.DestructibleBlocks = true;
+            _w.Settings.CrushMinutes = 0.5; _w.Settings.CrushGraceSeconds = 5;
+            _w.SettingsChanged(false);
+            Check(DeepSea.OxygenState == "on", "the game's oxygen method is found and patched (" + DeepSea.OxygenState + ")");
+
+            _o = _w.Engine.OceansNow.FirstOrDefault();
+            if (_o == null) { Check(false, "no ocean"); End(); return; }
+            // the deepest sea floor in the settings must fit the real planet
+            var rnd = new Random(11);
+            double low = 0; int bad = 0;
+            for (int i = 0; i < 4000; i++)
+            {
+                var d = Vector3D.Normalize(new Vector3D(rnd.NextDouble() * 2 - 1, rnd.NextDouble() * 2 - 1, rnd.NextDouble() * 2 - 1));
+                if (_o.DryZoneAt(_o.Center + d * _o.SeaRadius) != null) continue;
+                double h = _w.Engine.TerrainHeight(_o, d);
+                if (h < -_w.Settings.DeepestSeaFloorMeters - 3) bad++;
+                if (h < low) { low = h; _dir = d; }
+            }
+            Check(bad == 0 && low < -_w.Settings.DeepestSeaFloorMeters + 25, string.Format("deepest sea floor found {0:0.0} m, setting {1:0} m, deeper spots {2}", low, _w.Settings.DeepestSeaFloorMeters, bad));
+            _side = Vector3D.Normalize(Vector3D.Cross(_dir, Math.Abs(_dir.X) < 0.9 ? Vector3D.Right : Vector3D.Up));
+            _bottom = _o.Planet.AverageRadius - _w.Settings.DeepestSeaFloorMeters;
+
+            Build("in the zone", At(_bottom + 120), 5, 1, 5, false);
+            Build("wreck", At(_bottom + 120, 200), 21, 5, 21, false);
+            Build("half in", At(_bottom + 200, -200), 3, 21, 3, false);
+            Build("above the zone", At(_bottom + 230, 100), 5, 1, 5, false);
+            Build("guarded", At(_bottom + 120, -100), 5, 1, 5, false);
+            _guarded = G["guarded"].EntityId;
+            MyAPIGateway.Session.DamageSystem.RegisterBeforeDamageHandler(0, Guard);
+            Build("dug in", At(_o.SeaRadius + low - 40, 0), 5, 1, 5, false);
+            var mine = _o.Zones.First(z => z.BuiltIn);
+            BuildAt("in the mine", _o.Center + mine.Dir * (_o.SeaRadius - 1600), mine.Dir, 5, 1, 5, false);
+            Build("boat", At(Sea() - 4, 500), 7, 7, 7, true, true);                    // -12.75 to +4.75 m, open hatch
+            Build("open wreck", At(Sea() - 60, 600), 7, 7, 7, true, true);             // same, on the bottom of a shallow sea
+            Build("sealed hull", At(Sea() + 30, 300), 7, 7, 7, true);
+            Log("deepest found " + low.ToString("0.0") + ", crush zone starts " + (_w.Settings.DeepestSeaFloorMeters - _w.Settings.CrushZoneMeters) + " m down");
+        }
+
+        private static void Guard(object target, ref MyDamageInformation info)
+        {
+            var b = target as VRage.Game.ModAPI.IMySlimBlock;
+            if (b != null && b.CubeGrid != null && b.CubeGrid.EntityId == _guarded) info.Amount = 0;
+        }
+
+        private static void AirChecks()
+        {
+            var above = Air(At(Sea() + 5)); var head = Air(At(Sea() - 1)); var under = Air(At(Sea() - 3)); var deep = Air(At(Sea() - 500));
+            Check(above > 0.3f && head > 0.3f, "air above the water " + above + " and with the head out " + head);
+            Check(under == 0 && deep == 0, "no air 3 m and 500 m under water: " + under + ", " + deep);
+            var mine = _o.Zones.First(z => z.BuiltIn);
+            float pit = Air(_o.Center + mine.Dir * (_o.SeaRadius - 1000));
+            Check(pit > 0.3f, "the open-pit mine has air 1,000 m below sea level: " + pit);
+            var hole = Air(_o.Center + _dir * (_o.SeaRadius + _w.Engine.TerrainHeight(_o, _dir) - 20));
+            Check(hole == 0, "a hole dug into the sea floor has no air: " + hole);
+            // a tunnel under dry land, below sea level
+            var rnd = new Random(5);
+            for (int i = 0; i < 5000; i++)
+            {
+                var d = Vector3D.Normalize(new Vector3D(rnd.NextDouble() * 2 - 1, rnd.NextDouble() * 2 - 1, rnd.NextDouble() * 2 - 1));
+                double h = _w.Engine.TerrainHeight(_o, d);
+                if (h < 10 || h > 60) continue;
+                float t = Air(_o.Center + d * (_o.SeaRadius - 200));
+                Check(t > 0.3f, string.Format("a tunnel 200 m below sea level under dry land ({0:0} m high) has air: {1}", h, t));
+                break;
+            }
+            float boat = Air(G["boat"].PositionComp.WorldAABB.Center), wreck = Air(G["open wreck"].PositionComp.WorldAABB.Center);
+            Check(boat > 0.3f, "below the waterline inside a boat that sticks out, open hatch: " + boat);
+            Check(wreck == 0, "inside an open wreck under water: " + wreck);
+        }
+
+        private static void Characters()
+        {
+            Person("open helmet under water", At(Sea() - 20, -300), false);
+            Person("closed helmet under water", At(Sea() - 20, -330), true);
+            Person("open helmet in the air", At(Sea() + 60, -360), false);
+            Person("open helmet in the sealed hull", G["sealed hull"].PositionComp.WorldAABB.Center, false);
+            var room = Room("sealed hull");
+            Log("sealed hull at the surface: airtight " + (room != null && room.IsAirtight) + ", oxygen " + (room == null ? -1 : room.OxygenLevel(2.5f)));
+        }
+
+        private static MyOxygenRoom Room(string grid)
+        {
+            var gas = G[grid].GridSystems.GasSystem;
+            var b = gas == null ? null : gas.GetSafeOxygenBlock(G[grid].PositionComp.WorldAABB.Center);
+            return b == null ? null : b.Room;
+        }
+
+        private static void Person(string name, Vector3D pos, bool helmet)
+        {
+            var ob = new MyObjectBuilder_Character
+            {
+                CharacterModel = "Default_Astronaut", SubtypeName = "Default_Astronaut", EntityId = 0,
+                PersistentFlags = MyPersistentEntityFlags2.InScene | MyPersistentEntityFlags2.Enabled,
+                PositionAndOrientation = new MyPositionAndOrientation(pos, _side, _dir), NeedsOxygenFromSuit = helmet, Health = 100,
+                StoredGases = new List<MyObjectBuilder_Character.StoredGas>
+                {
+                    new MyObjectBuilder_Character.StoredGas { Id = new MyDefinitionId(typeof(MyObjectBuilder_GasProperties), "Oxygen"), FillLevel = 1 }
+                }
+            };
+            var c = MyEntities.CreateFromObjectBuilderAndAdd(ob, false) as MyCharacter;
+            if (c == null) { Check(false, "could not make a character: " + name); return; }
+            C[name] = c;
+            Health[name] = ((IMyDestroyableObject)c).Integrity;
+            Log("character " + name + ": health " + Health[name] + ", helmet " + ((VRage.Game.ModAPI.IMyCharacter)c).EnabledHelmet);
+        }
+
+        private static void Move(string grid, Vector3D to)
+        {
+            var g = G[grid];
+            var by = to - g.PositionComp.GetPosition();
+            g.PositionComp.SetPosition(to);
+            MyCharacter c;
+            if (C.TryGetValue("open helmet in the sealed hull", out c)) c.PositionComp.SetPosition(c.PositionComp.GetPosition() + by);
+        }
+
+        private static void CharacterChecks()
+        {
+            foreach (var kv in C)
+            {
+                var c = kv.Value;
+                float now = c.IsDead || c.Closed ? 0 : ((IMyDestroyableObject)c).Integrity;
+                bool dies = kv.Key == "open helmet under water";
+                Check(dies ? now < Health[kv.Key] - 5 : now >= Health[kv.Key] - 0.5f,
+                      kv.Key + (dies ? " suffocates" : " is fine") + ": health " + Health[kv.Key] + " -> " + now + ", air there " + c.EnvironmentOxygenLevel);
+            }
+            var room = Room("sealed hull");
+            Check(room != null && room.IsAirtight && room.OxygenLevel(2.5f) > 0.3f, "a hull sealed at the surface keeps its air 60 m down: " +
+                  (room == null ? "no room" : "airtight " + room.IsAirtight + ", oxygen " + room.OxygenLevel(2.5f)));
+            foreach (var c in C.Values) if (!c.Closed) c.Close();
+        }
+
+        private static int Left(string n) { var g = G[n]; return g.Closed || g.MarkedForClose ? 0 : g.BlocksCount; }
+
+        private static void Note(string when)
+        {
+            Log(when + ": " + string.Join(", ", G.Keys.Select(n => n + " " + Left(n) + "/" + Blocks[n])) + " | " + _w.Deep.StatusText());
+        }
+
+        private static void CrushChecks()
+        {
+            Note("after 85 s");
+            Check(Left("in the zone") == 0, "a platform in the zone is destroyed: " + Left("in the zone") + " blocks left");
+            Check(Left("wreck") < Blocks["wreck"] / 20, "a big wreck of " + Blocks["wreck"] + " blocks is destroyed: " + Left("wreck") + " left");
+            int half = Left("half in");
+            Check(half > 60 && half < 130, "a tower half in the zone loses only its lower half: " + half + " of " + Blocks["half in"]);
+            foreach (var n in new[] { "above the zone", "guarded", "dug in", "in the mine", "boat", "open wreck" })
+                Check(Left(n) == Blocks[n], n + " is untouched: " + Left(n) + " of " + Blocks[n]);
+            Check(_w.Deep.MaxMs < 25, "slowest tick of the crush work " + _w.Deep.MaxMs.ToString("0.00") + " ms");
+            Log(_w.Deep.ListText().Replace('\n', ' '));
+            foreach (var e in MyEntities.GetEntities().ToList())
+            {
+                var g = e as MyCubeGrid;
+                if (g != null && g.DisplayName != null && g.DisplayName.StartsWith("DEEP")) g.Close();
+            }
+        }
+
+        private static void Build(string name, Vector3D pos, int sx, int sy, int sz, bool hollow, bool hatch = false) { BuildAt(name, pos, _dir, sx, sy, sz, hollow, hatch); }
+
+        private static void BuildAt(string name, Vector3D pos, Vector3D up, int sx, int sy, int sz, bool hollow, bool hatch = false)
+        {
+            var ob = new MyObjectBuilder_CubeGrid
+            {
+                GridSizeEnum = MyCubeSize.Large, IsStatic = true, DisplayName = "DEEP " + name,
+                PersistentFlags = MyPersistentEntityFlags2.InScene | MyPersistentEntityFlags2.Enabled,
+                PositionAndOrientation = new MyPositionAndOrientation(pos, Vector3D.CalculatePerpendicularVector(up), up)
+            };
+            int hx = sx / 2, hy = sy / 2, hz = sz / 2;
+            for (int x = -hx; x <= hx; x++)
+                for (int y = -hy; y <= hy; y++)
+                    for (int z = -hz; z <= hz; z++)
+                    {
+                        bool shell = Math.Abs(x) == hx || Math.Abs(y) == hy || Math.Abs(z) == hz;
+                        if (hollow && !shell || hatch && y == hy && x == 1 && z == 1) continue;
+                        ob.CubeBlocks.Add(new MyObjectBuilder_CubeBlock { SubtypeName = (x + z) % 2 == 0 ? "LargeBlockArmorBlock" : "LargeHeavyBlockArmorBlock", Min = new SerializableVector3I(x, y, z) });
+                    }
+            var g = MyEntities.CreateFromObjectBuilderAndAdd(ob, false) as MyCubeGrid;
+            if (g == null) { Check(false, "could not build " + name); return; }
+            G[name] = g; Blocks[name] = g.BlocksCount;
+        }
+    }
+}

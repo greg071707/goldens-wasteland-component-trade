@@ -3,7 +3,7 @@ name: GwWater - build plugin, check scripts, dedicated server water + submarine 
 on:
   workflow_dispatch:
   push:
-    branches: [gwwater-sub, gwwater-1.4]
+    branches: [gwwater-sub, gwwater-1.4, gwwater-1.5]
     paths:
       - 'gwwater/**'
       - 'gwwater-pc/**'
