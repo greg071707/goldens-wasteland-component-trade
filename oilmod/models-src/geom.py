@@ -564,10 +564,24 @@ def construction_stage(mesh, frac, scaffold_mat, half_extent):
     mn, mx = mesh.bounds()
     cut = mn[1] + (mx[1] - mn[1]) * frac
     out = Mesh()
+    # Whole parts (primitives) go in or out together, by the height of their middle. v0.13: before, single triangles
+    # were cut, which left half quads as long dark spikes and open, see-through shells on the build stages.
+    acc = {}
+    for mat, (P, N, T) in mesh.parts.items():
+        g = mesh.tg.get(mat, [])
+        for k, (a, b, c) in enumerate(T):
+            gid = g[k] if k < len(g) and g[k] > 0 else None
+            if gid is None:
+                continue
+            lo, hi = acc.get(gid, (np.inf, -np.inf))
+            ys = (P[a][1], P[b][1], P[c][1])
+            acc[gid] = (min(lo, *ys), max(hi, *ys))
+    keep_gid = {gid for gid, (lo, hi) in acc.items() if (lo + hi) / 2 <= cut}
     for mat, (P, N, T) in mesh.parts.items():          # keep primitive ids so one-sided faces stay one-sided
         g = mesh.tg.get(mat, [])
         for k, (a, b, c) in enumerate(T):
-            if (P[a][1] + P[b][1] + P[c][1]) / 3 <= cut:
+            gid = g[k] if k < len(g) and g[k] > 0 else None
+            if (gid in keep_gid) if gid is not None else ((P[a][1] + P[b][1] + P[c][1]) / 3 <= cut):
                 Q = out._part(mat)
                 i = len(Q[0])
                 Q[0] += [P[a], P[b], P[c]]
