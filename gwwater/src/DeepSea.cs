@@ -60,6 +60,11 @@ namespace GwWater
         public int GridsPressed { get { return _pressed.Count; } }
         public long BlocksBroken;
         public double MaxMs;                                 // slowest tick so far
+        public string SlowestDid = "";
+        public int TicksPressed, TicksOver5Ms;
+        public double PressMs;                               // all of them together
+        private const double TickBudgetMs = 1.0;             // no new block is started after this
+        private int _did, _broke;
         private readonly System.Diagnostics.Stopwatch _watch = new System.Diagnostics.Stopwatch();
 
         public DeepSea(WaterEngine engine, Action<string> info, Action<string> warn)
@@ -166,7 +171,11 @@ namespace GwWater
                 _warn("GwWater: crush depth failed (" + _faults + " of 5, then it stays off until a restart): " + ex);
             }
             _watch.Stop();
-            MaxMs = Math.Max(MaxMs, _watch.Elapsed.TotalMilliseconds);
+            double ms = _watch.Elapsed.TotalMilliseconds;
+            if (_did > 0) { TicksPressed++; PressMs += ms; }
+            if (ms > 5) TicksOver5Ms++;
+            if (ms > MaxMs) { MaxMs = ms; SlowestDid = _did + " blocks pressed, " + _broke + " broken"; }
+            _did = _broke = 0;
         }
 
         private void FindDeepGrids()
@@ -223,7 +232,7 @@ namespace GwWater
         private void Press()
         {
             int blocks = S.CrushBlocksPerTick, looks = blocks * 8, breaks = S.CrushBreaksPerTick;
-            for (int n = 0; n < _order.Count && blocks > 0 && looks > 0 && breaks > 0; n++)
+            for (int n = 0; n < _order.Count && blocks > 0 && looks > 0 && breaks > 0 && _watch.Elapsed.TotalMilliseconds < TickBudgetMs; n++)
             {
                 var p = _order[_turn++ % _order.Count];
                 if (p.Grid.Closed || p.Grid.MarkedForClose || !Due(p)) continue;
@@ -241,7 +250,7 @@ namespace GwWater
                 int turn = Math.Max(1, blocks / Math.Min(_order.Count, 4));
                 double limit = CrushRadius(p.Ocean);
                 _batch.Clear();
-                while (p.Next < p.Blocks.Count && turn > 0 && looks-- > 0 && breaks > 0)
+                while (p.Next < p.Blocks.Count && turn > 0 && looks-- > 0 && breaks > 0 && _watch.Elapsed.TotalMilliseconds < TickBudgetMs)
                 {
                     var b = p.Blocks[p.Next++];
                     if (b == null || b.CubeGrid != p.Grid || b.IsDestroyed) continue;
@@ -249,7 +258,8 @@ namespace GwWater
                     if ((pos - p.Ocean.Center).Length() >= limit) continue;
                     turn--; blocks--;
                     if (S.DryUnderground && _e.IsUnderground(p.Ocean, pos)) continue;      // rock holds the pressure
-                    if (Squeeze(p, b)) breaks--;
+                    _did++;
+                    if (Squeeze(p, b)) { breaks--; _broke++; }
                 }
                 if (p.Next >= p.Blocks.Count) p.Blocks.Clear();
                 if (_batch.Count > 0 && SomeoneSees(p.Grid)) MySlimBlock.SendDamageBatch(_batch, Pressure, 0);
@@ -367,8 +377,8 @@ namespace GwWater
         public string StatusText()
         {
             return "No air under water: " + (S.NoOxygenUnderwater ? OxygenState : "off") + ". Crush depth: " +
-                (S.CrushDepth ? string.Format(CultureInfo.InvariantCulture, "lowest {0:0} m of the sea ({1:0} m down and deeper), blocks last about {2:0.#} min after {3:0} s; {4} grids in it now, {5} blocks broken, slowest tick {6:0.00} ms",
-                    S.CrushZoneMeters, S.DeepestSeaFloorMeters - S.CrushZoneMeters, S.CrushMinutes, S.CrushGraceSeconds, _pressed.Count, BlocksBroken, MaxMs) : "off") +
+                (S.CrushDepth ? string.Format(CultureInfo.InvariantCulture, "lowest {0:0} m of the sea ({1:0} m down and deeper), blocks last about {2:0.#} min after {3:0} s; {4} grids in it now, {5} blocks broken, {6:0.000} ms per tick while crushing, slowest {7:0.0} ms",
+                    S.CrushZoneMeters, S.DeepestSeaFloorMeters - S.CrushZoneMeters, S.CrushMinutes, S.CrushGraceSeconds, _pressed.Count, BlocksBroken, TicksPressed == 0 ? 0 : PressMs / TicksPressed, MaxMs) : "off") +
                 (_faults >= 5 ? " (STOPPED after errors, see the log)" : "") + ".";
         }
 

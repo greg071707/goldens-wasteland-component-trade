@@ -32,7 +32,9 @@ namespace DsHarness
         private static readonly Dictionary<string, MyCharacter> C = new Dictionary<string, MyCharacter>();
         private static readonly Dictionary<string, float> Health = new Dictionary<string, float>();
         private static long _guarded;
-        private static double _bottom;
+        private static double _bottom, _slowFrame;
+        private static int _slowFrames;
+        private static readonly System.Diagnostics.Stopwatch Frame = new System.Diagnostics.Stopwatch();
 
         private static void Log(string s) { MyLog.Default.WriteLineAndConsole("GWTEST deep: " + s); }
 
@@ -48,6 +50,8 @@ namespace DsHarness
         {
             if (_t < 0) return;
             _t++;
+            if (_t > 330) { double f = Frame.Elapsed.TotalMilliseconds; if (f > 50) _slowFrames++; _slowFrame = Math.Max(_slowFrame, f); }
+            Frame.Restart();
             try { Step(); }
             catch (Exception e) { Check(false, "deep test: " + e); End(); }
         }
@@ -153,7 +157,8 @@ namespace DsHarness
         {
             Person("open helmet under water", At(Sea() - 20, -300), false);
             Person("closed helmet under water", At(Sea() - 20, -330), true);
-            Person("open helmet in the air", At(Sea() + 60, -360), false);
+            Person("open helmet high in the air", At(Sea() + 2000, -360), false);
+            Person("open helmet below deck on a boat", G["boat"].PositionComp.WorldAABB.Center, false);
             Person("open helmet in the sealed hull", G["sealed hull"].PositionComp.WorldAABB.Center, false);
             var room = Room("sealed hull");
             Log("sealed hull at the surface: airtight " + (room != null && room.IsAirtight) + ", oxygen " + (room == null ? -1 : room.OxygenLevel(2.5f)));
@@ -172,7 +177,7 @@ namespace DsHarness
             {
                 CharacterModel = "Default_Astronaut", SubtypeName = "Default_Astronaut", EntityId = 0,
                 PersistentFlags = MyPersistentEntityFlags2.InScene | MyPersistentEntityFlags2.Enabled,
-                PositionAndOrientation = new MyPositionAndOrientation(pos, _side, _dir), NeedsOxygenFromSuit = helmet, Health = 100,
+                PositionAndOrientation = new MyPositionAndOrientation(pos, _side, _dir), NeedsOxygenFromSuit = !helmet /* true = the helmet is open */, Health = 100,
                 StoredGases = new List<MyObjectBuilder_Character.StoredGas>
                 {
                     new MyObjectBuilder_Character.StoredGas { Id = Sandbox.Game.Entities.Character.Components.MyCharacterOxygenComponent.OxygenId, FillLevel = 1 }
@@ -226,7 +231,9 @@ namespace DsHarness
             Check(half > 60 && half < 130, "a tower half in the zone loses only its lower half: " + half + " of " + Blocks["half in"]);
             foreach (var n in new[] { "above the zone", "guarded", "dug in", "in the mine", "boat", "open wreck" })
                 Check(Left(n) == Blocks[n], n + " is untouched: " + Left(n) + " of " + Blocks[n]);
-            Check(_w.Deep.MaxMs < 25, "slowest tick of the crush work " + _w.Deep.MaxMs.ToString("0.00") + " ms");
+            double avg = _w.Deep.PressMs / Math.Max(1, _w.Deep.TicksPressed);
+            Check(avg < 1.0 && _w.Deep.TicksOver5Ms <= 5, string.Format("the crush work is light: {0:0.000} ms per tick over {1} ticks, {2} over 5 ms, slowest {3:0.0} ms ({4}); longest gap between game ticks {5:0} ms, {6} over 50 ms",
+                avg, _w.Deep.TicksPressed, _w.Deep.TicksOver5Ms, _w.Deep.MaxMs, _w.Deep.SlowestDid, _slowFrame, _slowFrames));
             Log(_w.Deep.ListText().Replace('\n', ' '));
             foreach (var e in MyEntities.GetEntities().ToList())
             {
@@ -254,6 +261,8 @@ namespace DsHarness
                         if (hollow && !shell || hatch && y == hy && x == 1 && z == 1) continue;
                         ob.CubeBlocks.Add(new MyObjectBuilder_CubeBlock { SubtypeName = (x + z) % 2 == 0 ? "LargeBlockArmorBlock" : "LargeHeavyBlockArmorBlock", Min = new SerializableVector3I(x, y, z) });
                     }
+            // the game only works out rooms on grids with a block that uses gas
+            if (hollow) ob.CubeBlocks.Add(new MyObjectBuilder_AirVent { SubtypeName = "", Min = new SerializableVector3I(-hx + 1, -hy + 1, -hz + 1), Enabled = false });
             var g = MyEntities.CreateFromObjectBuilderAndAdd(ob, false) as MyCubeGrid;
             if (g == null) { Check(false, "could not build " + name); return; }
             G[name] = g; Blocks[name] = g.BlocksCount;
