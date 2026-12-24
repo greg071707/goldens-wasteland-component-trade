@@ -107,7 +107,7 @@ ocean floor is about 900 to 1,000 m below it.
 
 - **No air under water** (`NoOxygenUnderwater`). An open helmet under water uses up health; a closed helmet with oxygen is
   fine. Sealed rooms with air, dry areas, tunnels under dry land and the open lower decks of a floating ship keep their air.
-- **Crush depth** (`CrushDepth`). Blocks in the lowest `CrushZoneMeters` (200) of the sea break over time, measured up from
+- **Crush depth** (`CrushDepth`, off by default: `!water set CrushDepth true`). Blocks in the lowest `CrushZoneMeters` (200) of the sea break over time, measured up from
   `DeepestSeaFloorMeters` (1086, the deepest sea floor of GW Wasteland S4), so from 886 m down. That is about 80% of its sea bed.
   Blocks last about `CrushMinutes` (10) after `CrushGraceSeconds` (60). Pilots, people aboard, swimmers and owners are
   warned first, from `CrushWarnMeters` (100) above the zone.

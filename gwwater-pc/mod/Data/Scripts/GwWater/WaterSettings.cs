@@ -116,7 +116,8 @@ namespace GoldensWasteland.Water
         public bool NoOxygenUnderwater = true;
         // Blocks in the lowest CrushZoneMeters of the sea slowly break. The zone is measured up from the deepest sea
         // floor, DeepestSeaFloorMeters below the planet's base radius (1,086 m on GW Wasteland S4, from its height maps).
-        public bool CrushDepth = true;
+        // Off until an admin turns it on: what it breaks is gone for good. "!water deep" lists what is in the zone.
+        public bool CrushDepth = false;
         public double CrushZoneMeters = 200;
         public double DeepestSeaFloorMeters = 1086;
         // How long an undamaged block lasts there (blocks differ by about a third, so ships come apart bit by bit).

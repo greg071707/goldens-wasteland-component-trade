@@ -84,7 +84,7 @@ namespace DsHarness
             var ss = MySession.Static.Settings;
             var gm = ss.GetType().GetField("GameMode"); gm.SetValue(ss, Enum.Parse(gm.FieldType, "Survival"));
             ss.EnableOxygen = true; ss.EnableOxygenPressurization = true; ss.DestructibleBlocks = true;
-            _w.Settings.CrushMinutes = 0.5; _w.Settings.CrushGraceSeconds = 5;
+            _w.Settings.CrushDepth = true; _w.Settings.CrushMinutes = 0.5; _w.Settings.CrushGraceSeconds = 5;
             _w.SettingsChanged(false);
             Check(DeepSea.OxygenState == "on", "the game's oxygen method is found and patched (" + DeepSea.OxygenState + ")");
 
