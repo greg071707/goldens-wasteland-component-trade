@@ -78,7 +78,8 @@ namespace DsHarness
         private static void Setup()
         {
             var ss = MySession.Static.Settings;
-            ss.GameMode = MyGameModeEnum.Survival; ss.EnableOxygen = true; ss.EnableOxygenPressurization = true; ss.DestructibleBlocks = true;
+            var gm = ss.GetType().GetField("GameMode"); gm.SetValue(ss, Enum.Parse(gm.FieldType, "Survival"));
+            ss.EnableOxygen = true; ss.EnableOxygenPressurization = true; ss.DestructibleBlocks = true;
             _w.Settings.CrushMinutes = 0.5; _w.Settings.CrushGraceSeconds = 5;
             _w.SettingsChanged(false);
             Check(DeepSea.OxygenState == "on", "the game's oxygen method is found and patched (" + DeepSea.OxygenState + ")");
@@ -174,7 +175,7 @@ namespace DsHarness
                 PositionAndOrientation = new MyPositionAndOrientation(pos, _side, _dir), NeedsOxygenFromSuit = helmet, Health = 100,
                 StoredGases = new List<MyObjectBuilder_Character.StoredGas>
                 {
-                    new MyObjectBuilder_Character.StoredGas { Id = new MyDefinitionId(typeof(MyObjectBuilder_GasProperties), "Oxygen"), FillLevel = 1 }
+                    new MyObjectBuilder_Character.StoredGas { Id = Sandbox.Game.Entities.Character.Components.MyCharacterOxygenComponent.OxygenId, FillLevel = 1 }
                 }
             };
             var c = MyEntities.CreateFromObjectBuilderAndAdd(ob, false) as MyCharacter;
