@@ -157,7 +157,11 @@ def pictures(m, style, which, want=('cm', 'ng', 'add')):
     out = {}
     if 'cm' in want:
         out['cm'] = levels(np.concatenate([c, np.zeros(c.shape[:2] + (1,))], -1), True)
-    if 'ng' in want:                    # the game turns the green channel over: +z is stored as less than a half
+    if 'ng' in want:
+        # The game turns the green channel over: +z is stored as less than a half. It also takes a direction shorter than 1
+        # for many ripples in one pixel and makes the water duller there. Packing makes some a little too short, which would
+        # put spots into the glints of the sun: 1 % longer keeps them clean.
+        n = n * 1.01
         out['ng'] = levels(np.stack([n[..., 0] * 0.5 + 0.5, -n[..., 1] * 0.5 + 0.5, n[..., 2] * 0.5 + 0.5, gloss], -1), False)
     if 'add' in want:
         out['add'] = levels(np.stack([np.ones_like(glow), glow, np.zeros_like(glow), np.zeros_like(glow)], -1), True)
