@@ -36,7 +36,7 @@ namespace GoldensWasteland.Water
         private WaterEngine.Ocean _ocean;
         private Vector3D _dir, _c, _fwd, _side;
         private double _seaR, _floorDepth;
-        private bool _done, _deepDone, _wavesDone, _onlyWaves, _ok = true;
+        private bool _done, _deepDone, _wavesDone, _onlyWaves, _alsoDeep, _ok = true;
         private int _wavesFrom = -1;
         private readonly List<Probe> _probes = new List<Probe>();
         private int _phaseStart = -1;
@@ -82,7 +82,7 @@ namespace GoldensWasteland.Water
             }
             if (_t == 4 * Sec)
             {
-                MyAPIGateway.Utilities.RegisterMessageHandler(WaterEngine.ModMessageId, m => { if (m as string == "GwWater.CiFail") _ok = false; if (m as string == "GwWater.DeepDone") _deepDone = true; if (m as string == "GwWater.WavesDone") _wavesDone = true; if (m as string == "GwWater.Only|waves") _onlyWaves = true; });
+                MyAPIGateway.Utilities.RegisterMessageHandler(WaterEngine.ModMessageId, m => { if (m as string == "GwWater.CiFail") _ok = false; if (m as string == "GwWater.DeepDone") _deepDone = true; if (m as string == "GwWater.WavesDone") _wavesDone = true; if (m as string == "GwWater.Only|waves") _onlyWaves = true; if (m as string == "GwWater.Only|deep") _onlyWaves = _alsoDeep = true; });
                 Setup();
                 return;
             }
@@ -91,14 +91,20 @@ namespace GoldensWasteland.Water
                 MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|set BallastLift " + TestLift);
                 MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|on");
                 MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|only?");
-                if (_onlyWaves) Log("only the wave test this time");
+                if (_onlyWaves) Log("only the " + (_alsoDeep ? "deep sea and the " : "") + "wave test this time");
                 return;
             }
             if (_onlyWaves)
             {
-                if (_t == 10 * Sec) MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|waves");
+                if (_t == 10 * Sec && _alsoDeep) MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|deep");
+                if (_t >= 10 * Sec && _wavesFrom < 0 && (_deepDone || !_alsoDeep))
+                {
+                    _wavesFrom = _t;
+                    MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|waves");
+                }
                 if (_wavesDone) Finish(null);
-                else if (_t == 190 * Sec) Finish("the wave test did not finish");
+                else if (_t == 150 * Sec && _wavesFrom < 0) Finish("the deep sea test did not finish");
+                else if (_wavesFrom >= 0 && _t == _wavesFrom + 190 * Sec) Finish("the wave test did not finish");
                 return;
             }
             if (_t == 6 * Sec) { StartCalibration(); return; }
@@ -126,7 +132,7 @@ namespace GoldensWasteland.Water
             }
             if (_wavesDone) { Finish(null); return; }
             if (_t == 330 * Sec && _wavesFrom < 0) { Finish("the deep sea test did not finish"); return; }
-            if (_wavesFrom >= 0 && _t == _wavesFrom + 180 * Sec) { Finish("the wave test did not finish"); return; }
+            if (_wavesFrom >= 0 && _t == _wavesFrom + 190 * Sec) { Finish("the wave test did not finish"); return; }
             if (_calibStart >= 0) Calibrate();
             if (_phaseStart >= 0 && (_t - _phaseStart) % Sec == 0) Observe();
             if (_phase == "S" && _t - _phaseStart == 6 * Sec) EngineChecksS();

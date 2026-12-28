@@ -222,6 +222,10 @@ namespace DsHarness
             Person("closed helmet under water", At(Sea() - 20, -330), true);
             Person("open helmet high in the air", At(Sea() + 2000, -360), false);
             Person("open helmet below deck on a boat", G["boat"].PositionComp.WorldAABB.Center, false);
+            // both inside the outline of that boat: on its roof, and in the water next to its hull
+            var hull = G["boat"].WorldMatrix;
+            Person("open helmet on the deck of a boat", hull.Translation + hull.Up * 8.9 - hull.Right * 5, false);
+            Person("open helmet under water beside a boat", hull.Translation + hull.Right * 10 - hull.Up * 2.5, false);
             Person("open helmet in the sealed hull", G["sealed hull"].PositionComp.WorldAABB.Center, false);
             var room = Room("sealed hull");
             Log("sealed hull at the surface: airtight " + (room != null && room.IsAirtight) + ", oxygen " + (room == null ? -1 : room.OxygenLevel(2.5f)));
@@ -268,7 +272,7 @@ namespace DsHarness
             {
                 var c = kv.Value;
                 float now = c.IsDead || c.Closed ? 0 : ((IMyDestroyableObject)c).Integrity;
-                bool dies = kv.Key == "open helmet under water";
+                bool dies = kv.Key.StartsWith("open helmet under water");
                 Check(dies ? now < Health[kv.Key] - 5 : now >= Health[kv.Key] - 0.5f,
                       kv.Key + (dies ? " suffocates" : " is fine") + ": health " + Health[kv.Key] + " -> " + now + ", air there " + c.EnvironmentOxygenLevel);
             }

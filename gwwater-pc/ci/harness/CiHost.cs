@@ -72,7 +72,7 @@ namespace DsHarness
             else if (cmd == "waves") WaveTests.Start(_water);
             else if (cmd == "only?")
             {
-                // GWTEST_ONLY=waves (a commit message with "[waves only]"): look at that part alone
+                // GWTEST_ONLY=waves or deep (a commit message with "[waves only]" or "[deep and waves only]"): just those parts
                 var only = Environment.GetEnvironmentVariable("GWTEST_ONLY");
                 if (!string.IsNullOrEmpty(only)) MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Only|" + only);
             }

@@ -7,6 +7,7 @@ using GoldensWasteland.Water;
 using Sandbox.Game;
 using Sandbox.Game.Entities;
 using Sandbox.Game.Entities.Cube;
+using Sandbox.Game.GameSystems;
 using Sandbox.Game.World;
 using Sandbox.ModAPI;
 using VRage.Game;
@@ -100,6 +101,31 @@ namespace GwWater
             if (d == null) return;
             try { if (d.NoAirAt(__instance, worldPoint)) __result = 0; }
             catch (Exception) { }                            // unsure: leave the game's own answer
+        }
+
+        // 1.6: people on a ship with vents or gas tanks. The game gives everybody inside the outline of such a ship the air
+        // of one outer corner of it, and at sea that corner is under water: an open helmet would suffocate on deck.
+        // A sealed room keeps its own air; everywhere else it counts where the person is.
+        public static MethodInfo FindRoom()
+        {
+            return typeof(MyGridGasSystem).GetMethod("GetSafeOxygenBlock", BindingFlags.Instance | BindingFlags.Public, null, new[] { typeof(Vector3D) }, null);
+        }
+
+        public static readonly MethodInfo RoomSuffix = typeof(DeepSea).GetMethod("AfterRoom", BindingFlags.Static | BindingFlags.NonPublic);
+
+        private static void AfterRoom(Vector3D position, ref MyOxygenBlock __result)
+        {
+            var d = Current;
+            if (d == null || __result == null || __result.Room == null || __result.Room.IsAirtight) return;
+            try { if (d.AtSea(position)) __result = new MyOxygenBlock(); }
+            catch (Exception) { }
+        }
+
+        private bool AtSea(Vector3D p)
+        {
+            if (!S.Enabled || _e.Suspended || !S.NoOxygenUnderwater) return false;
+            var o = _e.OceanAt(p);
+            return o != null && o.Calm(p, _e.Surface) < 500;
         }
 
         public bool NoAirAt(MyPlanet planet, Vector3D p)

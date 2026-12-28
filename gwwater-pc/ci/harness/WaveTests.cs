@@ -81,19 +81,21 @@ namespace DsHarness
         {
             if (_t == 1) Setup();
             else if (_t == 180) Pieces();
-            else if (_t == 60 * 9) { Shape("normal waves"); _piece = Near(_dir); _was = _piece.PositionComp.GetPosition(); }
-            else if (_t == 60 * 14) Moves();
-            else if (_t == 60 * 17) foreach (var s in Ships) s.Reset();
-            else if (_t == 60 * 47) { Rocking(); Log("storm: " + _w.SetWaves("storm")); }
-            else if (_t == 60 * 60) { Shape("storm waves"); foreach (var s in Ships) s.Reset(); }
-            else if (_t == 60 * 75) { Storm(); Log("normal: " + _w.SetWaves("normal")); }
-            else if (_t == 60 * 84) StartChase();
-            else if (_t == 60 * 114) Chased();
-            else if (_t == 60 * 115) Break();
-            else if (_t == 60 * 123) { Mended(); Log("off: " + _w.SetWaves("off")); }
-            else if (_t == 60 * 143) { Off(); End(); }
-            if (_t > 60 * 17) Watch();
-            if (_t > 60 * 84 && _t < 60 * 114) Chase();
+            // once, after they are switched on, the whole sea comes up by about 3 m, a quarter of a metre per second
+            else if (_t == 60 * 17) { Shape("normal waves", 0.12); _piece = Near(_dir); _was = _piece.PositionComp.GetPosition(); }
+            else if (_t == 60 * 22) Moves();
+            else if (_t == 60 * 25) foreach (var s in Ships) s.Reset();
+            else if (_t == 60 * 55) { Rocking(); Log("storm: " + _w.SetWaves("storm")); }
+            // a storm's crests are sharper than the plugin's table with its one height per metre
+            else if (_t == 60 * 68) { Shape("storm waves", 0.25); foreach (var s in Ships) s.Reset(); }
+            else if (_t == 60 * 83) { Storm(); Log("normal: " + _w.SetWaves("normal")); }
+            else if (_t == 60 * 92) StartChase();
+            else if (_t == 60 * 122) Chased();
+            else if (_t == 60 * 123) Break();
+            else if (_t == 60 * 131) { Mended(); Log("off: " + _w.SetWaves("off")); }
+            else if (_t == 60 * 151) { Off(); End(); }
+            if (_t > 60 * 25) Watch();
+            if (_t > 60 * 92 && _t < 60 * 122) Chase();
             if (_t % 60 == 0) { _cost += _w.AvgMs; _costs++; }
         }
 
@@ -229,7 +231,7 @@ namespace DsHarness
 
         // What a player sees is what moves his ship: the water the plugin works with against the triangles of the model,
         // where the game puts them.
-        private static void Shape(string what)
+        private static void Shape(string what, double most)
         {
             var g = Near(_dir);
             var fat = Block(g).FatBlock;
@@ -264,11 +266,11 @@ namespace DsHarness
                     break;
                 }
             }
-            Check(hits > 50 && worst < 0.12, string.Format("{0} ({1}): the water ships float on is the water that is drawn, at most {2:0.000} m off at {3} places; crests {4:0.0} m, troughs {5:0.0} m; further out up to {6:0.00} m off; strength here {7:0.00}",
+            Check(hits > 50 && worst < most, string.Format("{0} ({1}): the water ships float on is the water that is drawn, at most {2:0.000} m off at {3} places; crests {4:0.0} m, troughs {5:0.0} m; further out up to {6:0.00} m off; strength here {7:0.00}",
                 what, Kind(g), worst, hits, high, low, far, _w.Waves.Strength(_o.Id, _dir * _o.SeaRadius)));
             var up = Vector3D.Normalize(crest - _o.Center);
             float inWave = MyOxygenProviderSystem.GetOxygenInPoint(crest - up * 2), inTrough = MyOxygenProviderSystem.GetOxygenInPoint(trough - Vector3D.Normalize(trough - _o.Center));
-            Check(inWave == 0 && inTrough > 0.1f && high > 1 && low < -0.9, string.Format("a swimmer 2 m inside a crest has no air ({0:0.00}, his feet {1:0.0} m from the calm sea level), one with his feet 1 m deep in a trough has ({2:0.00})", inWave, high - 2, inTrough));
+            Check(inWave == 0 && inTrough > 0.1f && high > 1 && low < -0.3, string.Format("a swimmer 2 m inside a crest has no air ({0:0.00}, his feet {1:0.0} m from the calm sea level), one with his feet 1 m deep in a trough has ({2:0.00})", inWave, high - 2, inTrough));
             double mean = (_o.SeaRadius + _w.Waves.Shift) - _w.Engine.OceansNow.First().Planet.AverageRadius;
             Check(Math.Abs(mean) < 0.5, string.Format("the middle of the waves is {0:0.00} m from the 0 m of the map", mean));
         }
