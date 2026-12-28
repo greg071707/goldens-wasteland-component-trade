@@ -1,0 +1,11 @@
+<Project>
+  <!-- Puts the owner into every DLL built from this folder (right-click the DLL, Properties, Details). -->
+  <PropertyGroup>
+    <Company>Golden's Wasteland</Company>
+    <Authors>Greg, Napoleon, Golden/Agginreggin</Authors>
+    <Copyright>Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved.</Copyright>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'GwVehicles' Or '$(MSBuildProjectName)' == 'GwMultigridProjector'">
+    <Copyright>$(Copyright) Includes Multigrid Projector by Viktor Ferenczi and contributors (MIT License).</Copyright>
+  </PropertyGroup>
+</Project>
