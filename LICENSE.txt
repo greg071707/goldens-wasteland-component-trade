@@ -52,3 +52,6 @@ On other branches:
   - Space Engineers definitions, models and code kept as reference (folders named
     vanilla, decomp, refs or research, and branches with "research" in the name):
     Keen Software House.
+  - Golden's Building Blocks Mod (gw-blocks-mod/): the ramp, slope, extender and panel
+    shapes come from the BRASS mod (commissioned by XDOC) and are used with the
+    permission of its creators.
