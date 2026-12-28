@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 // CI ONLY. Never shipped. Spawns the GW planet and a few test boats on a dedicated server and checks
 // that they float on the visible sea. Results go to the game log as lines starting with "GWTEST".
 using System;
