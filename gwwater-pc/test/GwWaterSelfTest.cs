@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 // CI ONLY. Never shipped. Runs on a dedicated server with the GW planet (test copy), the PC water script and
 // the GW Ballast Tank mod loaded, plus a stand-in for the GwWater server plugin (see ci/harness/CiHost.cs).
 // Results go to the game log as lines starting with "GWTEST".
