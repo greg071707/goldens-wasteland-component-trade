@@ -3,6 +3,8 @@
 Built from the branch `gwwater-1.6` with the look `storm` (Heavy weather: steel grey water). Data only, no scripts. All
 models, pictures and maths are original.
 
+Property of Golden's Wasteland, all rights reserved: see [LICENSE.txt](LICENSE.txt).
+
 - `sea/`: the new round sea of the planet mod. `gwwater-pc/sea/build_planet.py` or `build_planet.js` puts it into the
   newest planet zip.
 - `mod/`: the upload file of the Ballast Tank mod 1.3 in two parts, because GitHub takes 50 MB per file. Join them in order.
