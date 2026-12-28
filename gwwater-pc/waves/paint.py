@@ -15,9 +15,9 @@ FOAM = {'calm': (0.9, 0.15, 5.0, 0.55), 'normal': (5.0, 1.1, 10.0, 0.85), 'storm
 
 # sRGB colours: deep water, thin water at the crests, foam; glow = how much light shines through the crests
 STYLES = {
-    'ocean': dict(name='Open ocean', deep=(4, 34, 52), mid=(6, 62, 82), crest=(34, 158, 160), foam=(226, 238, 238), gloss=0.90, glow=0.010),
-    'storm': dict(name='Heavy weather', deep=(14, 27, 33), mid=(28, 50, 58), crest=(84, 124, 122), foam=(214, 220, 218), gloss=0.86, glow=0.004),
-    'lagoon': dict(name='Lagoon', deep=(3, 74, 92), mid=(8, 122, 136), crest=(92, 210, 192), foam=(240, 248, 244), gloss=0.91, glow=0.012),
+    'ocean': dict(name='Open ocean', deep=(4, 34, 52), mid=(6, 62, 82), crest=(34, 158, 160), foam=(226, 238, 238), gloss=0.82, glow=0.010),
+    'storm': dict(name='Heavy weather', deep=(14, 27, 33), mid=(28, 50, 58), crest=(84, 124, 122), foam=(214, 220, 218), gloss=0.78, glow=0.004),
+    'lagoon': dict(name='Lagoon', deep=(3, 74, 92), mid=(8, 122, 136), crest=(92, 210, 192), foam=(240, 248, 244), gloss=0.83, glow=0.012),
 }
 
 
@@ -149,13 +149,16 @@ def levels(img, colour_space):
     return r
 
 
-def pictures(m, style, which):
+def pictures(m, style, which, want=('cm', 'ng', 'add')):
     """The three pictures the game wants, as size levels: colour + metal, normal + gloss, shade + glow + paint.
     which: 'fine' for the wave patches (their big waves are real), 'all' for the flat sheet."""
     c, gloss, glow = colour(m, style)
     n = m['n_' + which]
-    cm = np.concatenate([c, np.zeros(c.shape[:2] + (1,))], -1)
-    # the game turns the green channel over: +z is stored as less than a half
-    ng = np.stack([n[..., 0] * 0.5 + 0.5, -n[..., 1] * 0.5 + 0.5, n[..., 2] * 0.5 + 0.5, gloss], -1)
-    add = np.stack([np.ones_like(glow), glow, np.zeros_like(glow), np.zeros_like(glow)], -1)
-    return {'cm': levels(cm, True), 'ng': levels(ng, False), 'add': levels(add, True)}
+    out = {}
+    if 'cm' in want:
+        out['cm'] = levels(np.concatenate([c, np.zeros(c.shape[:2] + (1,))], -1), True)
+    if 'ng' in want:                    # the game turns the green channel over: +z is stored as less than a half
+        out['ng'] = levels(np.stack([n[..., 0] * 0.5 + 0.5, -n[..., 1] * 0.5 + 0.5, n[..., 2] * 0.5 + 0.5, gloss], -1), False)
+    if 'add' in want:
+        out['add'] = levels(np.stack([np.ones_like(glow), glow, np.zeros_like(glow), np.zeros_like(glow)], -1), True)
+    return out

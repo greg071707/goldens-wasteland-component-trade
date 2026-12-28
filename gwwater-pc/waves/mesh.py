@@ -35,8 +35,9 @@ def fade(r):
 
 
 def lift(size):
-    """How far the middle of the waves is above the sheet."""
-    return CLEAR - P.fields(size, 512, 'mesh')['h'].min()
+    """How far the middle of the waves is above the sheet. Calm waves lie as high as normal ones, so that ships and docks
+    keep their waterline when the sea goes quiet near a beach."""
+    return CLEAR - P.fields('normal' if size == 'calm' else size, 512, 'mesh')['h'].min()
 
 
 def at(f, res, x, z):

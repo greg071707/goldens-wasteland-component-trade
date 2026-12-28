@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using GoldensWasteland.Water;
+using Sandbox.Game.Entities.Planet;
 using Sandbox.ModAPI;
 using VRage.FileSystem;
 using VRage.Game.ModAPI;
@@ -18,6 +19,7 @@ namespace GwWater
         public WaterSettings Settings { get { return Engine.Settings; } }
 
         public readonly DeepSea Deep;
+        public readonly Waves Waves;
 
         public string ConfigPath;
         public Func<WaterSettings, string> Serialize;
@@ -46,6 +48,7 @@ namespace GwWater
             Engine.IsServer = true;
             Engine.Log = s => Info(s);
             Deep = new DeepSea(Engine, s => Info(s), s => Warn(s));
+            Waves = new Waves(Engine, s => Info(s), s => Warn(s));
         }
 
         // ---------------------------------------------------------------- settings
@@ -121,6 +124,7 @@ namespace GwWater
             Engine.Attach();
             Deep.Reset();
             DeepSea.Current = Deep;
+            Waves.SessionLoaded();
             Loaded = true;
             Info("GwWater " + WaterEngine.Version + ": water " + (Settings.Enabled ? "ON" : "OFF") + ", sea level " + Settings.SeaLevelMeters +
                  " m on " + (Settings.AllPlanets ? "all planets" : string.Join(", ", Settings.Planets)) + ", surface " + Engine.SurfaceInfo + ".");
@@ -132,6 +136,7 @@ namespace GwWater
             Loaded = false;
             DeepSea.Current = null;
             Deep.Reset();
+            try { Waves.SessionUnloading(); } catch (Exception) { }
             try { Engine.HideAllHud(); } catch (Exception) { }
             SmoothPilot.Grids = null;
             try { SaveThrusters(); } catch (Exception) { }   // not switched back on: the saved world keeps them off
@@ -143,7 +148,9 @@ namespace GwWater
         public void LoadSurface()
         {
             Engine.Surface = null;
+            Engine.WaterScale = 1;
             if (!Settings.MatchVisibleSurface) { Engine.SurfaceInfo = "perfect sphere (MatchVisibleSurface off)"; return; }
+            if (RoundSea()) return;
             try
             {
                 var path = Path.Combine(MyFileSystem.ContentPath, Settings.SurfaceModel);
@@ -154,6 +161,46 @@ namespace GwWater
             {
                 Engine.SurfaceInfo = "perfect sphere (could not read " + Settings.SurfaceModel + ")";
                 Warn("GwWater: could not read the water surface model, using a perfect sphere: " + e.Message);
+            }
+        }
+
+        // 1.6: a planet mod can bring its own smooth sea. Then there are no flat plates to look up: the water is a
+        // sphere, exactly as large as that model is drawn.
+        private bool RoundSea()
+        {
+            foreach (var planet in MyPlanets.GetPlanets())
+            {
+                var gen = planet.Generator;
+                if (gen == null || gen.CloudLayers == null) continue;
+                if (!Settings.AllPlanets && !WaterEngine.Contains(Settings.Planets, gen.Id.SubtypeName)) continue;
+                foreach (var layer in gen.CloudLayers)
+                {
+                    if (string.IsNullOrEmpty(layer.Model) || !Path.IsPathRooted(layer.Model)) continue;     // the game's own model
+                    double middle = (planet.AverageRadius + planet.MaximumRadius) / 2.0;
+                    double drawn = middle + (planet.MaximumRadius - middle) * layer.RelativeAltitude;
+                    if (Math.Abs(drawn - planet.AverageRadius) > 100) continue;                             // real clouds
+                    try
+                    {
+                        double size;
+                        if (!SeaSurface.IsRound(ReadFile(layer.Model), out size)) continue;
+                        Engine.WaterScale = size * drawn / planet.AverageRadius;
+                        Engine.SurfaceInfo = "smooth sphere, " + Path.GetFileName(layer.Model) + " of the planet mod, " +
+                                             ((Engine.WaterScale - 1) * planet.AverageRadius).ToString("0.0") + " m";
+                        return true;
+                    }
+                    catch (Exception e) { Warn("GwWater: could not read the planet's sea model " + layer.Model + ": " + e.Message); }
+                }
+            }
+            return false;
+        }
+
+        // also reads files inside a mod that is still a zip
+        public static byte[] ReadFile(string path)
+        {
+            using (var f = MyFileSystem.OpenRead(path))
+            {
+                if (f == null) throw new FileNotFoundException(path);
+                using (var all = new MemoryStream()) { f.CopyTo(all); return all.ToArray(); }
             }
         }
 
@@ -170,6 +217,7 @@ namespace GwWater
                 // tell the PC water script (if the world has it) that this plugin does the water; also right after a
                 // pause, because the script takes over while the plugin is quiet and must stand by again at once
                 if (_tick % 60 == 1 || _tick == _pausedUntil) SendSignal();
+                Waves.Update();
                 Engine.Update();
                 Deep.Update();
                 // PC players with the planet's water script work the water out themselves: leave their games alone
@@ -225,7 +273,7 @@ namespace GwWater
         }
 
         // Called when the host stops driving the water while the session goes on.
-        public void Stop() { SmoothPilot.Grids = null; Engine.HideAllHud(); }
+        public void Stop() { SmoothPilot.Grids = null; Engine.HideAllHud(); Waves.Clear(); }
 
         public bool ScriptPresent { get { return _tick - _scriptSeenTick < 180; } }
 
@@ -234,6 +282,7 @@ namespace GwWater
             var text = Engine.StatusText() + " Cost " + AvgMs.ToString("0.000") + " ms per tick.";
             if (ScriptPresent) text += " The PC planet's water script is in this world and stands by (" + ScriptState + ").";
             text += " Smooth piloting: " + (Settings.SmoothPilotInWater ? SmoothPilot.State : "off") + ".";
+            text += " " + Waves.StatusText();
             text += " " + Deep.StatusText();
             if (FaultText.Length > 0) text += " " + FaultText;
             return text;
@@ -253,6 +302,21 @@ namespace GwWater
             Engine.ResetHud(identityId);
             SaveConfig();
             return "Submarine panel " + (on ? "ON" : "OFF") + ".";
+        }
+
+        // "!water waves on|off|calm|normal|storm"
+        public string SetWaves(string what)
+        {
+            what = (what ?? "").Trim().ToLowerInvariant();
+            bool on;
+            if (what.Length == 0) return Waves.StatusText() + " Use !water waves on, off, calm, normal or storm.";
+            if (WaterSettings.WaveName(what) != null) { Settings.WaveSize = WaterSettings.WaveName(what); Settings.Waves = true; }
+            else if (WaterEngine.ParseBool(what, out on)) Settings.Waves = on;
+            else return "Use !water waves on, off, calm, normal or storm.";
+            SettingsChanged(false);
+            return Settings.Waves
+                ? "Waves are ON, size " + Settings.WaveSize + ". They come up around players at sea within a few seconds."
+                : "Waves are OFF: the sea goes flat.";
         }
 
         public string Here(Vector3D pos) { return Engine.HereText(pos) + Deep.HereText(pos); }

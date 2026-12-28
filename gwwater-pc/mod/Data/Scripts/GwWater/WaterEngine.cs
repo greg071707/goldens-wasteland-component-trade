@@ -13,9 +13,26 @@ using VRage.ModAPI;
 using VRageMath;
 using BallastBlock = SpaceEngineers.Game.ModAPI.IMySpaceBall;
 using IngameBallastBlock = SpaceEngineers.Game.ModAPI.Ingame.IMySpaceBall;
+using LandingGear = SpaceEngineers.Game.ModAPI.IMyLandingGear;
 
 namespace GoldensWasteland.Water
 {
+    // 1.6: moving waves on top of the flat sea. The server plugin has them (gwwater/src/Waves.cs); the PC script leaves
+    // this empty, so its sea stays flat. Points are measured from the planet's centre.
+    public interface ISeaWaves
+    {
+        // Water above (+) or below (-) the calm sea at this point, m. rise: how fast it is coming up, m/s.
+        double At(long ocean, Vector3D p, out double rise);
+        // The water under a ship: the flat piece that fits best between "along" and "across" (level, half as long and
+        // half as wide as the ship). lift: how high it is at the middle. tilt: which way it slopes up, metres per metre.
+        // false when the sea is calm there.
+        bool Under(long ocean, Vector3D middle, Vector3D along, Vector3D across, int points, out double lift, out Vector3D tilt);
+        // No wave is higher than this (m above the calm sea); 0 when there are none.
+        double Highest { get; }
+        // The calm sea lies this far above the water the planet mod draws, m (waves are laid on top of it).
+        double Shift { get; }
+    }
+
     // The water itself: buoyancy, drag, dry places and submarine ballast tanks.
     //
     // One copy of this file is used by two programs:
@@ -67,6 +84,10 @@ namespace GoldensWasteland.Water
         public Ocean[] OceansNow = new Ocean[0];
         // 1.5: extra words for the depth line of the Submarine panel.
         public Func<Ocean, Vector3D, string> DepthNote;
+        // 1.6: the host's waves, or null for a flat sea.
+        public ISeaWaves Waves;
+        // 1.6: the planet mod's own water is a sphere this many times as big as the sea level's (0.99996 = 2.5 m lower).
+        public double WaterScale = 1;
         private double _simRatio = 1;
         private int _costStep;
 
@@ -93,32 +114,51 @@ namespace GoldensWasteland.Water
             public Vector3D Center;
             public double SeaRadius;
             public string Name;
+            public ISeaWaves Waves;      // 1.6: null = the sea is flat
             public readonly List<Zone> Zones = new List<Zone>();
 
-            // Signed height of a point above the water (negative = under water), on the same flat
+            // Signed height of a point above the calm sea (negative = under it), on the same flat
             // triangles the players see. Also gives the local water plane.
-            public double Height(Vector3D p, SeaSurface surface, out Vector3D normal, out double planeOffset)
+            public double Calm(Vector3D p, SeaSurface surface, out Vector3D normal, out double planeOffset)
             {
                 var rel = p - Center;
                 double r = rel.Length();
+                double shift = Waves == null ? 0 : Waves.Shift;
                 if (surface == null || r < 1)
                 {
                     normal = r < 1 ? Vector3D.Up : rel / r;
-                    planeOffset = SeaRadius;
-                    return r - SeaRadius;
+                    planeOffset = SeaRadius + shift;
+                    return r - planeOffset;
                 }
                 int hint = -1;
                 double d;
                 surface.PlaneAt(rel / r, ref hint, out normal, out d);
-                planeOffset = d * SeaRadius;
+                planeOffset = d * SeaRadius + shift;
                 return Vector3D.Dot(normal, rel) - planeOffset;
+            }
+
+            public double Calm(Vector3D p, SeaSurface surface)
+            {
+                Vector3D n; double off;
+                return Calm(p, surface, out n, out off);
+            }
+
+            // The same above the water as it is right now, with its waves.
+            public double Height(Vector3D p, SeaSurface surface, out double rise)
+            {
+                rise = 0;
+                double h = Calm(p, surface);
+                return Waves == null || h > 60 || h < -200 ? h : h - Waves.At(Id, p - Center, out rise);
             }
 
             public double Height(Vector3D p, SeaSurface surface)
             {
-                Vector3D n; double off;
-                return Height(p, surface, out n, out off);
+                double rise;
+                return Height(p, surface, out rise);
             }
+
+            // How far above the calm sea something can still be in the water.
+            public double Room { get { return Waves == null ? 0 : Waves.Highest; } }
 
             public Zone DryZoneAt(Vector3D p)
             {
@@ -168,6 +208,7 @@ namespace GoldensWasteland.Water
             public double Trim;                   // hold-depth trim (multiple of weight), only while holding
             public bool Holding;                  // slider in the hold band and the tanks fully in control
             public bool Fresh = true;
+            public bool Moored;                   // 1.6: joined to a station or locked to the ground: waves don't move it
             public int ScanStamp = -1, AdvanceTick = -1, TrimTick = -1;
             public readonly HashSet<long> Members = new HashSet<long>();
         }
@@ -182,7 +223,18 @@ namespace GoldensWasteland.Water
             public double Submerged;
             public bool Debris;         // a few loose blocks: updated less often
             public bool Broken;         // threw an error: skipped until the next scan
+            public bool HasPlane;       // 1.6: the water as this ship feels it right now (its own flat piece of a wave)
+            public Vector3D Plane;
+            public double PlaneOffset;
             public int Phase;           // fixed turn order under lag protection (from the entity id, so a rescan keeps it)
+        }
+
+        // 1.6: how a ship sits on the waves. Kept by grid id, because the floaters are made new at every scan.
+        private class Ride
+        {
+            public int Tick = -100000;
+            public double Lift, Rise;       // the water under it: metres above the calm sea, and how fast that grows (m/s)
+            public Vector3D Tilt, Turn;     // which way it slopes up (metres per metre), and how fast that turns (rad/s)
         }
 
         private struct ItemFloater
@@ -198,6 +250,7 @@ namespace GoldensWasteland.Water
             public float PropellerForce;        // N along that axis, all propellers
             public readonly List<BallastBlock> Tanks = new List<BallastBlock>();
             public readonly List<IMyThrust> Thrusters = new List<IMyThrust>();
+            public readonly List<LandingGear> Gears = new List<LandingGear>();
         }
 
         private class HudState
@@ -227,6 +280,7 @@ namespace GoldensWasteland.Water
         private readonly Dictionary<long, TankCache> _tankCache = new Dictionary<long, TankCache>();
         private readonly Dictionary<string, double> _maxMass = new Dictionary<string, double>();
         private readonly Dictionary<long, HudState> _hud = new Dictionary<long, HudState>();
+        private readonly Dictionary<long, Ride> _rides = new Dictionary<long, Ride>();
         private readonly List<IMyPlayer> _players = new List<IMyPlayer>();
         private readonly List<IMyVoxelBase> _voxels = new List<IMyVoxelBase>();
         private readonly HashSet<IMyEntity> _scratch = new HashSet<IMyEntity>();
@@ -458,6 +512,7 @@ namespace GoldensWasteland.Water
                     _oceanById[planet.EntityId] = o;
                 }
                 o.Center = planet.PositionComp.GetPosition();
+                o.Waves = Waves;
                 _oceans.Add(o);
                 _seenScratch.Add(planet.EntityId);
             }
@@ -477,7 +532,7 @@ namespace GoldensWasteland.Water
                 Planet = planet,
                 Id = planet.EntityId,
                 Center = planet.PositionComp.GetPosition(),
-                SeaRadius = planet.AverageRadius + Settings.SeaLevelMeters,
+                SeaRadius = (planet.AverageRadius + Settings.SeaLevelMeters) * WaterScale,
                 Name = sub
             };
             if (Settings.UseBuiltInDryZones)
@@ -579,7 +634,7 @@ namespace GoldensWasteland.Water
                     var e = _items[i].Entity;
                     var o = _items[i].Ocean;
                     var pos = e.WorldAABB.Center;
-                    bool dry = o.Height(pos, Surface) < 0.5 && DryReason(o, pos, UpAt(pos, o), null) != null;
+                    bool dry = o.Calm(pos, Surface) < 0.5 + o.Room && DryReason(o, pos, UpAt(pos, o), null) != null;
                     _itemDry.Add(dry);
                     if (dry) DryNow++;
                 }
@@ -593,7 +648,7 @@ namespace GoldensWasteland.Water
             foreach (var id in _removeScratch) _tankCache.Remove(id);
             _removeScratch.Clear();
             foreach (var kv in _lastFloatTick) if (!_floaterById.ContainsKey(kv.Key)) _removeScratch.Add(kv.Key);
-            foreach (var id in _removeScratch) _lastFloatTick.Remove(id);
+            foreach (var id in _removeScratch) { _lastFloatTick.Remove(id); _rides.Remove(id); }
 
             Candidates = _grids.Count + _items.Count;
             GridsNow = _shelters.ToArray();
@@ -753,7 +808,7 @@ namespace GoldensWasteland.Water
             f.Dry = null;
             if (grid.Physics == null) return;
             var com = grid.Physics.CenterOfMassWorld;
-            if (f.Ocean.Height(com, Surface) < 1.0)
+            if (f.Ocean.Calm(com, Surface) < 1.0 + f.Ocean.Room)
             {
                 f.Dry = DryReason(f.Ocean, com, UpAt(com, f.Ocean), bg.Members);
                 if (f.Dry != null) DryNow++;
@@ -762,15 +817,17 @@ namespace GoldensWasteland.Water
 
         private void ComputeBallast(BallastGroup bg, List<IMyCubeGrid> members)
         {
-            bg.Tanks = 0; bg.Working = 0; bg.Functional = 0;
+            bg.Tanks = 0; bg.Working = 0; bg.Functional = 0; bg.Moored = false;
             bg.TankList.Clear(); bg.TankLift.Clear(); bg.TankHeight.Clear();
             double mass = 0, capFull = 0, capOn = 0, weighted = 0, vkg = 0;
             foreach (var g in members)
             {
                 if (g == null || g.MarkedForClose) continue;
                 if (g.Physics != null && !g.IsStatic) mass += g.Physics.Mass;
+                if (g.IsStatic) bg.Moored = true;
                 if (!Settings.Ballast) continue;
                 var tanks = TanksOf(g);
+                if (Waves != null && !bg.Moored) bg.Moored = HoldsGround(g);
                 for (int i = 0; i < tanks.Count; i++)
                 {
                     var t = tanks[i];
@@ -826,6 +883,28 @@ namespace GoldensWasteland.Water
             return Math.Max(1, Math.Max(d.X, Math.Max(d.Y, d.Z))) * g.GridSize;
         }
 
+        // Locked to the ground with its landing gear (on a beach, or a pier dug out of rock).
+        private bool HoldsGround(IMyCubeGrid g)
+        {
+            TankCache tc;
+            if (!_tankCache.TryGetValue(g.EntityId, out tc)) return false;
+            for (int i = 0; i < tc.Gears.Count; i++)
+            {
+                var gear = tc.Gears[i];
+                if (gear != null && !gear.Closed && gear.IsLocked && gear.GetAttachedEntity() is IMyVoxelBase) return true;
+            }
+            return false;
+        }
+
+        // Height above the water for a block of this grid: on the ship's own piece of wave, so its tanks and propellers
+        // stay as deep as its hull while it rides up and down.
+        private double HeightOn(IMyCubeGrid g, Ocean o, Vector3D p)
+        {
+            GridFloater f;
+            if (o.Waves == null || !_floaterById.TryGetValue(g.EntityId, out f) || !f.HasPlane) return o.Calm(p, Surface);
+            return Vector3D.Dot(f.Plane, p - o.Center) - f.PlaneOffset;
+        }
+
         // Lift the group's tanks give right now (kg): each tank counts for the part of it that is under water.
         private double TankLiftNow(BallastGroup bg, Ocean o)
         {
@@ -835,7 +914,7 @@ namespace GoldensWasteland.Water
                 var t = bg.TankList[i];
                 if (t == null || t.Closed || t.MarkedForClose || !t.IsFunctional) continue;
                 double hh = bg.TankHeight[i];
-                double h = o.Height(t.GetPosition(), Surface);
+                double h = HeightOn(t.CubeGrid, o, t.GetPosition());
                 sum += bg.TankLift[i] * MathHelper.Clamp((hh * 0.5 - h) / hh, 0, 1);
             }
             return sum;
@@ -882,12 +961,15 @@ namespace GoldensWasteland.Water
             if (tc.BlocksCount == mg.BlocksCount && tc.Revision == Revision && tc.Age++ < 10) return tc.Tanks;
             tc.Tanks.Clear();
             tc.Thrusters.Clear();
+            tc.Gears.Clear();
             foreach (var b in mg.GetFatBlocks())
             {
                 var t = b as BallastBlock;
                 if (t != null && Contains(Settings.BallastSubtypes, t.BlockDefinition.SubtypeName)) { tc.Tanks.Add(t); continue; }
                 var th = b as IMyThrust;
-                if (th != null) tc.Thrusters.Add(th);
+                if (th != null) { tc.Thrusters.Add(th); continue; }
+                var gear = b as LandingGear;
+                if (gear != null) tc.Gears.Add(gear);
             }
             tc.PropellerAxis = AxisOf(tc.Thrusters, g, out tc.PropellerForce);
             tc.BlocksCount = mg.BlocksCount;
@@ -959,7 +1041,7 @@ namespace GoldensWasteland.Water
             if (steps < 1) steps = 1;
             float dt = Dt * steps;
             double factor = bg != null ? bg.Current : Settings.Buoyancy;
-            f.InWater = false; f.Submerged = 0;
+            f.InWater = false; f.Submerged = 0; f.HasPlane = false;
             if (grid.MarkedForClose || grid.Closed || grid.Physics == null || grid.IsStatic || !grid.Physics.Enabled) return false;
             if (f.Dry != null) return false;
             var phys = grid.Physics;
@@ -974,7 +1056,16 @@ namespace GoldensWasteland.Water
             Vector3D com = phys.CenterOfMassWorld;
             if (!Finite(com)) return false;
             Vector3D plane; double planeOffset;
-            o.Height(com, Surface, out plane, out planeOffset);
+            double calm = o.Calm(com, Surface, out plane, out planeOffset);
+            double rise = 0;                    // 1.6: how the water itself moves under the ship, m/s and rad/s
+            Vector3 sway = Vector3.Zero;
+            if (o.Waves != null && calm < 60 && calm > -200 && !f.Debris)
+                RideWaves(f, com, dt, ref plane, ref planeOffset, out rise, out sway);
+            else if (o.Waves != null && calm < 60 && calm > -200)
+            {
+                planeOffset += o.Waves.At(o.Id, com - o.Center, out rise);
+                f.HasPlane = true; f.Plane = plane; f.PlaneOffset = planeOffset;
+            }
             var box = grid.LocalAABB;
             var wm = grid.WorldMatrix;
             double dMin = double.MaxValue, dMax = double.MinValue;
@@ -1079,14 +1170,18 @@ namespace GoldensWasteland.Water
             // this a small, light grid (a lone small-grid 3x3x3 tank in the test) could rock and bob for ever,
             // because the corner lift is only a rough copy of real buoyancy. Strongest half in the water, nothing
             // when fully under water (dive speeds stay the same) or out of it.
+            // 1.6: a ship at the waterline follows the water, so it is slowed down against a rising and tilting wave, not
+            // against a still sea. Under water nothing of that is left.
             float surfW = (float)(4 * sub * (1 - sub));
             float speed = v.Length();
-            if (speed > 0.01f)
+            float lifted = (float)rise * surfW;
+            sway *= surfW;
+            if (speed > 0.01f || Math.Abs(lifted) > 0.01f)
             {
                 float k = (float)Math.Min(0.5, (Settings.LinearDrag + Settings.QuadraticDrag * speed) * sub * dt);
                 float vert = Vector3.Dot(v, up);
                 float kv = (float)Math.Min(0.5, (Settings.VerticalDrag * sub + Settings.SurfaceDamping * surfW) * dt);
-                Vector3 dv = -v * k - up * vert * kv;
+                Vector3 dv = -v * k + up * (lifted * k - (vert - lifted) * kv);
                 // 1.4: a hull with propellers slips through the water along them and still resists sideways, so
                 // propellers move a ship properly while it does not slide around like on ice.
                 TankCache pc;
@@ -1112,13 +1207,13 @@ namespace GoldensWasteland.Water
                 phys.AddForce(MyPhysicsForceType.APPLY_WORLD_FORCE, dv * (mass / Dt), com, null);
             }
             Vector3 av = phys.AngularVelocity;
-            if (av.LengthSquared() > 1e-6f)
+            if (av.LengthSquared() > 1e-6f || sway.LengthSquared() > 1e-6f)
             {
-                av *= (float)(1 - Math.Min(0.5, Settings.AngularDrag * sub * dt));
+                av = sway + (av - sway) * (float)(1 - Math.Min(0.5, Settings.AngularDrag * sub * dt));
                 if (surfW > 0 && Settings.SurfaceDamping > 0)
                 {
                     // rocking (pitch and roll) only: turning on the spot is left alone
-                    Vector3 turn = up * Vector3.Dot(av, up);
+                    Vector3 turn = up * Vector3.Dot(av, up) + sway;
                     av = turn + (av - turn) * (float)(1 - Math.Min(0.5, Settings.SurfaceDamping * surfW * dt));
                 }
                 phys.AngularVelocity = av;
@@ -1126,6 +1221,74 @@ namespace GoldensWasteland.Water
             f.InWater = true; f.Submerged = sub;
             return true;
         }
+
+        // ------------------------------------------------------------------ waves (1.6)
+
+        private const double RideSeconds = 0.25;        // a ship feels the water a little late: no jerks
+        private const double FastShip = 25;             // m/s: here a ship cuts through half of every wave
+        private const double SteepestRide = 0.35;       // metres per metre
+
+        // Replaces the calm water under a ship by the flat piece of wave it lies on, and tells how that piece moves.
+        // A long ship lies on several waves at once, so it hardly moves; a small boat follows every one.
+        private void RideWaves(GridFloater f, Vector3D com, float dt, ref Vector3D plane, ref double planeOffset, out double rise, out Vector3 sway)
+        {
+            var o = f.Ocean;
+            var grid = f.Grid;
+            double lift = 0;
+            Vector3D tilt = Vector3D.Zero;
+            if (f.Group == null || !f.Group.Moored)
+            {
+                var box = grid.LocalAABB;
+                var half = box.HalfExtents;
+                var wm = grid.WorldMatrix;
+                // the ship's sides laid flat on the water; the longest one is "along"
+                Vector3D a = Level(wm.Right, plane) * half.X, b = Level(wm.Up, plane) * half.Y, c = Level(wm.Backward, plane) * half.Z;
+                double la = a.LengthSquared(), lb = b.LengthSquared(), lc = c.LengthSquared();
+                Vector3D along = la >= lb && la >= lc ? a : (lb >= lc ? b : c);
+                double len = along.Length();
+                if (len > 0.1)
+                {
+                    along /= len;
+                    Vector3D across = Vector3D.Cross(plane, along);
+                    double l = Math.Abs(Vector3D.Dot(a, along)) + Math.Abs(Vector3D.Dot(b, along)) + Math.Abs(Vector3D.Dot(c, along));
+                    double w = Math.Abs(Vector3D.Dot(a, across)) + Math.Abs(Vector3D.Dot(b, across)) + Math.Abs(Vector3D.Dot(c, across));
+                    Vector3D middle = Vector3D.Transform((Vector3D)box.Center, wm);
+                    if (o.Waves.Under(o.Id, middle - o.Center, along * l, across * w, l > 8 ? 5 : 3, out lift, out tilt))
+                    {
+                        lift += Vector3D.Dot(tilt, com - middle);
+                        Vector3 v = grid.Physics.LinearVelocity;
+                        double speed = Finite(v) ? Level(v, plane).Length() / FastShip : 0;
+                        double feel = Settings.WaveRocking / (1 + speed * speed);
+                        lift *= feel;
+                        tilt *= feel;
+                        double steep = tilt.Length();
+                        if (steep > SteepestRide) tilt *= SteepestRide / steep;
+                    }
+                }
+            }
+            Ride r;
+            if (!_rides.TryGetValue(grid.EntityId, out r)) { r = new Ride(); _rides[grid.EntityId] = r; }
+            if (_tick - r.Tick > 30) { r.Lift = lift; r.Tilt = tilt; r.Rise = 0; r.Turn = Vector3D.Zero; }
+            else
+            {
+                double part = 1 - Math.Exp(-dt / RideSeconds);
+                double dl = (lift - r.Lift) * part;
+                Vector3D dn = (tilt - r.Tilt) * part;
+                r.Lift += dl; r.Tilt += dn;
+                r.Rise = dl / dt;
+                r.Turn = Vector3D.Cross(dn / dt, plane);   // the turn that takes the water's upward direction along
+            }
+            r.Tick = _tick;
+            rise = r.Rise;
+            sway = r.Turn;
+
+            Vector3D on = com - plane * (Vector3D.Dot(plane, com - o.Center) - planeOffset - r.Lift);
+            plane = Vector3D.Normalize(plane - r.Tilt);
+            planeOffset = Vector3D.Dot(plane, on - o.Center);
+            f.HasPlane = true; f.Plane = plane; f.PlaneOffset = planeOffset;
+        }
+
+        private static Vector3D Level(Vector3D v, Vector3D up) { return v - up * Vector3D.Dot(v, up); }
 
         // ------------------------------------------------------------------ calm water (1.4)
 
@@ -1165,7 +1328,8 @@ namespace GoldensWasteland.Water
         {
             if (e.MarkedForClose || e.Closed || e.Physics == null || !e.Physics.Enabled) return false;
             Vector3D pos = e.WorldAABB.Center;
-            double h = o.Height(pos, Surface);
+            double rise;
+            double h = o.Height(pos, Surface, out rise);
             double sub = MathHelper.Clamp((halfHeight - h) / (2 * halfHeight), 0, 1);
             if (sub <= 0) return false;
             float interference;
@@ -1176,7 +1340,8 @@ namespace GoldensWasteland.Water
             Vector3 v = e.Physics.LinearVelocity;
             if (!Finite(v)) return false;
             v += up * (float)(g * buoyancy * sub * step);
-            v *= (float)(1 - Math.Min(0.5, drag * sub * step));
+            Vector3 water = up * (float)rise;
+            v = water + (v - water) * (float)(1 - Math.Min(0.5, drag * sub * step));
             e.Physics.LinearVelocity = v;
             return true;
         }
@@ -1232,7 +1397,7 @@ namespace GoldensWasteland.Water
             var o = OceanAt(pos);
             planet = o == null ? null : o.Name;
             if (o == null) return double.NaN;
-            return o.Height(pos, Surface);
+            return o.Calm(pos, Surface);
         }
 
         // ------------------------------------------------------------------ submarine panel (server)
@@ -1313,7 +1478,7 @@ namespace GoldensWasteland.Water
             var o = f.Ocean;
             var bg = f.Group;
             var pos = seat.GetPosition();
-            double h = o.Height(pos, Surface);
+            double h = o.Calm(pos, Surface);
             var up = UpAt(pos, o);
             if (f.Dry != null) lines[0] = "Out of the water: " + f.Dry;
             else if (h < 0)
@@ -1438,7 +1603,7 @@ namespace GoldensWasteland.Water
                     if (t == null || t.Closed || t.MarkedForClose || t.CubeGrid != f.Grid) continue;
                     _thrustSeen.Add(t.EntityId);
                     if (!t.IsFunctional) continue;
-                    double h = f.Dry == null ? f.Ocean.Height(t.GetPosition(), Surface) : 1e6;
+                    double h = f.Dry == null ? HeightOn(f.Grid, f.Ocean, t.GetPosition()) : 1e6;
                     Apply(t, MustBeOff(t, h), f.Grid);
                 }
             }
@@ -1456,7 +1621,7 @@ namespace GoldensWasteland.Water
                     if (t == null || t.Closed || t.MarkedForClose) { _thrustOff.Remove(id); ThrustersDirty = true; continue; }
                     var pos = t.GetPosition();
                     var o = OceanAt(pos);
-                    double h = o == null ? 1e6 : o.Height(pos, Surface);
+                    double h = o == null ? 1e6 : o.Calm(pos, Surface);
                     if (h < 100 && DryReason(o, pos, UpAt(pos, o), null) != null) h = 1e6;
                     Apply(t, MustBeOff(t, h), t.CubeGrid);
                 }
@@ -1629,7 +1794,7 @@ namespace GoldensWasteland.Water
         {
             var o = OceanAt(pos);
             if (o == null) return "No ocean planet here.";
-            double h = o.Height(pos, Surface);
+            double h = o.Calm(pos, Surface);
             if (Math.Abs(h) > 50000) return "You are far from the sea of " + o.Name + ".";
             if (h >= 0) return string.Format(CultureInfo.InvariantCulture, "{0:0.0} m above sea level ({1}).", h, o.Name);
             var dry = DryReason(o, pos, UpAt(pos, o), null);
@@ -1777,7 +1942,8 @@ namespace GoldensWasteland.Water
                 "HeavyShipGlide {41}, GlideFromTonnes {42}, PropellerTopSpeed {43}, " +
                 "NoOxygenUnderwater {44}, CrushDepth {45}, CrushZoneMeters {46}, DeepestSeaFloorMeters {47}, CrushMinutes {48}, " +
                 "CrushGraceSeconds {49}, CrushWarnMeters {50}, CrushBlocksPerTick {51}, CrushBreaksPerTick {52}, " +
-                "CrushWhere {53}, CrushMinDepthMeters {54}, CrushBelowMeters {55}",
+                "CrushWhere {53}, CrushMinDepthMeters {54}, CrushBelowMeters {55}, " +
+                "Waves {56}, WaveSize {57}, WaveSpeed {58}, WaveRocking {59}, WaveShoreDepth {60}, WavePatches {61}",
                 s.Enabled, s.SeaLevelMeters, s.Buoyancy, s.SelfRighting, s.LinearDrag, s.QuadraticDrag, s.VerticalDrag,
                 s.AngularDrag, s.MinGridHeight, s.MaxFloatingMassKg, s.FloatPlayers, s.PlayerBuoyancy, s.PlayerDrag,
                 s.TopUpHydrogenInWater, s.FloatItems, s.MatchVisibleSurface, s.ScanIntervalTicks, s.DryUnderground,
@@ -1790,7 +1956,8 @@ namespace GoldensWasteland.Water
                 s.HeavyShipGlide, s.GlideFromTonnes, s.PropellerTopSpeed,
                 s.NoOxygenUnderwater, s.CrushDepth, s.CrushZoneMeters, s.DeepestSeaFloorMeters, s.CrushMinutes,
                 s.CrushGraceSeconds, s.CrushWarnMeters, s.CrushBlocksPerTick, s.CrushBreaksPerTick,
-                s.CrushWhere, s.CrushMinDepthMeters, s.CrushBelowMeters);
+                s.CrushWhere, s.CrushMinDepthMeters, s.CrushBelowMeters,
+                s.Waves, s.WaveSize, s.WaveSpeed, s.WaveRocking, s.WaveShoreDepth, s.WavePatches);
         }
 
         // Changes one setting by name (no reflection, so it also works in a mod script).
@@ -1820,6 +1987,15 @@ namespace GoldensWasteland.Water
                     if (WaterSettings.CrushPlace(value) == null) return "CrushWhere can be floor, depth or deepest.";
                     s.CrushWhere = WaterSettings.CrushPlace(value);
                     return null;
+                case "waves": if (!isB) break; s.Waves = b; return null;
+                case "wavesize":
+                    if (WaterSettings.WaveName(value) == null) return "WaveSize can be calm, normal or storm.";
+                    s.WaveSize = WaterSettings.WaveName(value);
+                    return null;
+                case "wavespeed": if (!isD) break; s.WaveSpeed = d; return null;
+                case "waverocking": if (!isD) break; s.WaveRocking = d; return null;
+                case "waveshoredepth": if (!isD) break; s.WaveShoreDepth = d; return null;
+                case "wavepatches": if (!isI) break; s.WavePatches = i; return null;
                 case "crushmindepthmeters": if (!isD) break; s.CrushMinDepthMeters = d; return null;
                 case "crushbelowmeters": if (!isD) break; s.CrushBelowMeters = d; return null;
                 case "crushzonemeters": if (!isD) break; s.CrushZoneMeters = d; return null;
@@ -1892,7 +2068,7 @@ namespace GoldensWasteland.Water
             return false;
         }
 
-        private static bool Contains(List<string> list, string s)
+        public static bool Contains(List<string> list, string s)
         {
             if (list == null || s == null) return false;
             for (int i = 0; i < list.Count; i++)

@@ -164,13 +164,13 @@ namespace GwWater
             }
             else if (S.CrushWhere == "depth")
             {
-                above = S.CrushBelowMeters + o.Height(p, _e.Surface);
+                above = S.CrushBelowMeters + o.Calm(p, _e.Surface);
                 if (above >= 0) return above;
                 ground = OverGround(o, p);
             }
             else
             {
-                above = S.CrushMinDepthMeters + o.Height(p, _e.Surface);
+                above = S.CrushMinDepthMeters + o.Calm(p, _e.Surface);
                 if (above > 100 + S.CrushWarnMeters) return above;
                 ground = OverGround(o, p);
                 above = Math.Max(above, ground - S.CrushZoneMeters);
@@ -265,7 +265,7 @@ namespace GwWater
             if (piece) return;
             var at = g.PositionComp.WorldAABB.Center;
             Log(string.Format(CultureInfo.InvariantCulture, "GwWater: {0} ({1} blocks, owner {2}) is in the crush zone, {3:0} m deep and {4:0} m above the sea floor. It breaks in {5:0} s.",
-                g.DisplayName, p.Size, Owner(g), -o.Height(at, _e.Surface), OverGround(o, at), S.CrushGraceSeconds));
+                g.DisplayName, p.Size, Owner(g), -o.Calm(at, _e.Surface), OverGround(o, at), S.CrushGraceSeconds));
             if (p.Size > SmallGrid && g.BigOwners.Count > 0 && !Told("own" + g.EntityId, 18000))
                 MyVisualScriptLogicProvider.SendChatMessage(string.Format(CultureInfo.InvariantCulture,
                     "{0} is at crush depth near the sea floor. It breaks in {1:0} seconds unless it goes up.", g.DisplayName, S.CrushGraceSeconds), "Sea", g.BigOwners[0], "Red");
@@ -395,7 +395,7 @@ namespace GwWater
                 if (pl == null || pl.IsBot || pl.Character == null || pl.Character.IsDead) continue;
                 var pos = pl.GetPosition();
                 var o = _e.OceanAt(pos);
-                if (o == null || o.Height(pos, _e.Surface) > 0) continue;
+                if (o == null || o.Calm(pos, _e.Surface) > 0) continue;
                 if (S.NoOxygenUnderwater && !pl.Character.EnabledHelmet && pl.Character.OxygenLevel < 0.01f && NoAirAt(o.Planet, pos))
                     Tell(pl, "air", 900, "No air under water: close your helmet or get to a sealed room.");
                 if (S.CrushDepth) CrushWarning(pl, pos, o);
@@ -492,7 +492,7 @@ namespace GwWater
         public string HereText(Vector3D pos)
         {
             var o = _e.OceanAt(pos);
-            if (o == null || o.Height(pos, _e.Surface) > 0) return "";
+            if (o == null || o.Calm(pos, _e.Surface) > 0) return "";
             var c = CultureInfo.InvariantCulture;
             double ground = OverGround(o, pos);
             string text = ground < -2 ? "" : string.Format(c, " The sea floor is {0:0} m below you.", Math.Max(0, ground));
@@ -518,7 +518,7 @@ namespace GwWater
                 if (o == null || !InZone(o, g, out above)) continue;
                 if (++n > 30) continue;
                 sb.AppendFormat(CultureInfo.InvariantCulture, "\n{0}: {1} blocks, {2}, owner {3}, {4:0} m deep, {5:0} m above the sea floor", g.DisplayName, g.BlocksCount,
-                    g.IsStatic ? "station" : "ship", Owner(g), -o.Height(at, _e.Surface), OverGround(o, at));
+                    g.IsStatic ? "station" : "ship", Owner(g), -o.Calm(at, _e.Surface), OverGround(o, at));
             }
             return n + " grids are in the crush zone (" + Where() + ")." + sb;
         }

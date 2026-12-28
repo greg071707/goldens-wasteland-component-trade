@@ -115,6 +115,22 @@ namespace GoldensWasteland.Water
         // Players who switched that panel off ("!water hud off"), by Steam/Xbox id.
         public List<ulong> HudOff;
 
+        // ---- waves (new in 1.6, plugin only; needs the GW Ballast Tank mod 1.3 and planet 1.8)
+
+        // Real, moving waves around every player at sea, and ships that ride on them. Off until an admin turns it on.
+        public bool Waves = false;
+        // "calm" (half a metre), "normal" (1.5 m) or "storm" (3 m and up).
+        public string WaveSize = "normal";
+        // How fast the waves run, m/s.
+        public double WaveSpeed = 6;
+        // How much ships move with them: 1 = as the water does, 0 = not at all.
+        public double WaveRocking = 1;
+        // Where the sea is shallower than this (m) within 300 m of a player, his waves are calm, so the shoreline stays
+        // where it is. 0 = the same waves everywhere.
+        public double WaveShoreDepth = 10;
+        // At most this many groups of players have waves around them at the same time.
+        public int WavePatches = 4;
+
         // ---- the deep (new in 1.5, plugin only)
 
         // No oxygen under the surface. Airtight rooms and cockpits, and closed helmets, work as usual.
@@ -240,6 +256,11 @@ namespace GoldensWasteland.Water
             LowSimSpeed = Range(LowSimSpeed, 0, 0.95, 0.6);
             CostBudgetMs = Range(CostBudgetMs, 0, 50, 1.5);
             MaxFloatingItems = Range(MaxFloatingItems, 0, 5000);
+            WaveSize = WaveName(WaveSize) ?? "normal";
+            WaveSpeed = Range(WaveSpeed, 0, 15, 6);
+            WaveRocking = Range(WaveRocking, 0, 2, 1);
+            WaveShoreDepth = Range(WaveShoreDepth, 0, 200, 10);
+            WavePatches = Range(WavePatches, 0, 8);
             CrushWhere = CrushPlace(CrushWhere) ?? "floor";
             CrushZoneMeters = Range(CrushZoneMeters, 0, 5000, 50);
             CrushMinDepthMeters = Range(CrushMinDepthMeters, 5, 5000, 40);
@@ -260,6 +281,14 @@ namespace GoldensWasteland.Water
             if (CrushMinutes == 10) CrushMinutes = 2;
             if (CrushWarnMeters == 100) CrushWarnMeters = 30;
             SettingsVersion = CurrentSettingsVersion;
+        }
+
+        // "calm", "normal" or "storm"; null when it is none of them.
+        public static string WaveName(string s)
+        {
+            if (s == null) return null;
+            s = s.Trim().ToLowerInvariant();
+            return s == "calm" || s == "normal" || s == "storm" ? s : null;
         }
 
         // "floor", "depth" or "deepest"; null when it is none of them.

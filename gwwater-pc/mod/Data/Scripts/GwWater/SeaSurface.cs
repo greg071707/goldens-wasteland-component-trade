@@ -29,6 +29,23 @@ namespace GoldensWasteland.Water
             return s;
         }
 
+        // 1.6: true when the model is a plain ball of small triangles: then there is nothing to look up, the sea is a sphere.
+        // scale: its size (1 = the planet's sea level), at the middle between the corners and the middles of its triangles.
+        public static bool IsRound(byte[] data, out double scale)
+        {
+            Vector3D[] v; int[] t;
+            ReadMwm(data, out v, out t);
+            double low = double.MaxValue, high = 0;
+            for (int i = 0; i + 2 < t.Length; i += 3)
+            {
+                Vector3D a = v[t[i]], b = v[t[i + 1]], c = v[t[i + 2]];
+                high = Math.Max(high, Math.Max(a.Length(), Math.Max(b.Length(), c.Length())));
+                low = Math.Min(low, ((a + b + c) / 3).Length());
+            }
+            scale = (low + high) / 2;
+            return high - low < 5e-5;        // 3 m on a planet of 120 km
+        }
+
         // ---- reading the model file (Space Engineers .mwm: a tag index, then tagged sections).
         // Parsed by hand from bytes, because mod scripts may not use streams.
 
@@ -67,7 +84,7 @@ namespace GoldensWasteland.Water
             }
         }
 
-        private static void ReadMwm(byte[] data, out Vector3D[] verts, out int[] indices)
+        public static void ReadMwm(byte[] data, out Vector3D[] verts, out int[] indices)
         {
             var r = new Cursor { Data = data, Pos = 0 };
             r.Str();                       // "Debug"
