@@ -106,6 +106,7 @@ namespace GoldensWasteland.Water
         private void LoadSurface()
         {
             Engine.Surface = null;
+            Engine.WaterScale = 1;
             if (!Engine.Settings.MatchVisibleSurface) { Engine.SurfaceInfo = "perfect sphere"; return; }
             try
             {
@@ -129,6 +130,13 @@ namespace GoldensWasteland.Water
                     data = new byte[total];
                     int at = 0;
                     foreach (var c in chunks) { Array.Copy(c, 0, data, at, c.Length); at += c.Length; }
+                }
+                double size, top;
+                if (SeaSurface.IsRound(data, out size, out top))
+                {
+                    Engine.WaterScale = size;
+                    Engine.SurfaceInfo = "smooth sphere (" + SurfaceModel + ")";
+                    return;
                 }
                 Engine.Surface = SeaSurface.FromMwm(data);
                 Engine.SurfaceInfo = SurfaceModel + " (" + Engine.Surface.TriangleCount + " triangles)";

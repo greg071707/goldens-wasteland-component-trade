@@ -50,6 +50,7 @@ namespace DsHarness
                 }
                 if (_active) _water.Update();
                 DeepTests.Tick();
+                WaveTests.Tick();
             }
             catch (Exception e)
             {
@@ -68,6 +69,7 @@ namespace DsHarness
             else if (cmd == "status") Log("status: " + _water.StatusText() + " | zones: " + _water.Engine.ZonesText().Replace('\n', ' '));
             else if (cmd == "smooth") HostTests.Smooth();
             else if (cmd == "deep") DeepTests.Start(_water);
+            else if (cmd == "waves") WaveTests.Start(_water);
             else if (cmd.StartsWith("set ", StringComparison.Ordinal))
             {
                 // "set <name> <value>": the test changes a plugin setting (1.3: test-size tank lift)

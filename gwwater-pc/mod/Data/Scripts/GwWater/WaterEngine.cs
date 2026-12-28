@@ -1059,9 +1059,10 @@ namespace GoldensWasteland.Water
             double calm = o.Calm(com, Surface, out plane, out planeOffset);
             double rise = 0;                    // 1.6: how the water itself moves under the ship, m/s and rad/s
             Vector3 sway = Vector3.Zero;
-            if (o.Waves != null && calm < 60 && calm > -200 && !f.Debris)
+            bool waves = o.Waves != null && Math.Abs(calm) < vol.Radius + 10;    // deeper down the sea is calm
+            if (waves && !f.Debris)
                 RideWaves(f, com, dt, ref plane, ref planeOffset, out rise, out sway);
-            else if (o.Waves != null && calm < 60 && calm > -200)
+            else if (waves)
             {
                 planeOffset += o.Waves.At(o.Id, com - o.Center, out rise);
                 f.HasPlane = true; f.Plane = plane; f.PlaneOffset = planeOffset;

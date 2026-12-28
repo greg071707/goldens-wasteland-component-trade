@@ -149,6 +149,7 @@ namespace GwWater
         {
             Engine.Surface = null;
             Engine.WaterScale = 1;
+            Waves.Base = 0;
             if (!Settings.MatchVisibleSurface) { Engine.SurfaceInfo = "perfect sphere (MatchVisibleSurface off)"; return; }
             if (RoundSea()) return;
             try
@@ -181,9 +182,10 @@ namespace GwWater
                     if (Math.Abs(drawn - planet.AverageRadius) > 100) continue;                             // real clouds
                     try
                     {
-                        double size;
-                        if (!SeaSurface.IsRound(ReadFile(layer.Model), out size)) continue;
+                        double size, top;
+                        if (!SeaSurface.IsRound(ReadFile(layer.Model), out size, out top)) continue;
                         Engine.WaterScale = size * drawn / planet.AverageRadius;
+                        Waves.Base = (top - size) * drawn;
                         Engine.SurfaceInfo = "smooth sphere, " + Path.GetFileName(layer.Model) + " of the planet mod, " +
                                              ((Engine.WaterScale - 1) * planet.AverageRadius).ToString("0.0") + " m";
                         return true;

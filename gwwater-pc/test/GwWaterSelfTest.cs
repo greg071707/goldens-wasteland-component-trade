@@ -36,7 +36,8 @@ namespace GoldensWasteland.Water
         private WaterEngine.Ocean _ocean;
         private Vector3D _dir, _c, _fwd, _side;
         private double _seaR, _floorDepth;
-        private bool _done, _deepDone, _ok = true;
+        private bool _done, _deepDone, _wavesDone, _ok = true;
+        private int _wavesFrom = -1;
         private readonly List<Probe> _probes = new List<Probe>();
         private int _phaseStart = -1;
         private string _phase = "";
@@ -81,7 +82,7 @@ namespace GoldensWasteland.Water
             }
             if (_t == 4 * Sec)
             {
-                MyAPIGateway.Utilities.RegisterMessageHandler(WaterEngine.ModMessageId, m => { if (m as string == "GwWater.CiFail") _ok = false; if (m as string == "GwWater.DeepDone") _deepDone = true; });
+                MyAPIGateway.Utilities.RegisterMessageHandler(WaterEngine.ModMessageId, m => { if (m as string == "GwWater.CiFail") _ok = false; if (m as string == "GwWater.DeepDone") _deepDone = true; if (m as string == "GwWater.WavesDone") _wavesDone = true; });
                 Setup();
                 return;
             }
@@ -108,8 +109,15 @@ namespace GoldensWasteland.Water
                 return;
             }
             if (_t == 193 * Sec) { MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|deep"); return; }
-            if (_t > 193 * Sec && _deepDone) { Finish(null); return; }
-            if (_t == 330 * Sec) { Finish("the deep sea test did not finish"); return; }
+            if (_t > 193 * Sec && _deepDone && _wavesFrom < 0)
+            {
+                _wavesFrom = _t;
+                MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|waves");
+                return;
+            }
+            if (_wavesDone) { Finish(null); return; }
+            if (_t == 330 * Sec && _wavesFrom < 0) { Finish("the deep sea test did not finish"); return; }
+            if (_wavesFrom >= 0 && _t == _wavesFrom + 180 * Sec) { Finish("the wave test did not finish"); return; }
             if (_calibStart >= 0) Calibrate();
             if (_phaseStart >= 0 && (_t - _phaseStart) % Sec == 0) Observe();
             if (_phase == "S" && _t - _phaseStart == 6 * Sec) EngineChecksS();

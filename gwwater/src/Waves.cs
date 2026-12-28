@@ -73,8 +73,9 @@ namespace GwWater
             public Vector3D Focus;                           // where its players are (unit)
             public double Height;                            // the highest of them
             public int Seen, Turned;
+            public double Base;
             public readonly Pair Sheet = new Pair { Once = true };
-            public double Lift { get { return Over + Index * OverMore; } }
+            public double Lift { get { return Base + Over + Index * OverMore; } }
         }
 
         // One block: its grid, the cell it lies on and how far it is sunk.
@@ -138,9 +139,13 @@ namespace GwWater
         private double _mid, _shift;
         private string _why = "";
 
+        // How far the highest corners of the planet mod's own sea stand out of the sphere that ships float on.
+        public double Base;
+
         // CI only: players that are not there.
         public readonly List<Viewer> Pretend = new List<Viewer>();
         public int Spawned, Swaps;
+        public int Faults { get { return _faults; } }
 
         public Waves(WaterEngine engine, Action<string> info, Action<string> warn) { _e = engine; _info = info; _warn = warn; }
 
@@ -219,6 +224,18 @@ namespace GwWater
             lift = total / (points * points);
             tilt = along * (sa / (uu * la * la)) + across * (sb / (uu * lb * lb));
             return true;
+        }
+
+        // 1 = waves of full height at this place, 0 = flat water.
+        public double Strength(long ocean, Vector3D p)
+        {
+            double best = 0;
+            foreach (var q in _near)
+            {
+                double x = Vector3D.Dot(p, q.X), z = Vector3D.Dot(p, q.Z);
+                if (q.Sea.Ocean == ocean && Vector3D.Dot(p, q.Up) > 0) best = Math.Max(best, Fade(Math.Sqrt(x * x + z * z)) * q.Share);
+            }
+            return best;
         }
 
         private static double Fade(double r)
@@ -364,7 +381,7 @@ namespace GwWater
                 if (_tick % PlanTicks == 1) Plan();
                 if (_why == null || _shift > 0)
                 {
-                    double want = _why == null ? Over + _mid : 0, step = 0.25 * WaterEngine.Dt;
+                    double want = _why == null ? Base + Over + _mid : 0, step = 0.25 * WaterEngine.Dt;
                     _shift = _shift < want ? Math.Min(want, _shift + step) : Math.Max(want, _shift - step);
                 }
                 Move();
@@ -579,6 +596,7 @@ namespace GwWater
                 best.Height = Math.Max(best.Height, v.Height);
                 best.Center = v.Ocean.Center;
                 best.Radius = v.Ocean.SeaRadius;
+                best.Base = Base;
             }
             foreach (var s in _seas)
             {

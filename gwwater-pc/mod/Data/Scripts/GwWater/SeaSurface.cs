@@ -30,20 +30,22 @@ namespace GoldensWasteland.Water
         }
 
         // 1.6: true when the model is a plain ball of small triangles: then there is nothing to look up, the sea is a sphere.
-        // scale: its size (1 = the planet's sea level), at the middle between the corners and the middles of its triangles.
-        public static bool IsRound(byte[] data, out double scale)
+        // size: how large (1 = the planet's sea level), halfway between the corners and the middles of its triangles.
+        // top: how large at the highest corner.
+        public static bool IsRound(byte[] data, out double size, out double top)
         {
             Vector3D[] v; int[] t;
             ReadMwm(data, out v, out t);
-            double low = double.MaxValue, high = 0;
+            double low = double.MaxValue;
+            top = 0;
             for (int i = 0; i + 2 < t.Length; i += 3)
             {
                 Vector3D a = v[t[i]], b = v[t[i + 1]], c = v[t[i + 2]];
-                high = Math.Max(high, Math.Max(a.Length(), Math.Max(b.Length(), c.Length())));
+                top = Math.Max(top, Math.Max(a.Length(), Math.Max(b.Length(), c.Length())));
                 low = Math.Min(low, ((a + b + c) / 3).Length());
             }
-            scale = (low + high) / 2;
-            return high - low < 5e-5;        // 3 m on a planet of 120 km
+            size = (low + top) / 2;
+            return top - low < 5e-5;         // 3 m on a planet of 120 km
         }
 
         // ---- reading the model file (Space Engineers .mwm: a tag index, then tagged sections).
