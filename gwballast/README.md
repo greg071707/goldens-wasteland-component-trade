@@ -20,8 +20,8 @@ friendly). They are written to `mod/Data/GW_WaterBlocks_Generated.sbc` by
 `python -I tools/make_water_blocks.py <Space Engineers Content folder> mod/Data/GW_WaterBlocks_Generated.sbc`
 (the CI test runs it against the dedicated server's Content); run it before `make_ballast_mod.py` packs the upload.
 
-`mod/COPYRIGHT.txt` says who owns the mod. It is `LICENSE.txt` of the branch `main`. The packing tool stops without it, and
-the planet mod gets the same file.
+`mod/COPYRIGHT.txt` says who owns the mod: it is `LICENSE.txt` without the lines that are only about this repository. The
+packing tool stops without it, and the planet mod gets the same file.
 
 A data-only block mod (works on Xbox, PlayStation and PC) that adds a **Ballast Tank** in large and small grid
 sizes. It is a copy of the vanilla Space Ball: same model, no power needed, a **Virtual Mass** slider in the

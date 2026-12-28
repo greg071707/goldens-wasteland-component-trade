@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Writes the waves as game files into the Ballast Tank mod.
 
 usage: python build.py <mod folder> [style] [picture size]

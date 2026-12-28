@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Finds which triangles of the sea model hang over the planet's dry pits, so the visible sea can have holes there.
 
 usage: python -I find_dry_cuts.py <planetdata folder> <GW_SeaSphere.mwm> <out .json>

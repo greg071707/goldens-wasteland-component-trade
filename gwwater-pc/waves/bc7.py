@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Writes BC7 pictures (.dds) with nothing but numpy. Only BC7's mode 6 is used: one line of 16 colours per 4 x 4 block,
 with alpha. That is a good fit for soft pictures like water, and every size level is written, checked and joined here.
 """

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Builds the round sea of the planet mod: one smooth ball of small triangles.
 
 usage: python -I make_round_sea.py <planetdata folder> <out GW_SeaSphere.mwm>

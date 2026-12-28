@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Paints the picture of the round sea and writes its two game textures.
 
 usage: python paint_round_sea.py <mod folder> [style: storm (live)|ocean|lagoon] [size, default 2048]

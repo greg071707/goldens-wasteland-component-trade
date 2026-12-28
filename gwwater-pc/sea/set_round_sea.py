@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Puts the round sea into the planet definition.
 
 usage: python -I set_round_sea.py <GW_PlanetGeneratorDefinitions.sbc>

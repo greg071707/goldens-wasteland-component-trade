@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Puts the round sea into the newest planet mod zip and writes the new upload zip.
 
 usage: python -I build_planet.py <newest planet zip> <sea folder> <out zip> [new version]
@@ -50,7 +51,7 @@ def main():
             new[n] = f.read()
     owner = os.path.join(HERE, '..', '..', 'gwballast', 'mod', OWNER)
     if not os.path.exists(owner):
-        sys.exit('gwballast/mod/%s is missing: it is LICENSE.txt of the branch main' % OWNER)
+        sys.exit('gwballast/mod/%s is missing' % OWNER)
     with open(owner, 'rb') as f:
         new[OWNER] = f.read()
     text = z.read(names[SBC]).decode('utf-8-sig')

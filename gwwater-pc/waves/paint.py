@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """The pictures of the waves: colour, normals and shine, painted from the same pattern as the models.
 
 masks(size, res)   what is where on one cell: how deep or thin the water looks, foam, and the two normal maps

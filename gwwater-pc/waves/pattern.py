@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """The shape of the waves: one piece of windy sea that repeats exactly and slides along as a whole.
 
 Everything that is drawn (models, pictures) and everything ships float on comes from this one pattern:

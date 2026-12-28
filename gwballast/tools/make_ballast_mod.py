@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Builds the GW Ballast Tank mod's art and the mod.io upload zip.
 
 usage: python -I make_ballast_mod.py <gwballast folder> <out folder> <version>
@@ -142,7 +143,7 @@ def main():
     if os.path.exists(waves) and not os.path.exists(os.path.join(mod, 'Textures', 'GW', 'Waves', 'GW_Wave_Normal_cm.dds')):
         sys.exit('the pictures of the waves are missing: run gwwater-pc/waves/build.py %s storm 2048 first' % mod)
     if not os.path.exists(os.path.join(mod, 'COPYRIGHT.txt')):
-        sys.exit('COPYRIGHT.txt is missing at the root of the mod: it is LICENSE.txt of the branch main')
+        sys.exit('COPYRIGHT.txt is missing at the root of the mod')
     zpath = os.path.join(out, 'GW-Ballast-Tank-%s-modio-upload.zip' % version)
     with zipfile.ZipFile(zpath, 'w', zipfile.ZIP_DEFLATED) as z:
         for dirpath, _, files in os.walk(mod):

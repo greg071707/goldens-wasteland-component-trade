@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Builds the sea files for the planet mod: two models and the DDS textures.
 
 usage: python -I make_sea.py <GW_SeaSphere.mwm in> <painted textures folder> <mod folder out> [report .txt]

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """The wave models as plain arrays: a round patch of waves, and a flat sheet with the same waves painted on.
 
 patch(size)  waves of real height out to FULL metres from the middle, then lower and lower, under the flat sheet at RIM.
