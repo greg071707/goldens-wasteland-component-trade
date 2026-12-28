@@ -1,6 +1,6 @@
 """Paints the picture of the round sea and writes its two game textures.
 
-usage: python paint_round_sea.py <mod folder> [style: ocean|storm|lagoon] [size, default 2048]
+usage: python paint_round_sea.py <mod folder> [style: storm (live)|ocean|lagoon] [size, default 2048]
   Textures/GW/Water/GW_Sea_cm.dds, GW_Sea_alphamask.dds
 
 The game draws this sea as a cloud: a picture, lit by the sun, without shine or mirroring. So the picture itself has to
@@ -92,7 +92,7 @@ def picture(style, res):
 
 def main():
     out = os.path.join(sys.argv[1], 'Textures', 'GW', 'Water')
-    style = sys.argv[2] if len(sys.argv) > 2 else 'ocean'
+    style = sys.argv[2] if len(sys.argv) > 2 else W.LIVE
     res = int(sys.argv[3]) if len(sys.argv) > 3 else 2048
     os.makedirs(out, exist_ok=True)
     c = picture(style, res)

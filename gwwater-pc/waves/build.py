@@ -22,7 +22,6 @@ import mesh as M     # noqa: E402
 import paint as A    # noqa: E402
 import pattern as P  # noqa: E402
 
-STYLE = 'ocean'
 NAMES = {'calm': 'Calm', 'normal': 'Normal', 'storm': 'Storm'}
 PICTURES = 'Textures\\GW\\Waves\\'
 # The block itself hangs this far (m) under its waves, inside the rock below the deepest sea floor (1,086 m): nobody can
@@ -145,7 +144,7 @@ BLOCK = '''    <Definition>
 
 def main():
     mod = sys.argv[1]
-    style = sys.argv[2] if len(sys.argv) > 2 else STYLE
+    style = sys.argv[2] if len(sys.argv) > 2 else A.LIVE
     res = int(sys.argv[3]) if len(sys.argv) > 3 else 2048
     pics, models, data = (os.path.join(mod, *d) for d in (('Textures', 'GW', 'Waves'), ('Models', 'GW'), ('Data',)))
     for d in (pics, models, data):

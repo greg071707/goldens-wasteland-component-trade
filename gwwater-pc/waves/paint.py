@@ -2,6 +2,7 @@
 
 masks(size, res)   what is where on one cell: how deep or thin the water looks, foam, and the two normal maps
 STYLES             colours. Nothing here is copied from another game: only numbers.
+LIVE               the look that both tools take when none is named.
 """
 import numpy as np
 from scipy.ndimage import map_coordinates
@@ -13,6 +14,7 @@ import pattern as P
 # how strong the trail is
 FOAM = {'calm': (0.9, 0.15, 5.0, 0.55), 'normal': (5.0, 1.1, 10.0, 0.85), 'storm': (9.5, 2.4, 15.0, 1.0)}
 
+LIVE = 'storm'   # the look that is on the server; the base sea and the waves must have the same one
 # sRGB colours: deep water, thin water at the crests, foam; glow = how much light shines through the crests
 STYLES = {
     'ocean': dict(name='Open ocean', deep=(4, 34, 52), mid=(6, 62, 82), crest=(34, 158, 160), foam=(226, 238, 238), gloss=0.82, glow=0.010),

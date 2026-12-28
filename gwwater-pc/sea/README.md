@@ -13,9 +13,12 @@ waves that ships rock on lie on top of it; they are in `../waves` and belong to 
 
 ```
 python -I make_round_sea.py ../planetdata out/Models/GW/GW_SeaSphere.mwm
-python paint_round_sea.py out ocean
+python paint_round_sea.py out storm
 python -I build_planet.py <newest planet zip> out <new zip> <new version>
 ```
+
+The look that is live is `storm` (Heavy weather, steel grey). `ocean` and `lagoon` work the same way; the waves of the
+Ballast Tank mod must then be built with the same look (`../waves/build.py`).
 
 Before planet 1.9 the sea was the game's own cloud ball: 4,000 flat plates of up to 5.9 km (`GW_SeaSphere_original.mwm`,
 `make_sea.py`, `make_textures.py`, `set_sea_look.py`). Their edges were a hard line on the water, the sea between them lay

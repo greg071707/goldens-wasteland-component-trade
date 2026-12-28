@@ -4,7 +4,7 @@
 
 * **Real waves.** `Data/GW_Waves.sbc` and the models `Models/GW/GW_Wave*.mwm` are the moving water that the GwWater
   plugin puts around players (three sizes: calm, normal, storm). Nobody can build these blocks. Without the plugin
-  they never appear. Their pictures are too big for git: `gwwater-pc/waves/build.py <mod folder> ocean 2048` makes
+  they never appear. Their pictures are too big for git: `gwwater-pc/waves/build.py <mod folder> storm 2048` makes
   them right before packing.
 * **17 ship propeller designs** in 5 sizes for both grids (170 blocks), made in `shipprops/` on the branch
   `ship-props-mod`. `shipprops/mod-src/make_mod.py --into <this mod folder>` puts them here; change them there, not
