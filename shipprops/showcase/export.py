@@ -26,9 +26,9 @@ mats = list(D.ICON_COLORS.keys())
 
 
 def pack(mesh, s):
-    """Game triangles (one-sided where the game draws them one-sided) as int16 positions and int8 normals, grouped by material."""
+    """Game triangles (one-sided where the game draws them one-sided) as int16 positions and int8 normals (the smooth ones the game gets), grouped by material."""
     by = {}
-    for mat, ps, ns in D.game_tris(mesh):
+    for mat, ps, ns in D.final_tris(mesh):
         by.setdefault(mat, []).append(((ps[0], ps[2], ps[1]), (ns[0], ns[2], ns[1])))    # web winding: counter-clockwise from the outside
     res = []
     for mat, tl in by.items():
