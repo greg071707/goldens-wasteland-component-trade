@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Builds the "GW Music" data mod (no scripts, Xbox safe) from the files in songs/.
 
 Drop songs in songs/ (mp3, ogg, m4a, flac, wav). The file name becomes the song name in game, e.g.

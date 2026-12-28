@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Downloads the songs listed in songs-online.txt into songs/ and writes CREDITS.txt. Skips (and reports) bad links."""
 import os, sys, urllib.request
 
