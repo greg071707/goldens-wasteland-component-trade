@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 // Builds the list of every in-game chat command from all Torch plugins in this
 // repo (on every branch) and keeps it up to date in one Discord channel.
 //
