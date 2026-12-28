@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using GoldensWasteland.Water;
+using Sandbox.Game.Entities;
 using Sandbox.Game.Entities.Planet;
 using Sandbox.ModAPI;
 using VRage.FileSystem;
@@ -145,8 +147,12 @@ namespace GwWater
                 MyAPIGateway.Utilities.UnregisterMessageHandler(WaterEngine.ModMessageId, OnModMessage);
         }
 
+        private int _planets;                                // how many there were when the sea was read
+        private static List<MyPlanet> Planets { get { return MyPlanets.GetPlanets() ?? new List<MyPlanet>(); } }
+
         public void LoadSurface()
         {
+            _planets = Planets.Count;
             Engine.Surface = null;
             Engine.WaterScale = 1;
             Waves.Base = 0;
@@ -169,7 +175,7 @@ namespace GwWater
         // sphere, exactly as large as that model is drawn.
         private bool RoundSea()
         {
-            foreach (var planet in MyPlanets.GetPlanets())
+            foreach (var planet in Planets)
             {
                 var gen = planet.Generator;
                 if (gen == null || gen.CloudLayers == null) continue;
@@ -219,6 +225,13 @@ namespace GwWater
                 // tell the PC water script (if the world has it) that this plugin does the water; also right after a
                 // pause, because the script takes over while the plugin is quiet and must stand by again at once
                 if (_tick % 60 == 1 || _tick == _pausedUntil) SendSignal();
+                if (Planets.Count != _planets)
+                {
+                    // a planet that comes into a running world brings its own sea
+                    LoadSurface();
+                    Engine.Revision++;
+                    Info("GwWater: the planets changed, surface " + Engine.SurfaceInfo + ".");
+                }
                 Waves.Update();
                 Engine.Update();
                 Deep.Update();

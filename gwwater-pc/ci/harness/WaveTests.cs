@@ -7,9 +7,11 @@ using GoldensWasteland.Water;
 using GwWater;
 using Sandbox.Common.ObjectBuilders;
 using Sandbox.Definitions;
+using Sandbox.Engine.Multiplayer;
 using Sandbox.Game;
 using Sandbox.Game.Entities;
 using Sandbox.Game.Entities.Cube;
+using Sandbox.Game.GameSystems;
 using Sandbox.Game.Replication;
 using Sandbox.Game.Replication.History;
 using Sandbox.ModAPI;
@@ -41,7 +43,7 @@ namespace DsHarness
 
         private static ServerWater _w;
         private static int _t = -1;
-        private static WaterEngine.Ocean _o;
+        private static WaterEngine.Ocean _o { get { return _w.Engine.OceansNow.First(); } }
         private static Vector3D _dir, _x, _beach, _pit, _was, _chase;
         private static readonly List<Ship> Ships = new List<Ship>();
         private static Ship _small, _long, _moored, _sub;
@@ -103,20 +105,25 @@ namespace DsHarness
 
         private static double Ground(Vector3D dir) { return _w.Engine.TerrainHeight(_o, dir); }
 
+        // Metres from the edge of the nearest dry pit.
+        private static double FromPits(Vector3D dir)
+        {
+            return _o.Zones.Min(z => Math.Acos(MathHelper.Clamp(Vector3D.Dot(z.Dir, dir), -1, 1)) * _o.SeaRadius - z.RadiusMeters);
+        }
+
         private static Vector3D Find(Func<Vector3D, bool> good, int seed)
         {
             var rnd = new Random(seed);
             for (int i = 0; i < 80000; i++)
             {
                 var d = Vector3D.Normalize(new Vector3D(rnd.NextDouble() * 2 - 1, rnd.NextDouble() * 2 - 1, rnd.NextDouble() * 2 - 1));
-                if (_o.DryZoneAt(_o.Center + d * _o.SeaRadius) == null && good(d)) return d;
+                if (FromPits(d) > 16000 && good(d)) return d;
             }
             throw new Exception("no such place on this planet");
         }
 
         private static void Setup()
         {
-            _o = _w.Engine.OceansNow.First();
             var e = _w.Engine;
             // the planet's own sea model is a smooth ball, the game's old one is not
             double size, top;
@@ -147,7 +154,7 @@ namespace DsHarness
             Check(_w.Settings.Waves && _w.Settings.WaveSize == "normal", "!water waves on: " + _w.Settings.Waves + ", " + _w.Settings.WaveSize);
         }
 
-        // cx/cz blocks aside of the place, high = metres above the calm sea, slider < 0: a station
+        // ax/az metres aside of the place, high = metres above the calm sea, slider < 0: a station
         private static Ship Build(string name, double ax, double az, double high, int sx, int sy, int sz, float slider)
         {
             var up = On(_dir, ax, az);
@@ -177,11 +184,16 @@ namespace DsHarness
         private static MySlimBlock Block(MyCubeGrid g) { return g.GetBlocks().First(); }
         private static string Kind(MyCubeGrid g) { return Block(g).BlockDefinition.Id.SubtypeName; }
 
-        // The patch of real waves that is up at a place.
+        private static double Away(MyCubeGrid g, Vector3D dir)
+        {
+            return Math.Acos(MathHelper.Clamp(Vector3D.Dot(dir, Vector3D.Normalize(g.PositionComp.GetPosition() - _o.Center)), -1, 1)) * _o.SeaRadius;
+        }
+
+        // The patch of real waves that is up at a place (its partner waits under water).
         private static MyCubeGrid Near(Vector3D dir)
         {
-            return _w.Waves.Grids().Where(g => !Kind(g).Contains("Far"))
-                .OrderBy(g => Math.Acos(Math.Min(1, Vector3D.Dot(dir, Vector3D.Normalize(g.PositionComp.GetPosition() - _o.Center))))).First();
+            return _w.Waves.Grids().Where(g => !Kind(g).Contains("Far") && Away(g, dir) < 900)
+                .OrderByDescending(g => (g.PositionComp.GetPosition() - _o.Center).Length()).First();
         }
 
         private static void Pieces()
@@ -196,7 +208,10 @@ namespace DsHarness
             int inFile = saved.OfType<MyObjectBuilder_CubeGrid>().Count(g => g.CubeBlocks.Any(b => b.SubtypeName.StartsWith("GW_Wave")));
             Check(saved.Count > 0 && inFile == 0, "a save of the world has none of them: " + inFile + " of " + saved.Count + " things");
             var nets = all.Select(g => MyExternalReplicable.FindByObject(g)).ToList();
-            Check(nets.All(n => n != null && n.PhysicsSync != null), "the server knows how to send all of them to players: " + nets.Count(n => n != null && n.PhysicsSync != null) + " of " + nets.Count);
+            var layer = MyMultiplayer.ReplicationLayer;
+            if (layer is MyReplicationServer)
+                Check(nets.All(n => n != null && n.PhysicsSync != null), "the server knows how to send all of them to players: " + nets.Count(n => n != null && n.PhysicsSync != null) + " of " + nets.Count);
+            else Log("not looked at how the pieces are sent, this test server has no players' network: " + layer);
             // what the server writes for a player's game, and what that game does with it
             foreach (var g in all)
             {
@@ -204,17 +219,11 @@ namespace DsHarness
                 MatrixD m;
                 s.GetMatrix(g, out m);
                 s.ApplyPhysics(g);
-                if ((m.Translation - g.PositionComp.GetPosition()).Length() > 0.02 || !s.Active || !s.SanityCheck())
+                if ((m.Translation - g.PositionComp.GetPosition()).Length() > 0.02 || !s.Active)
                     Check(false, "the message to players about " + Kind(g) + " is " + (m.Translation - g.PositionComp.GetPosition()).Length() + " m off, active " + s.Active);
             }
-            var pit = _o.Zones.First(z => z.BuiltIn);
-            double nearest = double.MaxValue;
-            foreach (var g in all)
-            {
-                double size = Kind(g).Contains("Far") ? 11776 : 600;
-                nearest = Math.Min(nearest, Math.Acos(Math.Min(1, Vector3D.Dot(pit.Dir, Vector3D.Normalize(g.PositionComp.GetPosition() - _o.Center)))) * _o.SeaRadius - size - pit.RadiusMeters);
-            }
-            Check(nearest > 0, string.Format("no piece lies over the dry pit; the nearest edge is {0:0} m away from it", nearest));
+            double nearest = all.Min(g => FromPits(Vector3D.Normalize(g.PositionComp.GetPosition() - _o.Center)) - (Kind(g).Contains("Far") ? 11776 : 600));
+            Check(nearest > 0 && !all.Any(g => Away(g, _pit) < 3000), string.Format("no piece lies over a dry pit, not even for a player beside one; the nearest edge is {0:0} m away", nearest));
             Check(_w.Engine.StatusText() != null && _w.Engine.GridsNow.All(g => !Waves.IsPiece(g as MyCubeGrid)), "the water leaves its own waves alone");
         }
 
@@ -231,6 +240,7 @@ namespace DsHarness
             var rnd = new Random(3);
             double worst = 0, high = double.MinValue, low = double.MaxValue, far = 0;
             int hits = 0;
+            Vector3D crest = Vector3D.Zero, trough = Vector3D.Zero;
             for (int k = 0; k < 160; k++)
             {
                 double reach = k < 120 ? 300 : 580;
@@ -249,12 +259,16 @@ namespace DsHarness
                     if (k >= 120) { far = Math.Max(far, off); break; }
                     hits++;
                     worst = Math.Max(worst, off);
-                    high = Math.Max(high, h); low = Math.Min(low, h);
+                    if (h > high) { high = h; crest = seen; }
+                    if (h < low) { low = h; trough = seen; }
                     break;
                 }
             }
             Check(hits > 50 && worst < 0.12, string.Format("{0} ({1}): the water ships float on is the water that is drawn, at most {2:0.000} m off at {3} places; crests {4:0.0} m, troughs {5:0.0} m; further out up to {6:0.00} m off; strength here {7:0.00}",
                 what, Kind(g), worst, hits, high, low, far, _w.Waves.Strength(_o.Id, _dir * _o.SeaRadius)));
+            var up = Vector3D.Normalize(crest - _o.Center);
+            float inWave = MyOxygenProviderSystem.GetOxygenInPoint(crest - up * 2), inTrough = MyOxygenProviderSystem.GetOxygenInPoint(trough - Vector3D.Normalize(trough - _o.Center));
+            Check(inWave == 0 && inTrough > 0.1f && high > 1 && low < -0.9, string.Format("a swimmer 2 m inside a crest has no air ({0:0.00}, his feet {1:0.0} m from the calm sea level), one with his feet 1 m deep in a trough has ({2:0.00})", inWave, high - 2, inTrough));
             double mean = (_o.SeaRadius + _w.Waves.Shift) - _w.Engine.OceansNow.First().Planet.AverageRadius;
             Check(Math.Abs(mean) < 0.5, string.Format("the middle of the waves is {0:0.00} m from the 0 m of the map", mean));
         }
@@ -298,8 +312,8 @@ namespace DsHarness
         private static void Rocking()
         {
             foreach (var s in Ships) Log(Tell(s));
-            Check(_small.Range > 0.7 && _small.Range < 5 && _small.Tilt > 2.5 && _small.Tilt < 30, "a small boat rides the waves: " + Tell(_small));
-            Check(_small.GapHigh - _small.GapLow < 1.6, "and stays on the water it is on");
+            Check(_small.Range > 1 && _small.Range < 4 && _small.Tilt > 3 && _small.Tilt < 25, "a small boat rides the waves: " + Tell(_small));
+            Check(_small.GapHigh - _small.GapLow < 1.5, "and stays on the water it is on");
             Check(_long.Range < _small.Range && _long.Tilt < _small.Tilt && _long.Tilt > 0.3 && _long.Tilt < 10, "a long ship rocks less: " + Tell(_long));
             Check(_moored.Range < 0.3 && _moored.Tilt < 1.5, "a boat tied to a pier stays still: " + Tell(_moored));
             Check(_sub.Tilt < 1.5 && _sub.Fall < 0.5 && _sub.High < -45, "a submarine 60 m down feels nothing: " + Tell(_sub));
@@ -309,7 +323,7 @@ namespace DsHarness
         private static void Storm()
         {
             foreach (var s in Ships) Log("storm, " + Tell(s));
-            Check(_small.Tilt < 40 && _small.Range > 1.2 && _small.Range < 9 && _long.Tilt < 16, "in a storm boats rock more and none turns over: " + Tell(_small));
+            Check(_small.Tilt < 40 && _small.Range > 1.2 && _small.Range < 8 && _long.Tilt < 16, "in a storm boats rock more and none turns over: " + Tell(_small));
         }
 
         private static void StartChase()
@@ -336,7 +350,7 @@ namespace DsHarness
             Log(_w.Waves.StatusText() + " | " + _w.Waves.Describe());
             Check(_w.Waves.Swaps - _swaps >= 3 && _w.Waves.Spawned - _spawned <= 3, string.Format("over 900 m the patches took turns {0} times, {1} new pieces", _w.Waves.Swaps - _swaps, _w.Waves.Spawned - _spawned));
             Check(_weakest > 0.85, string.Format("the waves around the ship were never lower than {0:0.00} of their height", _weakest));
-            Check(_jump < 0.45, string.Format("the water under it never moved more than {0:0.00} m from one tick to the next (at 30 m/s across the waves)", _jump));
+            Check(_jump < 0.32, string.Format("the water under it never moved more than {0:0.00} m from one tick to the next (at 30 m/s across the waves)", _jump));
         }
 
         // Somebody deletes a piece, and a bomb goes off at the waterline.

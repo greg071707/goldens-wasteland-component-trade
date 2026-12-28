@@ -271,7 +271,7 @@
 			<CloudLayer>
 				<Model>Models/GW/GW_SeaSphere.mwm</Model>
 				<Textures>
-					<Texture>Textures/GW/Water/GW_Sea_storm.dds</Texture>
+					<Texture>Textures/GW/Water/GW_Sea.dds</Texture>
 				</Textures>
 				<RelativeAltitude>-1.0</RelativeAltitude>
 				<RotationAxis>
@@ -289,30 +289,6 @@
 					<Y>1</Y>
 					<Z>1</Z>
 					<W>1000000000</W>
-				</Color>
-			</CloudLayer>
-
-			<CloudLayer>
-				<Model>Models/GW/GW_SeaFoam.mwm</Model>
-				<Textures>
-					<Texture>Textures/GW/Water/GW_Sea_stormFoam.dds</Texture>
-				</Textures>
-				<RelativeAltitude>-0.9999</RelativeAltitude>
-				<RotationAxis>
-					<X>0</X>
-					<Y>1</Y>
-					<Z>0</Z>
-				</RotationAxis>
-				<AngularVelocity>0</AngularVelocity>
-				<InitialRotation>0</InitialRotation>
-				<ScalingEnabled>false</ScalingEnabled>
-				<FadeOutRelativeAltitudeStart>0</FadeOutRelativeAltitudeStart>
-				<FadeOutRelativeAltitudeEnd>0</FadeOutRelativeAltitudeEnd>
-				<Color>
-					<X>1</X>
-					<Y>1</Y>
-					<Z>1</Z>
-					<W>300</W>
 				</Color>
 			</CloudLayer>
 

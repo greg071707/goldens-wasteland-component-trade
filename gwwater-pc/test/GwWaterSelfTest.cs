@@ -36,7 +36,7 @@ namespace GoldensWasteland.Water
         private WaterEngine.Ocean _ocean;
         private Vector3D _dir, _c, _fwd, _side;
         private double _seaR, _floorDepth;
-        private bool _done, _deepDone, _wavesDone, _ok = true;
+        private bool _done, _deepDone, _wavesDone, _onlyWaves, _ok = true;
         private int _wavesFrom = -1;
         private readonly List<Probe> _probes = new List<Probe>();
         private int _phaseStart = -1;
@@ -82,7 +82,7 @@ namespace GoldensWasteland.Water
             }
             if (_t == 4 * Sec)
             {
-                MyAPIGateway.Utilities.RegisterMessageHandler(WaterEngine.ModMessageId, m => { if (m as string == "GwWater.CiFail") _ok = false; if (m as string == "GwWater.DeepDone") _deepDone = true; if (m as string == "GwWater.WavesDone") _wavesDone = true; });
+                MyAPIGateway.Utilities.RegisterMessageHandler(WaterEngine.ModMessageId, m => { if (m as string == "GwWater.CiFail") _ok = false; if (m as string == "GwWater.DeepDone") _deepDone = true; if (m as string == "GwWater.WavesDone") _wavesDone = true; if (m as string == "GwWater.Only|waves") _onlyWaves = true; });
                 Setup();
                 return;
             }
@@ -90,6 +90,15 @@ namespace GoldensWasteland.Water
             {
                 MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|set BallastLift " + TestLift);
                 MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|on");
+                MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|only?");
+                if (_onlyWaves) Log("only the wave test this time");
+                return;
+            }
+            if (_onlyWaves)
+            {
+                if (_t == 10 * Sec) MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|waves");
+                if (_wavesDone) Finish(null);
+                else if (_t == 190 * Sec) Finish("the wave test did not finish");
                 return;
             }
             if (_t == 6 * Sec) { StartCalibration(); return; }

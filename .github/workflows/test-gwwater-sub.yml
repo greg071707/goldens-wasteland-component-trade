@@ -147,6 +147,8 @@ jobs:
           "@.Trim() | Set-Content -Encoding utf8 (Join-Path $inst 'SpaceEngineers-Dedicated.cfg')
 
       - name: Run the dedicated server until the test finishes
+        env:
+          GWTEST_ONLY: ${{ contains(github.event.head_commit.message, '[waves only]') && 'waves' || '' }}
         run: |
           $inst = Join-Path $PWD 'inst'
           $exe = Join-Path $PWD 'se_ds/DedicatedServer64/DsHarness.exe'

@@ -1,10 +1,11 @@
-// The same job as build_planet.py, for a browser page or node: puts the storm-style sea into the newest planet zip.
+// The same job as build_planet.py, for a browser page or node: puts the round sea into the newest planet zip.
 // Files that do not change are copied byte for byte in their packed form. Throws when anything is not as expected.
 //
-//   buildPlanet(zip bytes, {path in the zip: file bytes}, look, {face: sha256 hex}, {waveW, foamW, foamAltitude})
-async function buildPlanet(input, sea, look, heights, k) {
+//   buildPlanet(zip bytes, {path in the zip: file bytes}, {face: sha256 hex})
+async function buildPlanet(input, sea, heights) {
   const SBC = 'Data/GW_PlanetGeneratorDefinitions.sbc';
-  const OLD = ['Textures/GW/Water/GW_SeaSurface_cm.dds', 'Textures/GW/Water/GW_SeaSurface_alphamask.dds'];
+  const NEW = ['Models/GW/GW_SeaSphere.mwm', 'Textures/GW/Water/GW_Sea_cm.dds', 'Textures/GW/Water/GW_Sea_alphamask.dds'];
+  const old = (n) => n === 'Models/GW/GW_SeaFoam.mwm' || n.startsWith('Textures/GW/Water/GW_Sea');
   const HEIGHTS = 'Data/PlanetDataFiles/GWWastelandS4/';
   const hex = async (b) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map((x) => x.toString(16).padStart(2, '0')).join('');
   const pump = async (b, s) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
@@ -40,6 +41,7 @@ async function buildPlanet(input, sea, look, heights, k) {
   const by = new Map(files.map((f) => [f.name, f]));
   if (by.size !== files.length) throw Error('a file is in the zip twice');
   if (!by.has(SBC)) throw Error('no ' + SBC + ' at the root of this zip');
+  if (Object.keys(sea).sort().join() !== [...NEW].sort().join()) throw Error('the sea needs exactly ' + NEW.join(', '));
   if (files.some((f) => /\.(cs|dll)$/i.test(f.name))) throw Error('this is the PC version with scripts');
   for (const face of ['front', 'back', 'left', 'right', 'up', 'down']) {
     if (await hex(await read(by.get(HEIGHTS + face + '.png'))) !== heights[face]) throw Error('the heights of ' + face + ' changed');
@@ -53,17 +55,19 @@ async function buildPlanet(input, sea, look, heights, k) {
   const found = s.match(one('GW_SeaSphere')) || [];
   if (found.length !== 1) throw Error('expected one sea layer, found ' + found.length);
   const t = '\t\t\t';
-  const layer = (model, tex, alt, w) => ['<CloudLayer>', '\t<Model>Models/GW/' + model + '.mwm</Model>', '\t<Textures>',
-    '\t\t<Texture>Textures/GW/Water/' + tex + '.dds</Texture>', '\t</Textures>', '\t<RelativeAltitude>' + alt + '</RelativeAltitude>',
+  const now = ['<CloudLayer>', '\t<Model>Models/GW/GW_SeaSphere.mwm</Model>', '\t<Textures>',
+    '\t\t<Texture>Textures/GW/Water/GW_Sea.dds</Texture>', '\t</Textures>', '\t<RelativeAltitude>-1.0</RelativeAltitude>',
     '\t<RotationAxis>', '\t\t<X>0</X>', '\t\t<Y>1</Y>', '\t\t<Z>0</Z>', '\t</RotationAxis>', '\t<AngularVelocity>0</AngularVelocity>',
     '\t<InitialRotation>0</InitialRotation>', '\t<ScalingEnabled>false</ScalingEnabled>',
     '\t<FadeOutRelativeAltitudeStart>0</FadeOutRelativeAltitudeStart>', '\t<FadeOutRelativeAltitudeEnd>0</FadeOutRelativeAltitudeEnd>',
-    '\t<Color>', '\t\t<X>1</X>', '\t\t<Y>1</Y>', '\t\t<Z>1</Z>', '\t\t<W>' + w + '</W>', '\t</Color>', '</CloudLayer>'].join('\n' + t);
-  const now = layer('GW_SeaSphere', 'GW_Sea_' + look, '-1.0', k.waveW) + '\n\n' + t + layer('GW_SeaFoam', 'GW_Sea_' + look + 'Foam', k.foamAltitude, k.foamW);
+    '\t<Color>', '\t\t<X>1</X>', '\t\t<Y>1</Y>', '\t\t<Z>1</Z>', '\t\t<W>1000000000</W>', '\t</Color>', '</CloudLayer>'].join('\n' + t);
   s = s.split(found[0]).join(now);
   const add = { ...sea, [SBC]: new TextEncoder().encode(crlf ? s.replace(/\n/g, '\r\n') : s) };
 
-  const kept = files.filter((f) => !(f.name in add) && !OLD.includes(f.name));
+  const kept = files.filter((f) => !(f.name in add) && !old(f.name));
+  for (const f of kept) {
+    if (/\.sbc$/i.test(f.name) && /GW_SeaFoam|GW_Sea_|GW_SeaSurface/.test(new TextDecoder().decode(await read(f)))) throw Error(f.name + ' still uses an old sea file');
+  }
   const all = kept.map((f) => ({ ...f }));
   const stamp = files.reduce((a, f) => Math.max(a, f.time), 0);
   for (const [name, b] of Object.entries(add)) {

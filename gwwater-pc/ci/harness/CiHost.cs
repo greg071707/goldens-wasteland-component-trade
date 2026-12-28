@@ -70,6 +70,12 @@ namespace DsHarness
             else if (cmd == "smooth") HostTests.Smooth();
             else if (cmd == "deep") DeepTests.Start(_water);
             else if (cmd == "waves") WaveTests.Start(_water);
+            else if (cmd == "only?")
+            {
+                // GWTEST_ONLY=waves (a commit message with "[waves only]"): look at that part alone
+                var only = Environment.GetEnvironmentVariable("GWTEST_ONLY");
+                if (!string.IsNullOrEmpty(only)) MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Only|" + only);
+            }
             else if (cmd.StartsWith("set ", StringComparison.Ordinal))
             {
                 // "set <name> <value>": the test changes a plugin setting (1.3: test-size tank lift)

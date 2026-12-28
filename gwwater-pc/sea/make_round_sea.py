@@ -30,6 +30,7 @@ import find_dry_cuts as dry  # noqa: E402
 R = 60000.0
 CELLS = 160
 LEVEL = -2.5
+PICTURES = [('ColorMetalTexture', 'Textures\\GW\\Water\\GW_Sea_cm.dds'), ('AlphamaskTexture', 'Textures\\GW\\Water\\GW_Sea_alphamask.dds')]
 # the six sides: right, up, out. right x up = out for all of them, so a side is never mirrored
 SIDES = [((0, 0, -1), (0, 1, 0), (1, 0, 0)), ((0, 0, 1), (0, 1, 0), (-1, 0, 0)), ((1, 0, 0), (0, 0, -1), (0, 1, 0)),
          ((1, 0, 0), (0, 0, 1), (0, -1, 0)), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), ((-1, 0, 0), (0, 1, 0), (0, 0, -1))]
@@ -144,7 +145,7 @@ def model(pos, half, uv, tri, right):
     x /= np.linalg.norm(x, axis=1, keepdims=True)
     count, none = struct.pack('<i', len(pos)), struct.pack('<i', 0)
     part = struct.pack('<iii', 1, 1, tri.size) + tri.astype('<i4').tobytes() + b'\1' + string('GW_SeaSurface')
-    part += struct.pack('<i', 0) + struct.pack('<i', 0) + string('CLOUD_LAYER')
+    part += struct.pack('<i', len(PICTURES)) + b''.join(string(k) + string(v) for k, v in PICTURES) + struct.pack('<i', 0) + string('CLOUD_LAYER')
     tags = [
         ('Dummies', none), ('Vertices', count + half.tobytes()), ('Normals', count + pack(pos)),
         ('TexCoords0', count + uv.astype('<f2').tobytes()), ('Binormals', count + pack(np.cross(pos, x))), ('Tangents', count + pack(x)),

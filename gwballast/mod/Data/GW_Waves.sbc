@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by gwwater-pc/waves/build.py. Look: Open ocean. -->
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <CubeBlocks>
+    <Definition>
+      <Id>
+        <TypeId>CubeBlock</TypeId>
+        <SubtypeId>GW_Wave_Calm</SubtypeId>
+      </Id>
+      <DisplayName>Waves (calm)</DisplayName>
+      <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
+      <Description>Part of the moving sea on Golden's Wasteland. Placed by the server, can't be built.</Description>
+      <Public>false</Public>
+      <GuiVisible>false</GuiVisible>
+      <CubeSize>Large</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="1" />
+      <ModelOffset x="0" y="1250" z="0" />
+      <Model>Models\GW\GW_Wave_Calm.mwm</Model>
+      <HasPhysics>false</HasPhysics>
+      <IsStandAlone>true</IsStandAlone>
+      <Components>
+        <Component Subtype="Construction" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Construction" Index="0" />
+      <EdgeType>Light</EdgeType>
+      <BuildTimeSeconds>1</BuildTimeSeconds>
+      <PCU>1</PCU>
+      <IsAirTight>false</IsAirTight>
+      <PlaceDecals>false</PlaceDecals>
+    </Definition>
+    <Definition>
+      <Id>
+        <TypeId>CubeBlock</TypeId>
+        <SubtypeId>GW_WaveFar_Calm</SubtypeId>
+      </Id>
+      <DisplayName>Far sea (calm)</DisplayName>
+      <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
+      <Description>Part of the moving sea on Golden's Wasteland. Placed by the server, can't be built.</Description>
+      <Public>false</Public>
+      <GuiVisible>false</GuiVisible>
+      <CubeSize>Large</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="1" />
+      <ModelOffset x="0" y="1250" z="0" />
+      <Model>Models\GW\GW_WaveFar_Calm.mwm</Model>
+      <HasPhysics>false</HasPhysics>
+      <IsStandAlone>true</IsStandAlone>
+      <Components>
+        <Component Subtype="Construction" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Construction" Index="0" />
+      <EdgeType>Light</EdgeType>
+      <BuildTimeSeconds>1</BuildTimeSeconds>
+      <PCU>1</PCU>
+      <IsAirTight>false</IsAirTight>
+      <PlaceDecals>false</PlaceDecals>
+    </Definition>
+    <Definition>
+      <Id>
+        <TypeId>CubeBlock</TypeId>
+        <SubtypeId>GW_Wave_Normal</SubtypeId>
+      </Id>
+      <DisplayName>Waves (normal)</DisplayName>
+      <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
+      <Description>Part of the moving sea on Golden's Wasteland. Placed by the server, can't be built.</Description>
+      <Public>false</Public>
+      <GuiVisible>false</GuiVisible>
+      <CubeSize>Large</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="1" />
+      <ModelOffset x="0" y="1250" z="0" />
+      <Model>Models\GW\GW_Wave_Normal.mwm</Model>
+      <HasPhysics>false</HasPhysics>
+      <IsStandAlone>true</IsStandAlone>
+      <Components>
+        <Component Subtype="Construction" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Construction" Index="0" />
+      <EdgeType>Light</EdgeType>
+      <BuildTimeSeconds>1</BuildTimeSeconds>
+      <PCU>1</PCU>
+      <IsAirTight>false</IsAirTight>
+      <PlaceDecals>false</PlaceDecals>
+    </Definition>
+    <Definition>
+      <Id>
+        <TypeId>CubeBlock</TypeId>
+        <SubtypeId>GW_WaveFar_Normal</SubtypeId>
+      </Id>
+      <DisplayName>Far sea (normal)</DisplayName>
+      <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
+      <Description>Part of the moving sea on Golden's Wasteland. Placed by the server, can't be built.</Description>
+      <Public>false</Public>
+      <GuiVisible>false</GuiVisible>
+      <CubeSize>Large</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="1" />
+      <ModelOffset x="0" y="1250" z="0" />
+      <Model>Models\GW\GW_WaveFar_Normal.mwm</Model>
+      <HasPhysics>false</HasPhysics>
+      <IsStandAlone>true</IsStandAlone>
+      <Components>
+        <Component Subtype="Construction" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Construction" Index="0" />
+      <EdgeType>Light</EdgeType>
+      <BuildTimeSeconds>1</BuildTimeSeconds>
+      <PCU>1</PCU>
+      <IsAirTight>false</IsAirTight>
+      <PlaceDecals>false</PlaceDecals>
+    </Definition>
+    <Definition>
+      <Id>
+        <TypeId>CubeBlock</TypeId>
+        <SubtypeId>GW_Wave_Storm</SubtypeId>
+      </Id>
+      <DisplayName>Waves (storm)</DisplayName>
+      <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
+      <Description>Part of the moving sea on Golden's Wasteland. Placed by the server, can't be built.</Description>
+      <Public>false</Public>
+      <GuiVisible>false</GuiVisible>
+      <CubeSize>Large</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="1" />
+      <ModelOffset x="0" y="1250" z="0" />
+      <Model>Models\GW\GW_Wave_Storm.mwm</Model>
+      <HasPhysics>false</HasPhysics>
+      <IsStandAlone>true</IsStandAlone>
+      <Components>
+        <Component Subtype="Construction" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Construction" Index="0" />
+      <EdgeType>Light</EdgeType>
+      <BuildTimeSeconds>1</BuildTimeSeconds>
+      <PCU>1</PCU>
+      <IsAirTight>false</IsAirTight>
+      <PlaceDecals>false</PlaceDecals>
+    </Definition>
+    <Definition>
+      <Id>
+        <TypeId>CubeBlock</TypeId>
+        <SubtypeId>GW_WaveFar_Storm</SubtypeId>
+      </Id>
+      <DisplayName>Far sea (storm)</DisplayName>
+      <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
+      <Description>Part of the moving sea on Golden's Wasteland. Placed by the server, can't be built.</Description>
+      <Public>false</Public>
+      <GuiVisible>false</GuiVisible>
+      <CubeSize>Large</CubeSize>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="1" />
+      <ModelOffset x="0" y="1250" z="0" />
+      <Model>Models\GW\GW_WaveFar_Storm.mwm</Model>
+      <HasPhysics>false</HasPhysics>
+      <IsStandAlone>true</IsStandAlone>
+      <Components>
+        <Component Subtype="Construction" Count="1" />
+      </Components>
+      <CriticalComponent Subtype="Construction" Index="0" />
+      <EdgeType>Light</EdgeType>
+      <BuildTimeSeconds>1</BuildTimeSeconds>
+      <PCU>1</PCU>
+      <IsAirTight>false</IsAirTight>
+      <PlaceDecals>false</PlaceDecals>
+    </Definition>
+  </CubeBlocks>
+</Definitions>
