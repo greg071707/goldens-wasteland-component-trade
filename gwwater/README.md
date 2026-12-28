@@ -103,22 +103,32 @@ The ocean for Golden's Wasteland Season 4 ("GW Wasteland S4" planet, subtype `GW
 Sea level is the planet's coastline: 0 m on the GW Wasteland S4 height maps (the planet's base radius). The
 ocean floor is about 900 to 1,000 m below it.
 
-## New in 1.5: no air under water, and a crush depth
+## New in 1.6: the crush zone follows the sea floor
 
-- **No air under water** (`NoOxygenUnderwater`). An open helmet under water uses up health; a closed helmet with oxygen is
-  fine. Sealed rooms with air, dry areas, tunnels under dry land and the open lower decks of a floating ship keep their air.
-- **Crush depth** (`CrushDepth`, off by default: `!water set CrushDepth true`). Blocks in the lowest `CrushZoneMeters` (200) of the sea break over time, measured up from
-  `DeepestSeaFloorMeters` (1086, the deepest sea floor of GW Wasteland S4), so from 886 m down. That is about 80% of its sea bed.
-  Blocks last about `CrushMinutes` (10) after `CrushGraceSeconds` (60). Pilots, people aboard, swimmers and owners are
-  warned first, from `CrushWarnMeters` (100) above the zone.
+- **Crush depth** (`CrushDepth`, off by default: `!water set CrushDepth true`). Everything in the last `CrushZoneMeters` (50)
+  above the sea floor breaks, wherever the sea is deeper than `CrushMinDepthMeters` (40). Submarines can dive as deep as they
+  like as long as they stay above that; wrecks and other litter that sink to the bottom are cleaned up.
+- **60 second warning** (`CrushGraceSeconds`). Everyone aboard or within 40 m sees a red countdown with the metres to go up,
+  and hears a beep every 15 s and in the last 10 s. The owner gets a chat message. From `CrushWarnMeters` (30) above the
+  zone, pilots are told that it is near.
+- **Then it goes fast** (`CrushMinutes`, 2). The first blocks break at once, the last ones after two minutes. A ship that
+  comes up in time keeps what is left.
+- `CrushWhere` picks where the zone is: `floor` (default, as above), `depth` (everything deeper than `CrushBelowMeters`, 100)
+  or `deepest` (1.5's way: only the lowest `CrushZoneMeters` of the whole sea, from `DeepestSeaFloorMeters`).
+- A `GwWater.json` of 1.5 gets the new numbers once, where it still had the old defaults.
 - Not crushed: grids that other plugins or safe zones protect from damage, blocks dug into the rock, and the dry areas.
 - The work is spread out: at most `CrushBlocksPerTick` (12) blocks and `CrushBreaksPerTick` (2) breaks a tick, and no new
   block is started after 1 ms.
 - Run `!water deep` before switching it on in a world that already has builds: what breaks is gone for good.
 
+## New in 1.5: no air under water
+
+- **No air under water** (`NoOxygenUnderwater`). An open helmet under water uses up health; a closed helmet with oxygen is
+  fine. Sealed rooms with air, dry areas, tunnels under dry land and the open lower decks of a floating ship keep their air.
+
 ## Install / upgrade
 
-1. Take `GwWater-1.5.0-plugin.zip` (manifest.xml + GwWater.dll). Upload it, as it is, to the Torch server's
+1. Take `GwWater-1.6.0-plugin.zip` (manifest.xml + GwWater.dll). Upload it, as it is, to the Torch server's
    `Plugins` folder and delete the old GwWater zip. Same plugin GUID, so Torch replaces 1.0-1.3.
 2. Add the **GW Ballast Tank** mod (1.2, before the plugin) to the server's mod list if you want submarines.
 3. Restart. `Instance/GwWater.json` keeps your 1.0 settings; the new settings are added with their defaults.

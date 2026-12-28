@@ -102,6 +102,7 @@ namespace DsHarness
             else if (_t == 180) AirChecks();
             else if (_t == 240) { Characters(); NothingYet(); }
             else if (_t == 300) Move("sealed hull", At(Sea() - 60, 300));   // sealed at the surface, then dives
+            else if (_t == 370) OnlyInside();
             else if (_t == 900) CharacterChecks();
             else if (_t == 60 * 11) Soon();
             else if (_t == 60 * 40) Note("after 40 s");
@@ -290,6 +291,20 @@ namespace DsHarness
             Check(lost.Count == 0 && _w.Deep.GridsPressed >= 5, "nothing breaks during the warning: " + _w.Deep.GridsPressed + " grids in the zone, " + (lost.Count == 0 ? "all whole" : "broken: " + string.Join(", ", lost)));
         }
 
+        // Just after the warning, before the tower breaks in two and its upper part sinks into the zone as well.
+        private static void OnlyInside()
+        {
+            int inside = 0, hurt = 0, above = 0, wrong = 0;
+            foreach (var b in G["half in"].GetBlocks())
+            {
+                double a = _w.Deep.AboveCrush(_o, b.WorldPosition);
+                bool broken = b.Integrity - b.AccumulatedDamage < b.MaxIntegrity - 0.01f;
+                if (a < 0) { inside++; if (broken) hurt++; }
+                else { above++; if (broken) wrong++; }
+            }
+            Check(above > 60 && wrong == 0 && hurt > inside / 2, string.Format("a tower half in the zone is only pressed in its lower half: {0} of {1} blocks inside the zone, {2} of {3} above it", hurt, inside, wrong, above));
+        }
+
         private static void Soon()
         {
             Note("after 11 s");
@@ -302,8 +317,6 @@ namespace DsHarness
             foreach (var n in new[] { "on the bottom", "on the bottom near the shore", "one block" })
                 Check(Left(n) == 0, n + " is destroyed: " + Left(n) + " of " + Blocks[n] + " left");
             Check(Left("wreck") < Blocks["wreck"] / 20, "a big wreck of " + Blocks["wreck"] + " blocks is destroyed: " + Left("wreck") + " left");
-            int half = Left("half in");
-            Check(half > 60 && half < 130, "a tower half in the zone loses only its lower half: " + half + " of " + Blocks["half in"]);
             foreach (var n in new[] { "above the zone", "in shallow water", "guarded", "dug in", "in the mine", "boat", "open wreck" })
                 Check(Left(n) == Blocks[n], n + " is untouched: " + Left(n) + " of " + Blocks[n]);
             double avg = _w.Deep.PressMs / Math.Max(1, _w.Deep.TicksPressed);
