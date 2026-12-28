@@ -25,7 +25,7 @@ namespace GoldensWasteland.Water
     // model, and calls Update() 60 times a second on the game thread.
     public class WaterEngine
     {
-        public const string Version = "1.5.0";
+        public const string Version = "1.6.0";
 
         // In-process message id shared by the plugin and the PC script, so they never both push things up.
         public const long ModMessageId = 4721347213L;
@@ -1776,7 +1776,8 @@ namespace GoldensWasteland.Water
                 "ForwardDrag {38}, CalmPlayers {39}, SmoothPilotInWater {40}, " +
                 "HeavyShipGlide {41}, GlideFromTonnes {42}, PropellerTopSpeed {43}, " +
                 "NoOxygenUnderwater {44}, CrushDepth {45}, CrushZoneMeters {46}, DeepestSeaFloorMeters {47}, CrushMinutes {48}, " +
-                "CrushGraceSeconds {49}, CrushWarnMeters {50}, CrushBlocksPerTick {51}, CrushBreaksPerTick {52}",
+                "CrushGraceSeconds {49}, CrushWarnMeters {50}, CrushBlocksPerTick {51}, CrushBreaksPerTick {52}, " +
+                "CrushWhere {53}, CrushMinDepthMeters {54}, CrushBelowMeters {55}",
                 s.Enabled, s.SeaLevelMeters, s.Buoyancy, s.SelfRighting, s.LinearDrag, s.QuadraticDrag, s.VerticalDrag,
                 s.AngularDrag, s.MinGridHeight, s.MaxFloatingMassKg, s.FloatPlayers, s.PlayerBuoyancy, s.PlayerDrag,
                 s.TopUpHydrogenInWater, s.FloatItems, s.MatchVisibleSurface, s.ScanIntervalTicks, s.DryUnderground,
@@ -1788,7 +1789,8 @@ namespace GoldensWasteland.Water
                 s.SurfaceDamping, s.ForwardDrag, s.CalmPlayers, s.SmoothPilotInWater,
                 s.HeavyShipGlide, s.GlideFromTonnes, s.PropellerTopSpeed,
                 s.NoOxygenUnderwater, s.CrushDepth, s.CrushZoneMeters, s.DeepestSeaFloorMeters, s.CrushMinutes,
-                s.CrushGraceSeconds, s.CrushWarnMeters, s.CrushBlocksPerTick, s.CrushBreaksPerTick);
+                s.CrushGraceSeconds, s.CrushWarnMeters, s.CrushBlocksPerTick, s.CrushBreaksPerTick,
+                s.CrushWhere, s.CrushMinDepthMeters, s.CrushBelowMeters);
         }
 
         // Changes one setting by name (no reflection, so it also works in a mod script).
@@ -1814,6 +1816,12 @@ namespace GoldensWasteland.Water
                 case "propellertopspeed": if (!isD) break; s.PropellerTopSpeed = d; return null;
                 case "nooxygenunderwater": if (!isB) break; s.NoOxygenUnderwater = b; return null;
                 case "crushdepth": if (!isB) break; s.CrushDepth = b; return null;
+                case "crushwhere":
+                    if (WaterSettings.CrushPlace(value) == null) return "CrushWhere can be floor, depth or deepest.";
+                    s.CrushWhere = WaterSettings.CrushPlace(value);
+                    return null;
+                case "crushmindepthmeters": if (!isD) break; s.CrushMinDepthMeters = d; return null;
+                case "crushbelowmeters": if (!isD) break; s.CrushBelowMeters = d; return null;
                 case "crushzonemeters": if (!isD) break; s.CrushZoneMeters = d; return null;
                 case "deepestseafloormeters": if (!isD) break; s.DeepestSeaFloorMeters = d; return null;
                 case "crushminutes": if (!isD) break; s.CrushMinutes = d; return null;

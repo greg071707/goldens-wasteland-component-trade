@@ -20,19 +20,20 @@ using VRageMath;
 
 namespace DsHarness
 {
-    // CI ONLY. 1.5: air under water and crush depth, on the real game server: real grids, rooms, characters and damage.
+    // CI ONLY. Air under water (1.5) and crush depth (1.6: the last metres above the sea floor, everywhere), on the real
+    // game server: real grids, rooms, characters and damage.
     public static class DeepTests
     {
         private static ServerWater _w;
         private static int _t = -1;
         private static WaterEngine.Ocean _o;
-        private static Vector3D _dir, _side;
+        private static Vector3D _dir, _side, _shore, _shallow;
         private static readonly Dictionary<string, MyCubeGrid> G = new Dictionary<string, MyCubeGrid>();
         private static readonly Dictionary<string, int> Blocks = new Dictionary<string, int>();
         private static readonly Dictionary<string, MyCharacter> C = new Dictionary<string, MyCharacter>();
         private static readonly Dictionary<string, float> Health = new Dictionary<string, float>();
         private static long _guarded;
-        private static double _bottom, _slowFrame;
+        private static double _slowFrame;
         private static int _slowFrames;
         private static readonly System.Diagnostics.Stopwatch Frame = new System.Diagnostics.Stopwatch();
 
@@ -65,14 +66,44 @@ namespace DsHarness
         private static float Air(Vector3D p) { return MyOxygenProviderSystem.GetOxygenInPoint(p); }
         private static Vector3D At(double fromCentre, double aside = 0) { return _o.Center + _dir * fromCentre + _side * aside; }
 
+        // This high above the sea floor, this far aside of a place.
+        private static Vector3D OnFloor(Vector3D dir, double high, double aside = 0)
+        {
+            var d = Vector3D.Normalize(dir + _side * (aside / _o.SeaRadius));
+            return _o.Center + d * (_o.SeaRadius + _w.Engine.TerrainHeight(_o, d) + high);
+        }
+
+        // A real piece of sea with this much water over fairly level ground.
+        private static Vector3D FindSea(double from, double to)
+        {
+            var rnd = new Random(23);
+            for (int i = 0; i < 60000; i++)
+            {
+                var d = Vector3D.Normalize(new Vector3D(rnd.NextDouble() * 2 - 1, rnd.NextDouble() * 2 - 1, rnd.NextDouble() * 2 - 1));
+                var floor = OnFloor(d, 0);
+                double depth = -_o.Height(floor, _w.Engine.Surface);
+                if (depth < from || depth > to || _o.DryZoneAt(floor) != null) continue;
+                bool level = true;
+                foreach (var side in new[] { _side, Vector3D.Cross(d, _side) })
+                    foreach (var m in new[] { -15.0, 15.0 })
+                    {
+                        var e = Vector3D.Normalize(d + side * (m / _o.SeaRadius));
+                        if (Math.Abs(_w.Engine.TerrainHeight(_o, e) - _w.Engine.TerrainHeight(_o, d)) > 3) level = false;
+                    }
+                if (level) return d;
+            }
+            Check(false, "no sea found that is " + from + " to " + to + " m deep");
+            return _dir;
+        }
+
         private static void Step()
         {
             if (_t == 1) Setup();
             else if (_t == 180) AirChecks();
-            else if (_t == 240) Characters();
+            else if (_t == 240) { Characters(); NothingYet(); }
             else if (_t == 300) Move("sealed hull", At(Sea() - 60, 300));   // sealed at the surface, then dives
             else if (_t == 900) CharacterChecks();
-            else if (_t == 60 * 14) Note("after 14 s");
+            else if (_t == 60 * 11) Soon();
             else if (_t == 60 * 40) Note("after 40 s");
             else if (_t == 60 * 85) { CrushChecks(); End(); }
         }
@@ -103,22 +134,53 @@ namespace DsHarness
             }
             Check(bad == 0 && low < -_w.Settings.DeepestSeaFloorMeters + 25, string.Format("deepest sea floor found {0:0.0} m, setting {1:0} m, deeper spots {2}", low, _w.Settings.DeepestSeaFloorMeters, bad));
             _side = Vector3D.Normalize(Vector3D.Cross(_dir, Math.Abs(_dir.X) < 0.9 ? Vector3D.Right : Vector3D.Up));
-            _bottom = _o.Planet.AverageRadius - _w.Settings.DeepestSeaFloorMeters;
+            _shore = FindSea(60, 100);
+            _shallow = FindSea(15, 30);
 
-            Build("in the zone", At(_bottom + 120), 5, 1, 5, false);
-            Build("wreck", At(_bottom + 120, 200), 21, 5, 21, false);
-            Build("half in", At(_bottom + 200, -200), 3, 21, 3, false);
-            Build("above the zone", At(_bottom + 230, 100), 5, 1, 5, false);
-            Build("guarded", At(_bottom + 120, -100), 5, 1, 5, false);
+            Build("on the bottom", OnFloor(_dir, 20), 5, 1, 5, false);
+            Build("wreck", OnFloor(_dir, 25, 200), 21, 5, 21, false);
+            Build("half in", OnFloor(_dir, 50, -200), 3, 21, 3, false);
+            Build("above the zone", OnFloor(_dir, 75, 100), 5, 1, 5, false);
+            Build("guarded", OnFloor(_dir, 20, -100), 5, 1, 5, false);
+            Build("one block", OnFloor(_dir, 1.5, 60), 1, 1, 1, false);
+            BuildAt("on the bottom near the shore", OnFloor(_shore, 5), _shore, 5, 1, 5, false);
+            BuildAt("in shallow water", OnFloor(_shallow, 3), _shallow, 5, 1, 5, false);
             _guarded = G["guarded"].EntityId;
             MyAPIGateway.Session.DamageSystem.RegisterBeforeDamageHandler(0, Guard);
-            Build("dug in", At(_o.SeaRadius + low - 40, 0), 5, 1, 5, false);
+            Build("dug in", OnFloor(_dir, -40), 5, 1, 5, false);
             var mine = _o.Zones.First(z => z.BuiltIn);
             BuildAt("in the mine", _o.Center + mine.Dir * (_o.SeaRadius - 1600), mine.Dir, 5, 1, 5, false);
             Build("boat", At(Sea() - 4, 500), 7, 7, 7, true, true);                    // -12.75 to +4.75 m, open hatch
             Build("open wreck", At(Sea() - 60, 600), 7, 7, 7, true, true);             // same, on the bottom of a shallow sea
             Build("sealed hull", At(Sea() + 30, 300), 7, 7, 7, true);
-            Log("deepest found " + low.ToString("0.0") + ", crush zone starts " + (_w.Settings.DeepestSeaFloorMeters - _w.Settings.CrushZoneMeters) + " m down");
+            Log("deepest found " + low.ToString("0.0") + ", near the shore " + Depth(_shore).ToString("0.0") + " m deep, shallow " + Depth(_shallow).ToString("0.0") + " m deep");
+            Places();
+        }
+
+        private static double Depth(Vector3D dir) { return -_o.Height(OnFloor(dir, 0), _w.Engine.Surface); }
+
+        // Where the crush zone is, without any grid: the function that the ships, the warnings and the panel all use.
+        private static void Places()
+        {
+            var d = _w.Deep;
+            double floor = d.AboveCrush(_o, OnFloor(_dir, 10)), over = d.AboveCrush(_o, OnFloor(_dir, 80)), mid = d.AboveCrush(_o, At(Sea() - 500));
+            Check(Math.Abs(floor + 40) < 1 && Math.Abs(over - 30) < 1 && mid > 300, string.Format("10 m above the deepest floor is {0:0.0} m from the edge of the zone, 80 m is {1:0.0}, 500 m deep is {2:0.0}", floor, over, mid));
+            double shore = d.AboveCrush(_o, OnFloor(_shore, 1)), shallow = d.AboveCrush(_o, OnFloor(_shallow, 1)), dug = d.AboveCrush(_o, OnFloor(_dir, -40));
+            Check(shore < 0 && shallow > 0 && dug > 1e6, string.Format("the bottom near the shore is inside ({0:0.0}), shallow water is not ({1:0.0}), a base dug into the ground is not ({2:0})", shore, shallow, dug));
+            string here = d.HereText(OnFloor(_dir, 10)), high = d.HereText(OnFloor(_dir, 80));
+            Check(here.Contains("in the crush zone") && high.Contains("30 m above the crush zone"), "!water here at the bottom:" + here + " | and 80 m above it:" + high);
+            _w.Engine.SetValue("CrushWhere", "depth"); _w.SettingsChanged(false);
+            double a = d.AboveCrush(_o, At(Sea() - 90)), b = d.AboveCrush(_o, At(Sea() - 110));
+            _w.Engine.SetValue("CrushWhere", "deepest"); _w.SettingsChanged(false);
+            double c = d.AboveCrush(_o, OnFloor(_shore, 1)), e = d.AboveCrush(_o, OnFloor(_dir, 5));
+            var no = _w.Engine.SetValue("CrushWhere", "nowhere");
+            _w.Engine.SetValue("CrushWhere", "floor"); _w.SettingsChanged(false);
+            Check(a > 0 && b < 0 && c > 0 && e < 0 && no != null && _w.Settings.CrushWhere == "floor",
+                  string.Format("the other two ways: below 100 m {0:0.0} / {1:0.0}, only the deepest sea {2:0.0} / {3:0.0}", a, b, c, e));
+            var p = new DeepSea.Pressed { Grid = G["wreck"], Above = -12.4 };
+            string t1 = DeepSea.CrushText(p, true, 46.2), t2 = DeepSea.CrushText(p, false, 9.9), t3 = DeepSea.CrushText(p, true, -1);
+            Check(t1 == "CRUSH DEPTH! Go up 13 m! The sea breaks your ship in 47 s" && t2 == "CRUSH DEPTH! The sea breaks DEEP wreck in 10 s" && t3 == "THE SEA IS CRUSHING YOUR SHIP! Go up 13 m!",
+                  "what players read: " + t1 + " | " + t2 + " | " + t3);
         }
 
         private static void Guard(object target, ref MyDamageInformation info)
@@ -222,14 +284,27 @@ namespace DsHarness
             Log(when + ": " + string.Join(", ", G.Keys.Select(n => n + " " + Left(n) + "/" + Blocks[n])) + " | " + _w.Deep.StatusText());
         }
 
+        private static void NothingYet()
+        {
+            var lost = G.Keys.Where(n => Left(n) != Blocks[n]).ToList();
+            Check(lost.Count == 0 && _w.Deep.GridsPressed >= 5, "nothing breaks during the warning: " + _w.Deep.GridsPressed + " grids in the zone, " + (lost.Count == 0 ? "all whole" : "broken: " + string.Join(", ", lost)));
+        }
+
+        private static void Soon()
+        {
+            Note("after 11 s");
+            Check(Left("wreck") < Blocks["wreck"] && Left("wreck") > Blocks["wreck"] / 5, "a wreck comes apart as soon as the warning is over: " + Left("wreck") + " of " + Blocks["wreck"] + " blocks left");
+        }
+
         private static void CrushChecks()
         {
             Note("after 85 s");
-            Check(Left("in the zone") == 0, "a platform in the zone is destroyed: " + Left("in the zone") + " blocks left");
+            foreach (var n in new[] { "on the bottom", "on the bottom near the shore", "one block" })
+                Check(Left(n) == 0, n + " is destroyed: " + Left(n) + " of " + Blocks[n] + " left");
             Check(Left("wreck") < Blocks["wreck"] / 20, "a big wreck of " + Blocks["wreck"] + " blocks is destroyed: " + Left("wreck") + " left");
             int half = Left("half in");
             Check(half > 60 && half < 130, "a tower half in the zone loses only its lower half: " + half + " of " + Blocks["half in"]);
-            foreach (var n in new[] { "above the zone", "guarded", "dug in", "in the mine", "boat", "open wreck" })
+            foreach (var n in new[] { "above the zone", "in shallow water", "guarded", "dug in", "in the mine", "boat", "open wreck" })
                 Check(Left(n) == Blocks[n], n + " is untouched: " + Left(n) + " of " + Blocks[n]);
             double avg = _w.Deep.PressMs / Math.Max(1, _w.Deep.TicksPressed);
             Check(avg < 1.0 && _w.Deep.TicksOver5Ms <= 5, string.Format("the crush work is light: {0:0.000} ms per tick over {1} ticks, {2} over 5 ms, slowest {3:0.0} ms ({4}); longest gap between game ticks {5:0} ms, {6} over 50 ms",

@@ -235,6 +235,16 @@ namespace GoldensWasteland.Water
             old.Clamp();
             Check(old.BallastSubtypes.Contains("GW_BallastTank3x3Large") && old.BallastSubtypes.Contains("GW_BallastTank3x3Small") && old.BallastLift.Count == 1,
                   "1.2 config upgraded: subtypes " + string.Join(",", old.BallastSubtypes) + ", lift entries " + string.Join(",", old.BallastLift));
+            // 1.6: a file saved by 1.5 gets the new crush numbers, but keeps what an admin changed; only once
+            var was = new WaterSettings { CrushDepth = true, CrushZoneMeters = 200, CrushMinutes = 10, CrushWarnMeters = 100 };
+            var own = new WaterSettings { CrushZoneMeters = 150, CrushMinutes = 5, CrushWarnMeters = 100 };
+            was.Clamp(); own.Clamp();
+            var again = new WaterSettings { SettingsVersion = WaterSettings.CurrentSettingsVersion, CrushZoneMeters = 200, CrushWhere = " Depth " };
+            again.Clamp();
+            Check(was.CrushDepth && was.CrushZoneMeters == 50 && was.CrushMinutes == 2 && was.CrushWarnMeters == 30 && was.CrushWhere == "floor" &&
+                  own.CrushZoneMeters == 150 && own.CrushMinutes == 5 && own.CrushWarnMeters == 30 && again.CrushZoneMeters == 200 && again.CrushWhere == "depth",
+                  string.Format("1.5 crush settings upgraded: zone {0} m, {1} min, warned {2} m above; an admin's own {3} m and {4} min stay",
+                      was.CrushZoneMeters, was.CrushMinutes, was.CrushWarnMeters, own.CrushZoneMeters, own.CrushMinutes));
             var te = new WaterEngine();
             te.Settings.Clamp();
             Check(te.SetValue("BallastLift", "GW_BallastTankLarge=abc") != null && te.SetValue("BallastLift", TestLift) == null &&

@@ -10,7 +10,9 @@ using Sandbox.Game.Entities.Cube;
 using Sandbox.Game.World;
 using Sandbox.ModAPI;
 using VRage.Game;
+using VRage.Audio;
 using VRage.Game.ModAPI;
+using VRage.Game.ObjectBuilders.Components;
 using VRage.Utils;
 using VRageMath;
 
@@ -22,8 +24,10 @@ namespace GwWater
     // becomes 0, and the game's own rules do the rest: an open helmet suffocates, a closed one uses the suit's oxygen,
     // and airtight rooms and cockpits keep the air they hold. Nothing else hurts a swimmer, so nobody is hurt twice.
     //
-    // Crush depth: blocks in the lowest part of the sea (CrushZoneMeters above the deepest sea floor) lose strength
-    // until they break. The work is spread out: a few blocks per tick over all grids, and only a few may break in one.
+    // Crush depth (1.6): whatever comes close to the sea floor (CrushZoneMeters, anywhere in the sea) is warned for
+    // CrushGraceSeconds and then breaks up block by block. Submarines above that are safe at any depth, and wrecks that
+    // sank to the bottom clear themselves away. The work is spread out: a few blocks per tick over all grids, and only
+    // a few may break in one.
     public class DeepSea
     {
         public static DeepSea Current;                       // read by the oxygen patch
@@ -31,8 +35,11 @@ namespace GwWater
         public static string OxygenState = "not patched";
 
         private const double HeadHeight = 1.75;              // a point is a player's feet: his mouth is this much higher
-        private const int PassTicks = 1200;                  // every block of a ship is pressed once in this time (20 s)
         private const int ForgetTicks = 3600;                // a ship that comes up for less than this gets no new grace time
+        private const int StillInside = 90;                  // ticks since it was last seen in the zone
+        private const double Safe = 1e9;                     // metres above the zone for a spot that can't be crushed
+        private const double NearMeters = 40;                // people this close to a grid in the zone see its countdown
+        private const int SmallGrid = 5;                     // no message to the owner for this few blocks
 
         private readonly WaterEngine _e;
         private readonly Action<string> _info, _warn;
@@ -43,6 +50,9 @@ namespace GwWater
             public MyCubeGrid Grid;
             public WaterEngine.Ocean Ocean;
             public int Entered, LastInside, PassStart = -1, Next;
+            public int Size;                                 // blocks it had when it came in
+            public bool Piece;                               // broke off a ship that was being crushed
+            public double Above;                             // metres its lowest part is above the zone (negative = inside)
             public double Share;                             // part of a block's strength this pass takes
             public bool Harmed;                              // it really lost strength (not protected by a safe zone or plugin)
             public readonly List<MySlimBlock> Blocks = new List<MySlimBlock>();
@@ -54,8 +64,7 @@ namespace GwWater
         private readonly Dictionary<MySlimBlock, float> _batch = new Dictionary<MySlimBlock, float>();
         private readonly Dictionary<string, int> _told = new Dictionary<string, int>();
         private readonly List<IMyPlayer> _players = new List<IMyPlayer>();
-        private readonly Vector3D[] _corners = new Vector3D[8];
-        private int _tick, _turn, _faults;
+        private int _tick, _turn, _look, _faults, _logs, _logsFrom;
 
         public int GridsPressed { get { return _pressed.Count; } }
         public long BlocksBroken;
@@ -136,22 +145,73 @@ namespace GwWater
 
         // ---------------------------------------------------------------- crush depth
 
-        // Distance from the planet's centre below which blocks are crushed. Measured up from the deepest sea floor.
-        public double CrushRadius(WaterEngine.Ocean o)
+        // Metres above the planet's original ground (negative = under it).
+        private static double OverGround(WaterEngine.Ocean o, Vector3D p)
         {
-            return o.Planet.AverageRadius - S.DeepestSeaFloorMeters + S.CrushZoneMeters;
+            return (p - o.Center).Length() - (o.Planet.GetClosestSurfacePointGlobal(p) - o.Center).Length();
         }
 
-        // Metres above the crush zone (negative = inside it).
-        public double AboveCrush(WaterEngine.Ocean o, Vector3D p) { return (p - o.Center).Length() - CrushRadius(o); }
+        // Metres a spot is above the crush zone, negative = inside it. The planet's height maps are only looked at (once)
+        // for spots that are deep enough. Rock holds the pressure: a base dug into the ground is never in the zone.
+        public double AboveCrush(WaterEngine.Ocean o, Vector3D p)
+        {
+            double above, ground;
+            if (S.CrushWhere == "deepest")
+            {
+                above = (p - o.Center).Length() - (o.Planet.AverageRadius - S.DeepestSeaFloorMeters + S.CrushZoneMeters);
+                if (above >= 0) return above;
+                ground = OverGround(o, p);
+            }
+            else if (S.CrushWhere == "depth")
+            {
+                above = S.CrushBelowMeters + o.Height(p, _e.Surface);
+                if (above >= 0) return above;
+                ground = OverGround(o, p);
+            }
+            else
+            {
+                above = S.CrushMinDepthMeters + o.Height(p, _e.Surface);
+                if (above > 100 + S.CrushWarnMeters) return above;
+                ground = OverGround(o, p);
+                above = Math.Max(above, ground - S.CrushZoneMeters);
+            }
+            return S.DryUnderground && ground < -2 ? Safe : above;
+        }
+
+        // The same for a whole grid: its lowest value, from points spread over its box.
+        public double AboveCrush(WaterEngine.Ocean o, MyCubeGrid g)
+        {
+            var vol = g.PositionComp.WorldVolume;
+            if (o.DryZoneAt(vol.Center) != null) return Safe;
+            double above = AboveCrush(o, vol.Center);
+            if (above < Safe && above > vol.Radius * 2 + 50) return above - vol.Radius;
+            var box = g.PositionComp.LocalAABB;
+            var m = g.PositionComp.WorldMatrixRef;
+            int n = vol.Radius > 25 ? 3 : 2;                 // the corners; for a big ship also the middles between them
+            for (int i = 0; i < n * n * n; i++)
+            {
+                var part = new Vector3(i % n, i / n % n, i / (n * n)) / (n - 1);
+                above = Math.Min(above, AboveCrush(o, Vector3D.Transform(box.Min + box.Size * part, m)));
+            }
+            return above;
+        }
+
+        private bool InZone(WaterEngine.Ocean o, MyCubeGrid g, out double above)
+        {
+            above = AboveCrush(o, g);
+            return above < 0 && MySessionComponentSafeZones.IsActionAllowed(g, MySafeZoneAction.Damage);
+        }
 
         private string DepthNote(WaterEngine.Ocean o, Vector3D p)
         {
             if (!S.CrushDepth) return "";
             double a = AboveCrush(o, p);
-            if (a > 300) return "";
-            return a > 0 ? string.Format(CultureInfo.InvariantCulture, ", CRUSH DEPTH {0:0} m below", a) : ", CRUSH DEPTH: GO UP";
+            if (a > 100 + S.CrushWarnMeters) return "";
+            return string.Format(CultureInfo.InvariantCulture, a > 0 ? ", crush zone {0:0} m below" : ", CRUSH ZONE: GO UP {0:0} m", Math.Abs(a));
         }
+
+        // Every block of a ship is pressed once in this many ticks: 24 times until the last one breaks.
+        private int PassTicks { get { return (int)MathHelper.Clamp(S.CrushMinutes * 3600 / 24, 60, 1200); } }
 
         // Game thread, every tick, after the water itself.
         public void Update()
@@ -162,7 +222,9 @@ namespace GwWater
             _watch.Restart();
             try
             {
-                if (_tick % 60 == 40) { FindDeepGrids(); Warnings(); }
+                if (S.CrushDepth) LookForGrids();
+                if (_tick % 30 == 10) CheckPressed();
+                if (_tick % 60 == 40) Warnings();
                 if (_order.Count > 0) Press();
             }
             catch (Exception ex)
@@ -178,44 +240,71 @@ namespace GwWater
             _did = _broke = 0;
         }
 
-        private void FindDeepGrids()
+        // A few of the grids near the sea every tick, each of them about once a second.
+        private void LookForGrids()
         {
-            if (S.CrushDepth)
+            var grids = _e.GridsNow;
+            for (int i = (grids.Length + 59) / 60; i > 0; i--)
             {
-                var grids = _e.GridsNow;
-                for (int i = 0; i < grids.Length; i++)
-                {
-                    var g = grids[i] as MyCubeGrid;
-                    if (g == null || g.MarkedForClose || g.Closed || g.IsPreview || g.Physics == null) continue;
-                    var o = _e.OceanAt(g.PositionComp.WorldAABB.Center);
-                    if (o == null || !Deep(g, o)) continue;
-                    Pressed p;
-                    if (!_pressed.TryGetValue(g.EntityId, out p))
-                    {
-                        p = new Pressed { Grid = g, Ocean = o, Entered = PieceOfPressed(g) ? _tick - (int)(S.CrushGraceSeconds * 60) : _tick };
-                        _pressed[g.EntityId] = p;
-                        _order.Add(p);
-                        if (g.BlocksCount > 5)
-                            _info(string.Format(CultureInfo.InvariantCulture, "GwWater: {0} ({1} blocks) is in the crush zone.", g.DisplayName, g.BlocksCount));
-                    }
-                    p.LastInside = _tick;
-                }
+                if (++_look >= grids.Length) _look = 0;
+                var g = grids[_look] as MyCubeGrid;
+                if (g == null || g.MarkedForClose || g.Closed || g.IsPreview || g.Physics == null || _pressed.ContainsKey(g.EntityId)) continue;
+                var o = _e.OceanAt(g.PositionComp.WorldAABB.Center);
+                double above;
+                if (o != null && InZone(o, g, out above)) Enter(g, o, above);
             }
-            _remove.Clear();
-            foreach (var kv in _pressed)
-                if (!S.CrushDepth || kv.Value.Grid.Closed || kv.Value.Grid.MarkedForClose || _tick - kv.Value.LastInside > ForgetTicks) _remove.Add(kv.Key);
-            foreach (var id in _remove) { _order.Remove(_pressed[id]); _pressed.Remove(id); }
         }
 
-        private bool Deep(MyCubeGrid g, WaterEngine.Ocean o)
+        private void Enter(MyCubeGrid g, WaterEngine.Ocean o, double above)
         {
-            var vol = g.PositionComp.WorldVolume;
-            double limit = CrushRadius(o);
-            if ((vol.Center - o.Center).Length() - vol.Radius > limit) return false;
-            if (o.DryZoneAt(vol.Center) != null) return false;
-            Corners(g, _corners);
-            for (int i = 0; i < 8; i++) if ((_corners[i] - o.Center).Length() < limit) return true;
-            return false;
+            bool piece = PieceOfPressed(g);
+            var p = new Pressed { Grid = g, Ocean = o, Above = above, Piece = piece, Size = g.BlocksCount, LastInside = _tick,
+                                  Entered = piece ? _tick - (int)(S.CrushGraceSeconds * 60) : _tick };
+            _pressed[g.EntityId] = p;
+            _order.Add(p);
+            if (piece) return;
+            var at = g.PositionComp.WorldAABB.Center;
+            Log(string.Format(CultureInfo.InvariantCulture, "GwWater: {0} ({1} blocks, owner {2}) is in the crush zone, {3:0} m deep and {4:0} m above the sea floor. It breaks in {5:0} s.",
+                g.DisplayName, p.Size, Owner(g), -o.Height(at, _e.Surface), OverGround(o, at), S.CrushGraceSeconds));
+            if (p.Size > SmallGrid && g.BigOwners.Count > 0 && !Told("own" + g.EntityId, 18000))
+                MyVisualScriptLogicProvider.SendChatMessage(string.Format(CultureInfo.InvariantCulture,
+                    "{0} is at crush depth near the sea floor. It breaks in {1:0} seconds unless it goes up.", g.DisplayName, S.CrushGraceSeconds), "Sea", g.BigOwners[0], "Red");
+        }
+
+        // Twice a second: are the grids we know still in the zone, and which can be forgotten?
+        private void CheckPressed()
+        {
+            for (int i = _order.Count - 1; i >= 0; i--)
+            {
+                var p = _order[i];
+                bool gone = p.Grid.Closed || p.Grid.MarkedForClose;
+                double above;
+                if (!gone && S.CrushDepth && InZone(p.Ocean, p.Grid, out above)) { p.LastInside = _tick; p.Above = above; }
+                if (!gone && S.CrushDepth && _tick - p.LastInside <= ForgetTicks) continue;
+                _order.RemoveAt(i);
+                _remove.Add(p.Grid.EntityId);
+                if (p.Harmed && !p.Piece)
+                    Log(string.Format(CultureInfo.InvariantCulture, gone ? "GwWater: {0} ({1} blocks) is gone, {3:0} s after it came into the crush zone."
+                                                                         : "GwWater: {0} left the crush zone with {2} of {1} blocks.",
+                        p.Grid.DisplayName, p.Size, gone ? 0 : p.Grid.BlocksCount, (_tick - p.Entered) / 60.0));
+            }
+            foreach (var id in _remove) _pressed.Remove(id);
+            _remove.Clear();
+        }
+
+        // At most 30 lines in 10 minutes, so a rain of wreckage can't fill the server's log.
+        private void Log(string text)
+        {
+            if (_tick - _logsFrom > 36000) { _logsFrom = _tick; _logs = 0; }
+            if (_logs < 30) _info(text);
+            else if (_logs == 30) _info("GwWater: more grids are in the crush zone (!water deep lists them).");
+            _logs++;
+        }
+
+        private static string Owner(MyCubeGrid g)
+        {
+            var id = g.BigOwners.Count == 0 ? null : MySession.Static.Players.TryGetIdentity(g.BigOwners[0]);
+            return id == null ? "nobody" : id.DisplayName;
         }
 
         // A piece that broke off a ship that is being crushed gets no new grace time.
@@ -227,20 +316,23 @@ namespace GwWater
             return false;
         }
 
-        private bool Due(Pressed p) { return _tick - p.LastInside <= 90 && _tick - p.Entered >= S.CrushGraceSeconds * 60; }
+        private bool Inside(Pressed p) { return _tick - p.LastInside <= StillInside; }
+
+        // Seconds until it starts to break (negative = it is breaking).
+        private double SecondsLeft(Pressed p) { return S.CrushGraceSeconds - (_tick - p.Entered) / 60.0; }
 
         private void Press()
         {
-            int blocks = S.CrushBlocksPerTick, looks = blocks * 8, breaks = S.CrushBreaksPerTick;
+            int blocks = S.CrushBlocksPerTick, looks = blocks * 8, breaks = S.CrushBreaksPerTick, pass = PassTicks;
             for (int n = 0; n < _order.Count && blocks > 0 && looks > 0 && breaks > 0 && _watch.Elapsed.TotalMilliseconds < TickBudgetMs; n++)
             {
                 var p = _order[_turn++ % _order.Count];
-                if (p.Grid.Closed || p.Grid.MarkedForClose || !Due(p)) continue;
+                if (p.Grid.Closed || p.Grid.MarkedForClose || !Inside(p) || SecondsLeft(p) > 0) continue;
                 if (p.Next >= p.Blocks.Count)
                 {
-                    if (p.PassStart >= 0 && _tick - p.PassStart < PassTicks) continue;
+                    if (p.PassStart >= 0 && _tick - p.PassStart < pass) continue;
                     // a slow pass (many ships at once) takes more per block, so the time a block lasts stays the same
-                    p.Share = (p.PassStart < 0 ? PassTicks : Math.Min(_tick - p.PassStart, PassTicks * 5)) / (S.CrushMinutes * 3600);
+                    p.Share = (p.PassStart < 0 ? pass : Math.Min(_tick - p.PassStart, pass * 5)) / (S.CrushMinutes * 3600);
                     p.PassStart = _tick;
                     p.Next = 0;
                     p.Blocks.Clear();
@@ -248,16 +340,12 @@ namespace GwWater
                 }
                 // an equal turn for every ship, so one big wreck can't hold up the rest
                 int turn = Math.Max(1, blocks / Math.Min(_order.Count, 4));
-                double limit = CrushRadius(p.Ocean);
                 _batch.Clear();
                 while (p.Next < p.Blocks.Count && turn > 0 && looks-- > 0 && breaks > 0 && _watch.Elapsed.TotalMilliseconds < TickBudgetMs)
                 {
                     var b = p.Blocks[p.Next++];
-                    if (b == null || b.CubeGrid != p.Grid || b.IsDestroyed) continue;
-                    var pos = b.WorldPosition;
-                    if ((pos - p.Ocean.Center).Length() >= limit) continue;
+                    if (b == null || b.CubeGrid != p.Grid || b.IsDestroyed || AboveCrush(p.Ocean, b.WorldPosition) >= 0) continue;
                     turn--; blocks--;
-                    if (S.DryUnderground && _e.IsUnderground(p.Ocean, pos)) continue;      // rock holds the pressure
                     _did++;
                     if (Squeeze(p, b)) { breaks--; _broke++; }
                 }
@@ -272,9 +360,10 @@ namespace GwWater
             // the same time for every kind of block: undo the game's armour multipliers
             double mult = b.BlockDefinition.GeneralDamageMultiplier * b.DamageRatio;
             if (mult <= 0.0001) return false;
-            // some blocks give in sooner than others (0.7 to 1.3 of the time), so a ship comes apart bit by bit
+            // every block has its own strength: the first ones go at once, the last ones after the full CrushMinutes, so a
+            // ship visibly comes apart as soon as the warning time is over
             int hash = (b.Position.X * 73856093) ^ (b.Position.Y * 19349663) ^ (b.Position.Z * 83492791);
-            double luck = 0.7 + 0.6 * ((hash & 0x3FF) / 1023.0);
+            double luck = 0.03 + 0.97 * ((hash & 0x3FF) / 1023.0);
             float damage = (float)(b.MaxIntegrity * p.Share / luck / mult);
             if (damage <= 0) return false;
             float before = b.Integrity - b.AccumulatedDamage;
@@ -312,51 +401,61 @@ namespace GwWater
                 if (S.CrushDepth) CrushWarning(pl, pos, o);
             }
             _players.Clear();
-            if (!S.CrushDepth) return;
-            // the owner, when he is somewhere else
-            for (int i = 0; i < _order.Count; i++)
-            {
-                var p = _order[i];
-                if (!p.Harmed || !Due(p) || p.Grid.BlocksCount <= 5 || p.Grid.BigOwners.Count == 0) continue;
-                long owner = p.Grid.BigOwners[0];
-                if (Told("own" + p.Grid.EntityId, 18000)) continue;
-                MyVisualScriptLogicProvider.SendChatMessage(p.Grid.DisplayName + " is being crushed at the bottom of the sea. Bring it up or it will be destroyed.", "Sea", owner, "Red");
-            }
         }
 
+        // Once a second for everyone aboard or next to a grid in the zone: the seconds it still has.
         private void CrushWarning(IMyPlayer pl, Vector3D pos, WaterEngine.Ocean o)
         {
             var ent = pl.Controller == null || pl.Controller.ControlledEntity == null ? null : pl.Controller.ControlledEntity.Entity;
             var seat = ent as IMyCubeBlock;
-            MyCubeGrid g = seat == null ? null : seat.CubeGrid as MyCubeGrid;
+            var g = seat == null ? null : seat.CubeGrid as MyCubeGrid;
             Pressed p = null;
             if (g != null) _pressed.TryGetValue(g.EntityId, out p);
-            else
-                for (int i = 0; i < _order.Count && p == null; i++)
-                    if (!_order[i].Grid.Closed && _order[i].Grid.PositionComp.WorldAABB.Contains(pos) != ContainmentType.Disjoint) p = _order[i];
-            if (p != null && _tick - p.LastInside <= 90)
+            else p = NearestPressed(pos);
+            if (p != null && Inside(p))
             {
-                double left = S.CrushGraceSeconds - (_tick - p.Entered) / 60.0;
-                Corners(p.Grid, _corners);
-                double low = double.MaxValue;
-                for (int i = 0; i < 8; i++) low = Math.Min(low, AboveCrush(o, _corners[i]));
+                double left = SecondsLeft(p);
                 if (left > 0)
-                    Tell(pl, "crush", 600, string.Format(CultureInfo.InvariantCulture, "CRUSH DEPTH: go up {0:0} m. The hull holds for {1:0} more seconds.", Math.Max(1, -low), left));
-                else if (p.Harmed)
-                    Tell(pl, "crush", 600, string.Format(CultureInfo.InvariantCulture, "THE SEA IS CRUSHING THE HULL: go up {0:0} m.", Math.Max(1, -low)));
+                {
+                    MyVisualScriptLogicProvider.ShowNotification(CrushText(p, g != null, left), 1050, "Red", pl.IdentityId);
+                    int s = (int)Math.Ceiling(left);
+                    if (s <= 10 || s % 15 == 0 || !Told("beep" + pl.IdentityId, 3600)) MyVisualScriptLogicProvider.PlayHudSound(MyGuiSounds.HudBleep, pl.IdentityId);
+                }
+                else if (p.Harmed) Tell(pl, "crush", 240, CrushText(p, g != null, left));
                 return;
             }
             if (o.DryZoneAt(pos) != null) return;
-            double above = AboveCrush(o, pos);
             if (g != null)
             {
-                Corners(g, _corners);
-                for (int i = 0; i < 8; i++) above = Math.Min(above, AboveCrush(o, _corners[i]));
+                double above = AboveCrush(o, g);
                 if (above > 0 && above < S.CrushWarnMeters)
-                    Tell(pl, "near", 900, string.Format(CultureInfo.InvariantCulture, "Crush depth is {0:0} m below you. Don't go deeper.", above));
+                    Tell(pl, "near", 900, string.Format(CultureInfo.InvariantCulture, "The crush zone is {0:0} m below you. Don't go deeper.", above));
             }
-            else if (above < 0 && !_e.IsUnderground(o, pos))
-                Tell(pl, "build", 18000, "You are at crush depth: anything built here is slowly destroyed.");
+            else if (AboveCrush(o, pos) < 0)
+                Tell(pl, "build", 18000, string.Format(CultureInfo.InvariantCulture, "You are at crush depth: anything built or left here breaks after {0:0} seconds.", S.CrushGraceSeconds));
+        }
+
+        public static string CrushText(Pressed p, bool aboard, double left)
+        {
+            string what = aboard ? "your ship" : p.Grid.DisplayName;
+            string up = aboard ? string.Format(CultureInfo.InvariantCulture, " Go up {0:0} m!", Math.Max(1, Math.Ceiling(-p.Above))) : "";
+            return left > 0 ? string.Format(CultureInfo.InvariantCulture, "CRUSH DEPTH!{0} The sea breaks {1} in {2:0} s", up, what, Math.Ceiling(left))
+                            : "THE SEA IS CRUSHING " + what.ToUpperInvariant() + "!" + up;
+        }
+
+        private Pressed NearestPressed(Vector3D pos)
+        {
+            Pressed best = null;
+            double bestD = NearMeters;
+            for (int i = 0; i < _order.Count; i++)
+            {
+                var p = _order[i];
+                if (p.Grid.Closed || !Inside(p)) continue;
+                var vol = p.Grid.PositionComp.WorldVolume;
+                double d = (vol.Center - pos).Length() - vol.Radius;
+                if (d < bestD) { best = p; bestD = d; }
+            }
+            return best;
         }
 
         private bool Told(string key, int ticks)
@@ -374,21 +473,34 @@ namespace GwWater
 
         // ---------------------------------------------------------------- text for chat commands
 
+        private string Where()
+        {
+            var c = CultureInfo.InvariantCulture;
+            return S.CrushWhere == "depth" ? string.Format(c, "everything deeper than {0:0} m", S.CrushBelowMeters)
+                 : S.CrushWhere == "deepest" ? string.Format(c, "the lowest {0:0} m of the sea ({1:0} m down and deeper)", S.CrushZoneMeters, S.DeepestSeaFloorMeters - S.CrushZoneMeters)
+                 : string.Format(c, "the last {0:0} m above the sea floor, where it is more than {1:0} m deep", S.CrushZoneMeters, S.CrushMinDepthMeters);
+        }
+
         public string StatusText()
         {
             return "No air under water: " + (S.NoOxygenUnderwater ? OxygenState : "off") + ". Crush depth: " +
-                (S.CrushDepth ? string.Format(CultureInfo.InvariantCulture, "lowest {0:0} m of the sea ({1:0} m down and deeper), blocks last about {2:0.#} min after {3:0} s; {4} grids in it now, {5} blocks broken, {6:0.000} ms per tick while crushing, slowest {7:0.0} ms",
-                    S.CrushZoneMeters, S.DeepestSeaFloorMeters - S.CrushZoneMeters, S.CrushMinutes, S.CrushGraceSeconds, _pressed.Count, BlocksBroken, TicksPressed == 0 ? 0 : PressMs / TicksPressed, MaxMs) : "off") +
+                (S.CrushDepth ? string.Format(CultureInfo.InvariantCulture, "{0}; {1:0} s warning, then gone within {2:0.#} min; {3} grids in it now, {4} blocks broken, {5:0.000} ms per tick while crushing, slowest {6:0.0} ms",
+                    Where(), S.CrushGraceSeconds, S.CrushMinutes, _pressed.Count, BlocksBroken, TicksPressed == 0 ? 0 : PressMs / TicksPressed, MaxMs) : "off") +
                 (_faults >= 5 ? " (STOPPED after errors, see the log)" : "") + ".";
         }
 
         public string HereText(Vector3D pos)
         {
             var o = _e.OceanAt(pos);
-            if (o == null || !S.CrushDepth || o.Height(pos, _e.Surface) > 0) return "";
+            if (o == null || o.Height(pos, _e.Surface) > 0) return "";
+            var c = CultureInfo.InvariantCulture;
+            double ground = OverGround(o, pos);
+            string text = ground < -2 ? "" : string.Format(c, " The sea floor is {0:0} m below you.", Math.Max(0, ground));
+            if (!S.CrushDepth) return text;
             double a = AboveCrush(o, pos);
-            return a > 0 ? string.Format(CultureInfo.InvariantCulture, " Crush depth starts {0:0} m below you.", a)
-                         : string.Format(CultureInfo.InvariantCulture, " You are {0:0} m inside the crush zone.", -a);
+            if (a >= Safe / 2) return text + " You are inside rock: nothing is crushed here.";
+            return text + (a > 0 ? string.Format(c, " You are {0:0} m above the crush zone ({1}).", a, Where())
+                                 : string.Format(c, " You are in the crush zone: anything here breaks after {0:0} s. It ends {1:0} m above you.", S.CrushGraceSeconds, -a));
         }
 
         // Every grid in the crush zone, for the admins. Works with CrushDepth off too, to look before switching it on.
@@ -400,14 +512,15 @@ namespace GwWater
             {
                 var g = x as MyCubeGrid;
                 if (g == null || g.MarkedForClose || g.Closed || g.Physics == null) continue;
-                var o = _e.OceanAt(g.PositionComp.WorldAABB.Center);
-                if (o == null || !Deep(g, o)) continue;
+                var at = g.PositionComp.WorldAABB.Center;
+                var o = _e.OceanAt(at);
+                double above;
+                if (o == null || !InZone(o, g, out above)) continue;
                 if (++n > 30) continue;
-                var id = g.BigOwners.Count == 0 ? null : MySession.Static.Players.TryGetIdentity(g.BigOwners[0]);
-                sb.AppendFormat(CultureInfo.InvariantCulture, "\n{0}: {1} blocks, {2}, owner {3}", g.DisplayName, g.BlocksCount,
-                    g.IsStatic ? "station" : "ship", id == null ? "nobody" : id.DisplayName);
+                sb.AppendFormat(CultureInfo.InvariantCulture, "\n{0}: {1} blocks, {2}, owner {3}, {4:0} m deep, {5:0} m above the sea floor", g.DisplayName, g.BlocksCount,
+                    g.IsStatic ? "station" : "ship", Owner(g), -o.Height(at, _e.Surface), OverGround(o, at));
             }
-            return n + " grids are in the crush zone (" + (S.DeepestSeaFloorMeters - S.CrushZoneMeters).ToString("0", CultureInfo.InvariantCulture) + " m down and deeper)." + sb;
+            return n + " grids are in the crush zone (" + Where() + ")." + sb;
         }
     }
 }

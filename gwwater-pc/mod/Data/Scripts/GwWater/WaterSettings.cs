@@ -13,6 +13,11 @@ namespace GoldensWasteland.Water
     {
         public bool Enabled = true;
 
+        // Which version of the defaults this file was last saved with (0 = older than 1.6). Clamp() brings settings that
+        // still have an old default up to the new one; anything an admin changed stays as it is.
+        public int SettingsVersion = 0;
+        public const int CurrentSettingsVersion = 6;
+
         // Planets that have an ocean (planet generator subtype). Empty list or "*" = every planet.
         public List<string> Planets;
 
@@ -114,18 +119,25 @@ namespace GoldensWasteland.Water
 
         // No oxygen under the surface. Airtight rooms and cockpits, and closed helmets, work as usual.
         public bool NoOxygenUnderwater = true;
-        // Blocks in the lowest CrushZoneMeters of the sea slowly break. The zone is measured up from the deepest sea
-        // floor, DeepestSeaFloorMeters below the planet's base radius (1,086 m on GW Wasteland S4, from its height maps).
-        // Off until an admin turns it on: what it breaks is gone for good. "!water deep" lists what is in the zone.
+        // Blocks near the sea floor break. Off until an admin turns it on: what it breaks is gone for good.
+        // "!water deep" lists what is in the zone, also while this is off.
         public bool CrushDepth = false;
-        public double CrushZoneMeters = 200;
+        // 1.6: where. "floor" = the lowest CrushZoneMeters above the sea floor, wherever a ship is, so submarines can go
+        // as deep as they like and only what lies on the bottom breaks. "depth" = everything deeper than CrushBelowMeters.
+        // "deepest" = only the lowest CrushZoneMeters of the whole sea (the 1.5 way), measured up from
+        // DeepestSeaFloorMeters below the planet's base radius (1,086 m on GW Wasteland S4, from its height maps).
+        public string CrushWhere = "floor";
+        public double CrushZoneMeters = 50;
+        // "floor": water shallower than this never crushes, so docks and anything near the beach are safe.
+        public double CrushMinDepthMeters = 40;
+        public double CrushBelowMeters = 100;
         public double DeepestSeaFloorMeters = 1086;
-        // How long an undamaged block lasts there (blocks differ by about a third, so ships come apart bit by bit).
-        public double CrushMinutes = 10;
-        // A ship that enters the zone is only warned for this long.
+        // A ship that enters the zone is only warned for this long ...
         public double CrushGraceSeconds = 60;
+        // ... then it comes apart block by block, the first ones at once, the last one after about this long.
+        public double CrushMinutes = 2;
         // Pilots are warned this far above the zone.
-        public double CrushWarnMeters = 100;
+        public double CrushWarnMeters = 30;
         // Work per tick over all grids together: blocks pressed, and blocks that may break.
         public int CrushBlocksPerTick = 12;
         public int CrushBreaksPerTick = 2;
@@ -177,6 +189,7 @@ namespace GoldensWasteland.Water
         // could otherwise throw grids into space or crash the physics, so nothing is trusted as written.
         public void Clamp()
         {
+            if (SettingsVersion < CurrentSettingsVersion) Upgrade();
             if (Planets == null) Planets = new List<string>(DefaultPlanets);
             Planets = Distinct(Planets);
             if (BallastSubtypes == null) BallastSubtypes = new List<string>(DefaultBallastSubtypes);
@@ -227,13 +240,34 @@ namespace GoldensWasteland.Water
             LowSimSpeed = Range(LowSimSpeed, 0, 0.95, 0.6);
             CostBudgetMs = Range(CostBudgetMs, 0, 50, 1.5);
             MaxFloatingItems = Range(MaxFloatingItems, 0, 5000);
-            CrushZoneMeters = Range(CrushZoneMeters, 0, 5000, 200);
+            CrushWhere = CrushPlace(CrushWhere) ?? "floor";
+            CrushZoneMeters = Range(CrushZoneMeters, 0, 5000, 50);
+            CrushMinDepthMeters = Range(CrushMinDepthMeters, 5, 5000, 40);
+            CrushBelowMeters = Range(CrushBelowMeters, 5, 20000, 100);
             DeepestSeaFloorMeters = Range(DeepestSeaFloorMeters, 0, 20000, 1086);
-            CrushMinutes = Range(CrushMinutes, 0.5, 1440, 10);
+            CrushMinutes = Range(CrushMinutes, 0.1, 1440, 2);
             CrushGraceSeconds = Range(CrushGraceSeconds, 0, 3600, 60);
-            CrushWarnMeters = Range(CrushWarnMeters, 0, 1000, 100);
+            CrushWarnMeters = Range(CrushWarnMeters, 0, 1000, 30);
             CrushBlocksPerTick = Range(CrushBlocksPerTick, 1, 200);
             CrushBreaksPerTick = Range(CrushBreaksPerTick, 1, 50);
+        }
+
+        // Settings saved by an older version hold that version's defaults, so a better default would never arrive.
+        private void Upgrade()
+        {
+            // 1.6: the crush zone follows the sea floor, is thinner and works faster
+            if (CrushZoneMeters == 200) CrushZoneMeters = 50;
+            if (CrushMinutes == 10) CrushMinutes = 2;
+            if (CrushWarnMeters == 100) CrushWarnMeters = 30;
+            SettingsVersion = CurrentSettingsVersion;
+        }
+
+        // "floor", "depth" or "deepest"; null when it is none of them.
+        public static string CrushPlace(string s)
+        {
+            if (s == null) return null;
+            s = s.Trim().ToLowerInvariant();
+            return s == "floor" || s == "depth" || s == "deepest" ? s : null;
         }
 
         // A finite number inside [min, max]; NaN or Infinity becomes the default.
