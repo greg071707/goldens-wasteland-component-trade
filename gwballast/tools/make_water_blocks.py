@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Builds the GW Ballast Tank mod's generated blocks from the game's own block definitions.
 
 usage: python -I make_water_blocks.py <Space Engineers Content folder> <out .sbc> [report .txt]
