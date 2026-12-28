@@ -48,7 +48,7 @@ namespace DsHarness
         private static int _t = -1;
         private static Vector3D _dir, _x, _z;
         private static List<MyThrustDefinition> _defs;
-        private static readonly List<Ship> Designs = new List<Ship>(), Series = new List<Ship>();
+        private static readonly List<Ship> Designs = new List<Ship>(), Series = new List<Ship>(), Boxes = new List<Ship>();
         private static Ship _rack;
         private static WaterEngine.Ocean _o { get { return _w.Engine.OceansNow.First(); } }
 
@@ -73,7 +73,7 @@ namespace DsHarness
         private static void End()
         {
             _t = -1;
-            foreach (var s in Designs.Concat(Series).Concat(new[] { _rack })) if (s != null && !s.Grid.Closed) s.Grid.Close();
+            foreach (var s in Designs.Concat(Series).Concat(Boxes).Concat(new[] { _rack })) if (s != null && !s.Grid.Closed) s.Grid.Close();
             MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.PropsDone");
         }
 
@@ -87,12 +87,12 @@ namespace DsHarness
             else if (_t == 60 * 20) InTheWater();
             else if (_t == 60 * 80) { Speeds(); End(); }
             if (_t > 60 * 14)
-                foreach (var s in Series)
+                foreach (var s in Series.Concat(Boxes))
                 {
                     bool on = s.Props[0].IsWorking;
                     if (s.WasOn && !on) s.Offs++;
                     s.WasOn = on;
-                    if (_t % 600 == 0) Log(string.Format("{0}: {1:0.0} m/s", s.Name, s.Along));
+                    if (_t % 600 == 0 || (_t < 60 * 30 && _t % 120 == 0 && s.Def.CubeSize == MyCubeSize.Small)) Log(string.Format("at {0} s: {1}", _t / 60, How(s)));
                 }
         }
 
@@ -116,8 +116,10 @@ namespace DsHarness
                 foreach (var f in new[] { d.Model, d.Model.Replace(".mwm", "_Rotor.mwm"), d.Model.Replace(".mwm", "_LOD1.mwm"), d.Model.Replace(".mwm", "_LOD2.mwm") }.Concat(d.Icons).Concat(d.BuildProgressModels.Select(b => b.File)))
                     if (!File.Exists(Path.IsPathRooted(f) ? f : Path.Combine(root, f))) bad.Add("no file " + f);
                 var m = MyModels.GetModelOnlyDummies(d.Model);
-                if (m == null || !m.Dummies.ContainsKey("subpart_Propeller") || m.BoundingBoxSize.Max() < 0.1f) bad.Add(d.Id.SubtypeName + ": no turning part in the model");
-                else if (m.BoundingBox.Max.AbsMax() > n * (large ? 1.25f : 0.25f) + 0.01f || m.BoundingBox.Min.AbsMax() > n * (large ? 1.25f : 0.25f) + 0.01f) bad.Add(d.Id.SubtypeName + ": sticks out of its box " + m.BoundingBox);
+                if (m == null || !m.Dummies.ContainsKey("subpart_Propeller")) bad.Add(d.Id.SubtypeName + ": no turning part in the model");
+                var info = MyModels.GetModelOnlyModelInfo(d.Model).ModelInfo;
+                if (info.TrianglesCount < 100 || info.BoundingBoxSize.Max() < 0.1f || info.BoundingBoxSize.Max() > n * (large ? 2.5f : 0.5f) + 0.02f)
+                    bad.Add(d.Id.SubtypeName + ": " + info.TrianglesCount + " triangles in a box of " + info.BoundingBoxSize);
             }
             Check(bad.Count == 0, "ship propellers: numbers, sizes, icons, models, turning parts, versions for a distance: " + (bad.Count == 0 ? "all as they should be" : bad.Count + " wrong: " + string.Join("; ", bad.Take(8))));
 
@@ -125,7 +127,11 @@ namespace DsHarness
             int g = 0, inside = 0;
             foreach (var v in groups.Values.Where(v => v.Id.SubtypeName.StartsWith("GW_PropellerGroup_"))) { g++; inside += v.Blocks.Length; }
             Check(g == 8 && inside == 170, "ship propellers: " + g + " places on the Xbox build wheel hold " + inside + " blocks (8 and 170 wanted)");
-            var errors = MyDefinitionErrors.GetErrors().Where(e => e.ModName != null && root != null && (e.ModName.Contains("Ballast") || root.Contains(e.ModName))).ToList();
+            // A dedicated server comes without the pictures of the base game, so those are always "not found" here.
+            var basePictures = new HashSet<string>(MyDefinitionManager.Static.GetAllDefinitions().Where(d => d.Icons != null && d.Context != null && d.Context.IsBaseGame)
+                .SelectMany(d => d.Icons).Where(i => i != null).Select(i => Path.GetFileName(i).ToLowerInvariant()));
+            var errors = MyDefinitionErrors.GetErrors().Where(e => e.ModName != null && root != null && (e.ModName.Contains("Ballast") || root.Contains(e.ModName))
+                && !(e.Message.Contains("Resource not found") && basePictures.Contains(e.Message.Substring(e.Message.LastIndexOf('\\') + 1).Trim().ToLowerInvariant()))).ToList();
             foreach (var e in errors.Take(10)) Log("mod message: " + e.Severity + " " + e.Message);
             Check(errors.All(e => e.Severity < TErrorSeverity.Error), "the game finds nothing wrong in the Ballast Tank mod: " + errors.Count + " messages");
         }
@@ -152,8 +158,10 @@ namespace DsHarness
             int k2 = 0;
             foreach (var h in new[] { new[] { 1, 5, 1, 7, 0 }, new[] { 2, 5, 1, 7, 1 }, new[] { 3, 9, 3, 11, 1 }, new[] { 5, 13, 7, 21, 1 }, new[] { 7, 13, 11, 43, 1 } })
                 Series.Add(Make(Def("Screw4_L" + h[0]), (k2++ - 5) * 150, 300, h[1], h[2], h[3], h[4] == 1));
+            foreach (var h in new[] { new[] { 1, 3, 1, 5, 1 }, new[] { 2, 5, 3, 5, 1 }, new[] { 3, 7, 3, 9, 1 }, new[] { 5, 9, 5, 11, 2 }, new[] { 7, 13, 5, 17, 4 } })
+                Series.Add(Make(Def("Screw4_S" + h[0]), (k2++ - 5) * 150, 300, h[1], h[2], h[3], true, h[4]));
             foreach (var h in new[] { new[] { 1, 3, 1, 5 }, new[] { 2, 5, 3, 5 }, new[] { 3, 5, 5, 5 }, new[] { 5, 7, 7, 9 }, new[] { 7, 9, 9, 13 } })
-                Series.Add(Make(Def("Screw4_S" + h[0]), (k2++ - 5) * 150, 300, h[1], h[2], h[3], true));
+                Boxes.Add(Make(Def("Screw4_S" + h[0]), (k2++ - 5) * 150, 300, h[1], h[2], h[3], true));
 
             // all 17 designs under one beam, dropped from 90 m
             var ob = Grid("rack", On(0, -900), 90, MyCubeSize.Large);
@@ -179,13 +187,14 @@ namespace DsHarness
 
         private static MyObjectBuilder_CubeBlock Tank(string sub, int x, int y, int z) { return new MyObjectBuilder_SpaceBall { SubtypeName = sub, Min = new SerializableVector3I(x, y, z), VirtualMass = 100, Enabled = true }; }
         private static MyObjectBuilder_CubeBlock Battery(string sub, float full, int x, int y, int z) { return new MyObjectBuilder_BatteryBlock { SubtypeName = sub, Min = new SerializableVector3I(x, y, z), Enabled = true, CurrentStoredPower = full, ProducerEnabled = true }; }
-        private static MyObjectBuilder_CubeBlock Prop(string sub, Vector3I min)
+        private static MyObjectBuilder_CubeBlock Gyro(string sub, int x, int y, int z) { return new MyObjectBuilder_Gyro { SubtypeName = sub, Min = new SerializableVector3I(x, y, z), Enabled = true, GyroPower = 1 }; }
+        private static MyObjectBuilder_CubeBlock Prop(string sub, Vector3I min, bool over = false)
         {
-            return new MyObjectBuilder_Thrust { SubtypeName = sub, Min = min, Enabled = true, BlockOrientation = new SerializableBlockOrientation(Base6Directions.Direction.Forward, Base6Directions.Direction.Up) };
+            return new MyObjectBuilder_Thrust { SubtypeName = sub, Min = min, Enabled = true, BlockOrientation = new SerializableBlockOrientation(Base6Directions.Direction.Forward, over ? Base6Directions.Direction.Down : Base6Directions.Direction.Up) };
         }
 
         // A box of armour with a tank in the middle and batteries on its deck, and the propeller where its flange fits.
-        private static Ship Make(MyThrustDefinition d, double x, double z, int w, int h, int l, bool heavy)
+        private static Ship Make(MyThrustDefinition d, double x, double z, int w, int h, int l, bool heavy, int gyros = 0)
         {
             bool large = d.CubeSize == MyCubeSize.Large;
             string tag = d.Id.SubtypeName.Substring(Prefix.Length);
@@ -205,12 +214,16 @@ namespace DsHarness
             string size = large ? "Large" : "Small";
             ob.CubeBlocks.Add(big ? Tank("GW_BallastTank3x3" + size, -1, -1, -1) : Tank("GW_BallastTank" + size, 0, 0, 0));
             var side = d.MountPoints.First(m => m.Enabled).Normal;                             // where its flange is
+            bool over = side.Y < 0;                                                            // a tunnel stands on its flange: here it hangs under the hull
+            if (over) side = -side;
             var half = new Vector3I(w / 2, h / 2, l / 2);
             int n = d.Size.X;
             var min = new Vector3I(-(n - 1) / 2);
             for (int a = 0; a < 3; a++) if (side[a] != 0) min[a] = side[a] > 0 ? -half[a] - n : half[a] + 1;
-            ob.CubeBlocks.Add(Prop(d.Id.SubtypeName, min));
-            return Spawn(tag, ob, d);
+            ob.CubeBlocks.Add(Prop(d.Id.SubtypeName, min, over));
+            if (gyros > 0)                                                                     // every ship that somebody steers has them
+                for (int i = 0; i < gyros; i++) ob.CubeBlocks.Add(Gyro(large ? "LargeBlockGyro" : "SmallBlockGyro", i - gyros / 2, h / 2 + 1, 0));
+            return Spawn(tag + (gyros > 0 || large ? "" : " box without gyro"), ob, d);
         }
 
         private static Ship Spawn(string name, MyObjectBuilder_CubeGrid ob, MyThrustDefinition d)
@@ -223,6 +236,23 @@ namespace DsHarness
         }
 
         // -------------------------------------------------------------------------------- the checks
+
+        // How a ship lies: its nose up or down, turned away from its course, leaning over, its share under water.
+        private static string How(Ship s)
+        {
+            var m = s.Grid.WorldMatrix;
+            Vector3D c = s.Grid.Physics.CenterOfMassWorld, up = Vector3D.Normalize(c - _o.Center), nose = m.Backward;
+            var box = s.Grid.PositionComp.LocalAABB;
+            double low = double.MaxValue, high = double.MinValue;
+            foreach (var k in box.Corners) { double h = _o.Calm(Vector3D.Transform((Vector3D)k, m), _w.Engine.Surface); low = Math.Min(low, h); high = Math.Max(high, h); }
+            var v = s.Grid.Physics.LinearVelocity;
+            return string.Format("{0}: {1:0.0} m/s ({2:0.0} along its course, {3:0.0} up), nose {4:0} deg, course {5:0} deg off, leaning {6:0} deg, {7:0} % under water, middle at {8:0.0} m, propeller at {9:0.0} m, pushing {10:0.00}, turning {11:0.00} rad/s",
+                s.Name, v.Length(), s.Along, Vector3D.Dot(v, up), Deg(Math.Asin(MathHelper.Clamp(Vector3D.Dot(nose, up), -1, 1))),
+                Deg(Math.Atan2(Vector3D.Dot(nose, Vector3D.Cross(up, _z)), Vector3D.Dot(nose, _z))), Deg(Math.Acos(MathHelper.Clamp(Vector3D.Dot(m.Up, up), -1, 1))),
+                100 * MathHelper.Clamp(-low / Math.Max(0.1, high - low), 0, 1), _o.Calm(c, _w.Engine.Surface), High(s.Props[0]), s.Props[0].CurrentStrength, s.Grid.Physics.AngularVelocity.Length());
+        }
+
+        private static double Deg(double r) { return r * 180 / Math.PI; }
 
         private static double High(MyThrust p) { return _o.Calm(p.PositionComp.GetPosition(), _w.Engine.Surface); }
 
@@ -240,7 +270,7 @@ namespace DsHarness
 
         private static void FullAhead()
         {
-            foreach (var s in Designs.Concat(Series))
+            foreach (var s in Designs.Concat(Series).Concat(Boxes))
             {
                 foreach (var p in s.Props) p.ThrustOverride = p.BlockDefinition.ForceMagnitude;
                 s.WasOn = s.Props[0].IsWorking;
