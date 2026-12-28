@@ -95,6 +95,13 @@ Build-menu icons are 3D renders of the models. Parts marked (moves) animate in g
 - The crude oil deposit uses base-game dark stone textures as a placeholder look.
 - Crude Oil spawns in asteroids. On a planet it only appears once the planet's ore map lists `CrudeOil_01`.
 
+## 0.15 (2026-12-28): Fuel Oil Tanks
+- Greg picked "Fuel Oil tanks": four lagged, steam-heated tanks (`design_fueloil.py`): 3x3x3 horizontal tank on saddles with walkway (large grid; scaled copy on small grid), 1x2x1 upright service tank, 2x2x1 small cell.
+- They store the gas the Fuel Oil Heater makes (id `GWShaftPower`, now shown as "Heated Fuel Oil"); engines and Shaft Generators draw from them. Capacity 0.3x the hydrogen tank (large 4.5M L = 1,250 MWh).
+
+## 0.14 (2026-12-28): nothing pokes out of its block space
+- Six-angle check found parts past the block edge on 8 blocks; `geom.settle_inside()` pulls them back on every build.
+
 ## 0.11 (2026-12-21): modular Marine Diesel Engine (details in `MODULAR-NOTES.md` at the repo root)
 - New family in one G-menu slot: Marine Engine Front End, Middle Section and Back End (large and small). Front + any number
   of middles + back in a row looks like one engine; every joint face has a shaft port and a conveyor port that line up.

@@ -17,7 +17,7 @@
                 <TypeId>MyObjectBuilder_GasProperties</TypeId>
                 <SubtypeId>GWShaftPower</SubtypeId>
             </Id>
-            <DisplayName>Shaft Power</DisplayName>
+            <DisplayName>Heated Fuel Oil</DisplayName>
             <Icon>Textures\GUI\Icons\GWShaftPower.dds</Icon>
             <!-- 1 L = 1 MW for one second -->
             <EnergyDensity>0.0002778</EnergyDensity>

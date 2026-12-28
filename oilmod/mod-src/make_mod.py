@@ -25,7 +25,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 VAN = os.path.join(HERE, "..", "vanilla")
 MOD = os.path.join(HERE, "..", "mod")
-VERSION = "0.14"
+VERSION = "0.15"
 ICONS_3D = os.path.join(HERE, "..", "models-src", "icons")   # renders made by models-src/design.py --icons
 
 CUBES = "".join(open(f, encoding="utf-8-sig").read() for f in sorted(glob.glob(os.path.join(VAN, "CubeBlocks", "*.sbc"))))
@@ -172,6 +172,23 @@ for src, sub, name in [("LargeHydrogenTank", "GWDieselTankLarge", "Diesel Tank")
                        ("SmallHydrogenTankSmall", "GWDieselTankSmallSmall", "Small Diesel Tank")]:
     make(src, sub, name, "Stores Diesel fuel for Diesel Thrusters and Diesel Generators. Holds half the litres of a hydrogen tank, but Diesel has 3x the energy per litre.",
          "GWDieselTank", "GWDieselTank" + ("S" if "SmallSmall" in sub or sub.endswith("LargeSmall") else "L"), "GWDieselTanks", edits=[tank])
+
+# ---- Fuel Oil Tanks (0.15): store the heated fuel a Fuel Oil Heater makes, so a plant can stock up or a ship can carry it --
+def fo_tank(d):
+    d = tag(d, "StoredGasId", gas_id("GWShaftPower"))
+    d = tag(d, "Capacity", "%d" % round(num(d, "Capacity") * 0.3))   # large: 4.5M L = 1,250 MWh, about 4 h of one 300 MW plant
+    d = remove(d, "BlueprintClasses")
+    return d
+
+
+for src, sub, name in [("LargeHydrogenTank", "GWFuelOilTankLarge", "Fuel Oil Tank"),
+                       ("LargeHydrogenTankSmall", "GWFuelOilTankLargeSmall", "Small Fuel Oil Tank"),
+                       ("SmallHydrogenTank", "GWFuelOilTankSmall", "Fuel Oil Tank"),
+                       ("SmallHydrogenTankSmall", "GWFuelOilTankSmallSmall", "Small Fuel Oil Tank")]:
+    make(src, sub, name, "Lagged, steam-heated tank for Heated Fuel Oil. A Fuel Oil Heater fills it over conveyors, and Marine Diesel Engines "
+         "and Shaft Generators draw from it, so a power plant keeps running while the heater catches up. Fill one at a refinery and fly it "
+         "to another base to run a generator there.",
+         "GWFuelOilTank", "GWFuelOilTank" + ("S" if "SmallSmall" in sub or sub.endswith("LargeSmall") else "L"), "GWFuelOilTanks", edits=[fo_tank])
 
 # ---- Diesel Thrusters (work like hydrogen thrusters, burn Diesel) -------------------------------------------------------
 def propeller(d):
@@ -706,7 +723,7 @@ write("GWOil_GasProperties.sbc", """    <GasProperties>
                 <TypeId>MyObjectBuilder_GasProperties</TypeId>
                 <SubtypeId>GWShaftPower</SubtypeId>
             </Id>
-            <DisplayName>Shaft Power</DisplayName>
+            <DisplayName>Heated Fuel Oil</DisplayName>
             <Icon>Textures\\GUI\\Icons\\GWShaftPower.dds</Icon>
             <!-- 1 L = 1 MW for one second -->
             <EnergyDensity>%.7f</EnergyDensity>
@@ -932,6 +949,7 @@ GROUP_NAMES = {
     "GWOilDistillers": ("Oil Distillers", "GWOilDistillationTower"),
     "GWDieselPumps": ("Diesel Pumps", "GWDieselPump"),
     "GWDieselTanks": ("Diesel Tanks", "GWDieselTank"),
+    "GWFuelOilTanks": ("Fuel Oil Tanks", "GWFuelOilTank"),
     "GWDieselThrusters": ("Diesel Thrusters", "GWDieselThrust"),
     "GWMarineEngines": ("Marine Diesel Engines", "GWMarineEngine"),
     "GWShaftGenerators": ("Shaft Generators", "GWShaftGenerator"),

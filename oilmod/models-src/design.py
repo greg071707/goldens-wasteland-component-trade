@@ -1158,6 +1158,7 @@ for _n_, _h_ in (("GWMarineEngine", (3.75, 5.0, 7.5)), ("GWShaftGenerator", (3.7
 
 exec(compile(open(os.path.join(HERE, "design_v4.py")).read(), os.path.join(HERE, "design_v4.py"), "exec"))
 exec(compile(open(os.path.join(HERE, "design_marine.py")).read(), os.path.join(HERE, "design_marine.py"), "exec"))
+exec(compile(open(os.path.join(HERE, "design_fueloil.py")).read(), os.path.join(HERE, "design_fueloil.py"), "exec"))
 
 
 def build(name):

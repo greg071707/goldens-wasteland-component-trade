@@ -18,6 +18,10 @@
                 <string>OxygenTank/GWDieselTankLargeSmall</string>
                 <string>OxygenTank/GWDieselTankSmall</string>
                 <string>OxygenTank/GWDieselTankSmallSmall</string>
+                <string>OxygenTank/GWFuelOilTankLarge</string>
+                <string>OxygenTank/GWFuelOilTankLargeSmall</string>
+                <string>OxygenTank/GWFuelOilTankSmall</string>
+                <string>OxygenTank/GWFuelOilTankSmallSmall</string>
                 <string>Thrust/GWDieselThrustLargeLarge</string>
                 <string>Thrust/GWDieselThrustLargeSmall</string>
                 <string>Thrust/GWDieselThrustSmallLarge</string>
@@ -81,6 +85,18 @@
                 <Block Type="MyObjectBuilder_OxygenTank" Subtype="GWDieselTankLargeSmall" />
                 <Block Type="MyObjectBuilder_OxygenTank" Subtype="GWDieselTankSmall" />
                 <Block Type="MyObjectBuilder_OxygenTank" Subtype="GWDieselTankSmallSmall" />
+            </Blocks>
+        </BlockVariantGroup>
+        <BlockVariantGroup>
+            <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GWFuelOilTanks" />
+            <Icon>Textures\GUI\Icons\GWOil_GWFuelOilTankLarge.dds</Icon>
+            <DisplayName>Fuel Oil Tanks</DisplayName>
+            <Description>GW Oil Industry</Description>
+            <Blocks>
+                <Block Type="MyObjectBuilder_OxygenTank" Subtype="GWFuelOilTankLarge" />
+                <Block Type="MyObjectBuilder_OxygenTank" Subtype="GWFuelOilTankLargeSmall" />
+                <Block Type="MyObjectBuilder_OxygenTank" Subtype="GWFuelOilTankSmall" />
+                <Block Type="MyObjectBuilder_OxygenTank" Subtype="GWFuelOilTankSmallSmall" />
             </Blocks>
         </BlockVariantGroup>
         <BlockVariantGroup>
