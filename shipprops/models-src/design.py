@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """GW Ship Propellers models: 17 marine propeller designs in 5 cube sizes (1, 2, 3, 5, 7) for small and large grid.
 
     python3 design.py <gwm out dir> [--icons <dir>] [--preview <dir>] [--only Design[,Design]] [--sizes L1,S3] [-j 4]

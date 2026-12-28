@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Exports the GW Ship Propellers models to JSON for the 3D showcase page (index.html next to this file).
 
     python3 export.py <out dir> [--grids L,S]

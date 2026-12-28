@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Builds the GW Ship Propellers mod (data only, no scripts: works on Xbox and PC) into shipprops/mod/.
 
 17 marine propeller designs x 5 cube sizes (1, 2, 3, 5, 7) x 2 grids = 170 thruster blocks.

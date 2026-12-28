@@ -82,3 +82,7 @@ Use an alt account that owns the game if you can. The saved login can expire aft
 - **Other servers:** fork the repo, swap in your own `Sandbox_config.sbc` and `config.json`, and add your own secrets.
 - **Privacy:** Discord posts, GitHub replies and saved quotes never include the blueprint's mod.io/Workshop link or uploader. The picture is copied and uploaded as a file, so it doesn't point back to mod.io either. Links typed into the GitHub issue form are public on the issue itself; the website relay keeps them out of view (they're also masked in the run logs).
 - **Issues are public.** Anyone can see requests and prices. That fits the "screenshot + GPS gets posted" rule, but don't put anything private in notes.
+
+## Ownership
+
+Property of Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. No copying, re-uploading, changing for release or selling without written permission. See [LICENSE.txt](LICENSE.txt), which also lists the parts made by other people.
