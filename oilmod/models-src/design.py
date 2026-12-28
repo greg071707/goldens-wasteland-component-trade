@@ -20,7 +20,7 @@ import numpy as np  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from geom import Mesh, write_gwm, construction_stage, render_icon, rot_to, fix_coplanar, separate, fights  # noqa: E402
+from geom import Mesh, write_gwm, construction_stage, settle_inside, render_icon, rot_to, fix_coplanar, separate, fights  # noqa: E402
 
 # materials (base-game, from the probe)
 PAINT = "PaintedMetal_Colorable"       # takes the player's colour
@@ -1168,6 +1168,8 @@ def build(name):
     if getattr(mesh, "ports", None):
         finish(mesh, getattr(mesh, "small_scale", None))
     half = ext(src) if src != "-" else BIG_HALF.get(name)
+    if half is not None:
+        mesh.settled = settle_inside(mesh, half)
     mesh.moved = fix_coplanar(mesh, half)
     for sname, smesh, R, t in subs:
         fix_coplanar(smesh)
@@ -1212,7 +1214,7 @@ def make_one(name, out, icons=None, preview=None):
     nv = write_gwm(mesh, os.path.join(out, "GWOil_" + name + ".gwm"), src)
     for f, smesh in subs:
         write_gwm(smesh, os.path.join(out, f + ".gwm"), "-")
-    line = "%-28s %6d tris %7d verts  fix %s sep %s" % (name, mesh.tri_count(), nv, getattr(mesh, "moved", ""), getattr(mesh, "sep", ""))
+    line = "%-28s %6d tris %7d verts  fix %s sep %s settle %s" % (name, mesh.tri_count(), nv, getattr(mesh, "moved", ""), getattr(mesh, "sep", ""), getattr(mesh, "settled", ""))
     half = ext(src) if src != "-" else BIG_HALF.get(name)
     if half is not None:
         half = np.asarray(half, float)

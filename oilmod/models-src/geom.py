@@ -559,6 +559,69 @@ def write_gwm(mesh, path, source="-", uv_scale=0.5, one_sided=True):
     return vi
 
 
+def settle_inside(mesh, half, margin=0.002, max_push=0.12, min_scale=0.88):
+    """v0.14: pull parts that poke out of the block's box back inside it, so they don't clip into the next block.
+    Pieces are separate connected parts (welded by position across materials). A piece that sticks out on one side is
+    moved in by its overhang (up to max_push); one that sticks out on both sides of an axis is squeezed about its middle
+    along that axis (to no less than min_scale). Returns (pieces fixed, worst overhang left in metres)."""
+    half = np.asarray(half, float) - margin
+    refs, pts = [], []
+    for mat, (P, N, T) in mesh.parts.items():
+        for i in range(len(P)):
+            refs.append((mat, i)); pts.append(P[i])
+    if not pts:
+        return 0, 0.0
+    A = np.asarray(pts, float)
+    key = np.round(A / 1e-3).astype(np.int64)
+    _, inv = np.unique(key, axis=0, return_inverse=True)
+    inv = inv.reshape(-1)
+    base, rows, cols = 0, [], []
+    off = {}
+    for mat, (P, N, T) in mesh.parts.items():
+        off[mat] = base
+        for a, b, c in T:
+            rows += [inv[base + a], inv[base + b]]; cols += [inv[base + b], inv[base + c]]
+        base += len(P)
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    n = int(inv.max()) + 1
+    _, lab = connected_components(coo_matrix((np.ones(len(rows)), (rows, cols)), shape=(n, n)), directed=False)
+    vl = lab[inv]
+    fixed = 0
+    for c in np.unique(vl[np.any(np.abs(A) > half + 1e-6, axis=1)]):
+        idx = np.where(vl == c)[0]
+        Q = A[idx]
+        lo, hi = Q.min(0), Q.max(0)
+        new = Q.copy()
+        ok = True
+        for ax in range(3):
+            o_hi, o_lo = hi[ax] - half[ax], -half[ax] - lo[ax]
+            if o_hi <= 0 and o_lo <= 0:
+                continue
+            if o_hi > 0 and o_lo > 0:
+                sc = (2 * half[ax]) / (hi[ax] - lo[ax])
+                if sc < min_scale:
+                    ok = False; break
+                mid = (hi[ax] + lo[ax]) / 2
+                new[:, ax] = (new[:, ax] - mid) * sc          # the piece now spans the box exactly on this axis
+            else:
+                push = -o_hi if o_hi > 0 else o_lo
+                if abs(push) > max_push:
+                    ok = False; break
+                new[:, ax] += push
+                if new[:, ax].min() < -half[ax] - 1e-6 or new[:, ax].max() > half[ax] + 1e-6:
+                    ok = False; break
+        if not ok:
+            continue
+        for j, k in enumerate(idx):
+            mat, i = refs[k]
+            mesh.parts[mat][0][i] = new[j]
+        A[idx] = new
+        fixed += 1
+    left = float(np.max(np.abs(A) - half - margin)) if len(A) else 0.0
+    return fixed, max(0.0, left)
+
+
 def construction_stage(mesh, frac, scaffold_mat, half_extent):
     """Build-progress model: triangles whose centre is below frac of the height, plus a scaffold frame."""
     mn, mx = mesh.bounds()

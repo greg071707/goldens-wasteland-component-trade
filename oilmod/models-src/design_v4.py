@@ -1448,8 +1448,8 @@ def field_still4():
     m.cyl(GLASS, GLASS, rc + [0.36, 0.0, 0], (0, 1, 0), 0.04, 0.6, 8)
     m.pipe(STEEL, [tc + [0.3, 0.0, 0.25], rc + [-0.1, 0.0, -0.3]], 0.05, None, 8)
     # chimney
-    m.cyl(SOOT, None, (-0.95, -0.15, -0.95), (0, 1, 0), 0.16, 2.55, 14)
-    m.cyl(VDARK, VDARK, (-0.95, 2.3, -0.95), (0, 1, 0), 0.2, 0.08, 14)
+    m.cyl(SOOT, None, (-0.95, -0.15, -0.95), (0, 1, 0), 0.16, 2.4, 14)       # v0.14: lower, so the rain cap stays in the block
+    m.cyl(VDARK, VDARK, (-0.95, 2.15, -0.95), (0, 1, 0), 0.2, 0.08, 14)
     light(m, (HX - 0.035, -0.5, -0.5), (1, 0, 0), 0.18, 0.06)
     # fire door hinges + latch, flame sign, maker's plate, flanged joints, worm-tub water feed, receiver drain, rain cap
     for y in (-1.6, -0.85):
@@ -1461,14 +1461,15 @@ def field_still4():
     nameplate(m, (-0.78, -2.05, -HZ + 0.03), (0, 0, -1), (0, 1, 0), 0.5, 0.2, lines=2, seed=52)
     flange(m, tc + [0, 1.75, 0], (0, 1, 0), 0.08)
     flange(m, pc + [0, 2.22, 0], (0, 1, 0), 0.08)
-    m.pipe(STEEL, [tc + [0.45, 1.1, 0.0], tc + [0.62, 1.1, 0.0], tc + [0.62, 2.0, 0.0]], 0.04, 0.1, 8)
-    valve(m, tc + [0.62, 1.55, 0.0], (0, 1, 0), 0.05, (1, 0, 0))
+    # worm-tub water feed on the tub's back, inside the block (v0.14: it stuck 13 cm out of the side)
+    m.pipe(STEEL, [tc + [0.0, 1.1, 0.45], tc + [0.0, 1.1, 0.6], tc + [0.0, 2.0, 0.6]], 0.04, 0.1, 8)
+    valve(m, tc + [0.0, 1.55, 0.6], (0, 1, 0), 0.05, (1, 0, 0))
     m.pipe(STEEL, [rc + [0, -0.05, -0.36], rc + [0, -0.05, -0.55], rc + [0, -0.25, -0.55]], 0.035, 0.08, 8)
     valve(m, rc + [0, -0.05, -0.47], (0, 0, -1), 0.04, (0, 1, 0))
-    m.frustum(VDARK, VDARK, None, (-0.95, 2.48, -0.95), (0, 1, 0), 0.3, 0.05, 0.16, 14)
+    m.frustum(VDARK, VDARK, None, (-0.95, 2.31, -0.95), (0, 1, 0), 0.3, 0.05, 0.16, 14)
     for k in range(3):
         a = 2 * math.pi * k / 3 + 0.4
-        m.beam(DARK, (-0.95 + 0.18 * math.cos(a), 2.38, -0.95 + 0.18 * math.sin(a)), (-0.95 + 0.18 * math.cos(a), 2.5, -0.95 + 0.18 * math.sin(a)), 0.02)
+        m.beam(DARK, (-0.95 + 0.18 * math.cos(a), 2.21, -0.95 + 0.18 * math.sin(a)), (-0.95 + 0.18 * math.cos(a), 2.33, -0.95 + 0.18 * math.sin(a)), 0.02)
     port(m, "L", (0, -HY, 0), (0, -1, 0)); port(m, "L", (0, -1.25, HZ), (0, 0, 1))
     m.nosrcports = True
     return m, src
