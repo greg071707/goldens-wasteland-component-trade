@@ -384,7 +384,7 @@ namespace GwWater
             if (!S.Waves) return "off";
             if (!S.Enabled || _e.Suspended) return "the water is off";
             if (_faults >= 5) return "stopped after 5 errors (see the Torch log)";
-            if (_e.Surface != null) return "this world's planet mod draws a sea with flat plates (planet 1.8 or newer has a round one)";
+            if (_e.Surface != null) return "this world's planet mod draws a sea with flat plates (planet 1.9 or newer has a round one)";
             if (!_looked) LookForBlocks();
             if (_missing != null) return _missing;
             double side, height;

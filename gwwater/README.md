@@ -107,7 +107,7 @@ ocean floor is about 900 to 1,000 m below it.
 
 - **Real moving waves** (`!water waves on|off|calm|normal|storm`, off by default). Xbox and PC players see them: they are
   hidden blocks of the GW Ballast Tank mod (1.3) that the plugin moves around the players, so nobody installs anything.
-  They need the round sea of the planet mod (1.8); without it the plugin says so and leaves them off.
+  They need the round sea of the planet mod (1.9); without it the plugin says so and leaves them off.
 - **Boats rock.** A ship rides on the shape of the very model that is shown. A small boat follows every wave, a long ship lies
   on several at once and hardly moves, a boat docked to a base stays still, and a submarine deep down feels nothing.
 - **Fast boats skip from crest to crest.** From 3 m/s up, and fully from 8 m/s, a ship takes the lowest way over the waves
@@ -164,7 +164,7 @@ ocean floor is about 900 to 1,000 m below it.
 1. Take `GwWater-1.6.0-plugin.zip` (manifest.xml + GwWater.dll). Upload it, as it is, to the Torch server's
    `Plugins` folder and delete the old GwWater zip. Same plugin GUID, so Torch replaces 1.0-1.3.
 2. Add the **GW Ballast Tank** mod (1.3, before the plugin) to the server's mod list. It has the tanks, the propellers and
-   the waves. The waves also need planet 1.8, the one with the round sea.
+   the waves. The waves also need planet 1.9, the one with the round sea.
 3. Restart. `Instance/GwWater.json` keeps your 1.0 settings; the new settings are added with their defaults.
 4. Optional: the planet 1.5.1 update cuts holes in the visible sea over the two mines and the chasm, so they no
    longer look flooded (the physics treats them as dry either way).
@@ -310,7 +310,7 @@ Results are pushed to the `<branch>-ci-out-<part>` branches (`summary.txt`, full
   1.4's smoother piloting has not yet been tried by a person on the live server.
 - The visible sea is one sphere at 0 m. In a shaft or tunnel dug below sea level on land, the water surface
   still shows across the shaft at 0 m (the physics treats it as dry, so nothing floats there).
-- With planet 1.8 the sea is a smooth ball at 0 m, the sea level the map was drawn for. On older planets it is made of
+- With planet 1.9 the sea is a smooth ball at 0 m, the sea level the map was drawn for. On older planets it is made of
   about 4,000 flat triangles that sit up to ~150 m below that; GwWater floats things on exactly those triangles.
 - The waves have not been tried on an Xbox yet. They are a picture without a body, so water shows inside a hull below the
   waterline, and there is no spray and no wake. Parked boats rock while a player is near; ships far from everybody lie flat.

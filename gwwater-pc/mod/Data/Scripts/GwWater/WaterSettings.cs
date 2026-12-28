@@ -116,7 +116,7 @@ namespace GoldensWasteland.Water
         // Players who switched that panel off ("!water hud off"), by Steam/Xbox id.
         public List<ulong> HudOff;
 
-        // ---- waves (new in 1.6, plugin only; needs the GW Ballast Tank mod 1.3 and planet 1.8)
+        // ---- waves (new in 1.6, plugin only; needs the GW Ballast Tank mod 1.3 and planet 1.9)
 
         // Real, moving waves around every player at sea, and ships that ride on them. Off until an admin turns it on.
         public bool Waves = false;

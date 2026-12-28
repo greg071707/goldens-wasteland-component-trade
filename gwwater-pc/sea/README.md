@@ -14,12 +14,12 @@ waves that ships rock on lie on top of it; they are in `../waves` and belong to 
 ```
 python -I make_round_sea.py ../planetdata out/Models/GW/GW_SeaSphere.mwm
 python paint_round_sea.py out ocean
-python -I build_planet.py <newest planet zip> out <new zip>
+python -I build_planet.py <newest planet zip> out <new zip> <new version>
 ```
 
-Before planet 1.8 the sea was the game's own cloud ball: 4,000 flat plates of up to 5.9 km (`GW_SeaSphere_original.mwm`,
+Before planet 1.9 the sea was the game's own cloud ball: 4,000 flat plates of up to 5.9 km (`GW_SeaSphere_original.mwm`,
 `make_sea.py`, `make_textures.py`, `set_sea_look.py`). Their edges were a hard line on the water, the sea between them lay
-up to 149 m too low, and the far foam layer made white blotches. These tools are kept to look things up; planet 1.8 does
+up to 149 m too low, and the far foam layer made white blotches. These tools are kept to look things up; planet 1.9 does
 not use them.
 
 Limits, from the game: this sea alone is flat, it goes dark with the sun, and it fades out in the last few metres in

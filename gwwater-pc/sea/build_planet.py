@@ -1,14 +1,16 @@
 """Puts the round sea into the newest planet mod zip and writes the new upload zip.
 
-usage: python -I build_planet.py <newest planet zip> <sea folder> <out zip>
+usage: python -I build_planet.py <newest planet zip> <sea folder> <out zip> [new version]
 
 <sea folder> holds Models/GW/GW_SeaSphere.mwm (make_round_sea.py) and Textures/GW/Water/GW_Sea_*.dds (paint_round_sea.py).
 Only the sea changes: its model, its two pictures and its layer in the planet definition; the old foam and the pictures of
-the old looks go. Every other file is copied as it is, and the result is checked against the input. Stops when the zip is
-not the planet the sea was made for (its heights decide where the sea has holes over the dry pits).
+the old looks go. With a version, the two places that name the planet's version get it too. Every other file is copied as
+it is, and the result is checked against the input. Stops when the zip is not the planet the sea was made for (its heights
+decide where the sea has holes over the dry pits).
 """
 import hashlib
 import os
+import re
 import sys
 import zipfile
 
@@ -17,6 +19,7 @@ sys.path.insert(0, HERE)
 import set_round_sea  # noqa: E402
 
 SBC = 'Data/GW_PlanetGeneratorDefinitions.sbc'
+MOD = 'metadata.mod'
 HEIGHTS = 'Data/PlanetDataFiles/GWWastelandS4/'
 NEW = ('Models/GW/GW_SeaSphere.mwm', 'Textures/GW/Water/GW_Sea_cm.dds', 'Textures/GW/Water/GW_Sea_alphamask.dds')
 
@@ -46,6 +49,12 @@ def main():
             new[n] = f.read()
     text = z.read(names[SBC]).decode('utf-8-sig')
     new[SBC] = set_round_sea.put(text).encode()
+    if len(sys.argv) > 4:
+        new[MOD] = z.read(names[MOD])
+        for n, where in ((MOD, rb'(<ModVersion>)[^<]*'), (SBC, rb'(<DisplayName>GW Wasteland S4 v)[^<]*')):
+            new[n], times = re.subn(where, lambda m: m[1] + sys.argv[4].encode(), new[n])
+            if times != 1:
+                sys.exit('%s names the version %d times' % (n, times))
     kept = [n for n in names if n not in new and not old(n)]
     left = b'\n'.join(z.read(names[n]) for n in kept if n.lower().endswith('.sbc')) + new[SBC]
     for n in names:
@@ -65,7 +74,7 @@ def main():
     if bad or len(crc) != len(kept) + len(new):
         sys.exit('files changed that should not: %s' % bad)
     gone = [n for n in names if n not in crc]
-    print('%s: %d files kept as they were, %d sea files new, %d old ones out (%s), %.0f MB' % (
+    print('%s: %d files kept as they were, %d new or changed, %d old ones out (%s), %.0f MB' % (
         out, len(kept), len(new), len(gone), ', '.join(gone), os.path.getsize(out) / 1e6))
 
 

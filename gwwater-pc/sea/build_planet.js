@@ -1,8 +1,8 @@
 // The same job as build_planet.py, for a browser page or node: puts the round sea into the newest planet zip.
 // Files that do not change are copied byte for byte in their packed form. Throws when anything is not as expected.
 //
-//   buildPlanet(zip bytes, {path in the zip: file bytes}, {face: sha256 hex})
-async function buildPlanet(input, sea, heights) {
+//   buildPlanet(zip bytes, {path in the zip: file bytes}, {face: sha256 hex}, new version or nothing)
+async function buildPlanet(input, sea, heights, version) {
   const SBC = 'Data/GW_PlanetGeneratorDefinitions.sbc';
   const NEW = ['Models/GW/GW_SeaSphere.mwm', 'Textures/GW/Water/GW_Sea_cm.dds', 'Textures/GW/Water/GW_Sea_alphamask.dds'];
   const old = (n) => n === 'Models/GW/GW_SeaFoam.mwm' || n.startsWith('Textures/GW/Water/GW_Sea');
@@ -62,7 +62,10 @@ async function buildPlanet(input, sea, heights) {
     '\t<FadeOutRelativeAltitudeStart>0</FadeOutRelativeAltitudeStart>', '\t<FadeOutRelativeAltitudeEnd>0</FadeOutRelativeAltitudeEnd>',
     '\t<Color>', '\t\t<X>1</X>', '\t\t<Y>1</Y>', '\t\t<Z>1</Z>', '\t\t<W>1000000000</W>', '\t</Color>', '</CloudLayer>'].join('\n' + t);
   s = s.split(found[0]).join(now);
+  const name = (text, where) => { let n = 0; const r = text.replace(where, (m, a) => { n++; return a + version; }); if (n !== 1) throw Error('the version is named ' + n + ' times'); return r; };
+  if (version) s = name(s, /(<DisplayName>GW Wasteland S4 v)[^<]*/g);
   const add = { ...sea, [SBC]: new TextEncoder().encode(crlf ? s.replace(/\n/g, '\r\n') : s) };
+  if (version) add['metadata.mod'] = new TextEncoder().encode(name(new TextDecoder('utf-8', { ignoreBOM: true }).decode(await read(by.get('metadata.mod'))), /(<ModVersion>)[^<]*/g));
 
   const kept = files.filter((f) => !(f.name in add) && !old(f.name));
   for (const f of kept) {

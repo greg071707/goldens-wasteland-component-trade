@@ -2,7 +2,7 @@
 
 usage: python -I set_round_sea.py <GW_PlanetGeneratorDefinitions.sbc>
 
-Edits only the sea's cloud layer (the one that uses GW_SeaSphere.mwm) and takes out the foam layer of planet 1.6 and 1.7,
+Edits only the sea's cloud layer (the one that uses GW_SeaSphere.mwm) and takes out the foam layer of planet 1.6 to 1.8,
 which only made white blotches far away. The rest of the file, comments included, stays as it is. Safe to run again.
 """
 import re
