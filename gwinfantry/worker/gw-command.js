@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 // gw-command: relay between the GwInfantry plugin and the RTS command map page.
 //
 // Plugin (Authorization: Bearer <GW_KEY>):

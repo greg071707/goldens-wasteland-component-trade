@@ -1,3 +1,4 @@
+-- Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 -- D1 database "gw-command" for the gw-command worker.
 CREATE TABLE IF NOT EXISTS links   (code TEXT PRIMARY KEY, steam TEXT NOT NULL, name TEXT, exp INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS tokens  (hash TEXT PRIMARY KEY, steam TEXT NOT NULL, name TEXT, created INTEGER NOT NULL);
