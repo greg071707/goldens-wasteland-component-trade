@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Exports every GW Plane Parts model (as placed in game: 1 block, shifted to its mount face) to JSON for the
 3D showcase page.   python3 export.py <out dir>"""
 import base64, json, os, sys

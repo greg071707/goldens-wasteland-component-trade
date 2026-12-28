@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Builds the GW Oil Industry mod (data only, works on Xbox and PC) into oilmod/mod/.
 
 Every block is cloned from a base-game (non-DLC) vanilla definition in oilmod/vanilla/, renamed to a GW* subtype and

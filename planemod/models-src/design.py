@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """GW Plane Parts models: decorative propellers, helicopter rotors, jet engines and a lift fan, small and large grid.
 
     python3 design.py <gwm out dir> [--icons <icon dir>] [--preview <png dir>]

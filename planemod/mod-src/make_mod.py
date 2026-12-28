@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Builds the GW Plane Parts mod (data only, no scripts: works on Xbox and PC) into planemod/mod/.
 
 Decorative propellers, helicopter rotors, jet engines and a VTOL lift fan for small and large grids.

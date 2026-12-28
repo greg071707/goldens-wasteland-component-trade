@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Builds the GW Auto Farm mod (data only, works on Xbox and PC) into farmmod/mod/.
 
 One block, the Auto Farm (large grid, 1x1x1). It is an assembler-type block with one "crop" per seed type:
