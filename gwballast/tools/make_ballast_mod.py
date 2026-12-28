@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Builds the GW Ballast Tank mod's art and the mod.io upload zip.
 
 usage: python -I make_ballast_mod.py <gwballast folder> <out folder> <version>
