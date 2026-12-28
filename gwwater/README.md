@@ -110,6 +110,9 @@ ocean floor is about 900 to 1,000 m below it.
   They need the round sea of the planet mod (1.8); without it the plugin says so and leaves them off.
 - **Boats rock.** A ship rides on the shape of the very model that is shown. A small boat follows every wave, a long ship lies
   on several at once and hardly moves, a boat docked to a base stays still, and a submarine deep down feels nothing.
+- **Fast boats skip from crest to crest.** From 3 m/s up, and fully from 8 m/s, a ship takes the lowest way over the waves
+  that it could really fly: it never drops faster than 6 m/s² nor climbs harder than 8 m/s². So a boat at full speed neither
+  ploughs through the waves nor shakes its crew.
 - Near land the waves are always the calm ones (`WaveShoreDepth`), and over the dry pits there are none.
 - The pieces of the sea have no body: nothing can hit them, they belong to nobody and are never saved in the world.
 - When the waves are switched on, the sea around the players rises by about 3 m once, over 12 seconds.
