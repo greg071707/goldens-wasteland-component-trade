@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Builds the "GW Faction Icons" data mod (no scripts, Xbox safe) from the pictures in icons/.
 
 Only staff put pictures in icons/, and only after checking them. Each file is named after the order code the
