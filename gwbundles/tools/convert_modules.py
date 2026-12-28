@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Turns each old plugin's source into a bundle module (run once; output is committed).
 - TorchPluginBase -> GwModule
 - whole-world scans -> the shared lists in GwShared

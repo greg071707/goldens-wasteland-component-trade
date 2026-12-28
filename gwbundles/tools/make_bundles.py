@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Writes the bundle projects (csproj, manifest, Bundle.cs). Edit the tables here, then run:
    python3 tools/make_bundles.py   (from gwbundles/)"""
 import os
