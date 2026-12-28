@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Small mesh toolkit for GW Oil Industry models: primitives, transforms, .gwm writer and an SE-style icon renderer.
 
 Space Engineers model space: +X right, +Y up, -Z forward (the block's front). Units are metres.

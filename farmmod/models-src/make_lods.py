@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Distance detail levels (LODs) for GW block models.
 
 Usage: python make_lods.py <gwm dir> [min_tris]

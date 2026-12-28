@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Turn every triangle so the game draws it from the side its normal points to.
 
 Usage: python fix_winding.py <gwm dir>
