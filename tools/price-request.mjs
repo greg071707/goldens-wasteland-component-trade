@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 // Price bot: reads a request (GitHub issue form or manual run), downloads the blueprint,
 // prices it with the same engine as the website, then writes quotes/<id>.json,
 // a comment for the issue, and (optionally) posts the bill to Discord.
