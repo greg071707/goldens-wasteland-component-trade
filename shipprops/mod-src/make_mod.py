@@ -2,22 +2,26 @@
 """Builds the GW Ship Propellers mod (data only, no scripts: works on Xbox and PC) into shipprops/mod/.
 
 17 marine propeller designs x 5 cube sizes (1, 2, 3, 5, 7) x 2 grids = 170 thruster blocks.
-Balance: thrust and power depend ONLY on grid and size, never on the design.
-  m = box edge in large-grid cells (large: m = n, small: m = n / 5, since 5 small cells = 1 large cell)
-  ForceMagnitude = 160,000 N * m^3.25, MaxPowerConsumption = 0.4 MW * m^3
-  So two propellers in the same size box give the same thrust on either grid (small 5x5x5 = large 1x1x1):
-  no small-grid subgrid trick, and one big propeller beats many small ones.
+Balance (0.3, for the water of GwWater 1.4 and later): thrust and power depend ONLY on grid and size, never on the
+design, and follow the plain Propeller of the GW Ballast Tank mod (1,200 kN for 2.4 MW, small 180 kN for 0.6 MW).
+  ForceMagnitude = 400 kN * n^2.2 (large grid), 24 kN * n^2.2 (small grid): a bigger disc moves more water.
+  MaxPowerConsumption = the plain propeller's watts per newton * n^-0.1, components and mass * n^2, PCU 25 + 10 n:
+  one big propeller costs less of everything than many small ones with the same thrust.
 Atmospheric thruster type that needs a planet's atmosphere (never works in space). The mod works on its own in any
 world (personal Xbox/PC worlds included) with no plugin: there it is simply an electric atmospheric thruster. Only the
 water rule needs server code: on Golden's Wasteland the GwWater plugin switches every GW_Propeller_* block off while it
 is out of water (see ../SERVER-PLUGIN-NOTES.md). Nothing in this mod may depend on that plugin.
 
+The GW Ballast Tank mod (1.3 and later) contains these blocks; the server loads them from there.
+
     python3 ../models-src/design.py <tmp> --icons ../models-src/icons -j 4     (renders the icons)
     python3 make_mod.py                (everything: .sbc, icons, thumbnail, metadata)
     python3 make_mod.py --data-only    (only the three .sbc files; no icons or Pillow needed)
+    python3 make_mod.py --into <mod>   (puts blocks, icons and the built models into another mod's folder)
 """
 import glob
 import os
+import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,7 +30,7 @@ import design as D  # noqa: E402
 
 MOD = os.path.join(HERE, "..", "mod")
 ICONS_3D = os.path.join(HERE, "..", "models-src", "icons")
-VERSION = "0.2"
+VERSION = "0.3"
 PREFIX = "GW_Propeller_"
 
 
@@ -38,25 +42,30 @@ def sig(x, d=3):
     return round(x, -int(floor(log10(abs(x)))) + d - 1)
 
 
-def edge(g, n):
-    """Box edge in large-grid cells."""
-    return float(n) if g == "L" else n / 5.0
-
-
 def force(g, n):
-    return sig(160000.0 * edge(g, n) ** 3.25)
+    """N."""
+    return sig((400e3 if g == "L" else 24e3) * n ** 2.2)
 
 
 def power(g, n):
-    return sig(0.4 * edge(g, n) ** 3)
+    """MW. The plain propellers need 2 W per N (large grid) and 3.33 W per N (small grid)."""
+    return sig(force(g, n) * (2.0 if g == "L" else 10.0 / 3) * n ** -0.1 / 1e6)
 
 
-BASE_COMPONENTS = [("Construction", 10), ("MetalGrid", 4), ("LargeTube", 2), ("Motor", 8), ("SteelPlate", 20)]
+# for one 1x1x1; the plain propeller has 110 motors for 1,200 kN (small: 18 for 180 kN)
+BASE_COMPONENTS = {
+    "L": [("Construction", 20), ("MetalGrid", 4), ("LargeTube", 3), ("Motor", 30), ("SteelPlate", 15)],
+    "S": [("Construction", 2), ("MetalGrid", 0.4), ("LargeTube", 0.3), ("Motor", 2), ("SteelPlate", 1)],
+}
 
 
 def components(g, n):
-    k = edge(g, n) ** 3
-    return [(c, max(1, int(round(v * k)))) for c, v in BASE_COMPONENTS]
+    return [(c, max(1, int(round(v * n * n)))) for c, v in BASE_COMPONENTS[g]]
+
+
+# Ships one propeller of this size moves at 30 m/s in GwWater's sea, in tonnes, rounded down with some room.
+# (That takes 14.25 kN per tonne up to 100 t, and 142.5 kN * sqrt(tonnes) above.)
+GOOD_FOR = {"L": {1: 25, 2: 120, 3: 800, 5: 6000, 7: 20000}, "S": {1: 1.5, 2: 7, 3: 17, 5: 50, 7: 120}}
 
 
 def spin(fam, n):
@@ -83,10 +92,10 @@ GRID_NAME = {"L": "Large", "S": "Small"}
 
 
 def desc(key, fam, disp, mount, g, n):
-    return ("Electric ship propeller. Works inside a planet's atmosphere, never in space; on servers with the GwWater "
-            "plugin (Golden's Wasteland) it only works in water. Thrust is the same for every design of the same size: %s kN for %s MW at full "
-            "throttle (%dx%dx%d, %s grid). %s" % (format(force(g, n) / 1000, ",g"), format(power(g, n), "g"), n, n, n,
-                                                   GRID_NAME[g].lower(), HOWTO[mount]))
+    return ("Electric ship propeller. One of this size moves a ship of up to about %s t at 30 m/s: %s kN for %s MW at full throttle, "
+            "the same for every design of this size (%dx%dx%d, %s grid). Works in a planet's atmosphere, never in space; on servers with "
+            "the GwWater plugin (Golden's Wasteland) only in water. %s" % (
+                format(GOOD_FOR[g][n], ",g"), format(force(g, n) / 1000, ",g"), format(power(g, n), "g"), n, n, n, GRID_NAME[g].lower(), HOWTO[mount]))
 
 
 HEAD = '<?xml version="1.0" encoding="utf-8"?>\n<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">\n'
@@ -213,7 +222,7 @@ def font(size, bold=True):
 def badge(img, n, g):
     """Size and grid label on the icon, so the 10 sizes of one design can be told apart in the G menu."""
     from PIL import ImageDraw
-    im = img.copy()
+    im = img.convert("RGBA")
     d = ImageDraw.Draw(im)
     f = font(34)
     txt = "%dx%dx%d" % (n, n, n)
@@ -228,7 +237,31 @@ def badge(img, n, g):
     return im
 
 
+def save_icon(img, path):
+    """DXT5 .dds. Each 4x4 block of that format has only two colours of its own, so nearly invisible edge pixels first
+    get the colour of their neighbours: their own stray colours would show up as red dots along the edge."""
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(img.convert("RGBA")).astype(np.float64)
+    al = a[..., 3:] / 255
+
+    def soft(x, r=3):
+        """Sum over the 7 x 7 pixels around each one."""
+        for ax in (0, 1):
+            c = np.cumsum(np.pad(x, [(r + 1, r) if k == ax else (0, 0) for k in range(3)]), axis=ax)
+            x = np.take(c, range(2 * r + 1, c.shape[ax]), ax) - np.take(c, range(c.shape[ax] - 2 * r - 1), ax)
+        return x
+    near, weight = soft(a[..., :3] * al * (al > 0.4)), soft(al * (al > 0.4))
+    a[..., :3] = np.where(al > 0.4, a[..., :3], near / np.maximum(weight, 1e-4))
+    Image.fromarray(np.clip(np.rint(a), 0, 255).astype(np.uint8), "RGBA").save(path, pixel_format="DXT5")
+
+
 def main():
+    global MOD
+    built = os.path.join(MOD, "Models")
+    into = sys.argv[sys.argv.index("--into") + 1] if "--into" in sys.argv else None
+    if into:
+        MOD = into
     allb = list(blocks())
     write("GW_Propeller_CubeBlocks.sbc", "    <CubeBlocks>\n" + "".join(block(*b) for b in allb) + "    </CubeBlocks>\n")
     ids = "".join("                <string>Thrust/%s%s_%s%d</string>\n" % (PREFIX, b[0], b[4], b[5]) for b in allb)
@@ -270,7 +303,7 @@ def main():
     # ---- icons (DXT5 .dds), thumbnail, metadata
     icon_dir = os.path.join(MOD, "Textures", "GUI", "Icons")
     os.makedirs(icon_dir, exist_ok=True)
-    for old in glob.glob(os.path.join(icon_dir, "*.dds")):
+    for old in glob.glob(os.path.join(icon_dir, PREFIX + "*.dds")) + glob.glob(os.path.join(icon_dir, "GW_PropellerGroup_*.dds")):
         os.remove(old)
     missing = []
     for key, fam, disp, mount, g, n in allb:
@@ -278,17 +311,25 @@ def main():
         if not os.path.exists(png):
             missing.append(png)
             continue
-        badge(Image.open(png).convert("RGBA"), n, g).save(os.path.join(icon_dir, "%s%s_%s%d.dds" % (PREFIX, key, g, n)), pixel_format="DXT5")
+        save_icon(badge(Image.open(png), n, g), os.path.join(icon_dir, "%s%s_%s%d.dds" % (PREFIX, key, g, n)))
     for fam, gname, icon_key in D.FAMILIES:
         png = os.path.join(ICONS_3D, "%s%s_L3.png" % (PREFIX, icon_key))
         if os.path.exists(png):
-            Image.open(png).convert("RGBA").save(os.path.join(icon_dir, "GW_PropellerGroup_%s.dds" % fam), pixel_format="DXT5")
+            save_icon(Image.open(png), os.path.join(icon_dir, "GW_PropellerGroup_%s.dds" % fam))
     if missing:
         sys.exit("no rendered icons (run models-src/design.py <tmp> --icons models-src/icons): %s" % missing[:3])
-    models = glob.glob(os.path.join(MOD, "Models", PREFIX + "*.mwm"))
-    want = 2 * len(D.model_list()) + 27
-    if len(models) < want:
-        print("WARNING: models missing in mod/Models (built by the GitHub workflow): %d of %d" % (len(models), want))
+    models = glob.glob(os.path.join(built, PREFIX + "*.mwm"))
+    want = 6 * len(D.model_list()) + 27                          # block and rotor, each with two simpler ones; build stages
+    if len(models) != want:
+        print("WARNING: %d models in mod/Models (built by the GitHub workflow), %d wanted" % (len(models), want))
+    if into:
+        os.makedirs(os.path.join(MOD, "Models"), exist_ok=True)
+        for old in glob.glob(os.path.join(MOD, "Models", PREFIX + "*.mwm")):
+            os.remove(old)
+        for f in models:
+            shutil.copy(f, os.path.join(MOD, "Models"))
+        print("put %d blocks in %d groups and %d models into %s" % (len(allb), len(D.FAMILIES), len(models), MOD))
+        return
 
     th = Image.new("RGB", (512, 512), (28, 44, 60))
     for y in range(512):                                         # water gradient

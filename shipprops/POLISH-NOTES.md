@@ -49,3 +49,18 @@ the existing materials.
 * `.mwm` files in `mod/Models` are rebuilt by the "Ship propellers mod - models" workflow, not here.
 * `oilmod/models-src/design_kit.py` is not in this clone; the detail style follows `geom.py` and the existing
   helpers instead.
+
+# 0.3: smooth surfaces, versions for a distance
+
+* **Smooth normals** (`smooth_normals`): surfaces meeting at less than 42 degrees are shaded as one round surface, so
+  hubs, nozzles and blades no longer show flat strips. Real edges stay sharp.
+* **No flickering faces**: 543 pairs of faces lay exactly in the same plane (seams, flanges, straps); now 0.
+* **LOD1 and LOD2** for every block and every rotor, built by the same code with fewer sides (`DETAIL` 1 and 2) and
+  without bolts, seams and anodes. No edge collapse, so nothing folds.
+* **Round blade tips**: evenly turned stations over the last 22 % of the blade instead of a cut corner.
+* **Tunnel**: edge frame, ribs, hatches, anodes, bolted mouth rings and corner plates on the housing.
+* **RimDrive**: wide bolted ring with webs, feet, a power box and cables.
+* **VoithSchneider**: the blades are rooted in the rotor plate. **PaddleWheel**: the arch ends inside its rail.
+* Icons: no coloured dots along the edges any more (`save_icon` in `make_mod.py`).
+* Checked on the written files, back faces culled as in the game: six angles of every design, the simpler versions,
+  and the box check for all 153 models with the rotor turning.

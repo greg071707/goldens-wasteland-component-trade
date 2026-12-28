@@ -12,7 +12,9 @@ Small grid 5x5x5 is exactly as big as large grid 1x1x1 (2.5 m), so those two sha
 Space Engineers model space: +X right, +Y up, -Z front. A thruster blows water out of its front (-Z) and pushes the
 ship towards +Z. The WHOLE model (fixed part and the swept rotor) stays inside its n x n x n box (checked below).
 Faces are written one-sided in the game's winding (a front face's (b-a)x(c-a) points against its normal); only thin
-open sheets are written double-sided.
+open sheets are written double-sided. Curved surfaces get smooth normals (smooth_normals).
+Every model also gets two simpler versions for a distance (<name>_LOD1, _LOD2): the same shapes built again with fewer
+segments and without bolts, weld seams and anodes, so nothing can bend or open up the way a reduced mesh does.
 Uses the plane/oil mods' mesh toolkit (oilmod/models-src/geom.py) and model writer (oilmod/modelmaker).
 """
 import math
@@ -228,13 +230,52 @@ def game_tris(mesh):
     return out
 
 
-def write_gwm(mesh, path, uv_scale=0.5):
+def smooth_normals(gt, crease_deg):
+    """Normals of the written triangles, averaged over the neighbours that meet at a corner in an angle under
+    crease_deg (same material). Curved plates and blades then look round, and real edges stay sharp."""
+    P = np.array([g[1] for g in gt])
+    n = -np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])                 # the side that is seen
+    area = np.linalg.norm(n, axis=1)
+    n /= np.maximum(area, 1e-15)[:, None]
+    e = [P[:, (k + 1) % 3] - P[:, k] for k in range(3)]
+    e = [x / np.maximum(np.linalg.norm(x, axis=1), 1e-12)[:, None] for x in e]
+    ang = np.stack([np.arccos(np.clip(-(e[k] * e[(k + 2) % 3]).sum(1), -1, 1)) for k in range(3)], 1)
+    mats = {m: i for i, m in enumerate(sorted({g[0] for g in gt}))}
+    key = np.concatenate([np.round(P.reshape(-1, 3) * 5000).astype(np.int64),
+                          np.repeat([mats[g[0]] for g in gt], 3)[:, None]], 1)
+    _, grp = np.unique(key, axis=0, return_inverse=True)
+    grp = grp.ravel()
+    order = np.argsort(grp, kind="stable")
+    count = np.bincount(grp)
+    start = np.concatenate([[0], np.cumsum(count)[:-1]])
+    k = count[grp[order]]                                               # every corner with every corner of its group
+    a = np.repeat(np.arange(len(order)), k)
+    b = np.repeat(start[grp[order]], k) + (np.arange(k.sum()) - np.repeat(np.cumsum(k) - k, k))
+    a, b = order[a], order[b]
+    ok = (n[a // 3] * n[b // 3]).sum(1) > math.cos(math.radians(crease_deg))
+    a, b = a[ok], b[ok]
+    out = np.zeros((len(order), 3))
+    np.add.at(out, a, n[b // 3] * (area[b // 3] * ang.reshape(-1)[b])[:, None])
+    size = np.linalg.norm(out, axis=1)
+    flat = np.repeat(n, 3, axis=0)
+    out = np.where(size[:, None] > 1e-12, out / np.maximum(size, 1e-15)[:, None], flat)
+    return [(g[0], g[1], tuple(out[3 * i:3 * i + 3])) for i, g in enumerate(gt)]
+
+
+def final_tris(mesh):
+    """What the game gets: one-sided faces in its winding with smooth normals."""
+    gt = game_tris(mesh)
+    return smooth_normals(gt, 42 if DETAIL == 0 else 50) if gt else gt
+
+
+def write_gwm(mesh, path, uv_scale=0.5, lods=()):
     lines = ["SOURCE -"]
+    lines += ["LOD %.1f %s" % x for x in lods]
     for name, r1, r2, r3, t, extra in mesh.dummies:
         lines.append("DUMMY " + name + " " + " ".join("%.5f" % v for v in list(r1) + list(r2) + list(r3) + list(t)) + extra)
     vi = 0
     bymat = {}
-    for mat, ps, ns in game_tris(mesh):
+    for mat, ps, ns in final_tris(mesh):
         bymat.setdefault(mat, []).append((ps, ns))
     for mat, tl in bymat.items():
         lines.append("M " + mat)
@@ -262,7 +303,7 @@ def render(mesh, size=256, ss=2, yaw=-35.0, pitch=26.0, cull=True, fit=None, bg=
     """SE-style icon of the game triangles, back faces culled exactly like the game (so holes would show)."""
     from PIL import Image
     S = size * ss
-    gt = game_tris(mesh)
+    gt = final_tris(mesh)
     if not gt:
         return Image.new("RGBA", (size, size))
     tris = np.array([g[1] for g in gt])
@@ -346,13 +387,25 @@ def render(mesh, size=256, ss=2, yaw=-35.0, pitch=26.0, cull=True, fit=None, bg=
 
 
 # ------------------------------------------------------------------------------------------------ detail by size
+DETAIL = 0                      # 0 = the full model, 1 and 2 = the simpler ones for a distance
+
+
 def lod(B):
     """Segments round, blade sections, section points per side -- from the box edge B in metres."""
     k = math.log2(max(B, 0.5) / 0.5)
     seg = int(round(min(40, 12 + 5.5 * k)))
     sec = int(round(min(11, 4 + 1.5 * k)))
     pts = int(round(min(9, 4 + 1.0 * k)))
+    if DETAIL == 1:
+        return max(12, min(16, int(seg * 0.6))), max(3, int(sec * 0.55)), max(3, int(pts * 0.6))
+    if DETAIL == 2:
+        return 8, 2, 2
     return seg, sec, pts
+
+
+def lod_distances(B):
+    """From how far away (m) the two simpler models are shown."""
+    return min(60.0, max(12.0, 7.0 * B)), min(160.0, max(35.0, 20.0 * B))
 
 
 # ------------------------------------------------------------------------------------------------ blades
@@ -407,6 +460,9 @@ def loft(m, mat, rings, cams):
                 m.tri(mat, ctr, ring[i], ring[(i + 1) % n])
 
 
+TIP = 0.78                      # span fraction where the rounding of a blade tip starts
+
+
 def blade(m, mat, rh, R, theta0, nsec, npt, chord, pd, D, zc=0.0, thick=lambda f: 0.12, skew=lambda f: 0.0,
           rake=lambda f: 0.0, kind="ogival", spin=1, tip_bend=None):
     """Marine propeller blade wrapped on cylinders round Z, from hub radius rh to tip radius R (never beyond R).
@@ -417,9 +473,10 @@ def blade(m, mat, rh, R, theta0, nsec, npt, chord, pd, D, zc=0.0, thick=lambda f
     prof, cam = section_ring(kind, npt)
     rings, cams = [], []
     nsec += 2                                       # two extra sections for the rounded tip
-    for k in range(nsec + 1):
-        u = k / nsec
-        f = 0.45 * u + 0.55 * math.sin(PI / 2 * u)      # stations bunch up towards the tip
+    ntip = max(2, int(round(nsec * 0.42)))          # the round tip (chord_fn: from TIP on) gets its own, evenly turned
+    stations = [TIP * k / (nsec - ntip) for k in range(nsec - ntip)] + \
+               [TIP + (1 - TIP) * math.sin(PI / 2 * k / ntip) for k in range(ntip + 1)]
+    for f in stations:
         r = min(rh * 0.9 + (R - rh * 0.9) * f, R)
         phi = math.atan2(pd * D, 2 * PI * r)
         c = max(chord(f), 1e-4)
@@ -443,7 +500,7 @@ def chord_fn(nb, R, rh, ear, shape="std"):
     """Chord distribution giving expanded area ratio ear over nb blades (mean chord * span * nb = ear * pi R^2)."""
     def tip(f):
         """Elliptic tip rounding over the outer 22 % of the span (chord goes to ~3 % at the tip)."""
-        t = max(0.0, (f - 0.78) / 0.22)
+        t = max(0.0, (f - TIP) / (1 - TIP))
         return 0.03 + 0.97 * math.sqrt(max(0.0, 1 - t * t))
 
     def base(f):
@@ -492,6 +549,8 @@ def flange(m, mat, face, a, B, thick=0.03):
 
 
 def bolts(m, mat, ctr, axis, r, n, size, seg=6):
+    if DETAIL:
+        return
     R = rot_to(axis)
     for k in range(n):
         t = 2 * PI * (k + 0.5) / n
@@ -501,11 +560,15 @@ def bolts(m, mat, ctr, axis, r, n, size, seg=6):
 
 def seam(m, ctr, axis, r, B, seg, mat=SDARK):
     """Weld bead: thin ring (torus) of radius r round axis."""
+    if DETAIL:
+        return
     m.torus(mat, ctr, axis, r, B * 0.0035, seg, 4)
 
 
 def anode(m, p, out, along, B, size=1.0, mat=STEEL):
     """Sacrificial zinc anode: chamfered slab lying on a surface at p (out = surface normal, along = its long axis)."""
+    if DETAIL:
+        return
     out, along = _n(out), _n(along)
     side = np.cross(out, along)
     L, W, T = B * 0.07 * size, B * 0.03 * size, B * 0.014 * size
@@ -522,6 +585,8 @@ def anode(m, p, out, along, B, size=1.0, mat=STEEL):
 
 def flange_bolts(m, face, a, B, mat=STEEL):
     """Corner bolts on a square mounting flange (heads on the inner face, towards the block centre)."""
+    if DETAIL:
+        return
     h = B / 2
     t = B * 0.03
     q = a * 0.8
@@ -550,7 +615,8 @@ def stern_tube(m, B, a, z_end, r_end, lv, mat=HULL, fins=True):
     def rad(u):                                                        # u = 0 at the flange, 1 at the hub
         return r_end + (r0 - r_end) * (0.5 + 0.5 * math.cos(PI * u ** 1.25)) + (r0 - r_end) * 0.08 * math.sin(PI * u)
     nst = 7
-    prof = [(0.0, h - t)] + [(rad(i / nst), h - t - L * i / nst) for i in range(nst + 1)] + [(0.0, z_end)]
+    z_in = z_end + max(B * 0.003, 0.005)                               # its end lies inside the collar: two faces in one plane flicker
+    prof = [(0.0, h - t)] + [(rad(i / nst), max(h - t - L * i / nst, z_in)) for i in range(nst + 1)] + [(0.0, z_in)]
     m.revolve(mat, prof, seg)
     seam(m, (0, 0, h - t - L * 0.4), Z, rad(0.4), B, seg)                  # weld seam between the fairing courses
     # rope guard: steel collar over the hub joint, chamfered aft edge
@@ -896,7 +962,7 @@ def pod(B, n, cell, kind):
     zend = zfront - B * 0.1 - Lp
     fixed.nut(HULL, (0, yax, zend), (0, 0, -1), pr, min(B * 0.25, zend + h - B * 0.02), seg, blunt=0.2)
     for zz in (zfront - B * 0.13, zfront - B * 0.1 - Lp * 0.8):                # cooling bands
-        fixed.cylz(DARK, None, (0, yax, zz), (0, 0, -1), pr * 1.015, B * 0.015, seg)
+        fixed.cylz(DARK, None, (0, yax, zz), (0, 0, -1), pr + max(B * 0.0018, 0.002), B * 0.015, seg)
     strut(fixed, HULL, 0.0, yt - B * 0.07, yax + pr * 0.4, zfront - B * 0.24, B * 0.3, B * 0.09, seg)
     strut_root(fixed, yt - B * 0.075, zfront - B * 0.24, B * 0.3, B * 0.09, B)
     for zz in (zfront - B * 0.04, zfront - B * 0.1, zend):                    # weld seams on the pod casing
@@ -923,6 +989,60 @@ def square_bore_face(m, mat, z, half, r, seg, ref):
                    edge(a1), edge(a0))
 
 
+def tunnel_frame(m, B, h, hb, hz, hs, rb, seg):
+    """What makes the tunnel thruster a machine and not a cube: edge frame, ribs, hatches and bolted mouth rings."""
+    w = B * 0.042
+    e = B * 0.007
+    c, k = hb - w / 2, h - w / 2
+    for sx in (-1, 1):
+        for sy in (-1, 1):                                               # twelve bevelled edge beams, long ones between
+            m.bevelz(HULL2, (sx * c - w / 2, sy * c - w / 2, -h), (sx * c + w / 2, sy * c + w / 2, h), e)
+    f = w - 2 * max(0.02 * w, 0.0016)                                    # a little thinner: no two faces in one plane
+    for z in (-k, k):
+        for sx in (-1, 1):
+            m.bevelz(HULL2, (sx * c - f / 2, -c, z - f / 2), (sx * c + f / 2, c, z + f / 2), e)
+            m.bevelz(HULL2, (-c, sx * c - f / 2, z - f / 2), (c, sx * c + f / 2, z + f / 2), e)
+    t = hb - hs                                                          # room between plate and outer edge
+    for sx in (-1, 1):
+        for zz in (-B * 0.2, B * 0.2):                                   # two frames (ribs) round the unit
+            r = t * 0.8
+            m.bevelz(HULL2, (sx * hs - r, -c, zz - B * 0.012), (sx * hs + r, c, zz + B * 0.012), e * 0.5)
+            m.bevelz(HULL2, (-c, sx * hs - r, zz - B * 0.012), (c, sx * hs + r, zz + B * 0.012), e * 0.5)
+    # motor cover on top, inspection hatches on the flanks, anodes
+    m.cylz(DARK, DARK, (0, hs - B * 0.004, 0), (0, 1, 0), B * 0.135, B * 0.004 + t * 0.45, seg)
+    m.cylz(HULL, HULL, (0, hs, 0), (0, 1, 0), B * 0.1, t * 0.62, seg)
+    bolts(m, STEEL, (0, hs + t * 0.45, 0), (0, 1, 0), B * 0.118, 12, B * 0.0055)
+    m.cylz(DARK, DARK, (0, -hs + B * 0.004, 0), (0, -1, 0), B * 0.085, B * 0.004 + t * 0.45, seg)
+    bolts(m, STEEL, (0, -hs - t * 0.45, 0), (0, -1, 0), B * 0.07, 8, B * 0.0055)
+    for sx in (-1, 1):
+        x0, x1 = sorted((sx * (hs - B * 0.004), sx * (hs + t * 0.45)))
+        m.bevelz(DARK, (x0, -B * 0.13, -B * 0.12), (x1, B * 0.13, B * 0.12), e * 0.5)
+        for y in (-0.112, 0.0, 0.112):
+            for z in (-0.102, 0.102):
+                if not DETAIL:
+                    m.cylz(STEEL, STEEL, (sx * (hs + t * 0.44), y * B, z * B), (sx, 0, 0), B * 0.0055, t * 0.2, 6)
+        for z in (-0.33, 0.33):
+            anode(m, (sx * hs, B * 0.0, z * B), (sx, 0, 0), (0, 1, 0), B, 1.1)
+            for y in (-0.3, 0.3):
+                anode(m, (sx * hs, y * B, z * B), (sx, 0, 0), (0, 1, 0), B, 1.1)
+    # bolted ring round each mouth, corner plates
+    for sz in (-1, 1):
+        zz = sz * hz
+        top = sz * (h - B * 0.007)
+        prof = [(rb + B * 0.008, zz - sz * B * 0.004), (rb + B * 0.008, top), (rb + B * 0.03, top), (rb + B * 0.0345, zz - sz * B * 0.004)]
+        m.revolve(DARK, prof if sz > 0 else prof[::-1], seg)
+        bolts(m, STEEL, (0, 0, top), (0, 0, sz), rb + B * 0.0235, 24, B * 0.0055)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                q = hb - w * 0.9
+                g = B * 0.1
+                tri = [np.array([sx * q, sy * q, 0]), np.array([sx * (q - g), sy * q, 0]), np.array([sx * q, sy * (q - g), 0])]
+                m.hullz(DARK, [p_ + Z * z_ for p_ in tri for z_ in (zz - sz * B * 0.004, zz + sz * B * 0.009)])
+                if not DETAIL:
+                    for a_, b_ in ((0.26, 0.26), (0.62, 0.17), (0.17, 0.62)):
+                        m.cylz(STEEL, STEEL, (sx * (q - g * a_), sy * (q - g * b_), zz + sz * B * 0.0085), (0, 0, sz), B * 0.007, B * 0.006, 6)
+
+
 def tunnel(B, n, cell):
     lv = lod(B)
     seg = max(lv[0], 16) // 4 * 4
@@ -930,13 +1050,16 @@ def tunnel(B, n, cell):
     hb = h * 0.995
     rb = B * 0.42
     fixed = SMesh()
-    for z in (h, -h):                                                    # end plates with the round tunnel mouth
-        square_bore_face(fixed, HULL, z, hb, rb, seg, (0, 0, 0))
-    with fixed.sp((0, 0, 0)):                                            # four flat outer sides (sit flush in the hull)
+    dz, ds = B * 0.02, B * 0.018                                         # how deep the plates lie inside the edge frame
+    hz, hs = h - dz, hb - ds
+    for z in (hz, -hz):                                                  # end plates with the round tunnel mouth
+        square_bore_face(fixed, HULL, z, hb - B * 0.004, rb, seg, (0, 0, 0))
+    with fixed.sp((0, 0, 0)):                                            # four outer sides
         for sx in (-1, 1):
-            fixed.quad(HULL, (sx * hb, -hb, -h), (sx * hb, hb, -h), (sx * hb, hb, h), (sx * hb, -hb, h))
-            fixed.quad(HULL, (-hb, sx * hb, -h), (hb, sx * hb, -h), (hb, sx * hb, h), (-hb, sx * hb, h))
-    fixed.bore(VDARK, (0, 0, -h), Z, rb, B, seg)
+            fixed.quad(HULL, (sx * hs, -hs, -hz), (sx * hs, hs, -hz), (sx * hs, hs, hz), (sx * hs, -hs, hz))
+            fixed.quad(HULL, (-hs, sx * hs, -hz), (hs, sx * hs, -hz), (hs, sx * hs, hz), (-hs, sx * hs, hz))
+    tunnel_frame(fixed, B, h, hb, hz, hs, rb, seg)
+    fixed.bore(VDARK, (0, 0, -h + B * 0.006), Z, rb, B - B * 0.012, seg)
     for z in (h, -h):                                                    # rolled mouth lip
         fixed.torus(STEEL, (0, 0, z - math.copysign(B * 0.012, z)), Z, rb + B * 0.004, B * 0.013, seg, 6)
     # protective grating at both ends: flat vertical bars, round cross bars behind them, a frame ring
@@ -991,18 +1114,37 @@ def rimdrive(B, n, cell):
     w = B * 0.035
     hb = h * 0.995 - w / 2
     zf = h - w / 2
-    for (x0, y0), (x1, y1) in (((-hb, -hb), (hb, -hb)), ((hb, -hb), (hb, hb)), ((hb, hb), (-hb, hb)), ((-hb, hb), (-hb, -hb))):
-        fixed.beamz(DARK, (x0, y0, zf), (x1, y1, zf), w, w, up=(0, 0, 1))
+    e = B * 0.006
+    for s_ in (-1, 1):                                                     # wide bevelled frame plates, bolted along their length
+        m0, m1 = sorted((s_ * (hb + w / 2), s_ * (hb - w * 1.1)))
+        fixed.bevelz(DARK, (m0, -hb - w / 2, zf - w / 2), (m1, hb + w / 2, h), e)
+        d_ = max(w * 0.04, 0.0016)
+        fixed.bevelz(DARK, (-hb, m0, zf - w / 2 + d_), (hb, m1, h - d_), e)
+        for q in (-0.5, -0.25, 0.0, 0.25, 0.5):
+            if not DETAIL:
+                fixed.cylz(STEEL, STEEL, (s_ * (hb - w * 0.3), q * B * 0.8, zf - w * 0.48), (0, 0, -1), w * 0.2, w * 0.2, 6)
+                fixed.cylz(STEEL, STEEL, (q * B * 0.8, s_ * (hb - w * 0.3), zf - w * 0.44), (0, 0, -1), w * 0.2, w * 0.2, 6)
     for k in range(4):
         ang = PI / 4 + k * PI / 2
         d = np.array([math.cos(ang), math.sin(ang), 0.0])
         corner = np.array([math.copysign(hb - w * 0.7, d[0]), math.copysign(hb - w * 0.7, d[1]), zf - w / 2])
-        fixed.beamz(DARK, corner, d * (Ro - t * 0.5) + Z * (zc + L * 0.4), w, w * 0.8, up=(0, 0, 1))
+        foot = d * (Ro - t * 0.5) + Z * (zc + L * 0.4)
+        fixed.beamz(HULL2, corner, foot, w * 1.5, w * 0.9, up=(0, 0, 1))
+        fixed.beamz(DARK, corner - Z * w * 0.2, foot - Z * w * 0.1, w * 0.45, w * 1.7, up=(0, 0, 1))   # stiffening web
+        fixed.cylz(DARK, DARK, d * (Ro - t * 0.5) + Z * (zc + L * 0.42), Z, w * 1.15, L * 0.12, max(8, seg // 4))   # foot on the ring
         sx_, sy_ = math.copysign(1.0, d[0]), math.copysign(1.0, d[1])        # corner gusset plate and bolt
         cpt = np.array([sx_ * hb, sy_ * hb, 0.0])
         tri = [cpt, cpt - np.array([sx_ * w * 2.2, 0, 0]), cpt - np.array([0, sy_ * w * 2.2, 0])]
         fixed.hullz(DARK, [p + Z * zz for p in tri for zz in (zf - w * 0.65, zf + w * 0.5)])
-        fixed.cylz(STEEL, STEEL, cpt - np.array([sx_ * w * 0.75, sy_ * w * 0.75, 0]) + Z * (zf - w * 0.65), (0, 0, -1), w * 0.22, w * 0.25, 6)
+        if not DETAIL:
+            fixed.cylz(STEEL, STEEL, cpt - np.array([sx_ * w * 0.75, sy_ * w * 0.75, 0]) + Z * (zf - w * 0.65), (0, 0, -1), w * 0.22, w * 0.25, 6)
+    # power box on the lower frame plate with its cable up to the motor ring
+    yb = -hb + w * 0.3
+    fixed.bevelz(HULL, (-B * 0.07, yb - w * 0.3, zf - w * 2.6), (B * 0.07, yb + w * 1.6, zf - w * 0.4), e)
+    fixed.bevelz(DARK, (-B * 0.05, yb + w * 0.05, zf - w * 2.75), (B * 0.05, yb + w * 1.25, zf - w * 2.5), e * 0.5)
+    if DETAIL < 2:
+        for sx_ in (-1, 1):
+            fixed.cylz(SDARK, None, (sx_ * B * 0.035, yb + w * 0.7, zf - w * 2.6), (0, -0.12, -1), w * 0.24, zf - w * 2.6 - zc - L * 0.42, 8)
     # rotor: inner rim ring with blades pointing inwards, empty centre
     rotor = SMesh()
     rr0, rr1 = Ri - B * 0.006, Ri - B * 0.04
@@ -1064,7 +1206,7 @@ def vsp(B, n, cell):
         cd = tg * math.cos(pitch) + d * math.sin(pitch)
         nd = np.cross(Z, cd)
         prof, cam = section_ring("sym", max(4, lv[2]))
-        top, bot = -tp, -tp - Lb
+        top, bot = -tp + max(B * 0.004, 0.005), -tp - Lb                        # rooted inside the plate
         ctr = d * rbl
         rings, cams = [], []
         for zz, sc in ((top, 1.0), (top - Lb * 0.5, 1.0), (bot + Lb * 0.06, 0.92), (bot, 0.75)):
@@ -1111,8 +1253,8 @@ def paddle(B, n, cell):
     cover(Rc0, Rc1, -xs, xs, HULL)
     for sx in (-1, 1):                                                     # open side frames: arch, base rail, ribs
         xp = sx * (xs + B * 0.006)
-        fixed.torus(HULL2, (xp, 0, 0), (1, 0, 0), Rc1 - B * 0.012, B * 0.014, seg, 6, a0=-PI / 2, a1=PI / 2)
-        fixed.beamz(HULL2, (xp, B * 0.0, -Rc1 * 0.99), (xp, 0.0, Rc1 * 0.99), B * 0.024, B * 0.024, up=(1, 0, 0))
+        fixed.torus(HULL2, (xp, 0, 0), (1, 0, 0), Rc1 - B * 0.012, B * 0.014, seg, 6, a0=-PI / 2 + 0.015, a1=PI / 2 - 0.015)   # ends inside the rail
+        fixed.beamz(HULL2, (xp, B * 0.004, -Rc1 * 0.985), (xp, B * 0.004, Rc1 * 0.985), B * 0.024, B * 0.024, up=(1, 0, 0))
         fixed.torus(DARK, (xp, 0, 0), (1, 0, 0), B * 0.1, B * 0.012, max(8, seg // 2), 6, a0=-PI / 2, a1=PI / 2)
         for k in range(1, 8):                                              # sunburst ribs
             aa = PI * k / 8
@@ -1254,16 +1396,38 @@ def check_fit(name, fixed, rotor, R, t, B):
     return bad, mn, mx
 
 
+def write_lods(key, B, n, cell, base, t0, out):
+    """The two simpler versions of both parts. Returns the LOD lines for the full models and their triangle counts."""
+    global DETAIL
+    far, count = lod_distances(B), []
+    lines = {"": [], "_Rotor": []}
+    for level in (1, 2):
+        DETAIL = level
+        fixed, rotor, R, t = build(key, B, n, cell)
+        if not np.allclose(t, t0):                                       # the hub is a little shorter with fewer segments
+            rotor = SMesh().merge(rotor, None, np.linalg.inv(R) @ (t - t0))
+        total = 0
+        for part, mesh in (("", fixed), ("_Rotor", rotor)):
+            name = "%s%s_LOD%d" % (base, part, level)
+            total += write_gwm(mesh, os.path.join(out, name + ".gwm"))
+            lines[part].append((far[level - 1], name))
+        count.append(total)
+    DETAIL = 0
+    return lines, count
+
+
 def do_one(args):
     key, tag, B, n, cell, out, icons, preview = args
     fixed, rotor, R, t = build(key, B, n, cell)
     base = "GW_Propeller_%s_%s" % (key, tag)
     bad, mn, mx = check_fit(base, fixed, rotor, R, t, B)
     subpart_dummy(fixed, R, t, base + "_Rotor")
-    nf = write_gwm(fixed, os.path.join(out, base + ".gwm"))
-    nr = write_gwm(rotor, os.path.join(out, base + "_Rotor.gwm"))
-    msg = "%-40s fixed %6d  rotor %6d tris (written)  box %.1f m  extent %s .. %s%s" % (
-        base, nf, nr, B, np.round(mn / B, 3).tolist(), np.round(mx / B, 3).tolist(), "  OUTSIDE THE BOX" if bad else "")
+    lods, simpler = write_lods(key, B, n, cell, base, t, out)
+    nf = write_gwm(fixed, os.path.join(out, base + ".gwm"), lods=lods[""])
+    nr = write_gwm(rotor, os.path.join(out, base + "_Rotor.gwm"), lods=lods["_Rotor"])
+    msg = "%-40s fixed %6d  rotor %6d tris (written)  far %5d %5d  box %.1f m  extent %s .. %s%s" % (
+        base, nf, nr, simpler[0], simpler[1], B, np.round(mn / B, 3).tolist(), np.round(mx / B, 3).tolist(),
+        "  OUTSIDE THE BOX" if bad else "")
     mount = [x for x in DESIGNS if x[0] == key][0][4]
     yaw, pitch = ICON_VIEW.get(mount, (-35.0, 26.0))
     if icons or preview:

@@ -2,8 +2,7 @@
 
 The mod is data only and works with **no plugin at all** (personal Xbox and PC worlds): there every propeller is a
 plain electric atmospheric thruster that pushes in water or air and never in space. Everything server-side lives in
-the **GwWater** plugin (branch `gwwater-sub` = GwWater 1.3; the propeller rule below is the commit on
-`gwwater-sub-shipprops`).
+the **GwWater** plugin (1.3.0 and later).
 
 ## What GwWater does for these blocks
 

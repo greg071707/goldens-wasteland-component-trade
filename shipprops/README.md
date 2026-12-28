@@ -1,8 +1,13 @@
-# GW Ship Propellers v0.2
+# GW Ship Propellers v0.3
 
 Space Engineers block mod for Golden's Wasteland, data only (no scripts), so it works on Xbox and PC and on crossplay
 servers. 17 marine propeller designs, each in 5 cube sizes (1x1x1, 2x2x2, 3x3x3, 5x5x5, 7x7x7) for large grid and for
 small grid: **170 blocks**.
+
+**From version 1.3 on, the GW Ballast Tank mod contains all of these blocks.** The server loads that mod anyway, so
+players on Xbox and PC get the propellers with it. Don't load this mod and Ballast Tank 1.3 in the same world: both
+have the same block ids. This folder stays the place where the propellers are made (`make_mod.py --into <mod folder>`
+puts them into another mod).
 
 * **Electric ship propellers.** They need power and only push inside a planet's atmosphere (never in space). On
   Golden's Wasteland the GwWater plugin switches every `GW_Propeller_*` block off while it is out of water.
@@ -20,8 +25,7 @@ small grid: **170 blocks**.
 * **Without GwWater** (a personal world): the propellers work like electric atmospheric thrusters. They push wherever
   there is atmosphere (on a planet, in or out of water) and never in space. Nothing else to set up.
 * **With GwWater** (Golden's Wasteland): the plugin counts every `GW_Propeller_*` block as a propeller, switches it off
-  out of water, and switches normal thrusters off under water. No config needed (GwWater with the GW_Propeller_ prefix
-  rule, branch `gwwater-sub-shipprops`).
+  out of water, and switches normal thrusters off under water. No config needed (GwWater 1.3 or later).
 
 ## Families and designs
 
@@ -63,32 +67,40 @@ Space Engineers does not turn pods by itself: to steer with a pod, put it on a r
 
 ## Thrust, power and cost (all designs)
 
-Force = 160,000 N x m^3.25 and power = 0.4 MW x m^3, where m is the box edge in large-grid cells (large: m = n;
-small: m = n / 5). Same box size, same thrust on either grid: a small-grid 5x5x5 equals a large-grid 1x1x1, so small-grid
-propellers on subgrids are no shortcut. Bigger propellers are a bit more efficient per cube, so one big block beats a
-pile of small ones.
+The numbers fit the water of GwWater 1.4 and later and follow the plain Propeller of the Ballast Tank mod (1,200 kN for
+2.4 MW, small grid 180 kN for 0.6 MW). With n = 1, 2, 3, 5 or 7:
 
-| Size | Large thrust | Large power | Small thrust | Small power | PCU | Large cost (Constr. / Grid / L.Tube / Motor / Plate) | Small cost |
-|---|---|---|---|---|---|---|---|
-| 1x1x1 | 160 kN | 0.4 MW | 0.856 kN | 0.0032 MW | 35 | 10 / 4 / 2 / 8 / 20 | 1 / 1 / 1 / 1 / 1 |
-| 2x2x2 | 1.52 MN | 3.2 MW | 8.14 kN | 0.0256 MW | 45 | 80 / 32 / 16 / 64 / 160 | 1 / 1 / 1 / 1 / 1 |
-| 3x3x3 | 5.69 MN | 10.8 MW | 30.4 kN | 0.0864 MW | 55 | 270 / 108 / 54 / 216 / 540 | 2 / 1 / 1 / 2 / 4 |
-| 5x5x5 | 29.9 MN | 50 MW | 160 kN | 0.4 MW | 75 | 1250 / 500 / 250 / 1000 / 2500 | 10 / 4 / 2 / 8 / 20 |
-| 7x7x7 | 89.3 MN | 137 MW | 478 kN | 1.1 MW | 95 | 3430 / 1372 / 686 / 2744 / 6860 | 27 / 11 / 5 / 22 / 55 |
+* thrust = 400 kN x n^2.2 on the large grid, 24 kN x n^2.2 on the small grid (a bigger disc moves more water);
+* power = 2 W per newton x n^-0.1 (small grid 3.33 W);
+* components and mass grow with n^2, PCU = 25 + 10 n.
+
+"Moves" is the heaviest ship that one propeller of this size keeps at 30 m/s in the sea of Golden's Wasteland, rounded
+down. Thrust needed for 30 m/s: 14.25 kN per tonne up to 100 t, 142.5 kN x sqrt(tonnes) above that.
+
+| Size | Large thrust | Power | Moves | Small thrust | Power | Moves | PCU | Large cost (Constr. / Grid / L.Tube / Motor / Plate) | Small cost |
+|---|---|---|---|---|---|---|---|---|---|
+| 1x1x1 | 400 kN | 0.8 MW | 25 t | 24 kN | 0.08 MW | 1.5 t | 35 | 20 / 4 / 3 / 30 / 15 | 2 / 1 / 1 / 2 / 1 |
+| 2x2x2 | 1.84 MN | 3.43 MW | 120 t | 110 kN | 0.342 MW | 7 t | 45 | 80 / 16 / 12 / 120 / 60 | 8 / 2 / 1 / 8 / 4 |
+| 3x3x3 | 4.48 MN | 8.03 MW | 800 t | 269 kN | 0.803 MW | 17 t | 55 | 180 / 36 / 27 / 270 / 135 | 18 / 4 / 3 / 18 / 9 |
+| 5x5x5 | 13.8 MN | 23.5 MW | 6,000 t | 828 kN | 2.35 MW | 50 t | 75 | 500 / 100 / 75 / 750 / 375 | 50 / 10 / 8 / 50 / 25 |
+| 7x7x7 | 28.9 MN | 47.6 MW | 20,000 t | 1.74 MN | 4.77 MW | 120 t | 95 | 980 / 196 / 147 / 1470 / 735 | 98 / 20 / 15 / 98 / 49 |
 
 Idle power is 1 % of full power. Thruster type is Atmospheric (MinPlanetaryInfluence 0.3, 0 % at that, 100 % at full
 atmosphere, needs atmosphere): never works in space. No flame, no flame damage.
 
 ## Limits and anti-abuse
 
-* Thrust per cube grows with size (n^3.25 for n^3 cubes): spamming 1x1x1 blocks gives *less* thrust per cube than
-  one big block, and every block costs PCU (25 + 10 per size step), components that scale with the box volume, and power.
+* One big propeller beats many small ones: for the thrust of one 5x5x5 you need about 35 of size 1x1x1, which cost
+  about 16 times the PCU, 38 % more components and 18 % more power. GwWater also has a soft top speed (45 m/s), so more
+  propellers stop helping there.
 * Designs are pure cosmetics: no design is stronger, so there is nothing to min-max between designs.
 * Every block occupies its full n x n x n box (you cannot overlap them), and the model never reaches outside it.
 * Out of water they do nothing on Golden's Wasteland (GwWater), and nowhere in space. Without the plugin (personal
   worlds) they also push in the air, like any atmospheric thruster.
 * The blades only spin on each player's own screen (never on the server) and only within 400 m (large) / 150 m
   (small) of the camera.
+* Every model has two simpler versions for a distance (the game's own LOD system; a 3x3x3 large one switches at 52 m
+  and 150 m), built from the same shapes with fewer sides and without bolts and seams. Nothing is collapsed or folded.
 
 ## Spin (the game's propeller system)
 
@@ -121,7 +133,7 @@ full speed while there is thrust demand in its direction. Big propellers turn sl
   (`python3 design.py <out> --icons models-src/icons -j 4`)
 * `mod-src/make_mod.py` - block definitions, G-menu category, the 8 variant groups, icons (.dds), thumbnail
   (`--data-only` rewrites just the three .sbc files)
-* `POLISH-NOTES.md` - what the model polish pass changed per design
+* `POLISH-NOTES.md` - what the model polish passes changed per design
 * `SERVER-PLUGIN-NOTES.md` - what the GwWater server plugin does for these blocks
 * workflow "Ship propellers mod - models" (`.github/workflows/shipprops-build.yml`) turns the designs into .mwm with
   the game's exporter (oilmod/modelmaker) and commits them to `mod/Models`.
