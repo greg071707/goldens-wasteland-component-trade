@@ -251,6 +251,8 @@ namespace GoldensWasteland.Water
             public readonly List<BallastBlock> Tanks = new List<BallastBlock>();
             public readonly List<IMyThrust> Thrusters = new List<IMyThrust>();
             public readonly List<LandingGear> Gears = new List<LandingGear>();
+            public int HullBlocks = -1, HullTick;   // 1.6: when the box below was worked out
+            public Vector3D HullMiddle, HullHalf;   // grid-local, metres (see HullOf)
         }
 
         private class HudState
@@ -1001,6 +1003,59 @@ namespace GoldensWasteland.Water
             return MathHelper.Clamp(v / max * 200.0, 0, 200);
         }
 
+        private const double Steady = 1.25;     // the water holds a hull as if it were at least this much wider than it is high
+
+        private double _hullKg;
+        private Vector3D _hullSum, _hullSquares;
+        private Func<IMySlimBlock, bool> _addToHull;
+
+        // 1.6: the box the water sees. It is not the box around everything, but the solid box that weighs and turns like
+        // the ship's own blocks: for a plain hull that is the same box, while a mast, a crane arm or a propeller hanging
+        // out at the back hardly counts. Before, a mast made a boat sit so deep that its deck was under water or tipped it
+        // over, and a big propeller pulled the bow down. Worked out anew when blocks come or go, at most once a second.
+        private void HullOf(IMyCubeGrid g, out Vector3D middle, out Vector3D half)
+        {
+            var box = g.LocalAABB;
+            middle = box.Center;
+            half = box.HalfExtents;
+            var mg = g as MyCubeGrid;
+            if (mg == null) return;
+            TankCache tc;
+            if (!_tankCache.TryGetValue(g.EntityId, out tc))
+            {
+                TanksOf(g);
+                if (!_tankCache.TryGetValue(g.EntityId, out tc)) return;
+            }
+            if (tc.HullBlocks != mg.BlocksCount && (tc.HullBlocks < 0 || _tick - tc.HullTick >= 60))
+            {
+                if (_addToHull == null) _addToHull = AddToHull;
+                _hullKg = 0; _hullSum = Vector3D.Zero; _hullSquares = Vector3D.Zero;
+                g.GetBlocks(null, _addToHull);
+                tc.HullBlocks = mg.BlocksCount;
+                tc.HullTick = _tick;
+                if (_hullKg <= 0) { tc.HullMiddle = middle; tc.HullHalf = half; }
+                else
+                {
+                    Vector3D m = _hullSum / _hullKg, spread = _hullSquares / _hullKg - m * m;
+                    tc.HullMiddle = m * g.GridSize;
+                    tc.HullHalf = new Vector3D(Math.Sqrt(3 * Math.Max(0, spread.X)), Math.Sqrt(3 * Math.Max(0, spread.Y)), Math.Sqrt(3 * Math.Max(0, spread.Z))) * g.GridSize;
+                }
+            }
+            middle = tc.HullMiddle;
+            half = Vector3D.Min(half, tc.HullHalf);
+        }
+
+        private bool AddToHull(IMySlimBlock b)
+        {
+            var def = b.BlockDefinition as MyCubeBlockDefinition;
+            double kg = def != null && def.Mass > 0 ? def.Mass : 1;
+            Vector3D at = new Vector3D(b.Min + b.Max) * 0.5, size = new Vector3D(b.Max - b.Min + Vector3I.One);
+            _hullKg += kg;
+            _hullSum += at * kg;
+            _hullSquares += (at * at + size * size / 12) * kg;
+            return false;                       // only looked at: nothing goes into a list
+        }
+
         // Ballast state of the group a grid belongs to, or null when the grid is not near the sea.
         public BallastGroup BallastOf(IMyCubeGrid grid)
         {
@@ -1052,39 +1107,51 @@ namespace GoldensWasteland.Water
             if (mass <= 0 || float.IsNaN(mass) || float.IsInfinity(mass)) return false;
             if (Settings.MaxFloatingMassKg > 0 && mass > Settings.MaxFloatingMassKg) return false;
 
-            // the water plane under the grid, then how deep each of the 8 corners of the grid's box is
+            // the water plane under the grid, then how deep each of the 8 corners of its hull is
             Vector3D com = phys.CenterOfMassWorld;
             if (!Finite(com)) return false;
             Vector3D plane; double planeOffset;
             double calm = o.Calm(com, Surface, out plane, out planeOffset);
+            // 1.6: the hull as the water sees it. It lies level however the weight lies in it: its middle is right above
+            // or below the centre of mass (up to 0.3 of its height, so a deck cargo does not tip it over).
+            var wm = grid.WorldMatrix;
+            Vector3D middle, half;
+            HullOf(grid, out middle, out half);
+            Vector3D weight = phys.CenterOfMassLocal;
+            double ax = Vector3D.Dot(plane, wm.Right), ay = Vector3D.Dot(plane, wm.Up), az = Vector3D.Dot(plane, wm.Backward);
+            int upright = Math.Abs(ay) >= Math.Abs(ax) && Math.Abs(ay) >= Math.Abs(az) ? 1 : Math.Abs(ax) >= Math.Abs(az) ? 0 : 2;
+            double tall = upright == 0 ? half.X : upright == 1 ? half.Y : half.Z, above = upright == 0 ? middle.X - weight.X : upright == 1 ? middle.Y - weight.Y : middle.Z - weight.Z;
+            Vector3D mast = upright == 0 ? wm.Right : upright == 1 ? wm.Up : wm.Backward;
+            middle = com + mast * MathHelper.Clamp(above, -0.3 * tall, 0.3 * tall);
+            mast *= tall * Math.Sign(upright == 0 ? ax : upright == 1 ? ay : az);           // from the middle to the top
             double rise = 0;                    // 1.6: how the water itself moves under the ship, m/s and rad/s
             Vector3 sway = Vector3.Zero;
             bool waves = o.Waves != null && Math.Abs(calm) < vol.Radius + 10;    // deeper down the sea is calm
             if (waves && !f.Debris)
-                RideWaves(f, com, dt, ref plane, ref planeOffset, out rise, out sway);
+                RideWaves(f, com, middle, half, dt, ref plane, ref planeOffset, out rise, out sway);
             else if (waves)
             {
                 planeOffset += o.Waves.At(o.Id, com - o.Center, out rise);
                 f.HasPlane = true; f.Plane = plane; f.PlaneOffset = planeOffset;
             }
-            var box = grid.LocalAABB;
-            var wm = grid.WorldMatrix;
-            double dMin = double.MaxValue, dMax = double.MinValue;
+            // How deep the middle of the hull is, and how high the hull stands in the water with its present tilt.
+            Vector3D x = wm.Right, y = wm.Up, z = wm.Backward;
+            double cx = Math.Abs(Vector3D.Dot(plane, x)), cy = Math.Abs(Vector3D.Dot(plane, y)), cz = Math.Abs(Vector3D.Dot(plane, z));
+            double high = 2 * (cx * half.X + cy * half.Y + cz * half.Z), height = Math.Max(high, Settings.MinGridHeight);
+            double sub = MathHelper.Clamp((planeOffset - Vector3D.Dot(plane, middle - o.Center)) / height + 0.5, 0, 1);
+            if (sub <= 0) return false;
+
+            // The 8 corners that keep the ship upright. A narrow, high ship gets the corners of a wider one: it would be
+            // on its side all the time otherwise.
+            double wide = Steady * (upright == 0 ? half.X : upright == 1 ? half.Y : half.Z);
+            Vector3D ex = x * (upright == 0 ? half.X : Math.Max(half.X, wide)), ey = y * (upright == 1 ? half.Y : Math.Max(half.Y, wide)), ez = z * (upright == 2 ? half.Z : Math.Max(half.Z, wide));
+            double span = 2 * (Math.Abs(Vector3D.Dot(plane, ex)) + Math.Abs(Vector3D.Dot(plane, ey)) + Math.Abs(Vector3D.Dot(plane, ez))), pad = Math.Max(0, Settings.MinGridHeight - span) / 2;
             for (int i = 0; i < 8; i++)
             {
-                var local = new Vector3D((i & 1) == 0 ? box.Min.X : box.Max.X,
-                                         (i & 2) == 0 ? box.Min.Y : box.Max.Y,
-                                         (i & 4) == 0 ? box.Min.Z : box.Max.Z);
-                Vector3D w = Vector3D.Transform(local, wm);
+                Vector3D w = middle + ((i & 1) == 0 ? -ex : ex) + ((i & 2) == 0 ? -ey : ey) + ((i & 4) == 0 ? -ez : ez);
                 _corners[i] = w;
-                double depth = planeOffset - Vector3D.Dot(plane, w - o.Center); // + = under water
-                _cornerDepth[i] = depth;
-                if (depth < dMin) dMin = depth;
-                if (depth > dMax) dMax = depth;
+                _cornerDepth[i] = (planeOffset - Vector3D.Dot(plane, w - o.Center) + pad) / (span + 2 * pad);   // share of the span under water
             }
-            double height = Math.Max(dMax - dMin, Settings.MinGridHeight);
-            double sub = MathHelper.Clamp(dMax / height, 0, 1);
-            if (sub <= 0) return false;
 
             float interference;
             Vector3 gravity = MyAPIGateway.Physics.CalculateNaturalGravityAt(com, out interference);
@@ -1140,11 +1207,12 @@ namespace GoldensWasteland.Water
                 Vector3D arm = Vector3D.Zero;
                 for (int i = 0; i < 8; i++)
                 {
-                    double w = MathHelper.Clamp(_cornerDepth[i] / height, 0, 1);
+                    double w = MathHelper.Clamp(_cornerDepth[i], 0, 1);
                     wSum += w;
                     arm += (_corners[i] - com) * w;
                 }
                 if (wSum > 1e-6) pushAt += arm * (lift * spread / wSum);
+                pushAt += mast * (lift * spread * 0.2);     // a little like a keel: deep under water it still turns a ship level
             }
 
             // the game pulls every working tank down with its "virtual mass" (the slider value in kg) as if it
@@ -1231,7 +1299,7 @@ namespace GoldensWasteland.Water
 
         // Replaces the calm water under a ship by the flat piece of wave it lies on, and tells how that piece moves.
         // A long ship lies on several waves at once, so it hardly moves; a small boat follows every one.
-        private void RideWaves(GridFloater f, Vector3D com, float dt, ref Vector3D plane, ref double planeOffset, out double rise, out Vector3 sway)
+        private void RideWaves(GridFloater f, Vector3D com, Vector3D middle, Vector3D half, float dt, ref Vector3D plane, ref double planeOffset, out double rise, out Vector3 sway)
         {
             var o = f.Ocean;
             var grid = f.Grid;
@@ -1239,8 +1307,6 @@ namespace GoldensWasteland.Water
             Vector3D tilt = Vector3D.Zero;
             if (f.Group == null || !f.Group.Moored)
             {
-                var box = grid.LocalAABB;
-                var half = box.HalfExtents;
                 var wm = grid.WorldMatrix;
                 // the ship's sides laid flat on the water; the longest one is "along"
                 Vector3D a = Level(wm.Right, plane) * half.X, b = Level(wm.Up, plane) * half.Y, c = Level(wm.Backward, plane) * half.Z;
@@ -1253,7 +1319,6 @@ namespace GoldensWasteland.Water
                     Vector3D across = Vector3D.Cross(plane, along);
                     double l = Math.Abs(Vector3D.Dot(a, along)) + Math.Abs(Vector3D.Dot(b, along)) + Math.Abs(Vector3D.Dot(c, along));
                     double w = Math.Abs(Vector3D.Dot(a, across)) + Math.Abs(Vector3D.Dot(b, across)) + Math.Abs(Vector3D.Dot(c, across));
-                    Vector3D middle = Vector3D.Transform((Vector3D)box.Center, wm);
                     if (o.Waves.Under(o.Id, middle - o.Center, along * l, across * w, l > 8 ? 5 : 3, out lift, out tilt))
                     {
                         lift += Vector3D.Dot(tilt, com - middle);

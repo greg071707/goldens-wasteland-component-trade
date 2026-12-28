@@ -74,7 +74,7 @@ namespace DsHarness
         {
             _t = -1;
             foreach (var s in Designs.Concat(Series).Concat(Boxes).Concat(new[] { _rack })) if (s != null && !s.Grid.Closed) s.Grid.Close();
-            MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.PropsDone");
+            MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.PartDone");
         }
 
         private static void Step()
@@ -185,10 +185,10 @@ namespace DsHarness
             };
         }
 
-        private static MyObjectBuilder_CubeBlock Tank(string sub, int x, int y, int z) { return new MyObjectBuilder_SpaceBall { SubtypeName = sub, Min = new SerializableVector3I(x, y, z), VirtualMass = 100, Enabled = true }; }
-        private static MyObjectBuilder_CubeBlock Battery(string sub, float full, int x, int y, int z) { return new MyObjectBuilder_BatteryBlock { SubtypeName = sub, Min = new SerializableVector3I(x, y, z), Enabled = true, CurrentStoredPower = full, ProducerEnabled = true }; }
-        private static MyObjectBuilder_CubeBlock Gyro(string sub, int x, int y, int z) { return new MyObjectBuilder_Gyro { SubtypeName = sub, Min = new SerializableVector3I(x, y, z), Enabled = true, GyroPower = 1 }; }
-        private static MyObjectBuilder_CubeBlock Prop(string sub, Vector3I min, bool over = false)
+        public static MyObjectBuilder_CubeBlock Tank(string sub, int x, int y, int z, float slider = 100) { return new MyObjectBuilder_SpaceBall { SubtypeName = sub, Min = new SerializableVector3I(x, y, z), VirtualMass = slider, Enabled = true }; }
+        public static MyObjectBuilder_CubeBlock Battery(string sub, float full, int x, int y, int z) { return new MyObjectBuilder_BatteryBlock { SubtypeName = sub, Min = new SerializableVector3I(x, y, z), Enabled = true, CurrentStoredPower = full, ProducerEnabled = true }; }
+        public static MyObjectBuilder_CubeBlock Gyro(string sub, int x, int y, int z) { return new MyObjectBuilder_Gyro { SubtypeName = sub, Min = new SerializableVector3I(x, y, z), Enabled = true, GyroPower = 1 }; }
+        public static MyObjectBuilder_CubeBlock Prop(string sub, Vector3I min, bool over = false)
         {
             return new MyObjectBuilder_Thrust { SubtypeName = sub, Min = min, Enabled = true, BlockOrientation = new SerializableBlockOrientation(Base6Directions.Direction.Forward, over ? Base6Directions.Direction.Down : Base6Directions.Direction.Up) };
         }

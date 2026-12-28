@@ -74,7 +74,7 @@ namespace DsHarness
             _t = -1;
             _w.Waves.Pretend.Clear();
             foreach (var s in Ships) if (!s.Grid.Closed) s.Grid.Close();
-            MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.WavesDone");
+            MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.PartDone");
         }
 
         private static void Step()

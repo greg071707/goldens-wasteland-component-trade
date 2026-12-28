@@ -51,6 +51,7 @@ namespace DsHarness
                 if (_active) _water.Update();
                 DeepTests.Tick();
                 WaveTests.Tick();
+                FloatTests.Tick();
                 PropTests.Tick();
             }
             catch (Exception e)
@@ -71,10 +72,11 @@ namespace DsHarness
             else if (cmd == "smooth") HostTests.Smooth();
             else if (cmd == "deep") DeepTests.Start(_water);
             else if (cmd == "waves") WaveTests.Start(_water);
+            else if (cmd == "float") FloatTests.Start(_water);
             else if (cmd == "props") PropTests.Start(_water);
             else if (cmd == "only?")
             {
-                // GWTEST_ONLY=waves, deep or props (a commit message with "[waves only]", "[deep and waves only]" or "[propellers only]"): just those parts
+                // GWTEST_ONLY="float props": just those parts of the test (the workflow gives every part a server of its own)
                 var only = Environment.GetEnvironmentVariable("GWTEST_ONLY");
                 if (!string.IsNullOrEmpty(only)) MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Only|" + only);
             }

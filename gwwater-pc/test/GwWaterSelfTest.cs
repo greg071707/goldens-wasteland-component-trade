@@ -13,6 +13,7 @@
 // a tank that is switched off floats, the open-pit mine is dry, a block inside a closed hull stays dry.
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Sandbox.Common.ObjectBuilders;
 using Sandbox.Game.Entities;
 using Sandbox.ModAPI;
@@ -36,8 +37,13 @@ namespace GoldensWasteland.Water
         private WaterEngine.Ocean _ocean;
         private Vector3D _dir, _c, _fwd, _side;
         private double _seaR, _floorDepth;
-        private bool _done, _deepDone, _wavesDone, _propsDone, _onlyWaves, _alsoDeep, _onlyProps, _ok = true;
-        private int _wavesFrom = -1, _propsFrom = -1;
+        private bool _done, _partDone, _ok = true;
+        // The parts of the test, in this order. "hull" is the list of times in Step, the others run in the plugin's
+        // stand-in, one after the other. A run can be told to do only some of them.
+        private static readonly string[] Hosted = { "deep", "waves", "float", "props" };
+        private string[] _parts = { "hull", "deep", "waves", "float", "props" };
+        private string _part;
+        private int _partFrom;
         private readonly List<Probe> _probes = new List<Probe>();
         private int _phaseStart = -1;
         private string _phase = "";
@@ -82,7 +88,7 @@ namespace GoldensWasteland.Water
             }
             if (_t == 4 * Sec)
             {
-                MyAPIGateway.Utilities.RegisterMessageHandler(WaterEngine.ModMessageId, m => { if (m as string == "GwWater.CiFail") _ok = false; if (m as string == "GwWater.DeepDone") _deepDone = true; if (m as string == "GwWater.WavesDone") _wavesDone = true; if (m as string == "GwWater.PropsDone") _propsDone = true; if (m as string == "GwWater.Only|props") _onlyProps = true; if (m as string == "GwWater.Only|waves") _onlyWaves = true; if (m as string == "GwWater.Only|deep") _onlyWaves = _alsoDeep = true; });
+                MyAPIGateway.Utilities.RegisterMessageHandler(WaterEngine.ModMessageId, Heard);
                 Setup();
                 return;
             }
@@ -91,29 +97,12 @@ namespace GoldensWasteland.Water
                 MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|set BallastLift " + TestLift);
                 MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|on");
                 MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|only?");
-                if (_onlyWaves) Log("only the " + (_alsoDeep ? "deep sea and the " : "") + "wave test this time");
+                if (_parts.Length < Hosted.Length + 1) Log("only these parts this time: " + string.Join(", ", _parts));
                 return;
             }
-            if (_onlyProps)
-            {
-                if (_t == 10 * Sec) { Log("only the propeller test this time"); MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|props"); }
-                if (_propsDone) Finish(null);
-                else if (_t == 130 * Sec) Finish("the propeller test did not finish");
-                return;
-            }
-            if (_onlyWaves)
-            {
-                if (_t == 10 * Sec && _alsoDeep) MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|deep");
-                if (_t >= 10 * Sec && _wavesFrom < 0 && (_deepDone || !_alsoDeep))
-                {
-                    _wavesFrom = _t;
-                    MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|waves");
-                }
-                if (_wavesDone) Finish(null);
-                else if (_t == 150 * Sec && _wavesFrom < 0) Finish("the deep sea test did not finish");
-                else if (_wavesFrom >= 0 && _t == _wavesFrom + 190 * Sec) Finish("the wave test did not finish");
-                return;
-            }
+            bool hull = _parts.Contains("hull");
+            if (_t >= (hull ? 193 : 10) * Sec) { NextPart(); return; }
+            if (!hull) return;
             if (_t == 6 * Sec) { StartCalibration(); return; }
             if (_t == 8 * Sec) { StartPhaseP(); return; }
             if (_t == 49 * Sec) { MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|smooth"); EndPhase(); MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|status"); return; }
@@ -130,23 +119,6 @@ namespace GoldensWasteland.Water
                 MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|on");
                 return;
             }
-            if (_t == 193 * Sec) { MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|deep"); return; }
-            if (_t > 193 * Sec && _deepDone && _wavesFrom < 0)
-            {
-                _wavesFrom = _t;
-                MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|waves");
-                return;
-            }
-            if (_wavesDone && _propsFrom < 0)
-            {
-                _propsFrom = _t;
-                MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|props");
-                return;
-            }
-            if (_propsDone) { Finish(null); return; }
-            if (_propsFrom >= 0 && _t == _propsFrom + 120 * Sec) { Finish("the propeller test did not finish"); return; }
-            if (_t == 330 * Sec && _wavesFrom < 0) { Finish("the deep sea test did not finish"); return; }
-            if (_wavesFrom >= 0 && _propsFrom < 0 && _t == _wavesFrom + 190 * Sec) { Finish("the wave test did not finish"); return; }
             if (_calibStart >= 0) Calibrate();
             if (_phaseStart >= 0 && (_t - _phaseStart) % Sec == 0) Observe();
             if (_phase == "S" && _t - _phaseStart == 6 * Sec) EngineChecksS();
@@ -155,6 +127,30 @@ namespace GoldensWasteland.Water
             if (_phase == "S" && _t - _phaseStart == 3 * Sec) ThrusterChecks(1);
             if (_phase == "S" && _t - _phaseStart == 4 * Sec) ThrusterChecks(2);
             if (_phase == "S" && _t - _phaseStart == 6 * Sec) ThrusterChecks(3);
+        }
+
+        private void Heard(object message)
+        {
+            var s = message as string;
+            if (s == "GwWater.CiFail") _ok = false;
+            else if (s == "GwWater.PartDone") _partDone = true;
+            else if (s != null && s.StartsWith("GwWater.Only|")) _parts = s.Substring("GwWater.Only|".Length).Split(' ');
+        }
+
+        private void NextPart()
+        {
+            if (_part != null && !_partDone)
+            {
+                if (_t - _partFrom > 200 * Sec) Finish("the " + _part + " test did not finish");
+                return;
+            }
+            int at = _part == null ? 0 : Array.IndexOf(Hosted, _part) + 1;
+            while (at < Hosted.Length && !_parts.Contains(Hosted[at])) at++;
+            if (at == Hosted.Length) { Finish(null); return; }
+            _part = Hosted[at];
+            _partDone = false;
+            _partFrom = _t;
+            MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.Ci|" + _part);
         }
 
         // ------------------------------------------------------------------ setup and engine checks

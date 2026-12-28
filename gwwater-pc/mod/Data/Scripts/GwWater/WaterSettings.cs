@@ -61,8 +61,9 @@ namespace GoldensWasteland.Water
         // 1.3: waves. Bobbing and rocking at the waterline die out this much faster (per second; strongest when half
         // in the water, nothing deep under water or out of it). Turning on the spot is not slowed. 0 = off.
         public double SurfaceDamping = 3.0;
-        // Smallest height (m) used for a grid, so flat rafts don't bounce.
-        public double MinGridHeight = 2.5;
+        // Smallest height (m) used for a grid, so flat rafts don't bounce. 1.6: 0.6 instead of 2.5, which held small-grid
+        // boats so deep that their deck was under water.
+        public double MinGridHeight = 0.6;
         // Grids heavier than this (kg) sink. 0 = everything floats.
         public double MaxFloatingMassKg = 0;
 
@@ -243,7 +244,7 @@ namespace GoldensWasteland.Water
             VerticalDrag = Range(VerticalDrag, 0, 10, 0.8);
             AngularDrag = Range(AngularDrag, 0, 10, 1.5);
             SurfaceDamping = Range(SurfaceDamping, 0, 20, 3.0);
-            MinGridHeight = Range(MinGridHeight, 0.5, 100, 2.5);
+            MinGridHeight = Range(MinGridHeight, 0.2, 100, 0.6);
             MaxFloatingMassKg = Range(MaxFloatingMassKg, 0, 1e10, 0);
             PlayerBuoyancy = Range(PlayerBuoyancy, 0, 5, 1.3);
             PlayerDrag = Range(PlayerDrag, 0, 20, 1.5);
@@ -280,6 +281,8 @@ namespace GoldensWasteland.Water
             if (CrushZoneMeters == 200) CrushZoneMeters = 50;
             if (CrushMinutes == 10) CrushMinutes = 2;
             if (CrushWarnMeters == 100) CrushWarnMeters = 30;
+            // 1.6: small-grid boats float with their deck above the water
+            if (MinGridHeight == 2.5) MinGridHeight = 0.6;
             SettingsVersion = CurrentSettingsVersion;
         }
 

@@ -60,7 +60,7 @@ namespace DsHarness
         private static void End()
         {
             _t = -1;
-            MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.DeepDone");
+            MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.PartDone");
         }
 
         private static float Air(Vector3D p) { return MyOxygenProviderSystem.GetOxygenInPoint(p); }
