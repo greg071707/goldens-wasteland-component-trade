@@ -3,3 +3,6 @@ MODEL Models\Cubes\large\AtmosphericThrusterSmall.mwm bbox -1.251 -1.251 -3.6028
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=4;file=AtmosphericThrusterSmallPropeller
   DUMMY thruster_flame_02 M 0 -1.21719 0 1.20381 0 0 0 0 0.5195 0 0 -3.03756 DATA UserProperties=LastPose = undefined
 ;IsNull=True;InheritType=1;ScalingMax={X:0 Y:0 Z:0};DefaultAttributeIndex=0;MaxHandle=5
+  LOD Distance=15 Model=Models\Cubes\large\AtmosphericThrusterSmall_LOD1 RenderQuality= RenderQualityList= 
+  LOD Distance=40 Model=Models\Cubes\large\AtmosphericThrusterSmall_LOD2 RenderQuality= RenderQualityList= 
+  LOD Distance=80 Model=Models\Cubes\large\AtmosphericThrusterSmall_LOD3 RenderQuality= RenderQualityList= 
