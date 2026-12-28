@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 // Cloudflare Worker "gw-perf-receiver": stores GwPerfMonitor rows in the private D1 database "gw-perf".
 // Only accepts POSTs that carry the right key. Nothing can be read back through this Worker.
 //
