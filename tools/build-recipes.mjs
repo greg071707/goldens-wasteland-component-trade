@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 // Builds recipes.json: exact block recipes from the game's vanilla files (optional) and every mod in
 // server/Sandbox_config.sbc. mod.io mods download through the mod.io API (MODIO_API_KEY).
 // Mods higher in the server's mod list win, like in-game.
