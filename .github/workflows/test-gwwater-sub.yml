@@ -148,7 +148,7 @@ jobs:
 
       - name: Run the dedicated server until the test finishes
         env:
-          GWTEST_ONLY: ${{ contains(github.event.head_commit.message, '[waves only]') && 'waves' || contains(github.event.head_commit.message, '[deep and waves only]') && 'deep' || '' }}
+          GWTEST_ONLY: ${{ contains(github.event.head_commit.message, '[propellers only]') && 'props' || contains(github.event.head_commit.message, '[waves only]') && 'waves' || contains(github.event.head_commit.message, '[deep and waves only]') && 'deep' || '' }}
         run: |
           $inst = Join-Path $PWD 'inst'
           $exe = Join-Path $PWD 'se_ds/DedicatedServer64/DsHarness.exe'
