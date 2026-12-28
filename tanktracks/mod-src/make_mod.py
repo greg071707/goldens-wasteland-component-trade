@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Builds the GW Tank Tracks mod data (SBC definitions, icons, metadata) into tanktracks/mod/.
 
 Models (Models/*.mwm) are made separately by tanktracks/modelmaker on GitHub Actions.
