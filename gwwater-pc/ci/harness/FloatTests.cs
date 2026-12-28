@@ -27,8 +27,10 @@ namespace DsHarness
             public int Keel, Deck;                          // lowest and highest layer of the hull itself
             public MyCubeGrid Grid;
             public MyThrust Prop;
-            public double Nose, Side, Low, High, KeelAt, DeckAt, Tilt;
-            public int Seen, On;
+            public double Nose, Side, Low, High, KeelAt, DeckAt, Tilt, Deepest, Fall = double.NaN;
+            public int Seen, On, Wet;
+            public readonly List<double> Felt = new List<double>();     // how hard it is pushed up or down, in g
+            public double Throttle = 1, AtLeast = 18;
 
             public Ship(string name, MyCubeSize size, int keel, int deck) { Name = name; Size = size; Keel = keel; Deck = deck; }
 
@@ -188,7 +190,7 @@ namespace DsHarness
 
         private static void Again()
         {
-            foreach (var s in Ships.Concat(Fast)) { s.Low = s.KeelAt = double.MaxValue; s.High = s.DeckAt = double.MinValue; s.Tilt = 0; s.Seen = s.On = 0; }
+            foreach (var s in Ships.Concat(Fast)) { s.Low = s.KeelAt = double.MaxValue; s.High = s.DeckAt = double.MinValue; s.Tilt = s.Deepest = 0; s.Seen = s.On = s.Wet = 0; s.Felt.Clear(); }
         }
 
         private static void Watch()
@@ -207,6 +209,10 @@ namespace DsHarness
                 s.DeckAt = _o.Height(Vector3D.Transform(new Vector3D(0, (s.Deck + 0.5) * cell, 0), m), null);
                 s.Seen++;
                 if (s.Prop != null && s.Prop.IsWorking) s.On++;
+                if (s.DeckAt < 0) { s.Wet++; s.Deepest = Math.Max(s.Deepest, -s.DeckAt); }
+                double fall = Vector3D.Dot(s.Grid.Physics.LinearVelocity, up);
+                if (!double.IsNaN(s.Fall)) s.Felt.Add(Math.Abs(fall - s.Fall) * 60 / 9.81);
+                s.Fall = fall;
             }
         }
 
@@ -218,7 +224,10 @@ namespace DsHarness
                 string line = string.Format("{0}: nose {1:0.0}, side {2:0.0} degrees, keel at {3:0.00} m, deck at {4:0.00} m, bobbing {5:0.000} m", s.Name, s.Nose, s.Side, s.KeelAt, s.DeckAt, s.High - s.Low);
                 Log(line);
                 double tall = s.DeckAt - s.KeelAt;
-                bool level = Math.Abs(s.Nose) < 1.5 && Math.Abs(s.Side) < 1.5 && s.High - s.Low < 0.05;
+                // deep under water nothing but its own weight turns a ship level, and a long one takes its time: that
+                // leaves the pilot free to point it up or down
+                double most = s == _sub ? 3 : 1.5;
+                bool level = Math.Abs(s.Nose) < most && Math.Abs(s.Side) < most && s.High - s.Low < 0.05;
                 if (!level || (s != _sub && (s.DeckAt < tall * 0.1 || s.KeelAt > -tall * 0.1))) bad.Add(line);
             }
             Check(bad.Count == 0, Ships.Count + " kinds of ship float level with their deck above the water: " + (bad.Count == 0 ? "all" : bad.Count + " do not: " + string.Join("; ", bad)));
@@ -232,31 +241,38 @@ namespace DsHarness
             Check(_sub.Tilt < 2 && _sub.High - _sub.Low < 1, string.Format("the submarine 40 m down lies still in {0}: {1:0.0} degrees, {2:0.00} m", sea, _sub.Tilt, _sub.High - _sub.Low));
         }
 
-        // Boats at full speed through the waves, the player's patch of waves goes with them.
+        // Boats under way through the waves, each with a player of its own, so that its patch of waves goes with it.
         private static void Ahead()
         {
             foreach (var s in Ships) s.Grid.Close();
-            Fast.Add(new Ship("small boat at full speed", MyCubeSize.Small, -1, 1).BigTank(0, 0, 0).Armour(-3, 3, -1, 1, -5, 5, false, true).Propeller("Screw4_S5", -2, -2, -10, 14, 2));
-            Fast.Add(new Ship("large boat at full speed", MyCubeSize.Large, -1, 1).Tank(0, 0, 0).Armour(-2, 2, -1, 1, -6, 6, true).Propeller("Screw4_L2", 0, -1, -8, 1, 1));
-            Spawn(Fast[0], -60, 0, 0, 0);
-            Spawn(Fast[1], 60, 0, 0, 0);
-            foreach (var s in Fast) s.Prop.ThrustOverride = s.Prop.BlockDefinition.ForceMagnitude;
+            const MyCubeSize L = MyCubeSize.Large, S = MyCubeSize.Small;
+            Fast.Add(new Ship("small boat, half speed", S, -1, 1) { Throttle = 0.25, AtLeast = 10 }.BigTank(0, 0, 0).Armour(-3, 3, -1, 1, -5, 5, false, true).Propeller("Screw4_S5", -2, -2, -10, 14, 2));
+            Fast.Add(new Ship("small boat, full speed", S, -1, 1).BigTank(0, 0, 0).Armour(-3, 3, -1, 1, -5, 5, false, true).Propeller("Screw4_S5", -2, -2, -10, 14, 2));
+            Fast.Add(new Ship("large boat, full speed", L, -1, 1).Tank(0, 0, 0).Armour(-2, 2, -1, 1, -6, 6, true).Propeller("Screw4_L2", 0, -1, -8, 1, 1));
+            _w.Waves.Pretend.Clear();
+            for (int i = 0; i < Fast.Count; i++)
+            {
+                Spawn(Fast[i], (i - 1) * 100, 0, 0, 0);
+                Fast[i].Prop.ThrustOverride = (float)(Fast[i].Prop.BlockDefinition.ForceMagnitude * Fast[i].Throttle);
+                _w.Waves.Pretend.Add(new Waves.Viewer { At = Fast[i].Grid.Physics.CenterOfMassWorld });
+            }
         }
 
         private static void Follow()
         {
-            if (Fast.Count == 0 || Fast[0].Grid.Closed) return;
-            Vector3D at = (Fast[0].Grid.Physics.CenterOfMassWorld + Fast[1].Grid.Physics.CenterOfMassWorld) * 0.5;
-            _w.Waves.Pretend[0] = new Waves.Viewer { At = at, Speed = (Fast[0].Grid.Physics.LinearVelocity + Fast[1].Grid.Physics.LinearVelocity) * 0.5f };
+            for (int i = 0; i < Fast.Count; i++)
+                if (!Fast[i].Grid.Closed) _w.Waves.Pretend[i] = new Waves.Viewer { At = Fast[i].Grid.Physics.CenterOfMassWorld, Speed = Fast[i].Grid.Physics.LinearVelocity };
         }
 
         private static void Sailed(string sea, double most)
         {
             foreach (var s in Fast)
             {
-                double v = Vector3D.Dot(s.Grid.Physics.LinearVelocity, _z);
-                Check(s.Tilt < most && v > 18 && s.On > s.Seen * 0.8, string.Format("{0} in {1}: {2:0.0} t, {3:0.0} m/s, tilts up to {4:0} degrees, {5:0.0} m up and down, its propeller runs {6:0} % of the time",
-                    s.Name, sea, s.Grid.Physics.Mass / 1000, v, s.Tilt, s.High - s.Low, 100.0 * s.On / Math.Max(1, s.Seen)));
+                double v = Vector3D.Dot(s.Grid.Physics.LinearVelocity, _z), wet = 100.0 * s.Wet / Math.Max(1, s.Seen), runs = 100.0 * s.On / Math.Max(1, s.Seen);
+                s.Felt.Sort();
+                double felt = s.Felt.Count > 0 ? s.Felt[s.Felt.Count * 99 / 100] : 0;
+                Check(s.Tilt < most && v > s.AtLeast && runs > 80 && wet < 5 && felt < 1.5, string.Format("{0} in {1}: {2:0.0} t, {3:0.0} m/s, {4:0.0} m up and down, tilts up to {5:0} degrees, deck under water {6:0.0} % of the time (up to {7:0.0} m), pushed with up to {8:0.0} g, its propeller runs {9:0} % of the time",
+                    s.Name, sea, s.Grid.Physics.Mass / 1000, v, s.High - s.Low, s.Tilt, wet, s.Deepest, felt, runs));
             }
         }
     }

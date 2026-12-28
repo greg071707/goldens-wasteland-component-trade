@@ -1,4 +1,4 @@
-# GwWater 1.5 (Torch plugin)
+# GwWater 1.6 (Torch plugin)
 
 **New in 1.4: calmer water and propellers that push** (needs GW Ballast Tank mod 1.2 for the new propeller force):
 
@@ -103,6 +103,36 @@ The ocean for Golden's Wasteland Season 4 ("GW Wasteland S4" planet, subtype `GW
 Sea level is the planet's coastline: 0 m on the GW Wasteland S4 height maps (the planet's base radius). The
 ocean floor is about 900 to 1,000 m below it.
 
+## New in 1.6: waves
+
+- **Real moving waves** (`!water waves on|off|calm|normal|storm`, off by default). Xbox and PC players see them: they are
+  hidden blocks of the GW Ballast Tank mod (1.3) that the plugin moves around the players, so nobody installs anything.
+  They need the round sea of the planet mod (1.8); without it the plugin says so and leaves them off.
+- **Boats rock.** A ship rides on the shape of the very model that is shown. A small boat follows every wave, a long ship lies
+  on several at once and hardly moves, a boat docked to a base stays still, and a submarine deep down feels nothing.
+- Near land the waves are always the calm ones (`WaveShoreDepth`), and over the dry pits there are none.
+- The pieces of the sea have no body: nothing can hit them, they belong to nobody and are never saved in the world.
+- When the waves are switched on, the sea around the players rises by about 3 m once, over 12 seconds.
+
+| 1.6 setting | Default | Meaning |
+|---|---|---|
+| `Waves` | false | Moving waves on or off (`!water waves`) |
+| `WaveSize` | normal | `calm`, `normal` or `storm` |
+| `WaveSpeed` | 6 | How fast they run, m/s |
+| `WaveRocking` | 1 | How much ships follow them: 0 = not at all, 1 = as they look, up to 2 |
+| `WaveShoreDepth` | 10 | Where the sea is less deep than this, only the calm waves are used |
+| `WavePatches` | 4 | Places with real waves at the same time; far apart players beyond that see the painted ones |
+
+## New in 1.6: ships float level
+
+- **The water sees the hull, not the box around everything.** It works with a box that weighs and turns like the ship's own
+  blocks. For a plain hull nothing changes. A mast, a crane arm or a big propeller behind the ship no longer counts like
+  hull: a mast used to push the deck under water or tip the boat over, and a big propeller pulled the bow down.
+- **Ships float level however their cargo lies**, stay upright when they are high and narrow, and turn level under water too.
+- **Small-grid boats sit higher** (`MinGridHeight` 0.6 instead of 2.5), with their deck above the water.
+- **The open decks of a ship with air vents have air.** The game gives everybody inside such a ship's outline the air of
+  its corner, which is under water, so people on deck lost health.
+
 ## New in 1.6: the crush zone follows the sea floor
 
 - **Crush depth** (`CrushDepth`, off by default: `!water set CrushDepth true`). Everything in the last `CrushZoneMeters` (50)
@@ -130,10 +160,13 @@ ocean floor is about 900 to 1,000 m below it.
 
 1. Take `GwWater-1.6.0-plugin.zip` (manifest.xml + GwWater.dll). Upload it, as it is, to the Torch server's
    `Plugins` folder and delete the old GwWater zip. Same plugin GUID, so Torch replaces 1.0-1.3.
-2. Add the **GW Ballast Tank** mod (1.2, before the plugin) to the server's mod list if you want submarines.
+2. Add the **GW Ballast Tank** mod (1.3, before the plugin) to the server's mod list. It has the tanks, the propellers and
+   the waves. The waves also need planet 1.8, the one with the round sea.
 3. Restart. `Instance/GwWater.json` keeps your 1.0 settings; the new settings are added with their defaults.
 4. Optional: the planet 1.5.1 update cuts holes in the visible sea over the two mines and the chasm, so they no
    longer look flooded (the physics treats them as dry either way).
+
+5. Try the waves with `!water waves on`. They stay off until an admin does that.
 
 Never run the 1.0 plugin together with the PC water planet's script: both would lift (double lift). 1.1/1.2 and
 the PC script (1.1/1.2) find each other: while this plugin runs, the script stands by.
@@ -148,6 +181,7 @@ the PC script (1.1/1.2) find each other: while this plugin runs, the script stan
 | `!water hud on` / `off` | everyone | Shows or hides your Submarine panel |
 | `!water status` | admin | On/off, what is floating, cost per tick, whether the PC script is in the world |
 | `!water deep` | admin | Crush zone status and the grids that are in it now |
+| `!water waves on\|off\|calm\|normal\|storm` | admin | Moving waves (1.6). Alone it says what is on |
 | `!water sealevel <m>` | admin | Moves sea level (0 = coastline) |
 | `!water set <name> <value>` | admin | Changes a setting live, e.g. `!water set Buoyancy 2.5`. `!water set` alone lists them |
 | `!water on` / `!water off` | admin | Switches the water on or off |
@@ -191,7 +225,7 @@ sinking, and tanks/% control. It updates once a second without sound.
 | `VerticalDrag` | 0.8 | Extra damping on bobbing up and down |
 | `AngularDrag` | 1.5 | Share of spin lost per second |
 | `SurfaceDamping` | 3 | 1.3: extra damping of bobbing and rocking at the waterline (waves); none deep under water |
-| `MinGridHeight` | 2.5 | Smallest height used for flat rafts, so they don't bounce |
+| `MinGridHeight` | 0.6 | Smallest height used for flat rafts, so they don't bounce |
 | `MaxFloatingMassKg` | 0 | Grids heavier than this sink. 0 = everything floats |
 | `FloatPlayers` | true | Players float up and feel water drag |
 | `PlayerBuoyancy` | 1.3 | Player lift, times their weight |
@@ -218,7 +252,7 @@ sinking, and tanks/% control. It updates once a second without sound.
 | `MaxFloatingItems` | 300 | Most dropped items that float at once |
 
 Safe ranges (anything outside is pulled back in): Buoyancy 0-10, SelfRighting 0-1, LinearDrag/VerticalDrag/
-AngularDrag 0-10, SurfaceDamping 0-20, QuadraticDrag 0-1, MinGridHeight 0.5-100, PlayerBuoyancy 0-5, PlayerDrag 0-20, SeaLevelMeters
+AngularDrag 0-10, SurfaceDamping 0-20, QuadraticDrag 0-1, MinGridHeight 0.2-100, PlayerBuoyancy 0-5, PlayerDrag 0-20, SeaLevelMeters
 -5000 to 5000, ScanIntervalTicks 1-600, BallastExtraLift 0-5, ballast tonnes 0-1,000,000.
 
 The built-in dry areas check themselves when a world loads: each is only switched on if the ground in the
@@ -228,8 +262,8 @@ or if the planet changes.
 ## How it works (cost)
 
 Once a second (and whenever a grid appears) the plugin lists moving grids and items within 150 m of the sea.
-Each tick it works out how deep each grid sits from the 8 corners of its bounding box, pushes it up (spread over
-the corners, so a tilted boat rights itself), and applies drag. Characters are handled every other tick. This
+Each tick it works out how deep each grid sits from the 8 corners of its hull (1.6: the box that weighs and turns like
+its blocks), pushes it up (spread over the corners, so a tilted boat rights itself), and applies drag. Characters are handled every other tick. This
 costs a fraction of a millisecond even with many boats; `!water status` shows the real cost.
 
 Static grids (stations) are never moved.
@@ -257,8 +291,15 @@ and then with only the PC script:
 - (1.4) four ships run flat out: about 100 t and 500 t with one large propeller, 6,000 t with ten, and a tiny boat
   with three. Each must reach its speed, stay upright and keep its propellers running; the game's prediction is really
   off for a piloted ship.
+- (1.6) thirteen kinds of ship (with a mast, a crane, a carrier's island, a propeller as big as the boat, cargo on one
+  side, two hulls, a submarine) float level in calm water and stay upright in normal and storm waves, and two boats
+  run flat out through them; the waves that move them are measured against the triangles that are drawn,
+- (1.6) all 170 ship propellers load, push the right way and move the ship they are made for,
+- (1.6) the crush zone takes a sunken wreck, warns a ship and leaves everything above it alone.
 
-Results are pushed to the `<branch>-ci-out` branch (`summary.txt`, full server log, the built plugin zip).
+Each part of the test runs on a server of its own; `[only float props]` in a commit message runs just those.
+
+Results are pushed to the `<branch>-ci-out-<part>` branches (`summary.txt`, full server log, the built plugin zip).
 
 ## Known limits
 
@@ -266,8 +307,9 @@ Results are pushed to the `<branch>-ci-out` branch (`summary.txt`, full server l
   1.4's smoother piloting has not yet been tried by a person on the live server.
 - The visible sea is one sphere at 0 m. In a shaft or tunnel dug below sea level on land, the water surface
   still shows across the shaft at 0 m (the physics treats it as dry, so nothing floats there).
-- The visible sea is made of about 4,000 flat triangles, so it sits up to ~150 m below a perfect sphere in the
-  middle of each triangle (about 80 m on average). GwWater floats things on exactly those triangles, so boats
-  sit on the water you see; in places the sea starts at the edge of the shallow shelf instead of the coastline.
+- With planet 1.8 the sea is a smooth ball at 0 m, the sea level the map was drawn for. On older planets it is made of
+  about 4,000 flat triangles that sit up to ~150 m below that; GwWater floats things on exactly those triangles.
+- The waves have not been tried on an Xbox yet. They are a picture without a body, so water shows inside a hull below the
+  waterline, and there is no spray and no wake. Parked boats rock while a player is near; ships far from everybody lie flat.
 - `SeaLevelMeters` must match the sea layer's `RelativeAltitude` in the planet mod. Leave both at their
   defaults unless you change them together.

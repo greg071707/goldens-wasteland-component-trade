@@ -27,6 +27,10 @@ namespace GoldensWasteland.Water
         // half as wide as the ship). lift: how high it is at the middle. tilt: which way it slopes up, metres per metre.
         // false when the sea is calm there.
         bool Under(long ocean, Vector3D middle, Vector3D along, Vector3D across, int points, out double lift, out Vector3D tilt);
+        // What a ship under way meets: how high the water under it is (the mean of some points along its length) at
+        // heights.Length moments, "seconds" apart, the middle one now. meets: how fast it goes against the waves, m/s.
+        // false when the sea is calm there.
+        bool Ahead(long ocean, Vector3D middle, Vector3D along, int points, Vector3D speed, double seconds, double[] heights, out Vector3D meets);
         // No wave is higher than this (m above the calm sea); 0 when there are none.
         double Highest { get; }
         // The calm sea lies this far above the water the planet mod draws, m (waves are laid on top of it).
@@ -235,6 +239,9 @@ namespace GoldensWasteland.Water
             public int Tick = -100000;
             public double Lift, Rise;       // the water under it: metres above the calm sea, and how fast that grows (m/s)
             public Vector3D Tilt, Turn;     // which way it slopes up (metres per metre), and how fast that turns (rad/s)
+            public int WayTick = -100000;   // a ship under way: its height on its way over the waves, how fast it climbs, how steep
+            public double WayLift, WayRise;
+            public Vector3D WayTilt;
         }
 
         private struct ItemFloater
@@ -1294,8 +1301,15 @@ namespace GoldensWasteland.Water
         // ------------------------------------------------------------------ waves (1.6)
 
         private const double RideSeconds = 0.25;        // a ship feels the water a little late: no jerks
-        private const double FastShip = 25;             // m/s: here a ship cuts through half of every wave
+        private const double FastShip = 25;             // m/s: here a ship rolls only half as far as the waves lean
         private const double SteepestRide = 0.35;       // metres per metre
+        // A ship under way skips from crest to crest: it follows the lowest way over the waves on which it never falls
+        // faster than Drop and never climbs harder than Climb. So a slow ship goes up and down with every wave, and a fast
+        // small boat doesn't run through the crests with its deck under water, and is not thrown about either.
+        private const double UnderWay = 3, WellUnderWay = 8;    // m/s: from here on, and from here on only like this
+        private const double Drop = 6, Climb = 8, WayStep = 0.125;                      // m/s2, m/s2, s
+        private const int WayReach = 16, WayRound = 7, WayMiddle = WayReach + WayRound + 1, WayTicks = 3;
+        private readonly double[] _way = new double[2 * WayMiddle + 1], _wayOver = new double[2 * WayRound + 3];
 
         // Replaces the calm water under a ship by the flat piece of wave it lies on, and tells how that piece moves.
         // A long ship lies on several waves at once, so it hardly moves; a small boat follows every one.
@@ -1305,6 +1319,7 @@ namespace GoldensWasteland.Water
             var grid = f.Grid;
             double lift = 0;
             Vector3D tilt = Vector3D.Zero;
+            Ride r = null;
             if (f.Group == null || !f.Group.Moored)
             {
                 var wm = grid.WorldMatrix;
@@ -1321,19 +1336,26 @@ namespace GoldensWasteland.Water
                     double w = Math.Abs(Vector3D.Dot(a, across)) + Math.Abs(Vector3D.Dot(b, across)) + Math.Abs(Vector3D.Dot(c, across));
                     if (o.Waves.Under(o.Id, middle - o.Center, along * l, across * w, l > 8 ? 5 : 3, out lift, out tilt))
                     {
-                        lift += Vector3D.Dot(tilt, com - middle);
-                        Vector3 v = grid.Physics.LinearVelocity;
-                        double speed = Finite(v) ? Level(v, plane).Length() / FastShip : 0;
-                        double feel = Settings.WaveRocking / (1 + speed * speed);
-                        lift *= feel;
-                        tilt *= feel;
+                        if (!_rides.TryGetValue(grid.EntityId, out r)) { r = new Ride(); _rides[grid.EntityId] = r; }
+                        Vector3D v = grid.Physics.LinearVelocity;
+                        v = Finite(v) ? Level(v, plane) : Vector3D.Zero;
+                        double speed = v.Length();
+                        if (speed > UnderWay && Way(o, r, middle, along * l, l > 8 ? 5 : 3, v))
+                        {
+                            double fast = Math.Min(1, (speed - UnderWay) / (WellUnderWay - UnderWay)), roll = 1 / (1 + speed * speed / (FastShip * FastShip));
+                            Vector3D ahead = v / speed, side = tilt - ahead * Vector3D.Dot(tilt, ahead);
+                            fast = fast * fast * (3 - 2 * fast);
+                            lift += (r.WayLift + r.WayRise * (_tick - r.WayTick) * Dt - lift) * fast;
+                            tilt += (r.WayTilt + side * roll - tilt) * fast;
+                        }
+                        lift = (lift + Vector3D.Dot(tilt, com - middle)) * Settings.WaveRocking;
+                        tilt *= Settings.WaveRocking;
                         double steep = tilt.Length();
                         if (steep > SteepestRide) tilt *= SteepestRide / steep;
                     }
                 }
             }
-            Ride r;
-            if (!_rides.TryGetValue(grid.EntityId, out r)) { r = new Ride(); _rides[grid.EntityId] = r; }
+            if (r == null && !_rides.TryGetValue(grid.EntityId, out r)) { r = new Ride(); _rides[grid.EntityId] = r; }
             if (_tick - r.Tick > 30) { r.Lift = lift; r.Tilt = tilt; r.Rise = 0; r.Turn = Vector3D.Zero; }
             else
             {
@@ -1352,6 +1374,36 @@ namespace GoldensWasteland.Water
             plane = Vector3D.Normalize(plane - r.Tilt);
             planeOffset = Vector3D.Dot(plane, on - o.Center);
             f.HasPlane = true; f.Plane = plane; f.PlaneOffset = planeOffset;
+        }
+
+        // The way of a ship over the waves (see Drop): its height now, how fast that changes and how steep the way is.
+        private bool Way(Ocean o, Ride r, Vector3D middle, Vector3D along, int points, Vector3D speed)
+        {
+            if (_tick - r.WayTick < WayTicks && r.WayTick <= _tick) return true;    // worked out just now
+            Vector3D meets;
+            if (!o.Waves.Ahead(o.Id, middle - o.Center, along, points, speed, WayStep, _way, out meets)) return false;
+            // first the water with every crest widened to a fall of "Drop", then its dips rounded to a climb of "Climb"
+            // (both at once would leave sharp dips, so the first one is made wider by what the second one takes back)
+            const double wide = 0.5 * Drop * Climb / (Drop + Climb) * WayStep * WayStep, round = 0.5 * Climb * WayStep * WayStep;
+            for (int i = 0; i < _wayOver.Length; i++)
+            {
+                double top = double.MinValue;
+                for (int k = -WayReach; k <= WayReach; k++) top = Math.Max(top, _way[i + WayReach + k] - wide * k * k);
+                _wayOver[i] = top;
+            }
+            double before = double.MaxValue, now = double.MaxValue, after = double.MaxValue;
+            for (int k = -WayRound; k <= WayRound; k++)
+            {
+                double add = round * k * k;
+                int i = WayRound + 1 + k;
+                before = Math.Min(before, _wayOver[i - 1] + add); now = Math.Min(now, _wayOver[i] + add); after = Math.Min(after, _wayOver[i + 1] + add);
+            }
+            double fast = meets.Length();
+            r.WayLift = now;
+            r.WayRise = (after - before) / (2 * WayStep);
+            r.WayTilt = fast > 1 ? meets * (r.WayRise / (fast * fast)) : Vector3D.Zero;
+            r.WayTick = _tick;
+            return true;
         }
 
         private static Vector3D Level(Vector3D v, Vector3D up) { return v - up * Vector3D.Dot(v, up); }

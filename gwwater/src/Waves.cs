@@ -246,6 +246,52 @@ namespace GwWater
 
         private static double Ease(double t) { return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); }
 
+        public bool Ahead(long ocean, Vector3D middle, Vector3D along, int points, Vector3D speed, double seconds, double[] heights, out Vector3D meets)
+        {
+            meets = speed;
+            var near = _near;
+            int count = 0, half = heights.Length / 2;
+            double most = 0, reach = Rim + along.Length() + (speed.Length() + S.WaveSpeed) * seconds * half;
+            for (int n = 0; n < near.Length && count < _local.Length; n++)
+            {
+                var q = near[n];
+                if (q.Sea.Ocean != ocean || q.Down >= 1) continue;
+                double x = Vector3D.Dot(middle, q.X), z = Vector3D.Dot(middle, q.Z);
+                if (x * x + z * z >= reach * reach || Vector3D.Dot(middle, q.Up) < 0) continue;
+                // the waves run along X as they are, so a ship that stays where it is goes backwards over them
+                _local[count++] = new Local
+                {
+                    X = x, Z = z, H = q.Look.H, Share = q.Share, Add = q.Sea.Index * OverMore - _mid,
+                    Ax = Vector3D.Dot(along, q.X), Az = Vector3D.Dot(along, q.Z), Bx = (Vector3D.Dot(speed, q.X) - S.WaveSpeed) * seconds, Bz = Vector3D.Dot(speed, q.Z) * seconds
+                };
+                if (q.Share > most) { most = q.Share; meets = speed - q.X * S.WaveSpeed; }
+            }
+            if (count == 0) return false;
+            bool any = false;
+            for (int i = 0; i < heights.Length; i++)
+            {
+                double total = 0;
+                for (int j = 0; j < points; j++)
+                {
+                    double u = points > 1 ? (2.0 * j / (points - 1) - 1) * 0.7 : 0, v = i - half, sum = 0, high = 0;
+                    for (int k = 0; k < count; k++)
+                    {
+                        double x = _local[k].X + u * _local[k].Ax + v * _local[k].Bx, z = _local[k].Z + u * _local[k].Az + v * _local[k].Bz, r2 = x * x + z * z;
+                        if (r2 >= Rim * Rim) continue;
+                        double s = Fade(Math.Sqrt(r2)) * _local[k].Share, slope, w = s * s;
+                        w *= w;
+                        sum += w;
+                        high += w * s * (Table(_local[k].H, x, z, out slope) + _local[k].Add);
+                    }
+                    if (sum <= 0) continue;
+                    any = true;
+                    total += high / sum;
+                }
+                heights[i] = total / points;
+            }
+            return any;
+        }
+
         private static double Table(float[] h, double x, double z, out double slope)
         {
             double fx = Math.Floor(x), fz = Math.Floor(z), u = x - fx, v = z - fz;
