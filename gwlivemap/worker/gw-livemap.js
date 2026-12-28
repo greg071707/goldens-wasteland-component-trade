@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 // gw-livemap: tiny relay between the GwLiveMap server plugin and the public live map page.
 // POST /push  (Authorization: Bearer <GW_KEY>)  plugin sends the latest snapshot
 // GET  /live                                    map page reads it (public, cached 3 s)
