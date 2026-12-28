@@ -329,6 +329,52 @@ OK GWOil_GWFuelOilHeaterSmall_C3_LOD1  16944 verts   5648 tris 15 parts  havok  
 OK GWOil_GWFuelOilHeaterSmall_C3_LOD2  10824 verts   3608 tris 11 parts  havok      0 B  size {X:0.49775 Y:0.974 Z:0.49924}  512 KB
 OK GWOil_GWFuelOilHeaterSmall_LOD1     17424 verts   5808 tris 15 parts  havok      0 B  size {X:0.4981 Y:0.99791 Z:0.50019}  1024 KB
 OK GWOil_GWFuelOilHeaterSmall_LOD2     11220 verts   3740 tris 11 parts  havok      0 B  size {X:0.49524 Y:0.99791 Z:0.49924}  512 KB
+OK GWOil_GWFuelOilTankLarge            94332 verts  31444 tris 17 parts  havok      0 B  size {X:7.496 Y:6.55 Z:7.13016}  4096 KB  LODs Models\GWOil_GWFuelOilTankLarge_LOD1 @52.472m, Models\GWOil_GWFuelOilTankLarge_LOD2 @149.92m
+OK GWOil_GWFuelOilTankLarge_C1         30120 verts  10040 tris 11 parts  havok      0 B  size {X:7.496 Y:2.4293 Z:7.425}  1024 KB  LODs Models\GWOil_GWFuelOilTankLarge_C1_LOD1 @52.472m, Models\GWOil_GWFuelOilTankLarge_C1_LOD2 @149.92m
+OK GWOil_GWFuelOilTankLarge_C1_LOD1    29124 verts   9708 tris 11 parts  havok      0 B  size {X:7.496 Y:2.4293 Z:7.425}  1024 KB
+OK GWOil_GWFuelOilTankLarge_C1_LOD2    26988 verts   8996 tris 11 parts  havok      0 B  size {X:7.496 Y:2.4293 Z:7.425}  1024 KB
+OK GWOil_GWFuelOilTankLarge_C2         83532 verts  27844 tris 16 parts  havok      0 B  size {X:7.496 Y:5.93 Z:7.44266}  4096 KB  LODs Models\GWOil_GWFuelOilTankLarge_C2_LOD1 @52.472m, Models\GWOil_GWFuelOilTankLarge_C2_LOD2 @149.92m
+OK GWOil_GWFuelOilTankLarge_C2_LOD1    75888 verts  25296 tris 15 parts  havok      0 B  size {X:7.496 Y:5.93 Z:7.44266}  4096 KB
+OK GWOil_GWFuelOilTankLarge_C2_LOD2    70584 verts  23528 tris 13 parts  havok      0 B  size {X:7.496 Y:5.93 Z:7.44266}  4096 KB
+OK GWOil_GWFuelOilTankLarge_C3         94848 verts  31616 tris 17 parts  havok      0 B  size {X:7.496 Y:7.335 Z:7.44266}  4096 KB  LODs Models\GWOil_GWFuelOilTankLarge_C3_LOD1 @52.472m, Models\GWOil_GWFuelOilTankLarge_C3_LOD2 @149.92m
+OK GWOil_GWFuelOilTankLarge_C3_LOD1    85344 verts  28448 tris 17 parts  havok      0 B  size {X:7.496 Y:7.335 Z:7.44266}  4096 KB
+OK GWOil_GWFuelOilTankLarge_C3_LOD2    80040 verts  26680 tris 15 parts  havok      0 B  size {X:7.496 Y:7.335 Z:7.44266}  4096 KB
+OK GWOil_GWFuelOilTankLarge_LOD1       84828 verts  28276 tris 17 parts  havok      0 B  size {X:7.496 Y:6.55 Z:7.13016}  4096 KB
+OK GWOil_GWFuelOilTankLarge_LOD2       79524 verts  26508 tris 15 parts  havok      0 B  size {X:7.496 Y:6.55 Z:7.13016}  4096 KB
+OK GWOil_GWFuelOilTankLargeSmall       37275 verts  12425 tris 15 parts  havok      0 B  size {X:2.462 Y:4.996 Z:2.46}  2048 KB  LODs Models\GWOil_GWFuelOilTankLargeSmall_LOD1 @34.972m, Models\GWOil_GWFuelOilTankLargeSmall_LOD2 @99.92m
+OK GWOil_GWFuelOilTankLargeSmall_C1    11580 verts   3860 tris 10 parts  havok      0 B  size {X:2.475 Y:2.02 Z:2.4775}  512 KB  LODs Models\GWOil_GWFuelOilTankLargeSmall_C1_LOD1 @17.3425m, Models\GWOil_GWFuelOilTankLargeSmall_C1_LOD2 @49.55m
+OK GWOil_GWFuelOilTankLargeSmall_C1_LOD1  10716 verts   3572 tris 10 parts  havok      0 B  size {X:2.475 Y:2.02 Z:2.4775}  512 KB
+OK GWOil_GWFuelOilTankLargeSmall_C1_LOD2  10716 verts   3572 tris 10 parts  havok      0 B  size {X:2.475 Y:2.02 Z:2.4775}  512 KB
+OK GWOil_GWFuelOilTankLargeSmall_C2    17376 verts   5792 tris 12 parts  havok      0 B  size {X:2.475 Y:4.52 Z:2.4775}  1024 KB  LODs Models\GWOil_GWFuelOilTankLargeSmall_C2_LOD1 @31.64m, Models\GWOil_GWFuelOilTankLargeSmall_C2_LOD2 @90.4m
+OK GWOil_GWFuelOilTankLargeSmall_C2_LOD1  16116 verts   5372 tris 12 parts  havok      0 B  size {X:2.475 Y:4.52 Z:2.4775}  512 KB
+OK GWOil_GWFuelOilTankLargeSmall_C2_LOD2  15876 verts   5292 tris 12 parts  havok      0 B  size {X:2.475 Y:4.52 Z:2.4775}  512 KB
+OK GWOil_GWFuelOilTankLargeSmall_C3    38001 verts  12667 tris 15 parts  havok      0 B  size {X:2.4795 Y:5.018 Z:2.4775}  2048 KB  LODs Models\GWOil_GWFuelOilTankLargeSmall_C3_LOD1 @35.126m, Models\GWOil_GWFuelOilTankLargeSmall_C3_LOD2 @100.36m
+OK GWOil_GWFuelOilTankLargeSmall_C3_LOD1  35205 verts  11735 tris 15 parts  havok      0 B  size {X:2.4795 Y:5.018 Z:2.4775}  2048 KB
+OK GWOil_GWFuelOilTankLargeSmall_C3_LOD2  33825 verts  11275 tris 13 parts  havok      0 B  size {X:2.475 Y:5.018 Z:2.4775}  2048 KB
+OK GWOil_GWFuelOilTankLargeSmall_LOD1  34479 verts  11493 tris 15 parts  havok      0 B  size {X:2.462 Y:4.996 Z:2.46}  2048 KB
+OK GWOil_GWFuelOilTankLargeSmall_LOD2  33099 verts  11033 tris 13 parts  havok      0 B  size {X:2.454 Y:4.996 Z:2.46}  2048 KB
+OK GWOil_GWFuelOilTankSmall            79122 verts  26374 tris 17 parts  havok      0 B  size {X:2.50001 Y:2.2834 Z:2.37672}  4096 KB  LODs Models\GWOil_GWFuelOilTankSmall_LOD1 @17.50007m, Models\GWOil_GWFuelOilTankSmall_LOD2 @50.0002m
+OK GWOil_GWFuelOilTankSmall_C1         23664 verts   7888 tris 15 parts  havok      0 B  size {X:2.50001 Y:0.77 Z:2.475}  1024 KB  LODs Models\GWOil_GWFuelOilTankSmall_C1_LOD1 @17.50007m, Models\GWOil_GWFuelOilTankSmall_C1_LOD2 @50.0002m
+OK GWOil_GWFuelOilTankSmall_C1_LOD1    23268 verts   7756 tris 14 parts  havok      0 B  size {X:2.50001 Y:0.77 Z:2.475}  1024 KB
+OK GWOil_GWFuelOilTankSmall_C1_LOD2    20184 verts   6728 tris 12 parts  havok      0 B  size {X:2.50001 Y:0.77 Z:2.475}  1024 KB
+OK GWOil_GWFuelOilTankSmall_C2         69000 verts  23000 tris 16 parts  havok      0 B  size {X:2.50001 Y:2.07667 Z:2.48089}  4096 KB  LODs Models\GWOil_GWFuelOilTankSmall_C2_LOD1 @17.50007m, Models\GWOil_GWFuelOilTankSmall_C2_LOD2 @50.0002m
+OK GWOil_GWFuelOilTankSmall_C2_LOD1    66684 verts  22228 tris 15 parts  havok      0 B  size {X:2.50001 Y:2.07667 Z:2.48089}  4096 KB
+OK GWOil_GWFuelOilTankSmall_C2_LOD2    60996 verts  20332 tris 13 parts  havok      0 B  size {X:2.50001 Y:2.07667 Z:2.48089}  2048 KB
+OK GWOil_GWFuelOilTankSmall_C3         79632 verts  26544 tris 17 parts  havok      0 B  size {X:2.50001 Y:2.445 Z:2.48089}  4096 KB  LODs Models\GWOil_GWFuelOilTankSmall_C3_LOD1 @17.50007m, Models\GWOil_GWFuelOilTankSmall_C3_LOD2 @50.0002m
+OK GWOil_GWFuelOilTankSmall_C3_LOD1    75804 verts  25268 tris 17 parts  havok      0 B  size {X:2.50001 Y:2.445 Z:2.48089}  4096 KB
+OK GWOil_GWFuelOilTankSmall_C3_LOD2    69744 verts  23248 tris 15 parts  havok      0 B  size {X:2.50001 Y:2.445 Z:2.48089}  4096 KB
+OK GWOil_GWFuelOilTankSmall_LOD1       75294 verts  25098 tris 17 parts  havok      0 B  size {X:2.50001 Y:2.2834 Z:2.37672}  4096 KB
+OK GWOil_GWFuelOilTankSmall_LOD2       69234 verts  23078 tris 15 parts  havok      0 B  size {X:2.50001 Y:2.2834 Z:2.37672}  4096 KB
+OK GWOil_GWFuelOilTankSmallSmall       12984 verts   4328 tris 14 parts  havok      0 B  size {X:0.99777 Y:0.8805 Z:0.47}  512 KB  LODs Models\GWOil_GWFuelOilTankSmallSmall_LOD1 @12m, Models\GWOil_GWFuelOilTankSmallSmall_LOD2 @35m
+OK GWOil_GWFuelOilTankSmallSmall_C1     4380 verts   1460 tris 7 parts  havok      0 B  size {X:0.99788 Y:0.4843 Z:0.495}  256 KB
+OK GWOil_GWFuelOilTankSmallSmall_C2     5136 verts   1712 tris 8 parts  havok      0 B  size {X:0.99767 Y:0.9042 Z:0.495}  256 KB  LODs Models\GWOil_GWFuelOilTankSmallSmall_C2_LOD1 @12m, Models\GWOil_GWFuelOilTankSmallSmall_C2_LOD2 @35m
+OK GWOil_GWFuelOilTankSmallSmall_C2_LOD1   5136 verts   1712 tris 8 parts  havok      0 B  size {X:0.99767 Y:0.9042 Z:0.495}  256 KB
+OK GWOil_GWFuelOilTankSmallSmall_C2_LOD2   4968 verts   1656 tris 8 parts  havok      0 B  size {X:0.99767 Y:0.9042 Z:0.495}  256 KB
+OK GWOil_GWFuelOilTankSmallSmall_C3    13704 verts   4568 tris 14 parts  havok      0 B  size {X:0.99777 Y:0.974 Z:0.495}  512 KB  LODs Models\GWOil_GWFuelOilTankSmallSmall_C3_LOD1 @12m, Models\GWOil_GWFuelOilTankSmallSmall_C3_LOD2 @35m
+OK GWOil_GWFuelOilTankSmallSmall_C3_LOD1  13488 verts   4496 tris 14 parts  havok      0 B  size {X:0.99777 Y:0.974 Z:0.495}  512 KB
+OK GWOil_GWFuelOilTankSmallSmall_C3_LOD2  12144 verts   4048 tris 12 parts  havok      0 B  size {X:0.99777 Y:0.974 Z:0.495}  512 KB
+OK GWOil_GWFuelOilTankSmallSmall_LOD1  12768 verts   4256 tris 14 parts  havok      0 B  size {X:0.99777 Y:0.8805 Z:0.47}  512 KB
+OK GWOil_GWFuelOilTankSmallSmall_LOD2  11424 verts   3808 tris 12 parts  havok      0 B  size {X:0.99777 Y:0.8805 Z:0.47}  512 KB
 OK GWOil_GWItemBitumen                   300 verts    100 tris 3 parts  havok      0 B  size {X:0.2648 Y:0.11012 Z:0.1619}  16 KB
 OK GWOil_GWItemFuelOil                  2280 verts    760 tris 4 parts  havok      0 B  size {X:0.28492 Y:0.352 Z:0.28492}  128 KB
 OK GWOil_GWItemNaphtha                   756 verts    252 tris 3 parts  havok      0 B  size {X:0.19177 Y:0.285 Z:0.12}  32 KB
