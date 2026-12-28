@@ -17,7 +17,7 @@ SONGS = os.path.join(HERE, "songs")
 EXTS = (".mp3", ".ogg", ".m4a", ".flac", ".wav", ".aac", ".opus")
 RATE = "32000"          # Hz; keeps downloads small for Xbox, still sounds fine for game music
 PREFIX = "GWM_"
-BLOCK_PREFIX = "GWS_"      # sound block copy of each song (3D, heard around the block)
+BLOCK_PREFIX = "GWS_"      # sound block copy of each song (heard around the block)
 BLOCK_RANGE = 300         # metres
 CATEGORY = "GW_Radio"
 
@@ -70,21 +70,22 @@ def main():
       <Waves><Wave Type="D2"><Start>Audio\\GW\\{wav}</Start></Wave></Waves>
     </Sound>""" for cue, wav in entries)
         # Same file again as a sound block sound: every song shows in every Sound Block's list, no commands needed.
+        # Type D2 + category Sb like the game's own sound block sounds: D3 waves must be mono, stereo ones are refused.
         block_sounds = "\n".join(f"""    <Sound>
       <Id><TypeId>MyObjectBuilder_AudioDefinition</TypeId><SubtypeId>{BLOCK_PREFIX + cue[len(PREFIX):]}</SubtypeId></Id>
-      <Category>SoundBlock</Category>
+      <Category>Sb</Category>
       <MaxDistance>{BLOCK_RANGE}</MaxDistance>
       <Volume>1</Volume>
       <StreamSound>true</StreamSound>
-      <Waves><Wave Type="D3"><Start>Audio\\GW\\{wav}</Start></Wave></Waves>
+      <Waves><Wave Type="D2"><Start>Audio\\GW\\{wav}</Start></Wave></Waves>
     </Sound>""" for cue, wav in entries)
-        listing = "\n".join(f'        <Sound Id="{BLOCK_PREFIX + cue[len(PREFIX):]}" SoundName="GW: {esc(title)}" />' for (cue, wav), title in zip(entries, titles))
+        listing = "\n".join(f'        <SoundDesc Id="{BLOCK_PREFIX + cue[len(PREFIX):]}" SoundName="GW: {esc(title)}" />' for (cue, wav), title in zip(entries, titles))
         with open(os.path.join(work, "Data", "GW_Music.sbc"), "w", encoding="utf-8") as f:
             f.write('<?xml version="1.0" encoding="utf-8"?>\n<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
                     'xmlns:xsd="http://www.w3.org/2001/XMLSchema">\n  <Sounds>\n' + sounds + '\n' + block_sounds + '\n  </Sounds>\n'
-                    '  <Definitions>\n    <Definition xsi:type="MyObjectBuilder_SoundCategoryDefinition">\n'
+                    '  <SoundCategories>\n    <SoundCategory>\n'
                     '      <Id><TypeId>SoundCategoryDefinition</TypeId><SubtypeId>GW_Music</SubtypeId></Id>\n'
-                    '      <Sounds>\n' + listing + '\n      </Sounds>\n    </Definition>\n  </Definitions>\n</Definitions>\n')
+                    '      <Sounds>\n' + listing + '\n      </Sounds>\n    </SoundCategory>\n  </SoundCategories>\n</Definitions>\n')
         with open(os.path.join(work, "metadata.mod"), "w", encoding="utf-8") as f:
             f.write('<?xml version="1.0" encoding="utf-8"?>\n<ModMetadata xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
                     'xmlns:xsd="http://www.w3.org/2001/XMLSchema">\n  <ModVersion>%s</ModVersion>\n</ModMetadata>\n' % version)

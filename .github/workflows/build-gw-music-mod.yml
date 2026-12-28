@@ -12,7 +12,7 @@ on:
       - '.github/workflows/build-gw-music-mod.yml'
 
 permissions:
-  contents: read
+  contents: write   # only for the gw-music-upload branch (the zip in parts, for uploading from a browser)
 
 jobs:
   build:
@@ -44,6 +44,16 @@ jobs:
           name: GW-Music-mod
           path: out/
           if-no-files-found: error
+
+      - name: Put the zip on the gw-music-upload branch
+        if: steps.songs.outputs.n != '0'
+        run: |
+          mkdir /tmp/up && cd /tmp/up && git init -q -b gw-music-upload
+          zip=$(ls "$GITHUB_WORKSPACE"/out/GW-Music-*.zip)
+          split -b 40M -d "$zip" part-
+          printf '%s\n%s\n%s\n' "$(basename "$zip")" "$(sha256sum < "$zip" | cut -d' ' -f1)" "$(ls part-* | wc -l)" > info.txt
+          git add . && git -c user.name=github-actions -c user.email=actions@github.com commit -qm "$(basename "$zip")"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" gw-music-upload
 
       - name: Publish to mod.io
         if: steps.songs.outputs.n != '0' && env.MODIO_TOKEN != '' && env.MOD != ''
