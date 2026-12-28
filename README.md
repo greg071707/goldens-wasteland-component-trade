@@ -1,4 +1,4 @@
-# Files for planet 1.8 and the Ballast Tank mod 1.3
+# Files for planet 1.9 and the Ballast Tank mod 1.3
 
 Built from the branch `gwwater-1.6`. Data only, no scripts. All models, pictures and maths are original.
 
