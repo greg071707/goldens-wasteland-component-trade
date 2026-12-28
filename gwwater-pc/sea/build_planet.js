@@ -4,7 +4,7 @@
 //   buildPlanet(zip bytes, {path in the zip: file bytes}, {face: sha256 hex}, new version or nothing)
 async function buildPlanet(input, sea, heights, version) {
   const SBC = 'Data/GW_PlanetGeneratorDefinitions.sbc';
-  const NEW = ['Models/GW/GW_SeaSphere.mwm', 'Textures/GW/Water/GW_Sea_cm.dds', 'Textures/GW/Water/GW_Sea_alphamask.dds'];
+  const NEW = ['COPYRIGHT.txt', 'Models/GW/GW_SeaSphere.mwm', 'Textures/GW/Water/GW_Sea_cm.dds', 'Textures/GW/Water/GW_Sea_alphamask.dds'];
   const old = (n) => n === 'Models/GW/GW_SeaFoam.mwm' || n.startsWith('Textures/GW/Water/GW_Sea');
   const HEIGHTS = 'Data/PlanetDataFiles/GWWastelandS4/';
   const hex = async (b) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map((x) => x.toString(16).padStart(2, '0')).join('');

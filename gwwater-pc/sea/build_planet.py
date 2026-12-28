@@ -4,9 +4,9 @@ usage: python -I build_planet.py <newest planet zip> <sea folder> <out zip> [new
 
 <sea folder> holds Models/GW/GW_SeaSphere.mwm (make_round_sea.py) and Textures/GW/Water/GW_Sea_*.dds (paint_round_sea.py).
 Only the sea changes: its model, its two pictures and its layer in the planet definition; the old foam and the pictures of
-the old looks go. With a version, the two places that name the planet's version get it too. Every other file is copied as
-it is, and the result is checked against the input. Stops when the zip is not the planet the sea was made for (its heights
-decide where the sea has holes over the dry pits).
+the old looks go. COPYRIGHT.txt goes to the root, the same one as in the Ballast Tank mod. With a version, the two places
+that name the planet's version get it too. Every other file is copied as it is, and the result is checked against the input.
+Stops when the zip is not the planet the sea was made for (its heights decide where the sea has holes over the dry pits).
 """
 import hashlib
 import os
@@ -21,6 +21,7 @@ import set_round_sea  # noqa: E402
 SBC = 'Data/GW_PlanetGeneratorDefinitions.sbc'
 MOD = 'metadata.mod'
 HEIGHTS = 'Data/PlanetDataFiles/GWWastelandS4/'
+OWNER = 'COPYRIGHT.txt'
 NEW = ('Models/GW/GW_SeaSphere.mwm', 'Textures/GW/Water/GW_Sea_cm.dds', 'Textures/GW/Water/GW_Sea_alphamask.dds')
 
 
@@ -47,6 +48,11 @@ def main():
     for n in NEW:
         with open(os.path.join(sea, n), 'rb') as f:
             new[n] = f.read()
+    owner = os.path.join(HERE, '..', '..', 'gwballast', 'mod', OWNER)
+    if not os.path.exists(owner):
+        sys.exit('gwballast/mod/%s is missing: it is LICENSE.txt of the branch main' % OWNER)
+    with open(owner, 'rb') as f:
+        new[OWNER] = f.read()
     text = z.read(names[SBC]).decode('utf-8-sig')
     new[SBC] = set_round_sea.put(text).encode()
     if len(sys.argv) > 4:
