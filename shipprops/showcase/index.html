@@ -57,8 +57,8 @@ td.n{font-variant-numeric:tabular-nums}
 </head>
 <body>
 <header>
-  <h1>GW Ship Propellers</h1>
-  <p>Seventeen marine propeller designs for Space Engineers, each in five cube sizes for small and large grid. Every model stays inside its block box, and thrust depends only on size, never on the design. Drag to orbit, scroll or pinch to zoom, and move the throttle.</p>
+  <h1>GW Ship Propellers 0.3</h1>
+  <p>Seventeen marine propeller designs for Space Engineers, each in five cube sizes for small and large grid. Every model stays inside its block box, and thrust depends only on size, never on the design. Drag to orbit, scroll or pinch to zoom, and move the throttle. New in 0.3: smoother models, lighter versions for a distance, and thrust set for today's water. They now come with the Ballast Tank mod, version 1.3.</p>
 </header>
 <div class="stage">
   <canvas id="cv" aria-label="3D model viewer"></canvas>
@@ -76,7 +76,7 @@ td.n{font-variant-numeric:tabular-nums}
   <section>
     <h2>Same size, same thrust</h2>
     <div class="tbl"><table id="bal"></table></div>
-    <p class="note">Force grows with the box edge to the power 3.25 while the box volume grows with the cube, so one big propeller beats a pile of small ones. The same box gives the same thrust on either grid: a small-grid 5×5×5 equals a large-grid 1×1×1. Power, components and PCU rise with size too. Idle power is 1 % of full power.</p>
+    <p class="note">"Moves" is the ship that one propeller brings to 30 m/s, measured on a test server. Twice the size gives about four and a half times the thrust, so one big propeller does the work of a row of small ones and looks better. Power, components and PCU rise with size too. Idle power is 1 % of full power.</p>
   </section>
   <section>
     <h2>In game</h2>
@@ -111,11 +111,11 @@ const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-6, 10, 
 const fill = new THREE.DirectionalLight(0xbcd6ff, 0.45); fill.position.set(8, 3, 10); scene.add(fill);
 const water = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.MeshStandardMaterial({color: new THREE.Color(0x163049).convertSRGBToLinear(), roughness: 0.6, transparent: true, opacity: 0.8}));
 water.rotation.x = -Math.PI / 2; scene.add(water);
-const cache = {}, matCache = {};
+const cache = {}, packs = {}, matCache = {};
 function mat(i) {
   if (matCache[i]) return matCache[i];
   const m = MATS[i]; const c = new THREE.Color(`rgb(${m.c[0]},${m.c[1]},${m.c[2]})`).convertSRGBToLinear();
-  return matCache[i] = new THREE.MeshStandardMaterial({color: c, metalness: Math.min(0.85, m.sp * 1.1), roughness: 0.75 - m.sp * 0.55, side: THREE.FrontSide, flatShading: true});
+  return matCache[i] = new THREE.MeshStandardMaterial({color: c, metalness: Math.min(0.85, m.sp * 1.1), roughness: 0.75 - m.sp * 0.55, side: THREE.FrontSide});
 }
 function geo(list, s) {
   const g = new THREE.Group();
@@ -123,7 +123,9 @@ function geo(list, s) {
     const b = atob(p.v); const n = b.length / 2; const a = new Float32Array(n);
     const dv = new DataView(new ArrayBuffer(b.length)); for (let i = 0; i < b.length; i++) dv.setUint8(i, b.charCodeAt(i));
     for (let i = 0; i < n; i++) a[i] = dv.getInt16(i * 2, true) * s;
-    const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.BufferAttribute(a, 3)); ge.computeVertexNormals();
+    const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.BufferAttribute(a, 3));
+    const c = atob(p.n), m = new Int8Array(c.length); for (let i = 0; i < m.length; i++) m[i] = c.charCodeAt(i);
+    ge.setAttribute('normal', new THREE.BufferAttribute(m, 3, true));
     g.add(new THREE.Mesh(ge, mat(p.m)));
   }
   return g;
@@ -144,9 +146,10 @@ function pickers() {
 function table() {
   const rows = CAT.sizes.map(n => {
     const L = CAT.stats.L[n], S = CAT.stats.S[n];
-    return `<tr${n === size ? ' class="hl"' : ''}><td>${n}×${n}×${n}</td><td class="n">${fmtN(L.force)}</td><td class="n">${L.power} MW</td><td class="n">${fmtN(S.force)}</td><td class="n">${S.power} MW</td><td class="n">${L.pcu}</td></tr>`;
+    const t = x => x.tonnes.toLocaleString('en') + ' t';
+    return `<tr${n === size ? ' class="hl"' : ''}><td>${n}×${n}×${n}</td><td class="n">${fmtN(L.force)}</td><td class="n">${L.power} MW</td><td class="n">${t(L)}</td><td class="n">${fmtN(S.force)}</td><td class="n">${S.power} MW</td><td class="n">${t(S)}</td><td class="n">${L.pcu}</td></tr>`;
   }).join('');
-  $('#bal').innerHTML = `<thead><tr><th>Size</th><th>Large thrust</th><th>Large power</th><th>Small thrust</th><th>Small power</th><th>PCU</th></tr></thead><tbody>${rows}</tbody>`;
+  $('#bal').innerHTML = `<thead><tr><th>Size</th><th>Large thrust</th><th>Large power</th><th>Large moves</th><th>Small thrust</th><th>Small power</th><th>Small moves</th><th>PCU</th></tr></thead><tbody>${rows}</tbody>`;
 }
 function info() {
   const d = D(des), st = CAT.stats[grid][size], sp = st.spin[d.fam];
@@ -154,7 +157,7 @@ function info() {
   $('#info').innerHTML = `<div><h3>${esc(d.name)} ${size}×${size}×${size}</h3><p>${esc(d.how)}</p>
     <p class="note">Subtype <code>GW_Propeller_${esc(d.id)}_${grid}${size}</code>. Every design of this size and grid has exactly the same thrust and power.</p></div>
     <dl><dt>Grid</dt><dd>${grid === 'L' ? 'Large' : 'Small'} grid, ${size}×${size}×${size} cubes (${edge} m box)</dd>
-    <dt>Thrust</dt><dd class="hl">${fmtN(st.force)}</dd><dt>Power</dt><dd>${st.power} MW full, ${(st.power / 100).toPrecision(3)} MW idle</dd>
+    <dt>Thrust</dt><dd class="hl">${fmtN(st.force)}, moves ${st.tonnes.toLocaleString('en')} t at 30 m/s</dd><dt>Power</dt><dd>${st.power} MW full, ${(st.power / 100).toPrecision(3)} MW idle</dd>
     <dt>PCU</dt><dd>${st.pcu}</dd><dt>Cost</dt><dd>${st.comp.map(c => c[1] + ' ' + CNAME[c[0]]).join(', ')}</dd>
     <dt>Spin</dt><dd>${sp[1]} turns/s idle, ${sp[0]} full; up in ${sp[2]} s, down in ${sp[3]} s</dd></dl>`;
 }
@@ -166,8 +169,8 @@ async function show() {
   $('#load').style.display = 'grid';
   try {
     if (!MATS) MATS = await getJSON('m/materials.json', 'materials');
-    if (!cache[key]) cache[key] = await getJSON('m/' + key + '.json', D(des).name);
-    const d = cache[key];
+    if (!packs[des]) packs[des] = await getJSON('m/' + des + '.json', D(des).name);
+    const d = cache[key] = packs[des][tag];
     if (current) scene.remove(current);
     current = new THREE.Group(); current.add(geo(d.base, d.s));
     const sub = d.subs[0], M = sub.R, t = sub.t;
