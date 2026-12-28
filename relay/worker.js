@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 // Cloudflare Worker: lets the website start the GitHub price bot without players needing a GitHub account.
 // The GitHub key lives here as a secret, never in the website.
 //
