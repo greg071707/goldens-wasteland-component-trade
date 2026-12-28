@@ -112,12 +112,12 @@ def logo(w, h):
     tx = int(w * 0.46)
     room = int(w * 0.96) - tx
     text(d, (tx, int(h * 0.16)), 'BALLAST TANK', int(h * 0.12), (245, 248, 250), max_width=room)
-    text(d, (tx, int(h * 0.31)), 'Tanks and propellers for submarines', int(h * 0.055), (190, 225, 245), bold=False, max_width=room)
-    lines = ['0 = blow, 100 = normal boat', '140-160 = hold depth, 200 = dive', '3x3x3 tank: 64x the lift', 'Propellers: work under water']
+    text(d, (tx, int(h * 0.31)), 'Submarines, ship propellers and real waves', int(h * 0.055), (190, 225, 245), bold=False, max_width=room)
+    lines = ['Tanks: 100 floats, 150 holds depth', '200 dives, 0 comes up fast', '17 ship propellers in 5 sizes', 'Waves that rock boats']
     for i, s in enumerate(lines):
         text(d, (tx, int(h * (0.44 + 0.075 * i))), s, int(h * 0.05), (230, 236, 240), bold=False, max_width=room)
     d.rounded_rectangle([tx - 10, int(h * 0.76), int(w * 0.97), int(h * 0.90)], 12, fill=(150, 30, 30))
-    text(d, (tx + 8, int(h * 0.83)), 'Needs GwWater 1.3 (server plugin)', int(h * 0.05), (255, 255, 255), anchor='lm', max_width=room - 20)
+    text(d, (tx + 8, int(h * 0.83)), 'Needs GwWater 1.6 (server plugin)', int(h * 0.05), (255, 255, 255), anchor='lm', max_width=room - 20)
     text(d, (int(w * 0.98), int(h * 0.965)), "Golden's Wasteland", int(h * 0.035), (170, 200, 220), bold=False, anchor='rs')
     return img
 
@@ -138,6 +138,9 @@ def main():
     with open(os.path.join(mod, 'metadata.mod'), 'w', encoding='utf-8') as f:
         f.write('<?xml version="1.0" encoding="utf-8"?>\n<ModMetadata xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
                 'xmlns:xsd="http://www.w3.org/2001/XMLSchema">\n  <ModVersion>%s</ModVersion>\n</ModMetadata>\n' % version)
+    waves = os.path.join(mod, 'Data', 'GW_Waves.sbc')
+    if os.path.exists(waves) and not os.path.exists(os.path.join(mod, 'Textures', 'GW', 'Waves', 'GW_Wave_Normal_cm.dds')):
+        sys.exit('the pictures of the waves are missing: run gwwater-pc/waves/build.py %s ocean 2048 first' % mod)
     zpath = os.path.join(out, 'GW-Ballast-Tank-%s-modio-upload.zip' % version)
     with zipfile.ZipFile(zpath, 'w', zipfile.ZIP_DEFLATED) as z:
         for dirpath, _, files in os.walk(mod):
@@ -145,9 +148,14 @@ def main():
                 full = os.path.join(dirpath, fn)
                 z.write(full, os.path.relpath(full, mod).replace(os.sep, '/'))
     with zipfile.ZipFile(zpath) as z:
-        for n in z.namelist():
-            print(' ', n, z.getinfo(n).file_size)
-    print('wrote', zpath)
+        kinds = {}
+        for i in z.infolist():
+            k = '/'.join(i.filename.split('/')[:-1]) + ' ' + i.filename.rsplit('.', 1)[-1]
+            n, raw, packed = kinds.get(k, (0, 0, 0))
+            kinds[k] = (n + 1, raw + i.file_size, packed + i.compress_size)
+        for k in sorted(kinds):
+            print('  %-32s %4d files %7.1f MB, packed %6.1f MB' % ((k,) + (kinds[k][0], kinds[k][1] / 1048576, kinds[k][2] / 1048576)))
+    print('wrote', zpath, '%.1f MB' % (os.path.getsize(zpath) / 1048576))
 
 
 if __name__ == '__main__':
