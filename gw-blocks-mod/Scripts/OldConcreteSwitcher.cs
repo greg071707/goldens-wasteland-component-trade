@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 // Golden's Building Blocks Mod: switches old AQD concrete blocks in projected blueprints to the GW_ blocks.
 // Runs on the server only (Xbox and PC players need nothing). The old AQD_ IDs are also defined in this mod as
 // hidden copies (GW_OldConcreteIDs.sbc), so old builds never lose blocks even before they are switched.

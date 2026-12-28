@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 # Builds Data/CubeBlocks/GW_OldConcreteIDs.sbc and Data/ResearchBlocks_OldConcreteIDs.sbc:
 # a hidden copy of every Golden's Building Blocks block under its old AQD_ ID, so old blueprints and
 # projections load instead of losing those blocks. Same models, stats and components (GW_Concrete).
