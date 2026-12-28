@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 // The same job as build_planet.py, for a browser page or node: puts the storm-style sea into the newest planet zip.
 // Files that do not change are copied byte for byte in their packed form. Throws when anything is not as expected.
 //

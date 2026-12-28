@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Paints the sea textures: original art, made only from maths (noise, cell patterns), no copied images.
 
 usage: python -I make_textures.py <out folder> [size, default 2048]

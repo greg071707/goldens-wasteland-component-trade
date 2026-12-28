@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Puts the sea into the newest planet mod zip and writes the new upload zip.
 
 usage: python -I build_planet.py <newest planet zip> <sea folder from make_sea.py> <tropical|storm|wasteland> <out zip>

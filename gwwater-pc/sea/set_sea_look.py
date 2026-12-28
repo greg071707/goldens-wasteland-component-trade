@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
 """Puts the sea into the planet definition, or switches its look.
 
 usage: python -I set_sea_look.py <GW_PlanetGeneratorDefinitions.sbc> <tropical|storm|wasteland>
