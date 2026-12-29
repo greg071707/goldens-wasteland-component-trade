@@ -1,0 +1,106 @@
+name: Load a world's mod list on a test server
+on:
+  push:
+    branches: [xbox-load-check]
+permissions:
+  contents: read
+env:
+  MODIO_API_KEY: ${{ secrets.MODIO_API_KEY }}
+  MODIO_API_BASE: https://g-264.modapi.io/v1
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for l in photo server; do
+            echo "##### $l"
+            python3 -I check/mods.py "$RUNNER_TEMP/$l" "$RUNNER_TEMP/$l.json" $(jq -r ".\"$l\"[]" check/lists.json)
+            python3 -I check/overlap.py "$RUNNER_TEMP/$l.json"
+          done
+  server:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [photo, photo-reversed, server, photo-no-pack, pack-only, photo-no-old]
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: repo }
+      - id: month
+        run: echo "key=$(Get-Date -Format yyyy-MM)" >> $env:GITHUB_OUTPUT
+      - id: dscache
+        uses: actions/cache@v4
+        with:
+          path: se_ds
+          key: se-ds-full-${{ steps.month.outputs.key }}
+      - name: Download dedicated server
+        if: steps.dscache.outputs.cache-hit != 'true'
+        run: |
+          New-Item -ItemType Directory -Force steamcmd, se_ds | Out-Null
+          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
+          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
+          $dir = Join-Path $PWD 'se_ds'; $exe = Join-Path $dir 'DedicatedServer64/SpaceEngineersDedicated.exe'
+          for ($i = 1; $i -le 3; $i++) { & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit; if (Test-Path $exe) { break } }
+          if (-not (Test-Path $exe)) { throw "download failed" }
+          exit 0
+      - name: What the error text means in the game code
+        if: matrix.run == 'pack-only'
+        run: |
+          $ErrorActionPreference = 'Continue'
+          Select-String -Path se_ds/Content/Data/Localization/*.resx -Pattern 'may be corrupted' -Context 2,1 | Select-Object -First 6 | ForEach-Object { $_.ToString() }
+          dotnet tool install -g ilspycmd | Out-Null; $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
+          foreach ($t in @('Sandbox.Game.World.MySessionLoader', 'Sandbox.Game.Screens.MyGuiScreenMods', 'Sandbox.Game.Gui.MyGuiScreenMods', 'Sandbox.Game.Screens.MyGuiScreenWorkshop')) {
+            $c = ilspycmd -t $t se_ds/DedicatedServer64/Sandbox.Game.dll 2>&1
+            "== $t $($c.Count)"; $c | Select-String -Pattern 'Corrupt|ErrorWorld|CouldNotBeLoaded|catch|Reverse|OutOfMemory|Insert\(0|worldMods|WorldMods' -Context 3,6 | Select-Object -First 45 | ForEach-Object { $_.ToString() }
+          }
+          exit 0
+      - name: Build harness
+        run: |
+          dotnet build repo/check/harness/DsHarness.csproj -c Release -o harness_out "-p:SEBin=$PWD/se_ds/DedicatedServer64"
+          Copy-Item harness_out/DsHarness.exe, harness_out/0Harmony.dll se_ds/DedicatedServer64/
+          Copy-Item se_ds/DedicatedServer64/SpaceEngineersDedicated.exe.config se_ds/DedicatedServer64/DsHarness.exe.config
+      - name: World with the mods
+        run: |
+          $name = '${{ matrix.run }}'; $list = $name -replace '-reversed', ''
+          $want = (Get-Content repo/check/lists.json -Raw | ConvertFrom-Json).$list
+          New-Item -ItemType Directory -Force inst/Mods, inst/Saves | Out-Null
+          python -I repo/check/mods.py inst/Mods rep.json @want
+          $rep = Get-Content rep.json -Raw | ConvertFrom-Json -AsHashtable
+          $ids = @($want | ForEach-Object { $rep[$_].id } | Where-Object { $_ })
+          if ($name -match 'reversed') { [array]::Reverse($ids) }
+          "order in the file: $ids"
+          $src = Get-ChildItem se_ds/Content/CustomWorlds -Directory | Where-Object Name -match 'Empty' | Select-Object -First 1
+          $world = Join-Path $PWD 'inst/Saves/T'; Copy-Item -Recurse $src.FullName $world
+          foreach ($f in 'Sandbox.sbc', 'Sandbox_config.sbc') {
+            $p = Join-Path $world $f; if (-not (Test-Path $p)) { continue }
+            [xml]$x = Get-Content $p; $root = $x.DocumentElement; $mods = $root.SelectSingleNode('Mods')
+            if ($null -eq $mods) { $mods = $x.CreateElement('Mods'); $root.AppendChild($mods) | Out-Null }
+            $mods.RemoveAll()
+            foreach ($i in $ids) { $mi = $x.CreateElement('ModItem'); $mi.SetAttribute('FriendlyName', "m$i")
+              foreach ($kv in @(@('Name', "m$i"), @('PublishedFileId', '0'), @('PublishedServiceName', 'Steam'))) { $e = $x.CreateElement($kv[0]); $e.InnerText = $kv[1]; $mi.AppendChild($e) | Out-Null }
+              $mods.AppendChild($mi) | Out-Null }
+            $x.Save($p)
+          }
+          "<?xml version=`"1.0`"?><MyConfigDedicated xmlns:xsd=`"http://www.w3.org/2001/XMLSchema`" xmlns:xsi=`"http://www.w3.org/2001/XMLSchema-instance`"><LoadWorld>$world</LoadWorld><IP>0.0.0.0</IP><SteamPort>8766</SteamPort><ServerPort>27016</ServerPort><ServerName>ci</ServerName><WorldName>T</WorldName><PauseGameWhenEmpty>false</PauseGameWhenEmpty><IgnoreLastSession>true</IgnoreLastSession></MyConfigDedicated>" | Set-Content -Encoding utf8 inst/SpaceEngineers-Dedicated.cfg
+      - name: Load it
+        run: |
+          $exe = Join-Path $PWD 'se_ds/DedicatedServer64/DsHarness.exe'
+          $p = Start-Process $exe -ArgumentList @('-console', '-ignorelastsession', '-path', "`"$PWD\inst`"") -WorkingDirectory (Split-Path $exe) -PassThru -RedirectStandardOutput stdout.txt
+          $end = (Get-Date).AddMinutes(12); $ok = $false; $peak = 0
+          while ((Get-Date) -lt $end -and -not $p.HasExited) {
+            Start-Sleep 5; $p.Refresh(); if (-not $p.HasExited) { $peak = [Math]::Max($peak, $p.PrivateMemorySize64) }
+            if (Select-String -Path stdout.txt -Pattern 'Game ready' -Quiet) { $ok = $true; Start-Sleep 45; break }
+          }
+          "RESULT ${{ matrix.run }} loaded=$ok exited=$($p.HasExited) peakMB=$([int]($peak/1MB))"
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+          Start-Sleep 3
+          $log = Get-ChildItem inst -Recurse -Filter *.log | Get-Content
+          "log lines $($log.Count)"
+          $log | Select-String 'MOD_CRITICAL|MOD_ERROR|Exception|Critical|corrupt|   at |Loading session|Game ready' | Select-Object -First 400 | ForEach-Object { $_.Line }
+          "---- tail"; $log | Select-Object -Last 25
