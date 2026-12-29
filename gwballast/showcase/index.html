@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GW Ballast Tanks showcase</title>
+<meta name="claude:search" content="Interactive 3D viewer of submarine ballast tank blocks for a Space Engineers mod, in the style of German, American, British, Soviet, Japanese and Dutch submarines. Pick a country and size, join three tanks into a hull, see the build stages, and move a slider to make the tank rise, float or dive.">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{color-scheme:dark;margin:0;background:#0c2226;color:#e9f1ee;font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+*{box-sizing:border-box;min-width:0}
+h1,h2,h3{font-family:'Saira Condensed',Impact,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:24px}
+header{padding:20px 20px 12px;max-width:1240px;margin:auto}
+header p{margin:6px 0 0;color:#a9c2bd;max-width:70ch}
+.stage{position:relative;background:linear-gradient(#9fb5b3,#5f8583 48%,#123c40);height:min(64vh,640px);min-height:380px}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:600;pointer-events:none}
+.bar{background:#07181b}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:1240px;margin:auto;padding:10px 20px 0}
+.row:last-child{padding-bottom:14px}
+.row>span{flex:none;width:72px;color:#a9c2bd;font-size:14px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid #2c5257;background:#12343a;color:#e9f1ee;cursor:pointer}
+button[aria-pressed=true]{background:#e2b13c;color:#14100a;border-color:#e2b13c}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input[type=range]{accent-color:#e2b13c;width:min(260px,60vw);height:44px}
+#say{font-weight:600;color:#e2b13c}
+main{max-width:1240px;margin:auto;padding:0 20px 40px}
+section{padding:28px 0 0}
+#info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 40px;margin-top:14px}
+#info p{margin:4px 0 0;max-width:60ch}
+.note{color:#a9c2bd;font-size:15px;max-width:75ch}
+a{color:#e2b13c}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ballast tanks from six navies</h1>
+  <p>Drag to turn, scroll or pinch to zoom. Move the slider to blow the tank or dive.</p>
+</header>
+<div class="stage"><canvas id="cv" aria-label="3D view of the ballast tank"></canvas><div id="load">Loading the 3D view</div></div>
+<div class="bar">
+  <div class="row" id="looks"><span>Look</span></div>
+  <div class="row" id="sizes"><span>Block</span></div>
+  <div class="row" id="stages"><span>Welded</span></div>
+  <div class="row"><span>Show</span><button id="three" type="button" aria-pressed="false">Three in a row</button><button id="box" type="button" aria-pressed="false">Block box</button><button id="sea" type="button" aria-pressed="true">Sea</button><button id="reset" type="button">Reset view</button></div>
+  <div class="row"><span><label for="mass">Slider</label></span><input id="mass" type="range" min="0" max="200" value="60"><span id="say" style="width:auto"></span></div>
+</div>
+<main>
+  <section><h2 id="name"></h2><div id="info"></div></section>
+  <section><h2>Good to know</h2>
+    <p class="note">Every look lifts exactly as much, costs the same parts and has the same attachment points as the plain tank of its size. The shape is the same at both ends, so tanks in a row join into one hull.</p>
+    <p class="note">These are the real shapes of the mod. Colours here are close to the game's textures, and grey parts take the paint you give the block. The rising and diving above only shows what the slider means; in the game it depends on the whole ship. Nothing on the block itself moves, and it has no conveyor ports, because the game's Space Ball block, which gives it the slider, has neither.</p>
+  </section>
+  <section><h2>Where the real parts come from</h2><p class="note" id="src"></p></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const LOOKS = {
+  Std: ['Plain tank', 'Plain ballast tank', 'No real boat in particular.', 'A tank in a carrying frame with air bottles, a depth gauge, valve wheels and flanges. This is the new model of the tanks already in the game.'],
+  DE: ['Germany', 'Germany, Type VII', 'Saddle tanks on both sides of a round pressure hull, flood openings below, vents on top, and high pressure air to blow them.', 'The air bottles outside the casing, and where the fittings sit.'],
+  US: ['USA', 'USA, fleet boat', 'A full double hull with no valves in the flood openings, a wide deck, a row of half round drain holes along its foot and small holes at its edge.', 'Where the vents and pipes sit.'],
+  UK: ['Britain', 'Britain, T class', 'Saddle tanks with riveted plates, as on the early boats of the class.', 'The valve wheels on top of the tanks.'],
+  SU: ['Soviet Union', 'Soviet Union, double hull', 'Tanks and air bottles between an inner and an outer hull, and black rubber tiles that fall off over the years.', 'How many bottles there are, and the hinged vent covers.'],
+  JP: ['Japan', 'Japan, I-400', 'Two pressure hulls side by side, a dark coat from the waterline down to the bilge keel, and two cables along the edge of the deck.', 'The air bottles, the keel and its plates.'],
+  NL: ['Netherlands', 'Netherlands, Dolfijn', 'Three pressure hulls in a triangle.', 'The open frames at the sides, the yellow bottles, and where the ballast sits.']};
+const SIZES = {L1: ['Large 1x1x1', 2.5, '40 t'], L3: ['Large 3x3x3', 7.5, '2,560 t'], S1: ['Small 1x1x1', 0.5, '1 t'], S3: ['Small 3x3x3', 1.5, '64 t']};
+const STAGES = {_C1: 'Frame', _C2: 'Half', '': 'Finished'};
+const SRC = [['Type VII diving notes', 'http://www.uboatarchive.net/KTB/KTBNotesDiving.htm'], ['Saddle tanks', 'https://en.wikipedia.org/wiki/Saddle_tank_(submarine)'], ['Vents and flood openings', 'https://en.wikipedia.org/wiki/Vent_(submarine)'], ['Fleet boat drain holes (Pigboats)', 'https://pigboats.com'], ['T class', 'https://naval-encyclopedia.com/ww2/uk/triton-class-submersibles.php'], ['Submarine hulls', 'https://en.wikipedia.org/wiki/Submarine_hull'], ['Kilo class', 'https://en.wikipedia.org/wiki/Kilo-class_submarine'], ['I-400 class', 'https://en.wikipedia.org/wiki/I-400-class_submarine'], ['Dolfijn (Naval Submarine League)', 'https://archive.navalsubleague.org/?p=1593']];
+const $ = s => document.querySelector(s);
+let look = 'DE', size = 'L3', stage = '', show = words;
+$('#src').innerHTML = SRC.map(a => `<a href="${a[1]}">${a[0]}</a>`).join(', ') + '.';
+function row(id, set, now, pick) {
+  const e = $(id), first = e.querySelector('span').outerHTML;
+  e.innerHTML = first + Object.keys(set).map(k => `<button type="button" data-k="${k}" aria-pressed="${k === now()}">${Array.isArray(set[k]) ? set[k][0] : set[k]}</button>`).join('');
+  e.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; pick(b.dataset.k); e.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.k === now())); show(); };
+}
+row('#looks', LOOKS, () => look, k => look = k);
+row('#sizes', SIZES, () => size, k => size = k);
+row('#stages', STAGES, () => stage, k => stage = k);
+function words() {
+  const l = LOOKS[look], s = SIZES[size];
+  $('#name').textContent = `${l[1]}, ${s[0].toLowerCase()}`;
+  $('#info').innerHTML = `<div><h3>From the real boats</h3><p>${l[2]}</p></div><div><h3>Our own idea</h3><p>${l[3]}</p></div><div><h3>In the game</h3><p>Lifts ${s[2]} when fully under water. The block is ${s[1]} m on each side.</p></div>`;
+  const m = +$('#mass').value;
+  $('#say').textContent = m + ': ' + (m < 1 ? 'blow tanks, comes up fast' : m < 100 ? 'rises' : m < 140 ? (m === 100 ? 'floats like a boat' : 'sits lower') : m <= 160 ? 'holds its depth' : 'dives');
+}
+if (!window.THREE) { $('#load').textContent = 'The 3D library could not load. Try reloading the page.'; words(); }
+else {
+const cv = $('#cv'), R = new THREE.WebGLRenderer({canvas: cv, antialias: true, alpha: true});
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputEncoding = THREE.sRGBEncoding;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 0.05, 500), ctl = new THREE.OrbitControls(cam, cv);
+ctl.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xf0f8ff, 0x26302f, 0.62));
+const sun = new THREE.DirectionalLight(0xfff4e0, 1.15); sun.position.set(-6, 9, -7); scene.add(sun);
+const back = new THREE.DirectionalLight(0xbfe0e0, 0.3); back.position.set(7, 3, 9); scene.add(back);
+const seaGeo = new THREE.PlaneGeometry(1, 1, 60, 60); seaGeo.rotateX(-Math.PI / 2);
+const sea = new THREE.Mesh(seaGeo, new THREE.MeshStandardMaterial({color: 0x06302f, roughness: 0.55, metalness: 0, transparent: true, opacity: 0.5, side: THREE.DoubleSide, flatShading: true}));
+scene.add(sea);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let MATS = null, tank = null, boxes = null, y = 0, want = 0, lastSize = '', token = 0; const cache = {}, packs = {}, mats = {};
+const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function mat(i) {
+  const m = MATS[i];
+  return mats[i] = mats[i] || new THREE.MeshStandardMaterial({color: new THREE.Color(`rgb(${m[0]},${m[1]},${m[2]})`).convertSRGBToLinear(), metalness: Math.min(0.8, m[3]), roughness: 0.75 - m[3] * 0.5});
+}
+async function load(who, tag) {
+  const k = who + tag;
+  if (cache[k]) return cache[k];
+  if (!packs[who]) { const r = await fetch('m/' + who + '.json'); if (!r.ok) throw new Error(who); packs[who] = await r.json(); }
+  const d = packs[who][tag], g = new THREE.Group();
+  const pos = new THREE.BufferAttribute(Float32Array.from(new Int16Array(bytes(d.v).buffer), x => x * d.s), 3);
+  const nor = new THREE.BufferAttribute(new Int8Array(bytes(d.n).buffer), 3, true);
+  for (const p of d.p) { const e = new THREE.BufferGeometry(); e.setAttribute('position', pos); e.setAttribute('normal', nor); e.setIndex(new THREE.BufferAttribute(new Uint32Array(bytes(p.i).buffer), 1)); g.add(new THREE.Mesh(e, mat(p.m))); }
+  return cache[k] = g;
+}
+const on = id => $(id).getAttribute('aria-pressed') === 'true';
+function aim() {
+  const B = SIZES[size][1], n = on('#three') ? 3 : 1, d = B * (n === 3 ? 5.4 : 2.95) * Math.max(1, 1.15 / cam.aspect);
+  cam.position.set(-0.62, 0.36, -0.70).normalize().multiplyScalar(d); ctl.target.set(0, 0, 0);
+  cam.near = d / 100; cam.far = d * 30; cam.updateProjectionMatrix();
+}
+function level() { const m = +$('#mass').value, B = SIZES[size][1]; want = on('#sea') ? (m <= 100 ? 0.32 - 0.32 * m / 100 : m < 140 ? -0.45 * (m - 100) / 40 : m <= 160 ? -0.45 : -0.45 - 0.75 * (m - 160) / 40) * B : 0; }
+show = async () => {
+  words(); level(); const my = ++token; $('#load').style.display = 'grid'; $('#load').textContent = 'Loading ' + LOOKS[look][1];
+  try {
+    if (!MATS) MATS = await (await fetch('m/materials.json')).json();
+    const g = await load(look, size + stage); if (my !== token) return;
+    if (tank) scene.remove(tank);
+    tank = new THREE.Group(); const B = SIZES[size][1];
+    for (const z of on('#three') ? [-1, 0, 1] : [0]) { const c = g.clone(); c.position.z = z * B; tank.add(c);
+      if (on('#box')) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(B, B, B)), new THREE.LineBasicMaterial({color: 0xe2b13c})); e.position.z = z * B; tank.add(e); } }
+    scene.add(tank); sea.scale.set(B * 9, B, B * 9);
+    const key = size + on('#three'); if (key !== lastSize) { lastSize = key; y = want; aim(); }
+    $('#load').style.display = 'none';
+  } catch (e) { $('#load').textContent = 'This model could not load. Try reloading the page.'; }
+};
+for (const id of ['#three', '#box', '#sea']) $(id).onclick = () => { $(id).setAttribute('aria-pressed', !on(id)); show(); };
+$('#reset').onclick = aim; $('#mass').oninput = () => { words(); level(); };
+new ResizeObserver(() => { R.setSize(cv.clientWidth, cv.clientHeight, false); cam.aspect = cv.clientWidth / cv.clientHeight; cam.updateProjectionMatrix(); }).observe(cv);
+let was = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - was) / 1000), t = still ? 0 : now / 1000; was = now;
+  y += (want - y) * Math.min(1, dt * 1.6); sea.visible = on('#sea');
+  if (tank) { const near = Math.max(0, 1 + Math.min(0, want / SIZES[size][1])); tank.position.y = y + (on('#sea') ? Math.sin(t * 1.1) * 0.02 * near * SIZES[size][1] : 0); tank.rotation.z = on('#sea') ? Math.sin(t * 0.8) * 0.02 * near : 0; }
+  if (sea.visible) { const p = seaGeo.attributes.position; for (let i = 0; i < p.count; i++) { const a = p.getX(i) * 9, b = p.getZ(i) * 9; p.setY(i, 0.018 * Math.sin(a * 2.1 + t * 1.3) + 0.014 * Math.sin(b * 2.9 - t * 1.1 + a)); } p.needsUpdate = true; }
+  ctl.update(); R.render(scene, cam); requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame); show();
+}
+}
+</script>
+</body>
+</html>
