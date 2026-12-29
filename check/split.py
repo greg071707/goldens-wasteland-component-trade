@@ -70,12 +70,16 @@ for k, b in enumerate(bins, 1):
     kinds = collections.Counter("/".join(f.split("/")[:3]) for f in b["files"] if f.endswith(".mwm"))
     print(f"part{k}: {len(b['units'])} definitions, {count} files, {os.path.getsize(p) / 1048576:.0f} MB, mostly", ", ".join(a for a, _ in kinds.most_common(4)))
 print(f"all parts {total / 1048576:.0f} MB, the one big mod {os.path.getsize(src) / 1048576:.0f} MB")
-# Every file must find in its own part what it found in the one big mod.
-lost = 0
+# Every file must find in its own part what it found in the one big mod. Files nothing points at don't count.
+lost = []; loose = 0; unused = set(rest)
 for k in range(1, parts + 1):
     P = Refs(zipfile.ZipFile(os.path.join(out, f"part{k}.zip")))
     for n in P.info:
-        if n in info and n not in R.sbc: lost += len(R.out(n) - P.out(n))
+        if n not in info or n in R.sbc: continue
+        gone = R.out(n) - P.out(n)
+        if n in unused: loose += len(gone)
+        else: lost += [(k, n, g) for g in gone]
     text = {s for n in P.sbc for s in P.strings(P.z.read(P.info[n]).decode("utf-8", "replace"))}
-    lost += sum(1 for s in text if R.resolve(s) and not P.resolve(s))
-print("references that no longer find their file:", lost)
+    lost += [(k, "definitions", s) for s in text if R.resolve(s) and not P.resolve(s)]
+print("references that no longer find their file:", len(lost), "| in files nothing uses:", loose)
+for x in lost[:20]: print("  ", *x)

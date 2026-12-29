@@ -30,6 +30,12 @@ $log = Get-ChildItem inst -Filter *.log | Sort-Object Length -Descending | Selec
 python -I repo/check/phases.py $label $log.FullName
 Get-Content $log.FullName | Select-String 'HARNESS' | ForEach-Object { '  ' + ($_.Line -replace '^.*?HARNESS ', '') }
 "  mod errors: " + @(Get-Content $log.FullName | Select-String 'MOD_ERROR|Resource not found').Count
+$e = @(Get-Content $log.FullName | Select-String 'MOD_ERROR|Resource not found' | ForEach-Object { $_.Line -replace '^.*?->\s*', '' -replace '(part\d+|6633491)(\.zip|\.z)?', 'PACK' -replace 'in file:.*$', '' })
+$e | Group-Object | ForEach-Object { "$($_.Name)" } | Sort-Object | Set-Content "errs-$label.txt"
+"  different error lines: " + @(Get-Content "errs-$label.txt").Count
+if (-not (Test-Path errs-first.txt)) { Copy-Item "errs-$label.txt" errs-first.txt }
+else { $x = @(Compare-Object (Get-Content errs-first.txt) (Get-Content "errs-$label.txt")); "  error lines only in one of the two: $($x.Count)"; $x | Select-Object -First 12 | ForEach-Object { "    $($_.SideIndicator) $($_.InputObject.Substring(0, [Math]::Min(230, $_.InputObject.Length)))" } }
+$e | Select-Object -First 3 | ForEach-Object { "    sample: " + $_.Substring(0, [Math]::Min(230, $_.Length)) }
 if (Test-Path inst/defs.txt) {
   Move-Item -Force inst/defs.txt "defs-$label.txt"
   if (-not (Test-Path defs-first.txt)) { Copy-Item "defs-$label.txt" defs-first.txt }

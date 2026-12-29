@@ -50,8 +50,8 @@ jobs:
         run: |
           python -I repo/check/split.py inst/Mods/6633491.zip parts 8 keep-unused
           if ($LASTEXITCODE -ne 0) { throw 'split failed' }
-      - name: Load with the one big pack, file lists remembered
-        run: repo/check/run.ps1 pack-remembered remember @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name)
+      - name: Load with the one big pack, the game's own code
+        run: repo/check/run.ps1 one-pack game @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name)
       - name: Load with the pack in 8 even parts, the game's own code
         run: |
           New-Item -ItemType Directory -Force aside | Out-Null; Move-Item inst/Mods/6633491.zip aside/; Move-Item parts/*.zip inst/Mods/
