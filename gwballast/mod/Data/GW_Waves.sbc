@@ -8,7 +8,7 @@
         <SubtypeId>GW_Wave_Calm</SubtypeId>
       </Id>
       <DisplayName>Waves (calm)</DisplayName>
-      <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
+      <Icon>Textures\GUI\Icons\GW_BallastTankGroup.dds</Icon>
       <Description>Part of the moving sea on Golden's Wasteland. Placed by the server, can't be built.</Description>
       <Public>false</Public>
       <GuiVisible>false</GuiVisible>
@@ -35,7 +35,7 @@
         <SubtypeId>GW_WaveFar_Calm</SubtypeId>
       </Id>
       <DisplayName>Far sea (calm)</DisplayName>
-      <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
+      <Icon>Textures\GUI\Icons\GW_BallastTankGroup.dds</Icon>
       <Description>Part of the moving sea on Golden's Wasteland. Placed by the server, can't be built.</Description>
       <Public>false</Public>
       <GuiVisible>false</GuiVisible>
@@ -62,7 +62,7 @@
         <SubtypeId>GW_Wave_Normal</SubtypeId>
       </Id>
       <DisplayName>Waves (normal)</DisplayName>
-      <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
+      <Icon>Textures\GUI\Icons\GW_BallastTankGroup.dds</Icon>
       <Description>Part of the moving sea on Golden's Wasteland. Placed by the server, can't be built.</Description>
       <Public>false</Public>
       <GuiVisible>false</GuiVisible>
@@ -89,7 +89,7 @@
         <SubtypeId>GW_WaveFar_Normal</SubtypeId>
       </Id>
       <DisplayName>Far sea (normal)</DisplayName>
-      <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
+      <Icon>Textures\GUI\Icons\GW_BallastTankGroup.dds</Icon>
       <Description>Part of the moving sea on Golden's Wasteland. Placed by the server, can't be built.</Description>
       <Public>false</Public>
       <GuiVisible>false</GuiVisible>
@@ -116,7 +116,7 @@
         <SubtypeId>GW_Wave_Storm</SubtypeId>
       </Id>
       <DisplayName>Waves (storm)</DisplayName>
-      <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
+      <Icon>Textures\GUI\Icons\GW_BallastTankGroup.dds</Icon>
       <Description>Part of the moving sea on Golden's Wasteland. Placed by the server, can't be built.</Description>
       <Public>false</Public>
       <GuiVisible>false</GuiVisible>
@@ -143,7 +143,7 @@
         <SubtypeId>GW_WaveFar_Storm</SubtypeId>
       </Id>
       <DisplayName>Far sea (storm)</DisplayName>
-      <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
+      <Icon>Textures\GUI\Icons\GW_BallastTankGroup.dds</Icon>
       <Description>Part of the moving sea on Golden's Wasteland. Placed by the server, can't be built.</Description>
       <Public>false</Public>
       <GuiVisible>false</GuiVisible>

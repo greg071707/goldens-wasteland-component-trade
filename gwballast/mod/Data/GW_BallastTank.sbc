@@ -13,14 +13,14 @@
         <SubtypeId>GW_BallastTankLarge</SubtypeId>
       </Id>
       <DisplayName>Ballast Tank</DisplayName>
-      <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
+      <Icon>Textures\GUI\Icons\GW_BallastTankLarge.dds</Icon>
       <Description>Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Lifts 40 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
       <CubeSize>Large</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>
       <Size x="1" y="1" z="1" />
       <ModelOffset x="0" y="0" z="0" />
-      <Model>Models\Cubes\Large\SpaceBallBlock.mwm</Model>
+      <Model>Models\GW_Ballast_Std_L1.mwm</Model>
       <Components>
         <Component Subtype="SteelPlate" Count="30" />
         <Component Subtype="Construction" Count="20" />
@@ -31,8 +31,8 @@
       </Components>
       <CriticalComponent Subtype="Motor" Index="0" />
       <BuildProgressModels>
-        <Model BuildPercentUpperBound="0.50" File="Models\Cubes\Large\SpaceBallBlockConstruction_1.mwm" />
-        <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\SpaceBallBlockConstruction_2.mwm" />
+        <Model BuildPercentUpperBound="0.50" File="Models\GW_Ballast_Std_L1_C1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\GW_Ballast_Std_L1_C2.mwm" />
       </BuildProgressModels>
       <MountPoints>
         <MountPoint Side="Left" StartX="0.1" StartY="0.1" EndX="0.9" EndY="0.9" />
@@ -62,14 +62,14 @@
         <SubtypeId>GW_BallastTankSmall</SubtypeId>
       </Id>
       <DisplayName>Ballast Tank</DisplayName>
-      <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
+      <Icon>Textures\GUI\Icons\GW_BallastTankSmall.dds</Icon>
       <Description>Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Lifts 1 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
       <CubeSize>Small</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>
       <Size x="1" y="1" z="1" />
       <ModelOffset x="0" y="0" z="0" />
-      <Model>Models\Cubes\Small\SpaceBallBlock.mwm</Model>
+      <Model>Models\GW_Ballast_Std_S1.mwm</Model>
       <Components>
         <Component Subtype="SteelPlate" Count="4" />
         <Component Subtype="Construction" Count="4" />
@@ -80,7 +80,8 @@
       </Components>
       <CriticalComponent Subtype="Motor" Index="0" />
       <BuildProgressModels>
-        <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\SpaceBallBlockConstruction_1.mwm" />
+        <Model BuildPercentUpperBound="0.50" File="Models\GW_Ballast_Std_S1_C1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\GW_Ballast_Std_S1_C2.mwm" />
       </BuildProgressModels>
       <MountPoints>
         <MountPoint Side="Left" StartX="0.1" StartY="0.1" EndX="0.9" EndY="0.9" />
@@ -108,14 +109,38 @@
   <BlockVariantGroups>
     <BlockVariantGroup>
       <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="GW_BallastTankGroup" />
-      <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
+      <Icon>Textures\GUI\Icons\GW_BallastTankGroup.dds</Icon>
       <DisplayName>Ballast Tank</DisplayName>
       <Description>Submarine ballast tank: its slider sets how much the grid floats (GwWater).</Description>
       <Blocks>
         <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTankLarge" />
         <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank3x3Large" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_DE_L1" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_DE_L3" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_US_L1" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_US_L3" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_UK_L1" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_UK_L3" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_SU_L1" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_SU_L3" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_JP_L1" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_JP_L3" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_NL_L1" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_NL_L3" />
         <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTankSmall" />
         <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank3x3Small" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_DE_S1" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_DE_S3" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_US_S1" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_US_S3" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_UK_S1" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_UK_S3" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_SU_S1" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_SU_S3" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_JP_S1" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_JP_S3" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_NL_S1" />
+        <Block Type="MyObjectBuilder_SpaceBall" Subtype="GW_BallastTank_NL_S3" />
       </Blocks>
     </BlockVariantGroup>
   </BlockVariantGroups>
@@ -132,8 +157,32 @@
       <ItemIds>
         <string>SpaceBall/GW_BallastTankLarge</string>
         <string>SpaceBall/GW_BallastTank3x3Large</string>
+        <string>SpaceBall/GW_BallastTank_DE_L1</string>
+        <string>SpaceBall/GW_BallastTank_DE_L3</string>
+        <string>SpaceBall/GW_BallastTank_US_L1</string>
+        <string>SpaceBall/GW_BallastTank_US_L3</string>
+        <string>SpaceBall/GW_BallastTank_UK_L1</string>
+        <string>SpaceBall/GW_BallastTank_UK_L3</string>
+        <string>SpaceBall/GW_BallastTank_SU_L1</string>
+        <string>SpaceBall/GW_BallastTank_SU_L3</string>
+        <string>SpaceBall/GW_BallastTank_JP_L1</string>
+        <string>SpaceBall/GW_BallastTank_JP_L3</string>
+        <string>SpaceBall/GW_BallastTank_NL_L1</string>
+        <string>SpaceBall/GW_BallastTank_NL_L3</string>
         <string>SpaceBall/GW_BallastTankSmall</string>
         <string>SpaceBall/GW_BallastTank3x3Small</string>
+        <string>SpaceBall/GW_BallastTank_DE_S1</string>
+        <string>SpaceBall/GW_BallastTank_DE_S3</string>
+        <string>SpaceBall/GW_BallastTank_US_S1</string>
+        <string>SpaceBall/GW_BallastTank_US_S3</string>
+        <string>SpaceBall/GW_BallastTank_UK_S1</string>
+        <string>SpaceBall/GW_BallastTank_UK_S3</string>
+        <string>SpaceBall/GW_BallastTank_SU_S1</string>
+        <string>SpaceBall/GW_BallastTank_SU_S3</string>
+        <string>SpaceBall/GW_BallastTank_JP_S1</string>
+        <string>SpaceBall/GW_BallastTank_JP_S3</string>
+        <string>SpaceBall/GW_BallastTank_NL_S1</string>
+        <string>SpaceBall/GW_BallastTank_NL_S3</string>
         <string>Thrust/GW_PropellerLarge</string>
         <string>Thrust/GW_PropellerSmall</string>
       </ItemIds>

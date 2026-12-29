@@ -119,7 +119,7 @@ BLOCK = '''    <Definition>
         <SubtypeId>{id}</SubtypeId>
       </Id>
       <DisplayName>{title}</DisplayName>
-      <Icon>Textures\\GUI\\Icons\\GW_BallastTank.dds</Icon>
+      <Icon>Textures\\GUI\\Icons\\GW_BallastTankGroup.dds</Icon>
       <Description>Part of the moving sea on Golden's Wasteland. Placed by the server, can't be built.</Description>
       <Public>false</Public>
       <GuiVisible>false</GuiVisible>

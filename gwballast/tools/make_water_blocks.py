@@ -7,8 +7,7 @@ Writes <out> (normally gwballast/mod/Data/GW_WaterBlocks_Generated.sbc) with:
   - GW_BallastTank3x3Large / GW_BallastTank3x3Small: 3x3x3 Ballast Tanks (Space Ball blocks, so the same Virtual
     Mass slider works). The shape (size, model, build stages, mount points) is copied from a vanilla 3x3x3 block
     of the same grid size (a gas tank if one is 3x3x3, else a cargo container: large grid "Large Cargo Container",
-    small grid "Medium Cargo Container"), so only vanilla models are used and the mod stays data-only (Xbox
-    friendly). GwWater gives them 64 times the lift of a 1x1x1 tank.
+    small grid "Medium Cargo Container"). Since 1.4 the model and build stages are our own (make_tank_looks.py). GwWater gives them 64 times the lift of a 1x1x1 tank.
   - GW_PropellerLarge / GW_PropellerSmall: electric propellers, copies of the vanilla small atmospheric thruster
     (a spinning fan, runs on electricity) with PROPELLER_FORCE newtons. They keep the vanilla atmosphere curve
     (full strength in air as thick as at sea level, nothing in space), so they are never a free space thruster;
@@ -136,7 +135,7 @@ def make_tank(defs, cube_size, subtype, lift_text):
     ident.append(text_el('TypeId', 'SpaceBall'))
     ident.append(text_el('SubtypeId', subtype))
     d.append(text_el('DisplayName', 'Ballast Tank 3x3x3'))
-    d.append(text_el('Icon', r'Textures\GUI\Icons\GW_BallastTank.dds'))
+    d.append(text_el('Icon', r'Textures\GUI\Icons\GW_BallastTankGroup.dds'))
     d.append(text_el('Description', TANK_DESC.format(lift=lift_text)))
     d.append(text_el('CubeSize', cube_size))
     d.append(text_el('GuiVisible', 'true'))
@@ -144,6 +143,15 @@ def make_tank(defs, cube_size, subtype, lift_text):
         e = src.find(tag)
         if e is not None:
             d.append(copy.deepcopy(e))
+    # 1.4: our own model and build stages (tools/make_tank_looks.py)
+    tag = 'L3' if big else 'S3'
+    d.find('Icon').text = r'Textures\GUI\Icons\%s.dds' % subtype
+    d.find('Model').text = r'Models\GW_Ballast_Std_%s.mwm' % tag
+    stages = d.find('BuildProgressModels')
+    for m in list(stages):
+        stages.remove(m)
+    for i, upto in enumerate(('0.50', '1.00')):
+        ET.SubElement(stages, 'Model', {'BuildPercentUpperBound': upto, 'File': r'Models\GW_Ballast_Std_%s_C%d.mwm' % (tag, i + 1)})
     if d.find('BlockTopology') is None:
         d.append(text_el('BlockTopology', 'TriangleMesh'))
     comps = ET.SubElement(d, 'Components')
@@ -238,7 +246,7 @@ def main():
     groups = ET.SubElement(root, 'BlockVariantGroups')
     g = ET.SubElement(groups, 'BlockVariantGroup')
     ET.SubElement(g, 'Id', {'Type': 'MyObjectBuilder_BlockVariantGroup', 'Subtype': 'GW_PropellerGroup'})
-    icon = cubes.findall('Definition')[-1].findtext('Icon') or r'Textures\GUI\Icons\GW_BallastTank.dds'
+    icon = cubes.findall('Definition')[-1].findtext('Icon') or r'Textures\GUI\Icons\GW_BallastTankGroup.dds'
     g.append(text_el('Icon', icon))
     g.append(text_el('DisplayName', 'Propeller'))
     g.append(text_el('Description', 'Electric propeller: the only thruster that works under water (GwWater).'))

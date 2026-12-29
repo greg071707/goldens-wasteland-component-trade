@@ -47,7 +47,7 @@ namespace GoldensWasteland.Water
     // model, and calls Update() 60 times a second on the game thread.
     public class WaterEngine
     {
-        public const string Version = "1.7.0";
+        public const string Version = "1.7.1";
 
         // In-process message id shared by the plugin and the PC script, so they never both push things up.
         public const long ModMessageId = 4721347213L;
@@ -975,7 +975,7 @@ namespace GoldensWasteland.Water
             foreach (var b in mg.GetFatBlocks())
             {
                 var t = b as BallastBlock;
-                if (t != null && Contains(Settings.BallastSubtypes, t.BlockDefinition.SubtypeName)) { tc.Tanks.Add(t); continue; }
+                if (t != null && Contains(Settings.BallastSubtypes, WaterSettings.PlainTankOf(t.BlockDefinition.SubtypeName) ?? t.BlockDefinition.SubtypeName)) { tc.Tanks.Add(t); continue; }
                 var th = b as IMyThrust;
                 if (th != null) { tc.Thrusters.Add(th); continue; }
                 var gear = b as LandingGear;

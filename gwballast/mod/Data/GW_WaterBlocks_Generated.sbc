@@ -8,17 +8,16 @@
         <SubtypeId>GW_BallastTank3x3Large</SubtypeId>
       </Id>
       <DisplayName>Ballast Tank 3x3x3</DisplayName>
-      <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
+      <Icon>Textures\GUI\Icons\GW_BallastTank3x3Large.dds</Icon>
       <Description>Big submarine ballast tank (3x3x3). Lifts 2,560 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
       <CubeSize>Large</CubeSize>
       <GuiVisible>true</GuiVisible>
       <Size x="3" y="3" z="3" />
       <ModelOffset x="0" y="0" z="0" />
-      <Model>Models\Cubes\Large\HydrogenTank.mwm</Model>
+      <Model>Models\GW_Ballast_Std_L3.mwm</Model>
       <BuildProgressModels>
-        <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\HydrogenTank_Construction_1.mwm" />
-        <Model BuildPercentUpperBound="0.66" File="Models\Cubes\Large\HydrogenTank_Construction_2.mwm" />
-        <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Large\HydrogenTank_Construction_3.mwm" />
+        <Model BuildPercentUpperBound="0.50" File="Models\GW_Ballast_Std_L3_C1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\GW_Ballast_Std_L3_C2.mwm" />
       </BuildProgressModels>
       <MountPoints>
         <MountPoint Side="Top" StartX="0" StartY="1" EndX="3" EndY="2" />
@@ -63,16 +62,16 @@
         <SubtypeId>GW_BallastTank3x3Small</SubtypeId>
       </Id>
       <DisplayName>Ballast Tank 3x3x3</DisplayName>
-      <Icon>Textures\GUI\Icons\GW_BallastTank.dds</Icon>
+      <Icon>Textures\GUI\Icons\GW_BallastTank3x3Small.dds</Icon>
       <Description>Big submarine ballast tank (3x3x3). Lifts 64 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
       <CubeSize>Small</CubeSize>
       <GuiVisible>true</GuiVisible>
       <Size x="3" y="3" z="3" />
       <ModelOffset x="0" y="0" z="0" />
-      <Model>Models\Cubes\Small\OxygenStorage.mwm</Model>
+      <Model>Models\GW_Ballast_Std_S3.mwm</Model>
       <BuildProgressModels>
-        <Model BuildPercentUpperBound="0.50" File="Models\Cubes\Small\OxygenStorageConstruction_1.mwm" />
-        <Model BuildPercentUpperBound="1.00" File="Models\Cubes\Small\OxygenStorageConstruction_2.mwm" />
+        <Model BuildPercentUpperBound="0.50" File="Models\GW_Ballast_Std_S3_C1.mwm" />
+        <Model BuildPercentUpperBound="1.00" File="Models\GW_Ballast_Std_S3_C2.mwm" />
       </BuildProgressModels>
       <MountPoints>
         <MountPoint Side="Front" StartX="0" StartY="0" EndX="3" EndY="3" />

@@ -250,6 +250,7 @@ namespace GoldensWasteland.Water
         private static bool Near(double a, double b) { return Math.Abs(a - b) < 1e-6; }
 
         // test-size tank lift (1,000 t for a 1x1x1 tank), so the test hulls behave like the 1.2 numbers
+        private static readonly string[] Looks = { "DE", "US", "UK", "SU", "JP", "NL" };
         private const string TestLift = "GW_BallastTankLarge=1000,GW_BallastTank3x3Large=64000,GW_BallastTankSmall=50,GW_BallastTank3x3Small=3200";
 
         private void LiftChecks()
@@ -263,6 +264,14 @@ namespace GoldensWasteland.Water
                   string.Format("default lift: large 1x1x1 {0:0} kg, 3x3x3 {1:0} kg, small 1x1x1 {2:0} kg, 3x3x3 {3:0} kg, hull {4}",
                       d.LiftKgOf("GW_BallastTankLarge"), d.LiftKgOf("GW_BallastTank3x3Large"), d.LiftKgOf("GW_BallastTankSmall"),
                       d.LiftKgOf("GW_BallastTank3x3Small"), d.HullBuoyancy));
+            // 1.7.1: the country looks lift exactly like the plain tank of their size, also with other numbers in BallastLift
+            var own = new WaterSettings { BallastLift = new List<string> { "GW_BallastTankLarge=50", "GW_BallastTank_DE_S1=7" } };
+            own.Clamp();
+            bool same = Near(own.LiftKgOf("GW_BallastTank_US_L1"), 50000) && Near(own.LiftKgOf("GW_BallastTank_DE_S1"), 7000);
+            foreach (var land in Looks)
+                same &= Near(d.LiftKgOf("GW_BallastTank_" + land + "_L1"), 40000) && Near(d.LiftKgOf("GW_BallastTank_" + land + "_L3"), 2560000) &&
+                        Near(d.LiftKgOf("GW_BallastTank_" + land + "_S1"), 1000) && Near(d.LiftKgOf("GW_BallastTank_" + land + "_S3"), 64000);
+            Check(same && WaterSettings.PlainTankOf("GW_BallastTankLarge") == null && WaterSettings.PlainTankOf(null) == null, "country looks lift like the plain tanks");
             // a 1.2 config (two tank types listed) gets the 3x3x3 tanks added; bad lift entries are dropped
             var old = new WaterSettings { BallastSubtypes = new List<string> { "GW_BallastTankLarge", "GW_BallastTankSmall" },
                                           BallastLift = new List<string> { "GW_BallastTankLarge=40", "junk", "X=NaN", "Y=-5" } };
@@ -348,6 +357,15 @@ namespace GoldensWasteland.Water
             // 1.3: the generated 3x3x3 tanks spawn as working blocks and float a ship (large and small grid)
             SpawnSingle("S big tank large", o - _dir * 25 + _side * 300, MyCubeSize.Large, "GW_BallastTank3x3Large", Expect.Surface);
             SpawnSingle("S big tank small", o - _dir * 10 + _side * 360, MyCubeSize.Small, "GW_BallastTank3x3Small", Expect.Surface);
+            // Ballast Tank mod 1.4: every country look spawns with its own model and floats like the plain tank of its size
+            int look = 0;
+            foreach (var land in Looks)
+                foreach (var tag in new[] { "L1", "L3", "S1", "S3" })
+                {
+                    SpawnSingle("S look " + land + " " + tag, AtDepth(o + _fwd * (420 + 40 * (look % 4)) + _side * (50 * (look / 4) - 125), -15),
+                        tag[0] == 'L' ? MyCubeSize.Large : MyCubeSize.Small, "GW_BallastTank_" + land + "_" + tag, Expect.Surface);
+                    look++;
+                }
             // 1.3.1: a tank as a player builds it (the game's default slider, not set by the test) floats like a boat.
             // The live server's first tank sat at slider 200 (full dive): this shows the default is not the cause.
             SpawnSingle("S default tank", AtDepth(o + _fwd * 260, -15), MyCubeSize.Large, "GW_BallastTankLarge", Expect.Surface, false);

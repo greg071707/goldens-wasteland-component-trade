@@ -354,6 +354,18 @@ namespace GoldensWasteland.Water
             return true;
         }
 
+        // The country looks of the Ballast Tank mod are named GW_BallastTank_<country>_<L|S><1|3>. Each one counts and lifts as the
+        // plain tank of its grid and size, so new looks need no setting. null for every other block.
+        public static string PlainTankOf(string subtype)
+        {
+            if (subtype == null || !subtype.StartsWith("GW_BallastTank_", StringComparison.Ordinal)) return null;
+            if (subtype.EndsWith("_L1", StringComparison.Ordinal)) return "GW_BallastTankLarge";
+            if (subtype.EndsWith("_L3", StringComparison.Ordinal)) return "GW_BallastTank3x3Large";
+            if (subtype.EndsWith("_S1", StringComparison.Ordinal)) return "GW_BallastTankSmall";
+            if (subtype.EndsWith("_S3", StringComparison.Ordinal)) return "GW_BallastTank3x3Small";
+            return null;
+        }
+
         // Lift of one tank of this subtype, in kg (fully under water, fully blown).
         public double LiftKgOf(string subtype)
         {
@@ -363,6 +375,8 @@ namespace GoldensWasteland.Water
                     string n; double t;
                     if (ParseLift(e, out n, out t) && n.Equals(subtype, StringComparison.OrdinalIgnoreCase)) return t * 1000.0;
                 }
+            string plain = PlainTankOf(subtype);
+            if (plain != null) return LiftKgOf(plain);
             return DefaultBallastLiftTonnes * 1000.0;
         }
 
