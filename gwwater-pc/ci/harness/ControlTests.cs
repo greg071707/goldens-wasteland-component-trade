@@ -22,7 +22,7 @@ namespace DsHarness
     // CI ONLY. 1.8 on the real game server: timer blocks that set the ballast tanks, and the center of buoyancy markers.
     public static class ControlTests
     {
-        private const long Owner = 7001, Stranger = 7002;
+        private static long Owner, Stranger;
         private static ServerWater _w;
         private static int _t = -1;
         private static Vector3D _dir, _x, _z;
@@ -57,7 +57,7 @@ namespace DsHarness
 
         private static void Step()
         {
-            if (_t == 1) { Names(); Build(); }
+            if (_t == 1) { Owner = Person("GwWater owner"); Stranger = Person("GwWater stranger"); Names(); Build(); }
             else if (_t == 60 * 12) { Check(High(_sub) > -4, string.Format("submarine floats first, middle at {0:0.0} m", High(_sub))); _before = High(_sub); Timer("Down").Trigger(); }
             else if (_t == 60 * 12 + 30) Sliders("timer 'Down [Dive]', pressed", 200);
             else if (_t == 60 * 30) { Check(High(_sub) < _before - 5, string.Format("it dives: {0:0.0} m", High(_sub))); Markers("under water"); Hold().StartCountdown(); }
@@ -116,36 +116,36 @@ namespace DsHarness
         {
             foreach (var g in new[] { _sub, _heavy })
             {
-                Vector3D weight, lift, up; bool afloat;
-                bool ok = _w.Engine.Centers(g, out weight, out lift, out up, out afloat);
+                Vector3D weight, lift, up; bool afloat; double balance;
+                bool ok = _w.Engine.Centers(g, out weight, out lift, out up, out afloat, out balance);
                 Vector3D d = lift - weight;
                 double high = Vector3D.Dot(d, up), aside = (d - up * high).Length();
-                Check(ok && afloat && Vector3D.Distance(weight, g.Physics.CenterOfMassWorld) < 0.01 && Math.Abs(high) < 5 && aside < 3 && (g == _heavy || high > 0.05),
-                      string.Format("centers of {0} {1}: buoyancy {2:0.00} m above the weight, {3:0.00} m aside", g.DisplayName, where, high, aside));
-                Log(BuoyancyMarks.Text(g, weight, lift, up, afloat));
+                Check(ok && (afloat || g == _sub && where == "under water") && Vector3D.Distance(weight, g.Physics.CenterOfMassWorld) < 0.01 && Math.Abs(high) < 5 && aside < 3 && (g == _heavy ? balance < 0 : balance > 0.05),
+                      string.Format("centers of {0} {1}: buoyancy {2:0.00} m above the weight, {3:0.00} m aside, balance {4:0.00} m, pushed up now: {5}", g.DisplayName, where, high, aside, balance, afloat));
+                Log(BuoyancyMarks.Text(g, weight, lift, up, afloat, balance));
             }
             Check(Above(_heavy) < Above(_sub), string.Format("a heavy deck brings the two centers closer: {0:0.00} m, without it {1:0.00} m", Above(_heavy), Above(_sub)));
         }
 
         private static double Above(MyCubeGrid g)
         {
-            Vector3D weight, lift, up; bool afloat;
-            _w.Engine.Centers(g, out weight, out lift, out up, out afloat);
-            return Vector3D.Dot(lift - weight, up);
+            Vector3D weight, lift, up; bool afloat; double balance;
+            _w.Engine.Centers(g, out weight, out lift, out up, out afloat, out balance);
+            return balance;
         }
 
         // Nobody can join the test server, so the markers are made for a made-up player and read back from the server's list.
         private static void Gps()
         {
-            long me = MySession.Static.Players.CreateNewIdentity("GwWater test").IdentityId;
+            long me = Person("GwWater test");
             Log(_w.Marks.Show(me, _sub));
             var a = Mine(me);
             Check(a.Count == 2 && a.All(g => g.ShowOnHud) && a.Any(g => Vector3D.Distance(g.Coords, _sub.Physics.CenterOfMassWorld) < 0.1), "two markers: " + string.Join(", ", a.Select(g => g.Name)));
             _sub.PositionComp.SetPosition(_sub.PositionComp.GetPosition() + _x * 40);
             bool ok = _w.Marks.Follow(me);
             var b = Mine(me);
-            Vector3D weight, lift, up; bool afloat;
-            _w.Engine.Centers(_sub, out weight, out lift, out up, out afloat);
+            Vector3D weight, lift, up; bool afloat; double balance;
+            _w.Engine.Centers(_sub, out weight, out lift, out up, out afloat, out balance);
             Check(ok && b.Count == 2 && b.All(g => g.ShowOnHud) && Vector3D.Distance(b.First(g => g.Name == BuoyancyMarks.LiftName).Coords, lift) < 2 && Vector3D.Distance(b.First(g => g.Name == BuoyancyMarks.WeightName).Coords, weight) < 2,
                   "the markers go along when the ship moves 40 m: " + b.Count + " markers");
             _w.Marks.Remove(me);
@@ -156,6 +156,8 @@ namespace DsHarness
             _w.Marks.Clear();
             Check(BuoyancyMarks.Friendly(_sub, Owner) && !BuoyancyMarks.Friendly(_sub, me), "only the owner's side gets markers on a ship standing next to it");
         }
+
+        private static long Person(string name) { return MySession.Static.Players.CreateNewIdentity(name).IdentityId; }
 
         private static List<IMyGps> Mine(long id) { return new List<IMyGps>(MyAPIGateway.Session.GPS.GetGpsList(id)); }
 

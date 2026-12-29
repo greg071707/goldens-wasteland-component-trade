@@ -1153,27 +1153,29 @@ namespace GoldensWasteland.Water
 
         // 1.8: the centre of gravity and the centre of buoyancy of a grid, in the world. Afloat it is the very point the
         // water pushes at. On land (or in a dry dock) it is where the water would push with the whole hull under water.
-        public bool Centers(IMyCubeGrid grid, out Vector3D gravity, out Vector3D buoyancy, out Vector3D up, out bool afloat)
+        // balance: how far that last point is above the weight, m. Less than 0 = the ship is top-heavy under water. (At the
+        // surface the push is often below the weight, like with any boat, and it still stays upright.)
+        public bool Centers(IMyCubeGrid grid, out Vector3D gravity, out Vector3D buoyancy, out Vector3D up, out bool afloat, out double balance)
         {
             gravity = buoyancy = up = Vector3D.Zero;
-            afloat = false;
+            afloat = false; balance = 0;
             if (grid == null || grid.MarkedForClose || grid.Closed || grid.IsStatic || grid.Physics == null) return false;
             var com = grid.Physics.CenterOfMassWorld;
             var o = OceanAt(com);
             if (o == null || !Finite(com)) return false;
             gravity = com;
             up = UpAt(com, o);
+            Vector3D middle, half, mast;
+            int upright;
+            HullAt(grid, com, up, out middle, out half, out mast, out upright);
+            buoyancy = com + (middle - com + mast * Keel) * MathHelper.Clamp(Settings.SelfRighting, 0, 1);
+            balance = Vector3D.Dot(buoyancy - com, up);
             GridFloater f;
             if (_floaterById.TryGetValue(grid.EntityId, out f) && f.InWater && f.HasLift)
             {
                 afloat = true;
                 buoyancy = com + Vector3D.TransformNormal(f.LiftAt, grid.WorldMatrix);
-                return true;
             }
-            Vector3D middle, half, mast;
-            int upright;
-            HullAt(grid, com, up, out middle, out half, out mast, out upright);
-            buoyancy = com + (middle - com + mast * Keel) * MathHelper.Clamp(Settings.SelfRighting, 0, 1);
             return true;
         }
 
