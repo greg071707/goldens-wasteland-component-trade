@@ -30,7 +30,7 @@ $log = Get-ChildItem inst -Filter *.log | Sort-Object Length -Descending | Selec
 python -I repo/check/phases.py $label $log.FullName
 Get-Content $log.FullName | Select-String 'HARNESS' | ForEach-Object { '  ' + ($_.Line -replace '^.*?HARNESS ', '') }
 "  mod errors: " + @(Get-Content $log.FullName | Select-String 'MOD_ERROR|Resource not found').Count
-$e = @(Get-Content $log.FullName | Select-String 'MOD_ERROR|Resource not found' | ForEach-Object { $_.Line -replace '^.*?->\s*', '' -replace '(part\d+|6633491)(\.zip|\.z)?', 'PACK' -replace 'in file:.*$', '' })
+$e = @(Get-Content $log.FullName | Select-String 'MOD_ERROR|Resource not found' | ForEach-Object { $_.Line -replace '^.*?->\s*', '' -replace '(GW-Pack-part-\d+|part\d+|6633491)(\.zip|\.z)?', 'PACK' -replace 'in file:.*$', '' })
 $e | Set-Content -Encoding utf8 "errs-$label.txt"
 if (-not (Test-Path errs-first.txt)) { Copy-Item "errs-$label.txt" errs-first.txt } else { python -I repo/check/errs.py errs-first.txt "errs-$label.txt" }
 if (Test-Path inst/defs.txt) {
