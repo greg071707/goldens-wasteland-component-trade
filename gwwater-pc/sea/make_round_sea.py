@@ -39,9 +39,11 @@ import sea_layout as L       # noqa: E402
 
 R, CELLS = L.R, L.CELLS
 FINE = 16                    # looks at the water in this many steps along a cell (37 m)
-SOFT = 0.012                 # lines of equal colour may be this far off, in cells (7 m), but never more than half a step
+SOFT = 0.012                 # lines of equal colour may be this far off, in cells (7 m), but never more than half a step. Where
+                             # two of them would touch, which shows as one hard line, they are followed twice as closely
 NARROW = 0.011               # where a step is narrower than this, in cells (6.5 m), only every second line is cut, or every fourth
 UNDER = 0.35                 # the sheets go on this deep into the beach
+LIFT = 0.15                  # the two sheets with waves lie this much higher than the tones, or a strip without waves shows at flat beaches
 WARP = 0.6                   # a cell whose two triangles are this flat, in metres, is cut as one piece
 SHEETS = {'GW_SeaSphere': 'GW_Sea', 'GW_SeaWaves': 'GW_SeaWaves', 'GW_SeaCoast': 'GW_SeaCoast'}
 
@@ -72,7 +74,7 @@ def nearest(p, aside, high):
     return out
 
 
-def corners():
+def corners(level):
     """All corners of the ball: directions, and what the game stores for them. Corners on the cube's edges belong to two or
     three sides and are stored exactly alike."""
     g = np.arange(CELLS + 1.0)
@@ -80,7 +82,7 @@ def corners():
     d = np.stack([L.directions(s, i, j) for s in range(6)])
     flat = d.reshape(-1, 3)
     _, first, back = np.unique(np.round(flat * 1e7).astype(np.int64), axis=0, return_index=True, return_inverse=True)
-    one = nearest(flat[first] * (1 + L.LEVEL / R), 0.002, 1e9)
+    one = nearest(flat[first] * (1 + level / R), 0.002, 1e9)
     return d, one[back.ravel()].reshape(d.shape[:3] + (4,))
 
 
@@ -166,16 +168,20 @@ def cut(depth, step, main):
         lines.append(LineString([(0, 0), (1, 1)] if main else [(1, 0), (0, 1)]))
     far = apart(depth, step)
     every = 1 if far > NARROW else 2 if far > NARROW / 2 else 4
-    net, soft = contour_generator(x=g, y=g, z=step), min(SOFT, far * every / 2)
-    for v in L.LIMITS[::every]:
-        lines += [LineString(q).simplify(soft) for q in net.lines(v) if len(q) > 1]
-    lines += [LineString(q).simplify(SOFT) for q in contour_generator(x=g, y=g, z=depth).lines(-UNDER) if len(q) > 1]
+    net, edge = contour_generator(x=g, y=g, z=step), contour_generator(x=g, y=g, z=depth)
+    equal = [LineString(q) for v in L.LIMITS[::every] for q in net.lines(v) if len(q) > 1]
+    beach = [LineString(q) for q in edge.lines(-UNDER) if len(q) > 1]
+    best, hard = [], np.inf
+    for closer in (1, 2):
+        soft = min(SOFT, far * every / 2) / closer
+        found = faces(depth, step, lines + [q.simplify(soft) for q in equal] + [q.simplify(SOFT) for q in beach])
+        now = touching(found, every)
+        if now < hard * 0.8:
+            best, hard = found, now
+        if now < 0.05:
+            break
     out = []
-    for f in polygonize(unary_union(lines, grid_size=1 / L.GRID)):
-        q = f.centroid if f.contains(f.centroid) else f.representative_point()
-        if between(depth, q.x, q.y) < -UNDER:
-            continue
-        k = int(np.searchsorted(L.LIMITS, between(step, q.x, q.y)))
+    for k, f in best:
         rings = [np.array(f.exterior.coords)[:-1]] + [np.array(h.coords)[:-1] for h in f.interiors]
         v = np.concatenate(rings)
         t = mapbox_earcut.triangulate_float64(v, np.cumsum([len(r) for r in rings]).astype(np.uint32)).reshape(-1, 3).astype(int)
@@ -184,6 +190,30 @@ def cut(depth, step, main):
         t[size > 0] = t[size > 0][:, ::-1]                  # turned like the game's own ball: (b-a) x (c-a) points inward
         out.append((k, v, t[np.abs(size) > 1e-7]))
     return out
+
+
+def faces(depth, step, lines):
+    """The pieces between the lines, each with its step, without those that lie deep in the beach."""
+    out = []
+    for f in polygonize(unary_union(lines, grid_size=1 / L.GRID)):
+        q = f.centroid if f.contains(f.centroid) else f.representative_point()
+        if between(depth, q.x, q.y) >= -UNDER:
+            out.append((int(np.searchsorted(L.LIMITS, between(step, q.x, q.y))), f))
+    return out
+
+
+def touching(found, every):
+    """How long the places are, in cells, where the colour jumps over a line, because two lines run into one."""
+    sides, long = {}, 0.0
+    for k, f in found:
+        for ring in (f.exterior, *f.interiors):
+            c = np.array(ring.coords)
+            for a, b in zip(c[:-1].tolist(), c[1:].tolist()):
+                e = (*a, *b) if a < b else (*b, *a)
+                other = sides.setdefault(e, k)
+                if abs(other - k) > every:
+                    long += np.hypot(a[0] - b[0], a[1] - b[1])
+    return long
 
 
 def pieces(args):
@@ -353,7 +383,9 @@ def check(files, planet, ground):
         parts[n] = area(p2, t2)
         print('%s: %d corners, %d triangles, %.1f MB; corners %.2f to %.2f m; picture places %.3f to %.3f' % (
             n, len(p2), len(t2), len(files[n]) / 1e6, r.min(), r.max(), uv.min(), uv.max()))
-        assert r.max() < L.LEVEL + 0.2 and r.min() > L.LEVEL - 2.2, 'a corner lies too high or too low'
+        tile = uv[t2] * ((2, 0) if n == 'GW_SeaWaves' else (0, L.STEPS))
+        assert (tile.max(1) - np.floor(tile.min(1) + 1e-4) < 1 + 1e-4).all(), 'a triangle reaches into the next picture'
+        assert r.max() < L.LEVEL + LIFT + 0.3 and r.min() > L.LEVEL + LIFT - 2.2, 'a corner lies too high or too low'
     print('sea %.0f km2, waves on %.0f km2, coast on %.0f km2' % (whole, parts['GW_SeaWaves'], parts['GW_SeaCoast']))
     return whole, parts
 
@@ -366,8 +398,10 @@ def main():
         print('%4.0f s  %s' % (time.time() - start, what), flush=True)
 
     ground, planet = dry.Ground(folder), L.Planet(folder)
-    d, h = corners()
+    d, h = corners(L.LEVEL)
     at = h[..., :3] * h[..., 3:]
+    high = corners(L.LEVEL + LIFT)[1]
+    top_at = high[..., :3] * high[..., 3:]
     main_ = [shorter(d[s]) for s in range(6)]
     with ProcessPoolExecutor(4) as pool:
         seen = list(pool.map(look, [(folder, s, at[s], main_[s]) for s in range(6)]))
@@ -395,7 +429,7 @@ def main():
                 k = deep[j, i]
                 jj, ii = jj[k], ii[k]
                 uv = np.stack([(calm[j[k], i[k]][:, None] + np.array([0, 1, 1, 0])) / 2, jj.astype(float)], -1)
-                waves.cells(d[s, jj, ii], h[s, jj, ii], uv, t, r)
+                waves.cells(d[s, jj, ii], high[s, jj, ii], uv, t, r)
             jobs.append((depth, step, main_[s], [(j, i, warped((at[s, j, i], at[s, j, i + 1], at[s, j + 1, i + 1], at[s, j + 1, i])) < WARP)
                                                         for j, i in zip(*np.nonzero(wet & ~deep))]))
             count += (wet.sum(), (wet & deep).sum(), (wet & ~deep).sum())
@@ -403,7 +437,8 @@ def main():
         for s, found in enumerate(pool.map(pieces, jobs)):
             r = np.array(L.SIDES[s][0], float) @ L.TURN.T
             calm = L.turning(s)
-            places = [on_sheet([at[s, j, i], at[s, j, i + 1], at[s, j + 1, i + 1], at[s, j + 1, i]], main_[s][j, i], v[:, 0], v[:, 1]) for j, i, _, v, _ in found]
+            around = lambda j, i: [top_at[s, j, i], top_at[s, j, i + 1], top_at[s, j + 1, i + 1], top_at[s, j + 1, i]]
+            places = [on_sheet(around(j, i), main_[s][j, i], v[:, 0], v[:, 1]) for j, i, _, v, _ in found]
             if not places:
                 continue
             p = np.concatenate(places)
@@ -416,11 +451,11 @@ def main():
                 hh = q[m].copy()
                 at_ = hh[:, :3] * hh[:, 3:] - c
                 for w in np.nonzero(corner[m])[0]:                   # the cell's own corners stay exactly the same
-                    hh[w], at_[w] = h[s, j + int(v[w, 1]), i + int(v[w, 0])], 0
+                    hh[w], at_[w] = high[s, j + int(v[w, 1]), i + int(v[w, 0])], 0
                 dd = c / np.linalg.norm(c, axis=1, keepdims=True)
-                x, y = moved([at[s, j, i], at[s, j, i + 1], at[s, j + 1, i + 1], at[s, j + 1, i]], main_[s][j, i], v, at_).T
+                x, y = moved(around(j, i), main_[s][j, i], v, at_).T
                 if k == 0:
-                    waves.add(dd, hh, np.stack([(calm[j, i] + x) / 2, y], 1), t, r)
+                    waves.add(dd, hh, np.stack([(calm[j, i] + np.clip(x, 0, 1)) / 2, y], 1), t, r)     # or a hair of the other tile shows
                 else:
                     # from -0.5 to 0.5, where a 16-bit float has the finest steps
                     row = L.ROWS.index(L.STEPS - k)
