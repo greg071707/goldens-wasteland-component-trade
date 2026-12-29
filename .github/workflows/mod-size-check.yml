@@ -1,0 +1,19 @@
+name: What takes the space in our mods
+on:
+  push:
+    branches: [mod-size-check]
+permissions:
+  contents: read
+env:
+  MODIO_API_KEY: ${{ secrets.MODIO_API_KEY }}
+  MODIO_API_BASE: https://g-264.modapi.io/v1
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the server's 12 mods
+        run: python3 -I check/get.py mods 6565455 6581987 6586776 6577441 6582918 6595113 6633491 6609814 1568642 6483494 6610189 6632387
+      - name: Look inside
+        run: python3 -I check/audit_all.py mods
