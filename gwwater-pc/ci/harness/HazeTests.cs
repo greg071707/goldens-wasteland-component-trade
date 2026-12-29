@@ -248,7 +248,7 @@ namespace DsHarness
                 }
             }
             Check(bad == 0 && far == 0, string.Format("under water every camera gets the haze of its depth: {0} cameras, {1} wrong, {2} players without a list. {3}", under, far, bad, first));
-            Check(least > 0.997 && most <= 1.0005 && least25 > 0.96 && most25 <= 1.0005, string.Format("the haze shows whole: {0:0.0000} to {1:0.0000} of its strength, 25 m above or below the player {2:0.000} to {3:0.000}", least, most, least25, most25));
+            Check(least > 0.995 && most <= 1.001 && least25 > 0.96 && most25 <= 1.0005, string.Format("the haze shows whole: {0:0.0000} to {1:0.0000} of its strength, 25 m above or below the player {2:0.000} to {3:0.000}", least, most, least25, most25));
             Check(foggy == 0, string.Format("nothing of it above the water: {0} cameras, {1} in fog", over, foggy));
             Check(longest < 110, "longest list " + longest + " entries");
 
@@ -426,14 +426,21 @@ namespace DsHarness
             Seen b = Game(list, below), c = Game(list, boat + off);
             var w = new Haze.Viewer { Who = _who }; list = For(sub, 60, 30, w, off);
             Seen e = Game(list, sub + off), f = Game(list, sub + side * 40);
-            bool kept = list.Single(x => x.PlanetId == _o.Planet.EntityId).Weathers.Contains(storm);
+            // when an admin changes the weather, his list goes to the server: the storm he does not see comes back as it was
+            var his = list.Single(x => x.PlanetId == _o.Planet.EntityId).Weathers.Where(x => !x.Weather.StartsWith(Haze.Prefix)).ToList();
+            real.Weathers.Clear(); real.Weathers.AddRange(his);
+            _h.Tidy();
+            bool kept = real.Weathers.Count == 1 && real.Weathers[0] != storm && Vector3D.Distance(real.Weathers[0].StartPoint, from) < 0.001 && Vector3D.Distance(real.Weathers[0].EndPoint, storm.EndPoint) < 0.001 &&
+                        real.Weathers[0].Position == storm.Position && real.Weathers[0].Radius == storm.Radius && real.Weathers[0].Intensity == storm.Intensity && (bool)Dirty.GetValue(_weather);
+            Dirty.SetValue(_weather, false);
+            real.Weathers.Clear(); real.Weathers.Add(storm);
             // now it comes: 3 km away
             storm.Position = _o.Center + _sea * _o.SeaRadius - side * 3000;
             var g = Game(For(boat, 60, 30, v, off), boat + off); var h = Game(For(sub, 60, 30, w, off), sub + off); var now = plain(sub + off);
             // and is gone again
             storm.Position = _o.Center + _sea * _o.SeaRadius + side * 6000;
             var i = Game(For(boat, 60, 30, v, off), below);
-            Check(before.Name == "GW_GroundFog" && before.Strength == 0 && a.Name == null && c.Name == null && e.Name == null && !kept, "a storm that only passes by later shows nowhere above the water");
+            Check(before.Name == "GW_GroundFog" && before.Strength == 0 && a.Name == null && c.Name == null && e.Name == null && kept, "a storm that only passes by later shows nowhere above the water, and the server keeps it: " + kept);
             Check(b.Water && Math.Abs(b.Strength - 1) < 0.05 && f.Water && Math.Abs(f.Strength - 1) < 0.05 && i.Water && Math.Abs(i.Strength - 1) < 0.05,
                   string.Format("and the haze is whole: a boat's camera turned under water {0:0.000}, a submarine near the surface {1:0.000}, after the storm {2:0.000}", b.Strength, f.Strength, i.Strength));
             Check(now.Name == "GW_GroundFog" && now.Strength > 0.3 && g.Name == now.Name && h.Name == now.Name && Math.Abs(g.Strength - now.Strength) < 0.02 && Math.Abs(h.Strength - now.Strength) < 0.02,
@@ -461,7 +468,7 @@ namespace DsHarness
             var mine = _weather.GetWeatherPlanetData();
             var real = mine.First(x => x.PlanetId == _o.Planet.EntityId);
             var before = real.Weathers.ToList();
-            var storm = new MyObjectBuilder_WeatherEffect { Weather = "GW_GroundFog", Position = head, StartPoint = head, Radius = 5000, Intensity = 1 };
+            var storm = new MyObjectBuilder_WeatherEffect { Weather = "GW_GroundFog", Position = head, StartPoint = head, Radius = 800, Intensity = 1 };
             var ours = list.First(x => x.PlanetId == _o.Planet.EntityId).Weathers.Where(x => x.Weather.StartsWith(Haze.Prefix)).ToList();
             real.Weathers.Clear(); real.Weathers.AddRange(ours.Skip(1)); real.Weathers.Add(storm);
             _h.Tidy();

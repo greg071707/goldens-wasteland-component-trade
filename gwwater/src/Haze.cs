@@ -50,6 +50,7 @@ namespace GwWater
         private const int Forever = 2000000000;               // MaxLife of our entries; nothing else has it
         private const double Up = 6000;                       // the middle of that first ball is this far above the player (m)
         private const double Part = 0.8, PartShows = 1 - Part * Part * Part;     // in a hole: where in the ball he is, of its radius
+        private static readonly Vector3D Away = new Vector3D(0, 1e7, 0);         // the way of a storm he must not see is moved by this
         private const int MaxFaults = 5;
 
         private readonly WaterEngine _e;
@@ -85,7 +86,7 @@ namespace GwWater
             public int NextLook, Seen, Sent = -100000, Turned = -100000;
             public double Top, Shift, Depth, Share;           // as sent
             public bool Real;                                 // up there he sees a real storm at its own strength
-            public int Aside;                                 // the storms that are left out of his list
+            public int Aside;                                 // the storms that are put away in his list
             public MyObjectBuilder_WeatherEffect First;       // the ball that makes up for the height above the ground; null = none
             public Kind SentKind;
             public int Entries;
@@ -186,8 +187,9 @@ namespace GwWater
         // our haze, which must not stay in the server's own, and his command hit the haze instead of the real weather.
         public void Tidy()
         {
-            MyObjectBuilder_WeatherEffect ours = null;
+            Vector3D? at = null;                              // where he is: the middle of all our balls but the first
             string put = null;
+            bool any = false;
             foreach (var d in _weather.GetWeatherPlanetData())
             {
                 if (d == null || d.Weathers == null) continue;
@@ -195,16 +197,23 @@ namespace GwWater
                 {
                     var w = d.Weathers[i];
                     bool named = w != null && w.Weather != null && w.Weather.StartsWith(Prefix, StringComparison.Ordinal);
-                    if (w == null || (!named && w.MaxLife != Forever)) continue;
-                    ours = w;
+                    if (w == null) continue;
+                    bool far = Vector3D.Distance(w.Position, w.StartPoint) > 5e6;
+                    if (!named && w.MaxLife != Forever)
+                    {
+                        if (far) { w.StartPoint -= Away; any = true; }       // see Moved
+                        continue;
+                    }
+                    if (at == null || !far) at = w.Position;
                     if (!named) put = w.Weather;
                     d.Weathers.RemoveAt(i);
+                    any = true;
                 }
             }
-            if (ours == null) return;
-            Dirty.SetValue(_weather, true);
-            if (put != null) _weather.ReplaceWeather(put, ours.Position);
-            else _weather.RemoveWeather(ours.Position);
+            if (any) Dirty.SetValue(_weather, true);
+            if (at == null) return;
+            if (put != null) _weather.ReplaceWeather(put, at.Value);
+            else _weather.RemoveWeather(at.Value);
         }
 
         // ---------------------------------------------------------------- session
@@ -516,7 +525,7 @@ namespace GwWater
         }
 
         // The real storms around a place: is it in one, and how strong is that one there? A storm that only passes by later (or did
-        // before) shows here too, at no strength at all. With the strength of our list it would show whole, so it is left out.
+        // before) shows here too, at no strength at all. With the strength of our list it would show whole, so it is put away (Moved).
         private bool Storm(Vector3D p, double around, out double strength, out int aside)
         {
             bool any = false;
@@ -626,6 +635,16 @@ namespace GwWater
             return list;
         }
 
+        // A storm that he must not see. It has to stay in his list: when an admin changes the weather, his list goes to the server.
+        private static MyObjectBuilder_WeatherEffect Moved(MyObjectBuilder_WeatherEffect w)
+        {
+            return new MyObjectBuilder_WeatherEffect
+            {
+                Weather = w.Weather, Position = w.Position, StartPoint = w.StartPoint + Away, Velocity = w.Velocity, Radius = w.Radius, Intensity = w.Intensity,
+                Life = w.Life, MaxLife = w.MaxLife, NextLightning = w.NextLightning, NextLightningCharacter = w.NextLightningCharacter, NextLightningGrid = w.NextLightningGrid
+            };
+        }
+
         // The haze first, then the real weather.
         private MyObjectBuilder_WeatherPlanetData[] With(long planet, List<MyObjectBuilder_WeatherEffect> haze)
         {
@@ -637,7 +656,7 @@ namespace GwWater
                 if (d.PlanetId != planet) { all.Add(d); continue; }
                 ours.NextWeather = d.NextWeather;
                 if (d.Weathers == null) continue;
-                foreach (var w in d.Weathers) if (!_aside.Contains(w)) haze.Add(w);
+                foreach (var w in d.Weathers) haze.Add(_aside.Contains(w) ? Moved(w) : w);
             }
             return all.ToArray();
         }
