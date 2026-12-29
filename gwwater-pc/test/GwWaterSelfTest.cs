@@ -265,9 +265,9 @@ namespace GoldensWasteland.Water
                       d.LiftKgOf("GW_BallastTankLarge"), d.LiftKgOf("GW_BallastTank3x3Large"), d.LiftKgOf("GW_BallastTankSmall"),
                       d.LiftKgOf("GW_BallastTank3x3Small"), d.HullBuoyancy));
             // 1.7.1: the country looks lift exactly like the plain tank of their size, also with other numbers in BallastLift
-            var own = new WaterSettings { BallastLift = new List<string> { "GW_BallastTankLarge=50", "GW_BallastTank_DE_S1=7" } };
-            own.Clamp();
-            bool same = Near(own.LiftKgOf("GW_BallastTank_US_L1"), 50000) && Near(own.LiftKgOf("GW_BallastTank_DE_S1"), 7000);
+            var mixed = new WaterSettings { BallastLift = new List<string> { "GW_BallastTankLarge=50", "GW_BallastTank_DE_S1=7" } };
+            mixed.Clamp();
+            bool same = Near(mixed.LiftKgOf("GW_BallastTank_US_L1"), 50000) && Near(mixed.LiftKgOf("GW_BallastTank_DE_S1"), 7000);
             foreach (var land in Looks)
                 same &= Near(d.LiftKgOf("GW_BallastTank_" + land + "_L1"), 40000) && Near(d.LiftKgOf("GW_BallastTank_" + land + "_L3"), 2560000) &&
                         Near(d.LiftKgOf("GW_BallastTank_" + land + "_S1"), 1000) && Near(d.LiftKgOf("GW_BallastTank_" + land + "_S3"), 64000);
