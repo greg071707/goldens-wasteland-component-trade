@@ -10,6 +10,7 @@ The waves vanish by themselves where they would be smaller than a few pixels, an
 The cube is turned (TURN) so that the lines where the waves change their direction lie on land as far as possible.
 """
 import os
+import re
 
 import numpy as np
 from PIL import Image
@@ -32,7 +33,6 @@ DEEP = np.array((0.0210, 0.0325, 0.0470))        # Heavy weather: steel blue, al
 WET = 0.42                                       # wet sand is darker than dry sand
 CLEAR = np.array((1.3, 0.75, 0.85))              # how fast red, green and blue get lost with every metre of depth
 SAND = np.array((0.2315, 0.1843, 0.1166))        # GW_ShoreGravel, three quarters of all shores
-GROUND = {10: (0.0449, 0.0593, 0.0417), 60: (0.308, 0.143, 0.027), 70: (0.642, 0.607, 0.51), 80: (0.072, 0.069, 0.067), 170: (0.433, 0.306, 0.153)}
 LUMA = np.array((0.2126, 0.7152, 0.0722))
 STEPS = 16                                       # colour steps between sand and deep water, 6 % each: too little to see a line
 EDGE = 0.05                                      # below this the water counts as deep
@@ -86,9 +86,24 @@ class Planet:
         names = [f[2] for f in self.FACES]
         self.h = {n: np.asarray(Image.open(os.path.join(d, n + '.png'))).astype(np.float32) / 65535 * (HIGH - LOW) + LOW for n in names}
         self.m = {n: np.asarray(Image.open(os.path.join(d, n + '_mat.png')))[..., 0] for n in names}
-        self.look = np.tile(SAND, (256, 1))
-        for k, c in GROUND.items():
-            self.look[k] = c
+        self.look = self.colours(os.path.join(folder, 'Data'))
+
+    @staticmethod
+    def colours(data):
+        """The colour of every kind of ground, the one the game shows from far away."""
+        def text(name):
+            with open(os.path.join(data, name), encoding='utf-8-sig') as f:
+                return f.read()
+        far = {}
+        for one in text('GW_VoxelMaterials.sbc').split('</VoxelMaterial>'):
+            name, c = re.search(r'<SubtypeId>(\w+)</SubtypeId>', one), re.search(r'<Far3Color>\s*<X>([\d.]+)</X>\s*<Y>([\d.]+)</Y>\s*<Z>([\d.]+)</Z>', one)
+            if name and c:
+                far[name[1]] = [float(v) for v in c.groups()]
+        look = np.tile(SAND, (256, 1))
+        for name, value in re.findall(r'<Material Material="(\w+)" Value="(\d+)"', text('GW_PlanetGeneratorDefinitions.sbc')):
+            if name in far:
+                look[int(value)] = far[name]
+        return look
 
     def each(self, p):
         a = np.abs(p)

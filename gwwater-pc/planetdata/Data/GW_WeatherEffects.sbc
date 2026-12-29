@@ -161,5 +161,48 @@
       <SunIntensity>3</SunIntensity>
       <ShadowFadeout>0.3</ShadowFadeout>
     </WeatherEffect>
+    <WeatherEffect xsi:type="MyObjectBuilder_WeatherEffectDefinition">
+      <Id><TypeId>WeatherEffectDefinition</TypeId><SubtypeId>GW_SeaStorm</SubtypeId></Id>
+      <DisplayName>Sea Storm</DisplayName>
+      <Public>true</Public>
+      <FogColor><X>0.42</X><Y>0.46</Y><Z>0.52</Z></FogColor>
+      <FogDensity>0.07</FogDensity>
+      <FogMultiplier>0.85</FogMultiplier>
+      <FogSkyboxMultiplier>1</FogSkyboxMultiplier>
+      <FogAtmoMultiplier>1</FogAtmoMultiplier>
+      <AmbientSound>WM_RainHeavy</AmbientSound>
+      <AmbientVolume>0.7</AmbientVolume>
+      <EffectName>WM_Rain</EffectName>
+      <ParticleRadius>150</ParticleRadius>
+      <ParticleCount>100</ParticleCount>
+      <ParticleScale>1.25</ParticleScale>
+      <LightningIntervalMin>4</LightningIntervalMin>
+      <LightningIntervalMax>12</LightningIntervalMax>
+      <LightningCharacterHitIntervalMin>0</LightningCharacterHitIntervalMin>
+      <LightningCharacterHitIntervalMax>0</LightningCharacterHitIntervalMax>
+      <LightningGridHitIntervalMin>0</LightningGridHitIntervalMin>
+      <LightningGridHitIntervalMax>0</LightningGridHitIntervalMax>
+      <Lightning>
+        <MaxLife>7</MaxLife>
+        <BoltLength>4000</BoltLength>
+        <BoltParts>50</BoltParts>
+        <BoltVariation>90</BoltVariation>
+        <BoltRadius>40</BoltRadius>
+        <Damage>0</Damage>
+        <Sound>WM_Lightning</Sound>
+        <Color><X>100</X><Y>100</Y><Z>100</Z><W>1000</W></Color>
+        <ExplosionRadius>0</ExplosionRadius>
+      </Lightning>
+      <WindOutputModifier>1.6</WindOutputModifier>
+      <SolarOutputModifier>0.2</SolarOutputModifier>
+      <TemperatureModifier>0.7</TemperatureModifier>
+      <OxygenLevelModifier>1</OxygenLevelModifier>
+      <FoliageWindModifier>4.0</FoliageWindModifier>
+      <ParticleAlphaMultiplier>1</ParticleAlphaMultiplier>
+      <SunColor><X>1</X><Y>1</Y><Z>1</Z></SunColor>
+      <SunSpecularColor><X>1</X><Y>1</Y><Z>1</Z></SunSpecularColor>
+      <SunIntensity>15</SunIntensity>
+      <ShadowFadeout>0.3</ShadowFadeout>
+    </WeatherEffect>
   </WeatherEffects>
 </Definitions>

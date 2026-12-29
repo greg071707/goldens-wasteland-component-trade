@@ -55,10 +55,10 @@
           <PlacementMode>OutsideVoxel</PlacementMode>
         </DynamicMode>
       </VoxelPlacement>
-      <RaycasterSize>0.5</RaycasterSize>
+      <RaycasterSize>1</RaycasterSize>
       <RaycastersCount>9</RaycastersCount>
       <MinRaycasterClearance>0</MinRaycasterClearance>
-      <OptimalGroundClearance>0.5</OptimalGroundClearance>
+      <OptimalGroundClearance>1</OptimalGroundClearance>
       <RaycastersToFullEfficiency>7</RaycastersToFullEfficiency>
       <OptimalWindSpeed>1</OptimalWindSpeed>
       <TurbineSpinUpSpeed>3</TurbineSpinUpSpeed>

@@ -80,10 +80,13 @@
       <Ore Value="9" Type="Platinum_01" Start="8" Depth="20"/>
       <Ore Value="10" Type="Uraninite_01" Start="8" Depth="20"/>
       <Ore Value="11" Type="Ice_01" Start="6" Depth="12"/>
-      <Ore Value="12" Type="Uraninite_01" Start="0" Depth="4"/>
-      <Ore Value="13" Type="Uraninite_01" Start="2" Depth="45"/>
-      <Ore Value="14" Type="Platinum_01" Start="0" Depth="4"/>
-      <Ore Value="15" Type="Platinum_01" Start="2" Depth="45"/>
+      <Ore Value="12" Type="Uraninite_01" Start="2" Depth="0.0076"/>
+      <Ore Value="13" Type="Uraninite_01" Start="2" Depth="0.0076"/>
+      <Ore Value="14" Type="Platinum_01" Start="2" Depth="0.0096"/>
+      <Ore Value="15" Type="Platinum_01" Start="2" Depth="0.0096"/>
+      <Ore Value="16" Type="Sulfur_01" Start="4" Depth="8"/>
+      <Ore Value="17" Type="Aluminum_01" Start="6" Depth="8"/>
+      <Ore Value="18" Type="Titanium_01" Start="15" Depth="6"/>
     </OreMappings>
     <SoundRules>
 			<SoundRule>
@@ -472,6 +475,15 @@
         <Weathers>
           <Weather><Name>GW_LightFog</Name><Weight>3</Weight><MinLength>300</MinLength><MaxLength>600</MaxLength><SpawnOffset>1000</SpawnOffset></Weather>
           <Weather><Name>GW_GroundFog</Name><Weight>1</Weight><MinLength>300</MinLength><MaxLength>600</MaxLength><SpawnOffset>1000</SpawnOffset></Weather>
+        </Weathers>
+      </WeatherGenerator>
+      <WeatherGenerator>
+        <Voxel>Seabed</Voxel>
+        <Weathers>
+          <Weather><Name>GW_SeaStorm</Name><Weight>4</Weight><MinLength>300</MinLength><MaxLength>600</MaxLength><SpawnOffset>1000</SpawnOffset></Weather>
+          <Weather><Name>HighWinds</Name><Weight>2</Weight><MinLength>300</MinLength><MaxLength>600</MaxLength><SpawnOffset>1000</SpawnOffset></Weather>
+          <Weather><Name>GW_LightFog</Name><Weight>1</Weight><MinLength>300</MinLength><MaxLength>600</MaxLength><SpawnOffset>1000</SpawnOffset></Weather>
+          <Weather><Name>RainLight</Name><Weight>1</Weight><MinLength>300</MinLength><MaxLength>600</MaxLength><SpawnOffset>1000</SpawnOffset></Weather>
         </Weathers>
       </WeatherGenerator>
     </WeatherGenerators>
