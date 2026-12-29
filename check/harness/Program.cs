@@ -24,6 +24,7 @@ namespace DsHarness
         [STAThread]
         public static int Main(string[] args)
         {
+            if (args.Length == 3 && args[0] == "-models") return ModelCheck.Run(args[1], args[2]);
             const BindingFlags S = BindingFlags.NonPublic | BindingFlags.Static;
             var h = new Harmony("load.time.check");
             h.Patch(typeof(MyWorkshop).GetMethod("DownloadWorldModsBlockingInternal", BindingFlags.Public | BindingFlags.Static),
