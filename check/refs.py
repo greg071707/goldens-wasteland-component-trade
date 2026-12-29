@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved.
 # Which file of a mod points at which other file of the same mod. Names are lower case with forward slashes.
-import re, xml.etree.ElementTree as ET
+import posixpath, re, xml.etree.ElementTree as ET
 TEXT = (".sbc", ".sbl", ".cs", ".xml", ".resx", ".txt", ".vs", ".sbs")
 class Refs:
     def __init__(self, z):
@@ -34,6 +34,11 @@ class Refs:
                 if m and m.group(1) in self.info: got.add(m.group(1)); continue
                 for l in range(len(s), 9, -1):
                     if s[:l] + ".mwm" in self.info: got.add(s[:l] + ".mwm"); break
+            # Moving parts (turret barrels, doors, wheels) are named without their folder: "file", then the name.
+            for m in re.finditer(rb"\x04file([\x01-\x7f])", data):
+                part = data[m.end():m.end() + m.group(1)[0]].decode("latin1").replace("\\", "/").lower()
+                f = posixpath.normpath(posixpath.join(posixpath.dirname(n), part)) + ".mwm"
+                if f in self.info: got.add(f)
         got.discard(n); self._out[n] = got; return got
     def closure(self, start):
         seen, todo = set(), list(start)

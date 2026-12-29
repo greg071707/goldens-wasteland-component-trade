@@ -17,3 +17,7 @@ jobs:
         run: python3 -I check/get.py mods 6565455 6581987 6586776 6577441 6582918 6595113 6633491 6609814 1568642 6483494 6610189 6632387
       - name: Look inside
         run: python3 -I check/audit_all.py mods
+      - name: How heavy the models are
+        run: python3 -I check/models.py mods
+      - name: What is in more than one mod
+        run: python3 -I check/overlap.py mods
