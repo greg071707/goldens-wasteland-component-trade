@@ -46,19 +46,15 @@ jobs:
           python -I repo/check/get.py inst/Mods 6565455 6581987 6586776 6577441 6582918 6595113 6633491 6609814 1568642 6483494 6610189 6632387
           if ($LASTEXITCODE -ne 0) { throw 'mods missing' }
           Get-PSDrive C, D | Format-Table Name, @{n='FreeGB';e={[int]($_.Free/1GB)}}
-      - name: Cut the pack into 8 even mods
+      - name: Cut the pack into 4, 8 and 16 even mods
         run: |
-          python -I repo/check/split.py inst/Mods/6633491.zip parts 8 keep-unused
-          if ($LASTEXITCODE -ne 0) { throw 'split failed' }
-      - name: One pack, lists remembered
-        run: repo/check/run.ps1 one-pack-remembered remember @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name)
-      - name: 8 even parts, lists remembered
-        run: |
-          New-Item -ItemType Directory -Force aside | Out-Null; Move-Item inst/Mods/6633491.zip aside/; Move-Item parts/*.zip inst/Mods/
-          repo/check/run.ps1 8-parts-remembered remember @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name)
-      - name: 8 even parts, the game's own code
-        run: repo/check/run.ps1 8-parts game @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name)
-      - name: One pack, the game's own code
-        run: |
-          Move-Item inst/Mods/part*.zip parts/; Move-Item aside/6633491.zip inst/Mods/
-          repo/check/run.ps1 one-pack game @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name)
+          foreach ($n in 4, 8, 16) { python -I repo/check/split.py inst/Mods/6633491.zip parts$n $n keep-unused; if ($LASTEXITCODE -ne 0) { throw 'split failed' } }
+          New-Item -ItemType Directory -Force aside | Out-Null; Move-Item inst/Mods/6633491.zip aside/
+      - name: 8 parts
+        run: Copy-Item parts8/*.zip inst/Mods/; repo/check/run.ps1 8-parts game @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name); Remove-Item inst/Mods/part*.zip
+      - name: 4 parts
+        run: Copy-Item parts4/*.zip inst/Mods/; repo/check/run.ps1 4-parts game @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name); Remove-Item inst/Mods/part*.zip
+      - name: 16 parts
+        run: Copy-Item parts16/*.zip inst/Mods/; repo/check/run.ps1 16-parts game @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name); Remove-Item inst/Mods/part*.zip
+      - name: 8 parts once more
+        run: Copy-Item parts8/*.zip inst/Mods/; repo/check/run.ps1 8-parts-again game @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name); Remove-Item inst/Mods/part*.zip
