@@ -210,6 +210,7 @@ namespace DsHarness
 
         private static void Depths()
         {
+            NoStorms();
             int under = 0, over = 0, bad = 0, foggy = 0, far = 0; double least = 9, most = 0, least25 = 9, most25 = 0; int longest = 0;
             string first = null;
             foreach (var d in Seas(90, 3, 3000, 6))
@@ -280,12 +281,15 @@ namespace DsHarness
         // The camera behind the player or the ship.
         private static void Behind()
         {
+            NoStorms();
             var r = new Random(8);
-            int over = 0, foggy = 0, under = 0, clear = 0, off = 0; double least = 9, most = 0; string worst = "";
-            foreach (var d in Seas(60, 60, 3000, 9))
-                foreach (var back in new[] { 3.0, 10, 40, 120 })
+            int over = 0, foggy = 0, under = 0, clear = 0, off = 0, pulled = 0, n = 0; double least = 9, most = 0, leastLow = 9, mostLow = 0; string worst = ""; var all = new List<double>();
+            foreach (var d in Seas(60, 60, 3000, 9).Concat(Seas(60, 12, 200, 10)))
+            {
+                bool low = n++ >= 60;                                      // close to the sea floor
+                foreach (var back in new[] { 3.0, 10, 40, 120, 200 })
                 {
-                    double depth = r.NextDouble() * 60 - 20;
+                    double depth = r.NextDouble() * (low ? Deep(d) + 1 : 60) - (low ? 3 : 20);
                     var head = _o.Center + d * (Drawn(d) - depth);
                     var ahead = Vector3D.Normalize(Vector3D.Cross(Any1(r), d));
                     var start = (d * 5 - ahead * 12) / 13;                 // where the camera is until he turns it
@@ -294,27 +298,59 @@ namespace DsHarness
                     for (int i = 0; i < 12; i++)
                     {
                         var way = i == 0 ? start : Any1(r);
-                        if (Vector3D.Dot(way, d) < -0.35) way = -way;          // hardly anybody looks up at his ship from far below
-                        var cam = head + way * back;
+                        if (Vector3D.Dot(way, d) < -0.35) way = -way;      // hardly anybody looks up at his ship from far below
+                        bool shorter; var cam = Pulled(head, way, back, out shorter);
                         double z = Drawn(Vector3D.Normalize(cam - _o.Center)) - (cam - _o.Center).Length();
                         var s = Game(list, cam);
                         if (z <= 0) { over++; if (s.Name != null) foggy++; }
                         else if (z > 0.1 + 0.02 * back)
                         {
-                            under++;
+                            under++; if (shorter) pulled++;
                             if (!s.Water) { clear++; continue; }
-                            if (i == 0 && Math.Abs(s.Strength - 1) > 0.002) off++;
-                            if (s.Strength < least) worst = string.Format("{0} m behind, {1:0} m deep", back, z);
-                            least = Math.Min(least, s.Strength); most = Math.Max(most, s.Strength);
+                            if (i == 0 && !shorter && Math.Abs(s.Strength - 1) > 0.002) off++;
+                            if (low) { leastLow = Math.Min(leastLow, s.Strength); mostLow = Math.Max(mostLow, s.Strength); continue; }
+                            if (s.Strength < least) worst = string.Format("{0} m behind, {1:0} m deep, {2:0} m over the ground", back, z, Over(cam));
+                            least = Math.Min(least, s.Strength); most = Math.Max(most, s.Strength); all.Add(s.Strength);
                         }
                     }
                 }
+            }
+            all.Sort();
             Check(foggy == 0 && over > 300, string.Format("camera behind the player, above the water: {0}, in fog: {1}", over, foggy));
-            Check(clear == 0 && under > 300 && off == 0 && least > 0.85 && most < 1.06, string.Format("camera behind the player, under water: {0}, without haze: {1}, not whole where the camera normally is: {2}, turned away {3:0.000} ({4}) to {5:0.000}", under, clear, off, least, worst, most));
+            Check(clear == 0 && under > 1000 && off == 0 && least > 0.6 && most < 1.2 && all[all.Count / 50] > 0.93 && all[all.Count * 49 / 50] < 1.06,
+                  string.Format("camera behind the player, under water: {0}, without haze: {1}, not whole where the camera normally is: {2}, turned away {3:0.000} ({4}) to {5:0.000}, 96 of 100 between {6:0.000} and {7:0.000}", under, clear, off, least, worst, most, all[all.Count / 50], all[all.Count * 49 / 50]));
+            Check(pulled > 20 && leastLow > 0.99 && mostLow < 1.01, string.Format("close to the sea floor, {0} times pulled in front of the ground: {1:0.000} to {2:0.000}", pulled, leastLow, mostLow));
+        }
+
+        private static double Over(Vector3D p) { return (p - _o.Center).Length() - (_o.Planet.GetClosestSurfacePointGlobal(p) - _o.Center).Length(); }
+
+        // Where the game puts the camera: in front of the ground, if there is any in the way.
+        private static Vector3D Pulled(Vector3D head, Vector3D way, double back, out bool shorter)
+        {
+            var last = head; int n = Math.Max(2, (int)(back / 4));
+            shorter = false;
+            for (int k = 1; k <= n && !shorter; k++)
+            {
+                var p = head + way * (back * k / n);
+                if (Over(p) < 0) shorter = true; else last = p;
+            }
+            return last;
+        }
+
+        // The weather that the game has made by itself since the start would show in some places.
+        private static void NoStorms()
+        {
+            foreach (var p in _weather.GetWeatherPlanetData())
+            {
+                if (p == null || p.Weathers == null || p.Weathers.Count == 0) continue;
+                foreach (var w in p.Weathers) Log("put away: " + w.Weather + ", " + w.Radius + " m, on a way of " + Vector3D.Distance(w.StartPoint, w.EndPoint) + " m");
+                p.Weathers.Clear();
+            }
         }
 
         private static void Dry()
         {
+            NoStorms();
             int wrong = 0; string what = "";
             foreach (var z in _o.Zones.Where(x => x.BuiltIn))
                 foreach (var m in new[] { 100.0, 600, 1200 })
@@ -366,10 +402,42 @@ namespace DsHarness
             var list = For(down); Seen under = Game(list, down);
             var fly = _o.Center + _sea * (Drawn(_sea) + 2); Seen low = Game(For(fly), fly), lowPlain = Game(_weather.GetWeatherPlanetData().ToArray(), fly);
             bool whole = real.Weathers.Count == 1 && list.Single(x => x.PlanetId == _o.Planet.EntityId).Weathers.Last() == real.Weathers[0];
+            real.Weathers.Clear();
+            Passing(real);
             real.Weathers.Clear(); real.Weathers.AddRange(before);
             Check(no.Name == null && ours.Name == "GW_GroundFog" && Math.Abs(ours.Strength - plain.Strength) < 0.01 && Math.Abs(low.Strength - lowPlain.Strength) < 0.01 && low.Name == ours.Name,
                   string.Format("a storm above the sea looks as always: {0} {1:0.000}, without the haze {2} {3:0.000}", ours.Name, ours.Strength, plain.Name, plain.Strength));
             Check(under.Water && under.Strength > 0.9 && whole, string.Format("20 m below that storm: {0} {1:0.000}; the server's own list is untouched: {2}", under.Name, under.Strength, whole));
+        }
+
+        // A storm on its way over this place, still 20 km off: there the game takes its look at no strength at all.
+        private static void Passing(MyObjectBuilder_WeatherPlanetData real)
+        {
+            var side = Vector3D.CalculatePerpendicularVector(_sea); double top = Drawn(_sea);
+            var from = _o.Center + _sea * _o.SeaRadius - side * 20000;
+            var storm = new MyObjectBuilder_WeatherEffect { Weather = "GW_GroundFog", StartPoint = from, Position = from, Velocity = side * 40, Life = 10, MaxLife = 60000, Radius = 5000, Intensity = 0.7f };
+            real.Weathers.Add(storm);
+            Func<Vector3D, Seen> plain = p => Game(_weather.GetWeatherPlanetData().ToArray(), p);
+            Vector3D swim = _o.Center + _sea * (top + 1.6), boat = _o.Center + _sea * (top + 3), sub = _o.Center + _sea * (top - 5), off = (_sea * 5 - side * 12) / 13 * 60;
+            Vector3D below = boat + (side * 4 - _sea * 3) / 5 * 60;
+            var before = plain(swim);
+            var a = Game(For(swim), swim);
+            var v = new Haze.Viewer { Who = _who }; var list = For(boat, 60, 30, v, off);
+            Seen b = Game(list, below), c = Game(list, boat + off);
+            var w = new Haze.Viewer { Who = _who }; list = For(sub, 60, 30, w, off);
+            Seen e = Game(list, sub + off), f = Game(list, sub + side * 40);
+            bool kept = list.Single(x => x.PlanetId == _o.Planet.EntityId).Weathers.Contains(storm);
+            // now it comes: 3 km away
+            storm.Position = _o.Center + _sea * _o.SeaRadius - side * 3000;
+            var g = Game(For(boat, 60, 30, v, off), boat + off); var h = Game(For(sub, 60, 30, w, off), sub + off); var now = plain(sub + off);
+            // and is gone again
+            storm.Position = _o.Center + _sea * _o.SeaRadius + side * 6000;
+            var i = Game(For(boat, 60, 30, v, off), below);
+            Check(before.Name == "GW_GroundFog" && before.Strength == 0 && a.Name == null && c.Name == null && e.Name == null && !kept, "a storm that only passes by later shows nowhere above the water");
+            Check(b.Water && Math.Abs(b.Strength - 1) < 0.05 && f.Water && Math.Abs(f.Strength - 1) < 0.05 && i.Water && Math.Abs(i.Strength - 1) < 0.05,
+                  string.Format("and the haze is whole: a boat's camera turned under water {0:0.000}, a submarine near the surface {1:0.000}, after the storm {2:0.000}", b.Strength, f.Strength, i.Strength));
+            Check(now.Name == "GW_GroundFog" && now.Strength > 0.3 && g.Name == now.Name && h.Name == now.Name && Math.Abs(g.Strength - now.Strength) < 0.02 && Math.Abs(h.Strength - now.Strength) < 0.02,
+                  string.Format("when it comes both see it as always: {0:0.000} and {1:0.000}, without the haze {2:0.000}", g.Strength, h.Strength, now.Strength));
         }
 
         // The game's own messages, an admin's chat command, and a send to somebody who is not there.
@@ -443,6 +511,7 @@ namespace DsHarness
         // each new list, and what that costs on the line.
         private static void Moving()
         {
+            NoStorms();
             int now = (int)Clock.GetValue(_h), tick = now;
             foreach (var way in new[] { "a submarine dives with 10 m/s", "a submarine 100 m down cruises with 40 m/s", "a boat on the surface with 40 m/s", "a swimmer dives with 4 m/s" })
             {
