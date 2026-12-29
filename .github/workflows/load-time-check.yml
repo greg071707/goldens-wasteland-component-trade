@@ -46,9 +46,21 @@ jobs:
           python -I repo/check/get.py inst/Mods 6565455 6581987 6586776 6577441 6582918 6595113 6633491 6609814 1568642 6483494 6610189 6632387
           if ($LASTEXITCODE -ne 0) { throw 'mods missing' }
           Get-PSDrive C, D | Format-Table Name, @{n='FreeGB';e={[int]($_.Free/1GB)}}
-      - name: What is in the pack
-        run: python -I repo/check/audit.py inst/Mods/6633491.zip se_ds/Content
-      - name: Load with the mods zipped, as on the server
-        run: repo/check/run.ps1 zipped game @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name)
-      - name: The same, but remember each zip's file list
-        run: repo/check/run.ps1 remembered remember @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name)
+      - name: Cut the pack into 8 smaller mods
+        run: |
+          python -I repo/check/split.py inst/Mods/6633491.zip parts 8 keep-unused
+          if ($LASTEXITCODE -ne 0) { throw 'split failed' }
+      - name: Load with the one big pack, file lists remembered
+        run: repo/check/run.ps1 pack-remembered remember @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name)
+      - name: Load with the pack in 8 parts, the game's own code
+        run: |
+          New-Item -ItemType Directory -Force aside | Out-Null; Move-Item inst/Mods/6633491.zip aside/; Move-Item parts/*.zip inst/Mods/
+          repo/check/run.ps1 split-in-8 game @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name)
+      - name: Load with the pack in 8 parts, file lists remembered
+        run: repo/check/run.ps1 split-remembered remember @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name)
+      - name: Load with everything unpacked in folders
+        run: |
+          Remove-Item inst/Mods/part*.zip; Move-Item aside/6633491.zip inst/Mods/
+          foreach ($z in Get-ChildItem inst/Mods -Filter *.zip) { & 7z x -y "-oinst/Mods/$($z.BaseName)" $z.FullName | Out-Null; if ($LASTEXITCODE -ne 0) { throw "unpack failed $($z.Name)" }; Remove-Item $z.FullName }
+          Get-PSDrive C, D | Format-Table Name, @{n='FreeGB';e={[int]($_.Free/1GB)}}
+          repo/check/run.ps1 folders game @(Get-ChildItem inst/Mods -Directory | ForEach-Object Name)

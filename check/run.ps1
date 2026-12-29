@@ -30,3 +30,8 @@ $log = Get-ChildItem inst -Filter *.log | Sort-Object Length -Descending | Selec
 python -I repo/check/phases.py $label $log.FullName
 Get-Content $log.FullName | Select-String 'HARNESS' | ForEach-Object { '  ' + ($_.Line -replace '^.*?HARNESS ', '') }
 "  mod errors: " + @(Get-Content $log.FullName | Select-String 'MOD_ERROR|Resource not found').Count
+if (Test-Path inst/defs.txt) {
+  Move-Item -Force inst/defs.txt "defs-$label.txt"
+  if (-not (Test-Path defs-first.txt)) { Copy-Item "defs-$label.txt" defs-first.txt }
+  else { $d = @(Compare-Object (Get-Content defs-first.txt) (Get-Content "defs-$label.txt")); "  definitions that differ from the first run: $($d.Count)"; $d | Select-Object -First 12 | ForEach-Object { "    $($_.SideIndicator) $($_.InputObject)" } }
+}

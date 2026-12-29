@@ -1,9 +1,12 @@
 // Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved.
 // CI only. Starts the dedicated server with local mods (no workshop download) and times the load.
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using HarmonyLib;
+using Sandbox.Definitions;
 using Sandbox.Engine.Networking;
 using Sandbox.Game.World;
 using VRage.FileSystem;
@@ -53,10 +56,34 @@ namespace DsHarness
             try
             {
                 foreach (var line in _probe.Report()) Log(line);
+                Definitions();
                 foreach (var line in _probe.Bench()) Log(line);
             }
             catch (Exception e) { Log("FAILED " + e); }
             Log("DONE");
+        }
+
+        // Writes down every definition the game ended up with, so two mod lists can be compared.
+        private static void Definitions()
+        {
+            var rows = new List<string>();
+            foreach (var d in MyDefinitionManager.Static.GetAllDefinitions())
+            {
+                var b = d as MyCubeBlockDefinition;
+                rows.Add(d.Id + " | " + Inside(b == null ? null : b.Model) + " | " + (d.Icons == null ? "" : string.Join(", ", d.Icons.Select(Inside))));
+            }
+            rows.Sort(StringComparer.Ordinal);
+            File.WriteAllLines(Path.Combine(MyFileSystem.UserDataPath, "defs.txt"), rows);
+            Log("DEFINITIONS " + rows.Count + ", blocks " + MyDefinitionManager.Static.GetDefinitionsOfType<MyCubeBlockDefinition>().Count);
+        }
+
+        private static string Inside(string path)
+        {
+            if (path == null) return "";
+            int i = path.IndexOf(".zip", StringComparison.OrdinalIgnoreCase);
+            if (i >= 0) return path.Substring(i + 5);
+            i = path.IndexOf("\\Mods\\", StringComparison.OrdinalIgnoreCase);
+            return i < 0 ? path : path.Substring(path.IndexOf('\\', i + 6) + 1);
         }
 
         private static void Log(string s) { MyLog.Default.WriteLineAndConsole("HARNESS " + s); }
