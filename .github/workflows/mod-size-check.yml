@@ -13,7 +13,5 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Get the server's 12 mods
-        run: python3 -I check/get.py mods 6565455 6581987 6586776 6577441 6582918 6595113 6633491 6609814 1568642 6483494 6610189 6632387
-      - name: What could be cut without changing the picture
-        run: python3 -m venv v && v/bin/pip install -q numpy && v/bin/python -I check/lean.py mods
+      - name: How often our mods got a new file
+        run: python3 -I check/updates.py 6633491 6577441 6582918 6632387 6609814 6581987 6483494 1568642 6595113 6565455 6610189 6586776
