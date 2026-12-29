@@ -27,25 +27,30 @@ used = set().union(*(u["need"] for u in units)) if units else set()
 data = [n for n in other if n.startswith("data/") or "/" not in n]          # scripts, texts, mod info: stay together
 rest = [n for n in other if n not in used and n not in data]
 print(f"{len(units)} definitions in {len(R.sbc)} files, {len(used)} files used by them, {len(rest)} files nothing points at, {len(data)} other data files")
-# Definitions that share files belong together, unless a file is shared by very many.
-users = collections.Counter(f for u in units for f in u["need"]); common = {f for f, c in users.items() if c > max(24, len(units) // 60)}
-up = list(range(len(units)))
-def find(a):
-    while up[a] != a: up[a] = up[up[a]]; a = up[a]
-    return a
-seen = {}
-for i, u in enumerate(units):
-    keys = [("f", f) for f in u["need"] if f not in common] + ([("i", u["id"])] if u["id"] else [("w", u["file"], u["box"])])
-    for k in keys:
-        if k in seen: up[find(i)] = find(seen[k])
-        else: seen[k] = i
-groups = collections.defaultdict(list)
-for i in range(len(units)): groups[find(i)].append(i)
-print(len(groups), "groups, biggest", sorted((len(g) for g in groups.values()), reverse=True)[:8], "| files shared by many:", len(common))
+# Definitions that share files belong together. A file shared by many is copied into each part that needs it instead;
+# "many" is lowered until no group is bigger than its share of the files.
+users = collections.Counter(f for u in units for f in u["need"]); share = len(used) / parts
+def group(limit):
+    common = {f for f, c in users.items() if c > limit}; up = list(range(len(units))); seen = {}
+    def find(a):
+        while up[a] != a: up[a] = up[up[a]]; a = up[a]
+        return a
+    for i, u in enumerate(units):
+        for k in [("f", f) for f in u["need"] if f not in common] + ([("i", u["id"])] if u["id"] else [("w", u["file"], u["box"])]):
+            if k in seen: up[find(i)] = find(seen[k])
+            else: seen[k] = i
+    g = collections.defaultdict(list)
+    for i in range(len(units)): g[find(i)].append(i)
+    return list(g.values()), common
+for limit in (200, 100, 60, 40, 24, 16, 12, 8, 6, 4, 3, 2):
+    groups, common = group(limit); sizes = sorted((len(set().union(*(units[i]["need"] for i in g))) for g in groups), reverse=True)
+    if sizes[0] <= share * 0.9: break
+print(len(groups), "groups, biggest", sizes[:8], "files | copied where needed: files used by more than", limit, "things,", len(common), "files,", f"{sum(info[f].compress_size for f in common) / 1048576:.0f} MB")
 bins = [{"units": [], "files": set()} for _ in range(parts)]
-for g in sorted(groups.values(), key=lambda g: -len(set().union(*(units[i]["need"] for i in g)))):
-    need = set().union(*(units[i]["need"] for i in g))
-    b = min(bins, key=lambda b: (len(b["files"] | need) + len(b["units"]) / 4, len(b["units"]))); b["units"] += g; b["files"] |= need
+for g in sorted(groups, key=lambda g: -len(set().union(*(units[i]["need"] for i in g)))):
+    need = set().union(*(units[i]["need"] for i in g)); room = [b for b in bins if len(b["files"] | need) <= share * 1.12] or [min(bins, key=lambda b: len(b["files"] | need))]
+    extra = lambda b: sum(info[f].compress_size for f in need - b["files"]) if b["files"] else sum(info[f].compress_size for f in need) * 0.999
+    b = min(room, key=lambda b: (round(extra(b) / 1048576, 1), len(b["files"]) + len(b["units"]) / 4)); b["units"] += g; b["files"] |= need
 total = 0
 for k, b in enumerate(bins, 1):
     p = os.path.join(out, f"part{k}.zip"); boxes = collections.defaultdict(lambda: collections.defaultdict(list))
@@ -65,3 +70,12 @@ for k, b in enumerate(bins, 1):
     kinds = collections.Counter("/".join(f.split("/")[:3]) for f in b["files"] if f.endswith(".mwm"))
     print(f"part{k}: {len(b['units'])} definitions, {count} files, {os.path.getsize(p) / 1048576:.0f} MB, mostly", ", ".join(a for a, _ in kinds.most_common(4)))
 print(f"all parts {total / 1048576:.0f} MB, the one big mod {os.path.getsize(src) / 1048576:.0f} MB")
+# Every file must find in its own part what it found in the one big mod.
+lost = 0
+for k in range(1, parts + 1):
+    P = Refs(zipfile.ZipFile(os.path.join(out, f"part{k}.zip")))
+    for n in P.info:
+        if n in info and n not in R.sbc: lost += len(R.out(n) - P.out(n))
+    text = {s for n in P.sbc for s in P.strings(P.z.read(P.info[n]).decode("utf-8", "replace"))}
+    lost += sum(1 for s in text if R.resolve(s) and not P.resolve(s))
+print("references that no longer find their file:", lost)
