@@ -46,12 +46,19 @@ jobs:
           python -I repo/check/get.py inst/Mods 6565455 6581987 6586776 6577441 6582918 6595113 6633491 6609814 1568642 6483494 6610189 6632387
           if ($LASTEXITCODE -ne 0) { throw 'mods missing' }
           Get-PSDrive C, D | Format-Table Name, @{n='FreeGB';e={[int]($_.Free/1GB)}}
-      - name: Slim the models
+      - name: Cut the pack into 8 even mods
         run: |
-          python -m pip install -q numpy
-          python -I repo/check/slim.py --out slim inst/Mods/6582918.zip inst/Mods/6609814.zip inst/Mods/6595113.zip
-          if ($LASTEXITCODE -ne 0) { throw 'slim failed' }
-      - name: Compare them with the game's own model reader
+          python -I repo/check/split.py inst/Mods/6633491.zip parts 8 keep-unused
+          if ($LASTEXITCODE -ne 0) { throw 'split failed' }
+      - name: One pack, lists remembered
+        run: repo/check/run.ps1 one-pack-remembered remember @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name)
+      - name: 8 even parts, lists remembered
         run: |
-          & "$PWD/se_ds/DedicatedServer64/DsHarness.exe" -models "$PWD\inst\Mods" "$PWD\slim"
-          if ($LASTEXITCODE -ne 0) { throw 'models differ' }
+          New-Item -ItemType Directory -Force aside | Out-Null; Move-Item inst/Mods/6633491.zip aside/; Move-Item parts/*.zip inst/Mods/
+          repo/check/run.ps1 8-parts-remembered remember @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name)
+      - name: 8 even parts, the game's own code
+        run: repo/check/run.ps1 8-parts game @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name)
+      - name: One pack, the game's own code
+        run: |
+          Move-Item inst/Mods/part*.zip parts/; Move-Item aside/6633491.zip inst/Mods/
+          repo/check/run.ps1 one-pack game @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name)
