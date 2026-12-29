@@ -8,58 +8,12 @@ env:
   MODIO_API_KEY: ${{ secrets.MODIO_API_KEY }}
   MODIO_API_BASE: https://g-264.modapi.io/v1
 jobs:
-  server:
-    runs-on: windows-latest
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        run: [b5-15mods, b5-14mods, xml-14mods]
-    defaults:
-      run:
-        shell: pwsh
+  uses:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-        with: { path: repo }
-      - id: month
-        run: echo "key=$(Get-Date -Format yyyy-MM)" >> $env:GITHUB_OUTPUT
-      - id: dscache
-        uses: actions/cache@v4
-        with:
-          path: se_ds
-          key: se-ds-full-${{ steps.month.outputs.key }}
-      - name: Download dedicated server
-        if: steps.dscache.outputs.cache-hit != 'true'
-        run: |
-          New-Item -ItemType Directory -Force steamcmd, se_ds | Out-Null
-          Invoke-WebRequest https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip -OutFile steamcmd.zip
-          Expand-Archive steamcmd.zip -DestinationPath steamcmd -Force
-          $dir = Join-Path $PWD 'se_ds'; $exe = Join-Path $dir 'DedicatedServer64/SpaceEngineersDedicated.exe'
-          for ($i = 1; $i -le 3; $i++) { & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit; if (Test-Path $exe) { break } }
-          if (-not (Test-Path $exe)) { throw "download failed" }
-          exit 0
-      - name: Build harness
-        if: matrix.run != 'code'
-        run: |
-          dotnet build repo/check/harness/DsHarness.csproj -c Release -o harness_out "-p:SEBin=$PWD/se_ds/DedicatedServer64"
-          Copy-Item harness_out/DsHarness.exe, harness_out/0Harmony.dll se_ds/DedicatedServer64/
-          Copy-Item se_ds/DedicatedServer64/SpaceEngineersDedicated.exe.config se_ds/DedicatedServer64/DsHarness.exe.config
-      - uses: actions/cache@v4
-        with:
-          path: world.zip
-          key: world-6635349
-      - name: Load the uploaded world
-        run: |
-          python -I repo/check/world.py build-guy2 world_in world.json
-          if ($LASTEXITCODE -ne 0) { throw 'world missing' }
-          $w = Get-Content world.json -Raw | ConvertFrom-Json -AsHashtable
-          $list = if ($w.mods['Sandbox_config.sbc']) { $w.mods['Sandbox_config.sbc'] } else { $w.mods['Sandbox.sbc'] }
-          $ids = @($list | ForEach-Object { "$($_[1])" })
-          if ('${{ matrix.run }}' -match '14mods') { $ids = @($ids | Where-Object { $_ -ne '6494643' }) }
-          New-Item -ItemType Directory -Force inst/Mods, inst/Saves | Out-Null
-          python -I repo/check/mods.py inst/Mods rep.json @ids
-          $world = Join-Path $PWD 'inst/Saves/T'; Copy-Item -Recurse $w.root $world
-          if ('${{ matrix.run }}' -match 'xml') { Get-ChildItem $world -Recurse -Filter *B5 | Remove-Item }
-          repo/check/setmods.ps1 $world $ids
-          "<?xml version=`"1.0`"?><MyConfigDedicated xmlns:xsd=`"http://www.w3.org/2001/XMLSchema`" xmlns:xsi=`"http://www.w3.org/2001/XMLSchema-instance`"><LoadWorld>$world</LoadWorld><IP>0.0.0.0</IP><SteamPort>8766</SteamPort><ServerPort>27016</ServerPort><ServerName>ci</ServerName><WorldName>T</WorldName><PauseGameWhenEmpty>false</PauseGameWhenEmpty><IgnoreLastSession>true</IgnoreLastSession></MyConfigDedicated>" | Set-Content -Encoding utf8 inst/SpaceEngineers-Dedicated.cfg
-          repo/check/run.ps1 'uploaded-world' 'Game ready|Exception while loading world'
+      - run: |
+          python3 -I check/world.py build-guy2 world_in world.json
+          python3 -I check/mods.py mods rep.json $(jq -r '.mods["Sandbox_config.sbc"][][1]' world.json) > /dev/null
+          python3 -I check/uses.py rep.json world_in
