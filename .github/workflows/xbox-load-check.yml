@@ -45,13 +45,11 @@ jobs:
           dotnet tool install -g ilspycmd | Out-Null; $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
           $g = 'se_ds/DedicatedServer64/Sandbox.Game.dll'
           function part($t, $pat, $a, $b, $dll = $g) { "##### $t"; ilspycmd -t $t $dll 2>&1 | Select-String -Pattern $pat -Context $a, $b | ForEach-Object { ($_.Context.PreContext + ('>' + $_.Line) + $_.Context.PostContext) -join "`n"; '--' } }
-          part 'Sandbox.Game.Gui.MyGuiScreenLoading' 'void OnLoadException|void UnloadOnException' 0 40
-          part 'Sandbox.Game.Entities.Planet.MyPlanet' 'throw |Generator == null' 8 6
-          part 'Sandbox.Game.Entities.MyPlanet' 'throw |Generator == null' 8 6
-          part 'Sandbox.Engine.Networking.MyWorkshop' 'LIMIT_LOCAL|DownloadWorldModsBlockingInternal\(|CacheFull|Cache|throw ' 4 40
-          part 'Sandbox.Game.World.MySession' 'throw ' 8 2
-          part 'Sandbox.Definitions.MyDefinitionManager' 'throw |IsDedicated' 8 6
-          ilspycmd -l c $g | Select-String 'MyGuiScreenLoading|\.MyPlanet$|MyWorkshop$' | ForEach-Object { $_.Line }
+          part 'Sandbox.Game.Entities.MyEntities' 'catch|static bool Load\(|LoadEntity\(' 25 12
+          part 'Sandbox.Game.World.MySession' 'LoadWorld\(|MyEntities.Load\(|ShowLoadingError\(' 6 14
+          part 'Sandbox.Game.World.MySession' 'public static void Load\(|static void LoadMembersFromWorld|void PrepareBaseSession\(' 0 110
+          Select-String -Path se_ds/Content/Data/Localization/Common/MyCommonTexts.resx -Pattern 'MessageBoxTextErrorLoadingEntities|WorldFileIsCorrupted|MessageBoxTextMemoryLimit' -Context 0,4 | ForEach-Object { ($_.Line + ' ' + ($_.Context.PostContext -join ' ')) }
+          Get-Content se_ds/Content/Data/Localization/Common/MyCommonTexts.resx | Select-String 'error occurred while loading' -Context 3,4 | ForEach-Object { $_.ToString() }
           exit 0
       - name: Build harness
         if: matrix.run != 'code'
