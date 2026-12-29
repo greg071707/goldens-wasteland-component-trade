@@ -1,0 +1,142 @@
+Materials found: 101
+Exporter: Void ExportModelData(System.String, System.Collections.Generic.Dictionary`2[System.String,System.Object], Boolean) params filename,tagData,exportGeometry
+OK GW_Ballast_DE_L1                    18622 verts  12676 tris 9 parts  havok      0 B  size {X:2.4926 Y:2.5 Z:2.5}  1024 KB  LODs Models\GW_Ballast_DE_L1_LOD1 @17.5m, Models\GW_Ballast_DE_L1_LOD2 @50m
+OK GW_Ballast_DE_L1_C1                  2512 verts   2016 tris 3 parts  havok      0 B  size {X:2.4976 Y:2.4976 Z:2.4976}  128 KB
+OK GW_Ballast_DE_L1_C2                  2742 verts   2208 tris 5 parts  havok      0 B  size {X:2.4976 Y:2.4988 Z:2.4976}  128 KB
+OK GW_Ballast_DE_L1_LOD1                5070 verts   3664 tris 9 parts  havok      0 B  size {X:2.4926 Y:2.5 Z:2.5}  256 KB
+OK GW_Ballast_DE_L1_LOD2                1464 verts   1128 tris 7 parts  havok      0 B  size {X:2.48 Y:2.5 Z:2.5}  64 KB
+OK GW_Ballast_DE_L3                    39770 verts  26612 tris 9 parts  havok      0 B  size {X:7.4776 Y:7.5 Z:7.5}  2048 KB  LODs Models\GW_Ballast_DE_L3_LOD1 @52.5m, Models\GW_Ballast_DE_L3_LOD2 @150m
+OK GW_Ballast_DE_L3_C1                  4448 verts   3744 tris 3 parts  havok      0 B  size {X:7.4924 Y:7.4924 Z:7.4924}  256 KB
+OK GW_Ballast_DE_L3_C2                  4678 verts   3936 tris 5 parts  havok      0 B  size {X:7.4924 Y:7.4962 Z:7.4924}  256 KB
+OK GW_Ballast_DE_L3_LOD1                9142 verts   6496 tris 9 parts  havok      0 B  size {X:7.4776 Y:7.5 Z:7.5}  512 KB
+OK GW_Ballast_DE_L3_LOD2                1956 verts   1488 tris 7 parts  havok      0 B  size {X:7.44 Y:7.5 Z:7.5}  128 KB
+OK GW_Ballast_DE_S1                     6628 verts   5396 tris 9 parts  havok      0 B  size {X:0.4984 Y:0.5 Z:0.5}  512 KB  LODs Models\GW_Ballast_DE_S1_LOD1 @12m, Models\GW_Ballast_DE_S1_LOD2 @35m
+OK GW_Ballast_DE_S1_C1                  2512 verts   2016 tris 3 parts  havok      0 B  size {X:0.4994 Y:0.4994 Z:0.4994}  128 KB
+OK GW_Ballast_DE_S1_C2                  2742 verts   2208 tris 5 parts  havok      0 B  size {X:0.4994 Y:0.4997 Z:0.4994}  128 KB
+OK GW_Ballast_DE_S1_LOD1                5070 verts   3664 tris 9 parts  havok      0 B  size {X:0.4984 Y:0.5 Z:0.5}  256 KB
+OK GW_Ballast_DE_S1_LOD2                1444 verts   1128 tris 7 parts  havok      0 B  size {X:0.496 Y:0.5 Z:0.5}  64 KB
+OK GW_Ballast_DE_S3                    19302 verts  14756 tris 9 parts  havok      0 B  size {X:1.4956 Y:1.5 Z:1.5}  1024 KB  LODs Models\GW_Ballast_DE_S3_LOD1 @12m, Models\GW_Ballast_DE_S3_LOD2 @35m
+OK GW_Ballast_DE_S3_C1                  4448 verts   3744 tris 3 parts  havok      0 B  size {X:1.4984 Y:1.4984 Z:1.4984}  256 KB
+OK GW_Ballast_DE_S3_C2                  4678 verts   3936 tris 5 parts  havok      0 B  size {X:1.4984 Y:1.4992 Z:1.4984}  256 KB
+OK GW_Ballast_DE_S3_LOD1                9140 verts   6496 tris 9 parts  havok      0 B  size {X:1.4956 Y:1.5 Z:1.5}  512 KB
+OK GW_Ballast_DE_S3_LOD2                1956 verts   1488 tris 7 parts  havok      0 B  size {X:1.488 Y:1.5 Z:1.5}  128 KB
+OK GW_Ballast_JP_L1                    16504 verts  11682 tris 11 parts  havok      0 B  size {X:2.4926 Y:2.5 Z:2.5}  1024 KB  LODs Models\GW_Ballast_JP_L1_LOD1 @17.5m, Models\GW_Ballast_JP_L1_LOD2 @50m
+OK GW_Ballast_JP_L1_C1                  2248 verts   1824 tris 3 parts  havok      0 B  size {X:2.4976 Y:2.4976 Z:2.4976}  128 KB
+OK GW_Ballast_JP_L1_C2                  2450 verts   2000 tris 5 parts  havok      0 B  size {X:2.4976 Y:2.4976 Z:2.4976}  128 KB
+OK GW_Ballast_JP_L1_LOD1                5978 verts   4222 tris 11 parts  havok      0 B  size {X:2.4926 Y:2.5 Z:2.5}  256 KB
+OK GW_Ballast_JP_L1_LOD2                2200 verts   1690 tris 9 parts  havok      0 B  size {X:2.48 Y:2.5 Z:2.5}  128 KB
+OK GW_Ballast_JP_L3                    36954 verts  24906 tris 11 parts  havok      0 B  size {X:7.4776 Y:7.5 Z:7.5}  2048 KB  LODs Models\GW_Ballast_JP_L3_LOD1 @52.5m, Models\GW_Ballast_JP_L3_LOD2 @150m
+OK GW_Ballast_JP_L3_C1                  3920 verts   3360 tris 3 parts  havok      0 B  size {X:7.4924 Y:7.4924 Z:7.4924}  256 KB
+OK GW_Ballast_JP_L3_C2                  4126 verts   3536 tris 5 parts  havok      0 B  size {X:7.4924 Y:7.4924 Z:7.4924}  256 KB
+OK GW_Ballast_JP_L3_LOD1               10212 verts   6982 tris 11 parts  havok      0 B  size {X:7.4776 Y:7.5 Z:7.5}  512 KB
+OK GW_Ballast_JP_L3_LOD2                2946 verts   2258 tris 9 parts  havok      0 B  size {X:7.44 Y:7.5 Z:7.5}  128 KB
+OK GW_Ballast_JP_S1                     7656 verts   6066 tris 11 parts  havok      0 B  size {X:0.4984 Y:0.5 Z:0.5}  512 KB  LODs Models\GW_Ballast_JP_S1_LOD1 @12m, Models\GW_Ballast_JP_S1_LOD2 @35m
+OK GW_Ballast_JP_S1_C1                  2248 verts   1824 tris 3 parts  havok      0 B  size {X:0.4994 Y:0.4994 Z:0.4994}  128 KB
+OK GW_Ballast_JP_S1_C2                  2450 verts   2000 tris 5 parts  havok      0 B  size {X:0.4994 Y:0.4994 Z:0.4994}  128 KB
+OK GW_Ballast_JP_S1_LOD1                5980 verts   4222 tris 11 parts  havok      0 B  size {X:0.4984 Y:0.5 Z:0.5}  256 KB
+OK GW_Ballast_JP_S1_LOD2                2180 verts   1690 tris 9 parts  havok      0 B  size {X:0.496 Y:0.5 Z:0.5}  128 KB
+OK GW_Ballast_JP_S3                    21978 verts  16266 tris 11 parts  havok      0 B  size {X:1.4956 Y:1.5 Z:1.5}  1024 KB  LODs Models\GW_Ballast_JP_S3_LOD1 @12m, Models\GW_Ballast_JP_S3_LOD2 @35m
+OK GW_Ballast_JP_S3_C1                  3920 verts   3360 tris 3 parts  havok      0 B  size {X:1.4984 Y:1.4984 Z:1.4984}  256 KB
+OK GW_Ballast_JP_S3_C2                  4122 verts   3536 tris 5 parts  havok      0 B  size {X:1.4984 Y:1.4984 Z:1.4984}  256 KB
+OK GW_Ballast_JP_S3_LOD1               10210 verts   6982 tris 11 parts  havok      0 B  size {X:1.4956 Y:1.5 Z:1.5}  512 KB
+OK GW_Ballast_JP_S3_LOD2                2946 verts   2258 tris 9 parts  havok      0 B  size {X:1.488 Y:1.5 Z:1.5}  128 KB
+OK GW_Ballast_NL_L1                    19944 verts  15390 tris 11 parts  havok      0 B  size {X:2.4926 Y:2.4985 Z:2.5}  1024 KB  LODs Models\GW_Ballast_NL_L1_LOD1 @17.5m, Models\GW_Ballast_NL_L1_LOD2 @50m
+OK GW_Ballast_NL_L1_C1                  2120 verts   1696 tris 3 parts  havok      0 B  size {X:2.4976 Y:2.4976 Z:2.4976}  128 KB
+OK GW_Ballast_NL_L1_C2                  2466 verts   1992 tris 5 parts  havok      0 B  size {X:2.4976 Y:2.4976 Z:2.4976}  128 KB
+OK GW_Ballast_NL_L1_LOD1                7526 verts   5926 tris 11 parts  havok      0 B  size {X:2.4926 Y:2.4963 Z:2.5}  512 KB
+OK GW_Ballast_NL_L1_LOD2                3080 verts   2466 tris 8 parts  havok      0 B  size {X:2.48 Y:2.49 Z:2.5}  256 KB
+OK GW_Ballast_NL_L3                    36516 verts  29018 tris 11 parts  havok      0 B  size {X:7.4776 Y:7.4955 Z:7.5}  2048 KB  LODs Models\GW_Ballast_NL_L3_LOD1 @52.5m, Models\GW_Ballast_NL_L3_LOD2 @150m
+OK GW_Ballast_NL_L3_C1                  3664 verts   3104 tris 3 parts  havok      0 B  size {X:7.4924 Y:7.4924 Z:7.4924}  256 KB
+OK GW_Ballast_NL_L3_C2                  4012 verts   3400 tris 5 parts  havok      0 B  size {X:7.4924 Y:7.4924 Z:7.4924}  256 KB
+OK GW_Ballast_NL_L3_LOD1               15494 verts  12114 tris 11 parts  havok      0 B  size {X:7.4776 Y:7.4888 Z:7.5}  1024 KB
+OK GW_Ballast_NL_L3_LOD2                5152 verts   4090 tris 8 parts  havok      0 B  size {X:7.44 Y:7.47 Z:7.5}  256 KB
+OK GW_Ballast_NL_S1                     9238 verts   8148 tris 11 parts  havok      0 B  size {X:0.4984 Y:0.4992 Z:0.5}  512 KB  LODs Models\GW_Ballast_NL_S1_LOD1 @12m, Models\GW_Ballast_NL_S1_LOD2 @35m
+OK GW_Ballast_NL_S1_C1                  2120 verts   1696 tris 3 parts  havok      0 B  size {X:0.4994 Y:0.4994 Z:0.4994}  128 KB
+OK GW_Ballast_NL_S1_C2                  2466 verts   1992 tris 5 parts  havok      0 B  size {X:0.4994 Y:0.4994 Z:0.4994}  128 KB
+OK GW_Ballast_NL_S1_LOD1                7506 verts   5926 tris 11 parts  havok      0 B  size {X:0.4984 Y:0.4992 Z:0.5}  512 KB
+OK GW_Ballast_NL_S1_LOD2                3078 verts   2466 tris 8 parts  havok      0 B  size {X:0.496 Y:0.498 Z:0.5}  256 KB
+OK GW_Ballast_NL_S3                    33377 verts  27218 tris 11 parts  havok      0 B  size {X:1.4956 Y:1.4991 Z:1.5}  2048 KB  LODs Models\GW_Ballast_NL_S3_LOD1 @12m, Models\GW_Ballast_NL_S3_LOD2 @35m
+OK GW_Ballast_NL_S3_C1                  3664 verts   3104 tris 3 parts  havok      0 B  size {X:1.4984 Y:1.4984 Z:1.4984}  256 KB
+OK GW_Ballast_NL_S3_C2                  4008 verts   3400 tris 5 parts  havok      0 B  size {X:1.4984 Y:1.4984 Z:1.4984}  256 KB
+OK GW_Ballast_NL_S3_LOD1               15508 verts  12114 tris 11 parts  havok      0 B  size {X:1.4956 Y:1.4978 Z:1.5}  1024 KB
+OK GW_Ballast_NL_S3_LOD2                5146 verts   4090 tris 8 parts  havok      0 B  size {X:1.488 Y:1.494 Z:1.5}  256 KB
+OK GW_Ballast_Std_L1                   13256 verts   9712 tris 10 parts  havok      0 B  size {X:2.5 Y:2.5 Z:2.5}  1024 KB  LODs Models\GW_Ballast_Std_L1_LOD1 @17.5m, Models\GW_Ballast_Std_L1_LOD2 @50m
+OK GW_Ballast_Std_L1_C1                 1152 verts    800 tris 3 parts  havok      0 B  size {X:2.4976 Y:2.4976 Z:2.4976}  64 KB
+OK GW_Ballast_Std_L1_C2                 1278 verts    904 tris 5 parts  havok      0 B  size {X:2.4976 Y:2.4976 Z:2.4976}  64 KB
+OK GW_Ballast_Std_L1_LOD1               6358 verts   4180 tris 10 parts  havok      0 B  size {X:2.5 Y:2.5 Z:2.5}  256 KB
+OK GW_Ballast_Std_L1_LOD2               2654 verts   1638 tris 6 parts  havok      0 B  size {X:2.5 Y:2.5 Z:2.5}  128 KB
+OK GW_Ballast_Std_L3                   19574 verts  14776 tris 10 parts  havok      0 B  size {X:7.5 Y:7.5 Z:7.5}  1024 KB  LODs Models\GW_Ballast_Std_L3_LOD1 @52.5m, Models\GW_Ballast_Std_L3_LOD2 @150m
+OK GW_Ballast_Std_L3_C1                 1728 verts   1312 tris 3 parts  havok      0 B  size {X:7.4924 Y:7.4924 Z:7.4924}  128 KB
+OK GW_Ballast_Std_L3_C2                 1854 verts   1416 tris 5 parts  havok      0 B  size {X:7.4924 Y:7.4924 Z:7.4924}  128 KB
+OK GW_Ballast_Std_L3_LOD1               8615 verts   5668 tris 10 parts  havok      0 B  size {X:7.5 Y:7.5 Z:7.5}  512 KB
+OK GW_Ballast_Std_L3_LOD2               3480 verts   2234 tris 6 parts  havok      0 B  size {X:7.5 Y:7.5 Z:7.5}  256 KB
+OK GW_Ballast_Std_S1                    7626 verts   5608 tris 10 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.5}  512 KB  LODs Models\GW_Ballast_Std_S1_LOD1 @12m, Models\GW_Ballast_Std_S1_LOD2 @35m
+OK GW_Ballast_Std_S1_C1                 1152 verts    800 tris 3 parts  havok      0 B  size {X:0.4994 Y:0.4994 Z:0.4994}  64 KB
+OK GW_Ballast_Std_S1_C2                 1278 verts    904 tris 5 parts  havok      0 B  size {X:0.4994 Y:0.4994 Z:0.4994}  64 KB
+OK GW_Ballast_Std_S1_LOD1               6403 verts   4172 tris 10 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.5}  256 KB
+OK GW_Ballast_Std_S1_LOD2               2654 verts   1638 tris 6 parts  havok      0 B  size {X:0.5 Y:0.5 Z:0.5}  128 KB
+OK GW_Ballast_Std_S3                   17930 verts  13144 tris 10 parts  havok      0 B  size {X:1.5 Y:1.5 Z:1.5}  1024 KB  LODs Models\GW_Ballast_Std_S3_LOD1 @12m, Models\GW_Ballast_Std_S3_LOD2 @35m
+OK GW_Ballast_Std_S3_C1                 1728 verts   1312 tris 3 parts  havok      0 B  size {X:1.4984 Y:1.4984 Z:1.4984}  128 KB
+OK GW_Ballast_Std_S3_C2                 1854 verts   1416 tris 5 parts  havok      0 B  size {X:1.4984 Y:1.4984 Z:1.4984}  128 KB
+OK GW_Ballast_Std_S3_LOD1               8592 verts   5648 tris 10 parts  havok      0 B  size {X:1.5 Y:1.5 Z:1.5}  512 KB
+OK GW_Ballast_Std_S3_LOD2               3460 verts   2234 tris 6 parts  havok      0 B  size {X:1.5 Y:1.5 Z:1.5}  256 KB
+OK GW_Ballast_SU_L1                    15236 verts  10790 tris 10 parts  havok      0 B  size {X:2.4926 Y:2.4985 Z:2.5}  1024 KB  LODs Models\GW_Ballast_SU_L1_LOD1 @17.5m, Models\GW_Ballast_SU_L1_LOD2 @50m
+OK GW_Ballast_SU_L1_C1                  1800 verts   1440 tris 3 parts  havok      0 B  size {X:2.4976 Y:2.4976 Z:2.4976}  128 KB
+OK GW_Ballast_SU_L1_C2                  1966 verts   1584 tris 5 parts  havok      0 B  size {X:2.4976 Y:2.4976 Z:2.4976}  128 KB
+OK GW_Ballast_SU_L1_LOD1                8826 verts   5956 tris 10 parts  havok      0 B  size {X:2.4926 Y:2.4963 Z:2.5}  512 KB
+OK GW_Ballast_SU_L1_LOD2                1446 verts   1090 tris 6 parts  havok      0 B  size {X:2.48 Y:2.49 Z:2.5}  64 KB
+OK GW_Ballast_SU_L3                    27362 verts  16838 tris 10 parts  havok      0 B  size {X:7.4776 Y:7.4955 Z:7.5}  2048 KB  LODs Models\GW_Ballast_SU_L3_LOD1 @52.5m, Models\GW_Ballast_SU_L3_LOD2 @150m
+OK GW_Ballast_SU_L3_C1                  3024 verts   2592 tris 3 parts  havok      0 B  size {X:7.4924 Y:7.4924 Z:7.4924}  256 KB
+OK GW_Ballast_SU_L3_C2                  3194 verts   2736 tris 5 parts  havok      0 B  size {X:7.4924 Y:7.4924 Z:7.4924}  256 KB
+OK GW_Ballast_SU_L3_LOD1               12792 verts   8000 tris 10 parts  havok      0 B  size {X:7.4776 Y:7.4888 Z:7.5}  512 KB
+OK GW_Ballast_SU_L3_LOD2                1830 verts   1282 tris 6 parts  havok      0 B  size {X:7.44 Y:7.47 Z:7.5}  128 KB
+OK GW_Ballast_SU_S1                    11860 verts   8512 tris 10 parts  havok      0 B  size {X:0.4984 Y:0.4992 Z:0.5}  512 KB  LODs Models\GW_Ballast_SU_S1_LOD1 @12m, Models\GW_Ballast_SU_S1_LOD2 @35m
+OK GW_Ballast_SU_S1_C1                  1800 verts   1440 tris 3 parts  havok      0 B  size {X:0.4994 Y:0.4994 Z:0.4994}  128 KB
+OK GW_Ballast_SU_S1_C2                  1966 verts   1584 tris 5 parts  havok      0 B  size {X:0.4994 Y:0.4994 Z:0.4994}  128 KB
+OK GW_Ballast_SU_S1_LOD1                8824 verts   5956 tris 10 parts  havok      0 B  size {X:0.4984 Y:0.4992 Z:0.5}  512 KB
+OK GW_Ballast_SU_S1_LOD2                1446 verts   1090 tris 6 parts  havok      0 B  size {X:0.496 Y:0.498 Z:0.5}  64 KB
+OK GW_Ballast_SU_S3                    27278 verts  16742 tris 10 parts  havok      0 B  size {X:1.4956 Y:1.4991 Z:1.5}  2048 KB  LODs Models\GW_Ballast_SU_S3_LOD1 @12m, Models\GW_Ballast_SU_S3_LOD2 @35m
+OK GW_Ballast_SU_S3_C1                  3024 verts   2592 tris 3 parts  havok      0 B  size {X:1.4984 Y:1.4984 Z:1.4984}  256 KB
+OK GW_Ballast_SU_S3_C2                  3194 verts   2736 tris 5 parts  havok      0 B  size {X:1.4984 Y:1.4984 Z:1.4984}  256 KB
+OK GW_Ballast_SU_S3_LOD1               12792 verts   8000 tris 10 parts  havok      0 B  size {X:1.4956 Y:1.4978 Z:1.5}  512 KB
+OK GW_Ballast_SU_S3_LOD2                1830 verts   1282 tris 6 parts  havok      0 B  size {X:1.488 Y:1.494 Z:1.5}  128 KB
+OK GW_Ballast_UK_L1                    26845 verts  17924 tris 11 parts  havok      0 B  size {X:2.4926 Y:2.4963 Z:2.5}  2048 KB  LODs Models\GW_Ballast_UK_L1_LOD1 @17.5m, Models\GW_Ballast_UK_L1_LOD2 @50m
+OK GW_Ballast_UK_L1_C1                  2648 verts   2016 tris 3 parts  havok      0 B  size {X:2.4976 Y:2.4976 Z:2.4976}  128 KB
+OK GW_Ballast_UK_L1_C2                  2898 verts   2208 tris 5 parts  havok      0 B  size {X:2.4976 Y:2.4976 Z:2.4976}  128 KB
+OK GW_Ballast_UK_L1_LOD1                7047 verts   5220 tris 11 parts  havok      0 B  size {X:2.4926 Y:2.4963 Z:2.5}  512 KB
+OK GW_Ballast_UK_L1_LOD2                1977 verts   1454 tris 8 parts  havok      0 B  size {X:2.48 Y:2.49 Z:2.5}  128 KB
+OK GW_Ballast_UK_L3                    48219 verts  32196 tris 11 parts  havok      0 B  size {X:7.4776 Y:7.4888 Z:7.5}  2048 KB  LODs Models\GW_Ballast_UK_L3_LOD1 @52.5m, Models\GW_Ballast_UK_L3_LOD2 @150m
+OK GW_Ballast_UK_L3_C1                  4720 verts   3744 tris 3 parts  havok      0 B  size {X:7.4924 Y:7.4924 Z:7.4924}  256 KB
+OK GW_Ballast_UK_L3_C2                  4966 verts   3936 tris 5 parts  havok      0 B  size {X:7.4924 Y:7.4924 Z:7.4924}  256 KB
+OK GW_Ballast_UK_L3_LOD1               13453 verts   9876 tris 11 parts  havok      0 B  size {X:7.4776 Y:7.4888 Z:7.5}  1024 KB
+OK GW_Ballast_UK_L3_LOD2                2695 verts   1942 tris 8 parts  havok      0 B  size {X:7.44 Y:7.47 Z:7.5}  128 KB
+OK GW_Ballast_UK_S1                     8605 verts   6948 tris 11 parts  havok      0 B  size {X:0.4984 Y:0.4992 Z:0.5}  512 KB  LODs Models\GW_Ballast_UK_S1_LOD1 @12m, Models\GW_Ballast_UK_S1_LOD2 @35m
+OK GW_Ballast_UK_S1_C1                  2648 verts   2016 tris 3 parts  havok      0 B  size {X:0.4994 Y:0.4994 Z:0.4994}  128 KB
+OK GW_Ballast_UK_S1_C2                  2898 verts   2208 tris 5 parts  havok      0 B  size {X:0.4994 Y:0.4994 Z:0.4994}  128 KB
+OK GW_Ballast_UK_S1_LOD1                7047 verts   5220 tris 11 parts  havok      0 B  size {X:0.4984 Y:0.4992 Z:0.5}  512 KB
+OK GW_Ballast_UK_S1_LOD2                1977 verts   1454 tris 8 parts  havok      0 B  size {X:0.496 Y:0.498 Z:0.5}  128 KB
+OK GW_Ballast_UK_S3                    25643 verts  19108 tris 11 parts  havok      0 B  size {X:1.4956 Y:1.4978 Z:1.5}  2048 KB  LODs Models\GW_Ballast_UK_S3_LOD1 @12m, Models\GW_Ballast_UK_S3_LOD2 @35m
+OK GW_Ballast_UK_S3_C1                  4720 verts   3744 tris 3 parts  havok      0 B  size {X:1.4984 Y:1.4984 Z:1.4984}  256 KB
+OK GW_Ballast_UK_S3_C2                  4966 verts   3936 tris 5 parts  havok      0 B  size {X:1.4984 Y:1.4984 Z:1.4984}  256 KB
+OK GW_Ballast_UK_S3_LOD1               13451 verts   9876 tris 11 parts  havok      0 B  size {X:1.4956 Y:1.4978 Z:1.5}  1024 KB
+OK GW_Ballast_UK_S3_LOD2                2695 verts   1942 tris 8 parts  havok      0 B  size {X:1.488 Y:1.494 Z:1.5}  128 KB
+OK GW_Ballast_US_L1                    12829 verts   9232 tris 10 parts  havok      0 B  size {X:2.4926 Y:2.4963 Z:2.5}  1024 KB  LODs Models\GW_Ballast_US_L1_LOD1 @17.5m, Models\GW_Ballast_US_L1_LOD2 @50m
+OK GW_Ballast_US_L1_C1                  2128 verts   1632 tris 3 parts  havok      0 B  size {X:2.4976 Y:2.4976 Z:2.4976}  128 KB
+OK GW_Ballast_US_L1_C2                  2318 verts   1800 tris 5 parts  havok      0 B  size {X:2.4976 Y:2.4976 Z:2.4976}  128 KB
+OK GW_Ballast_US_L1_LOD1                6171 verts   4300 tris 10 parts  havok      0 B  size {X:2.4926 Y:2.4963 Z:2.5}  256 KB
+OK GW_Ballast_US_L1_LOD2                1371 verts   1038 tris 6 parts  havok      0 B  size {X:2.48 Y:2.49 Z:2.5}  64 KB
+OK GW_Ballast_US_L3                    20925 verts  15160 tris 10 parts  havok      0 B  size {X:7.4778 Y:7.4888 Z:7.5}  1024 KB  LODs Models\GW_Ballast_US_L3_LOD1 @52.5m, Models\GW_Ballast_US_L3_LOD2 @150m
+OK GW_Ballast_US_L3_C1                  3680 verts   2976 tris 3 parts  havok      0 B  size {X:7.4924 Y:7.4924 Z:7.4924}  256 KB
+OK GW_Ballast_US_L3_C2                  3870 verts   3144 tris 5 parts  havok      0 B  size {X:7.4924 Y:7.4924 Z:7.4924}  256 KB
+OK GW_Ballast_US_L3_LOD1               10327 verts   7188 tris 10 parts  havok      0 B  size {X:7.4776 Y:7.4888 Z:7.5}  512 KB
+OK GW_Ballast_US_L3_LOD2                1627 verts   1198 tris 6 parts  havok      0 B  size {X:7.44 Y:7.47 Z:7.5}  128 KB
+OK GW_Ballast_US_S1                     8257 verts   6196 tris 10 parts  havok      0 B  size {X:0.4984 Y:0.4992 Z:0.5}  512 KB  LODs Models\GW_Ballast_US_S1_LOD1 @12m, Models\GW_Ballast_US_S1_LOD2 @35m
+OK GW_Ballast_US_S1_C1                  2128 verts   1632 tris 3 parts  havok      0 B  size {X:0.4994 Y:0.4994 Z:0.4994}  128 KB
+OK GW_Ballast_US_S1_C2                  2318 verts   1800 tris 5 parts  havok      0 B  size {X:0.4994 Y:0.4994 Z:0.4994}  128 KB
+OK GW_Ballast_US_S1_LOD1                6171 verts   4300 tris 10 parts  havok      0 B  size {X:0.4984 Y:0.4992 Z:0.5}  256 KB
+OK GW_Ballast_US_S1_LOD2                1371 verts   1038 tris 6 parts  havok      0 B  size {X:0.496 Y:0.498 Z:0.5}  64 KB
+OK GW_Ballast_US_S3                    20813 verts  15032 tris 10 parts  havok      0 B  size {X:1.4956 Y:1.4978 Z:1.5}  1024 KB  LODs Models\GW_Ballast_US_S3_LOD1 @12m, Models\GW_Ballast_US_S3_LOD2 @35m
+OK GW_Ballast_US_S3_C1                  3680 verts   2976 tris 3 parts  havok      0 B  size {X:1.4984 Y:1.4984 Z:1.4984}  256 KB
+OK GW_Ballast_US_S3_C2                  3870 verts   3144 tris 5 parts  havok      0 B  size {X:1.4984 Y:1.4984 Z:1.4984}  256 KB
+OK GW_Ballast_US_S3_LOD1               10323 verts   7188 tris 10 parts  havok      0 B  size {X:1.4956 Y:1.4978 Z:1.5}  512 KB
+OK GW_Ballast_US_S3_LOD2                1627 verts   1198 tris 6 parts  havok      0 B  size {X:1.488 Y:1.494 Z:1.5}  128 KB
