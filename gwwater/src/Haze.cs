@@ -31,8 +31,9 @@ namespace GwWater
     //                   StartPoint to EndPoint. Here that line is a dot in the middle of the planet, so the deepest entry
     //                   has to come first.
     //   how strong      the first entry whose ball around Position holds the camera: Intensity, weaker towards the rim of
-    //                   that ball, and weaker far above the ground or deep inside it. Position is where the player is, so
-    //                   the rim is 60 km away.
+    //                   that ball, and weaker far above the ground or deep inside it. It has to be just 1: with a little less
+    //                   the waves on the surface still show from far below, with more things turn dark. So over the deep sea
+    //                   the list begins with a ball that gets stronger on the way up as fast as the game makes it weaker.
     public class Haze
     {
         public const string Prefix = "ZGwHaze_";
@@ -44,10 +45,10 @@ namespace GwWater
         private const int FadeTicks = 9;                      // for one step from clear to thick or back
         private const int AgainTicks = 1200;                  // a list is sent again at least this often
         private const double Reach = 1500;                    // metres above the sea
-        private const double Whole = 0.985;                   // how much of the fog shows; more than 1 would turn things dark
         private const double Fine = 40;                       // every depth step this near to the player (m), every fourth beyond
         private const double Around = 800;                    // a player this near to water already has the list
         private const int Forever = 2000000000;               // MaxLife of our entries; nothing else has it
+        private const double Part = 0.8, PartShows = 1 - Part * Part * Part;     // where in that first ball the camera is, of its radius
         private const int MaxFaults = 5;
 
         private readonly WaterEngine _e;
@@ -69,6 +70,7 @@ namespace GwWater
         public struct Eye
         {
             public Vector3D Head;
+            public Vector3D Off;                              // from there to the camera, as far as the server can know it
             public double Back;                               // how far the camera is behind him, m; 0 = he looks out of his own eyes
             public double Ship;                               // from the middle of the ship he steers to its end, m; 0 = on foot
         }
@@ -81,8 +83,17 @@ namespace GwWater
             public Kind Kind;
             public int NextLook, Seen, Sent = -100000, Turned = -100000;
             public double Top, Shift, Depth, Share;           // as sent
+            public bool Real;                                 // up there he sees a real storm at its own strength
+            public MyObjectBuilder_WeatherEffect First;       // the ball that makes up for the height above the ground; null = none
             public Kind SentKind;
             public int Entries;
+
+            // How strong his list is at a place, before the game makes it weaker.
+            public double Shows(Vector3D cam)
+            {
+                double part = First == null ? 1 : Vector3D.Distance(cam, First.Position) / First.Radius;
+                return part < 1 ? (1 - part * part * part) * First.Intensity : Share;
+            }
         }
 
         private readonly List<Kind> _kinds = new List<Kind>();
@@ -316,6 +327,8 @@ namespace GwWater
             eye.Head = m.Translation + m.Up * (man != null ? 1.6 : 0.4);
             if (block != null && block.CubeGrid != null) eye.Ship = Math.Max(1, block.CubeGrid.PositionComp.LocalVolume.Radius);
             eye.Back = Behind(p, e.EntityId, man != null);
+            // that is how the game puts the camera until he turns it: straight behind a man, a little above a ship
+            if (eye.Back > 0) eye.Off = (man != null ? m.Backward : (m.Backward * 12 + m.Up * 5) / 13) * eye.Back;
             return eye.Head.IsValid();
         }
 
@@ -349,15 +362,20 @@ namespace GwWater
             if (near) v.NextLook = Math.Min(v.NextLook, _tick + NearTicks);
 
             double shift = SunShift(Vector3D.Dot(Vector3D.Normalize(eye.Head - o.Center), (Vector3D)MySector.DirectionToSunNormalized));
-            double weaker = Weaker(OverGround(o, eye), o.Planet.AtmosphereRadius), share = Whole / Math.Max(weaker, 0.1), storm;
-            if (depth < 0 && Storm(eye.Head, out storm)) share = storm;       // up there it is the real weather that shows
+            var cam = eye.Head + eye.Off;
+            double air = o.Planet.AtmosphereRadius, high = OverGround(o, cam), weaker = Weaker(high, air), storm = 1;
+            bool real = depth < 0 && Storm(eye.Head, out storm);              // up there it is the real weather that shows
+            double wrong = real != v.Real ? 1 : real ? Math.Abs(storm - v.Share) * weaker : Math.Abs(v.Shows(cam) - Needs(weaker)) * weaker;
+            double allowed = real ? 0.015 : depth < -1 ? 0.04 : _tick - v.Sent < 60 ? 0.02 : 0.006;
 
             if (v.On && v.Kind == v.SentKind && Math.Abs(top - v.Top) < (near ? 0.1 : 1) && Math.Abs(shift - v.Shift) < 0.03 &&
-                Math.Abs(share - v.Share) * weaker < 0.015 && Math.Abs(depth - v.Depth) < Fine / 2 && _tick - v.Sent < AgainTicks) return;
+                wrong < allowed && Math.Abs(depth - v.Depth) < Fine / 2 && _tick - v.Sent < AgainTicks) return;
 
-            var list = Balls(v.Kind, o.Center, eye.Head, top, depth, shift, share, Math.Max(Fine, eye.Back + 10));
+            var list = Balls(v.Kind, o.Center, eye.Head, top, depth, shift, storm, Math.Max(Fine, eye.Back + 10));
+            v.First = real ? null : Even(o, cam, high, 1 + 0.3 * eye.Back, air, v.Kind.Steps[0].Name);
+            if (v.First != null) list.Insert(0, v.First);
             v.Entries = list.Count;
-            v.Top = top; v.Shift = shift; v.Depth = depth; v.Share = share; v.SentKind = v.Kind; v.Sent = _tick; v.On = true;
+            v.Top = top; v.Shift = shift; v.Depth = depth; v.Share = storm; v.Real = real; v.SentKind = v.Kind; v.Sent = _tick; v.On = true;
             Lists++; Entries += list.Count;
             Send(v.Who, With(o.Planet.EntityId, list));
         }
@@ -404,13 +422,9 @@ namespace GwWater
             return _skin == null ? sea : _skin.At(dir) * _skinSize;
         }
 
-        private double OverGround(WaterEngine.Ocean o, Eye eye)
+        private static double OverGround(WaterEngine.Ocean o, Vector3D cam)
         {
-            double h = (eye.Head - o.Center).Length() - (o.Planet.GetClosestSurfacePointGlobal(eye.Head) - o.Center).Length();
-            // his camera may be nearer to the ground than he is, where the game shows more of the fog: that must not be too much.
-            // Mostly it is above the ship.
-            double near = 1.5 + 0.35 * eye.Back;
-            return h > 0 ? Math.Max(0, h - near) : Math.Min(0, h + near);
+            return (cam - o.Center).Length() - (o.Planet.GetClosestSurfacePointGlobal(cam) - o.Center).Length();
         }
 
         // The game shows less of a weather far above the ground and deep inside it.
@@ -418,6 +432,27 @@ namespace GwWater
         {
             if (overGround < 0) { double q = 2 * Math.Min(-overGround, 100) / 100; return 1 - Math.Min(q * q, 1); }
             return 1 - MathHelper.Clamp(overGround * overGround * 0.04 / air - 0.25, 0, 1);
+        }
+
+        // What a list has to make up for. In a hole more than 45 m deep the haze gets weaker, from 50 m on the game shows none.
+        private static double Needs(double weaker) { return weaker < 0.05 ? 1 : 1 / Math.Max(weaker, 0.2); }
+
+        // The first entry of the list: how strong the haze is around the camera. Its middle is far above the camera (in a hole
+        // far below), so its own fall towards the rim just undoes what the game takes away with the height above the ground.
+        // Whole at the camera, and never more than that, up or down. null = the game takes nothing away here.
+        // reach: how far the camera may be from where the server thinks it is, m.
+        private static MyObjectBuilder_WeatherEffect Even(WaterEngine.Ocean o, Vector3D cam, double high, double reach, double air, string name)
+        {
+            double needs = Needs(Weaker(high, air)), perMeter = (Weaker(high - reach, air) - Weaker(high + reach, air)) / (2 * reach) * needs;
+            if (needs < 1.0001 && Math.Abs(perMeter) < 1e-5) return null;
+            double size = Math.Min(3 * Part * Part / PartShows / Math.Max(Math.Abs(perMeter), 1e-9), 50000);
+            var up = Vector3D.Normalize(cam - o.Center);
+            return new MyObjectBuilder_WeatherEffect
+            {
+                Weather = name, Position = cam + up * (Part * size * (perMeter < 0 ? -1 : 1)), Radius = (float)size, Intensity = (float)(needs / PartShows),
+                StartPoint = o.Center + up * 1e7,             // the region that says which weather it is: where nobody ever is
+                Velocity = new Vector3D(3e-10, 0, 0), Life = 5000, MaxLife = Forever
+            };
         }
 
         // The lower the sun, the higher up it gets dark. sun: 1 = overhead, 0 = at the horizon. As light, see make_haze.py.
@@ -505,8 +540,8 @@ namespace GwWater
 
         // ---------------------------------------------------------------- the list
 
-        // top: how far the water's surface is from the planet's middle. share: how strong. fine: within this many metres of the
-        // player no step is left out.
+        // top: how far the water's surface is from the planet's middle. share: how strong, where Even does not reach. fine: within
+        // this many metres of the player no step is left out.
         public List<MyObjectBuilder_WeatherEffect> Balls(Kind kind, Vector3D middle, Vector3D at, double top, double depth, double shift, double share, double fine)
         {
             double perMeter = DarkLight / S.HazeDarkMeters, to = double.MaxValue;

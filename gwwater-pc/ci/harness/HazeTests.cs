@@ -11,6 +11,8 @@ using Sandbox.Game.SessionComponents;
 using Sandbox.Game.World;
 using Sandbox.ModAPI;
 using VRage.Game;
+using VRage.Library.Collections;
+using VRage.Serialization;
 using VRage.Utils;
 using VRageMath;
 
@@ -25,6 +27,7 @@ namespace DsHarness
         private static readonly FieldInfo Near = typeof(MySectorWeatherComponent).GetField("m_closestPlanet", Any);
         private static readonly FieldInfo High = typeof(MySectorWeatherComponent).GetField("m_surfaceAltitude", Any);
         private static readonly FieldInfo Dirty = typeof(MySectorWeatherComponent).GetField("m_weatherDirty", Any);
+        private static readonly FieldInfo Clock = typeof(Haze).GetField("_tick", Any);
 
         private static ServerWater _w;
         private static Haze _h;
@@ -62,6 +65,8 @@ namespace DsHarness
                 else if (_t == 7) Players();
                 else if (_t == 8) Speed();
                 else if (_t == 9) Lights();
+                else if (_t == 11) Moving();
+                else if (_t == 12) Wire();
                 else if (_t == 10) { _w.SetWaves("normal"); _w.Waves.Pretend.Add(new Waves.Viewer { At = _o.Center + _sea * (_o.SeaRadius + 2) }); }
                 else if (_t == 60 * 22) OnWaves();
                 else if (_t == 60 * 22 + 2) { _w.SetWaves("off"); _w.Waves.Pretend.Clear(); }
@@ -102,11 +107,11 @@ namespace DsHarness
         }
 
         // The list a player at this place gets; null when he gets none.
-        private static MyObjectBuilder_WeatherPlanetData[] For(Vector3D head, double back = 0, double ship = 0, Haze.Viewer v = null)
+        private static MyObjectBuilder_WeatherPlanetData[] For(Vector3D head, double back = 0, double ship = 0, Haze.Viewer v = null, Vector3D off = new Vector3D())
         {
             Got.Clear();
             v = v ?? new Haze.Viewer { Who = _who };
-            _h.Look(v, new Haze.Eye { Head = head, Back = back, Ship = ship });
+            _h.Look(v, new Haze.Eye { Head = head, Back = back, Ship = ship, Off = off });
             return v.On && Got.Count > 0 ? Got[Got.Count - 1].Value : null;
         }
 
@@ -205,7 +210,7 @@ namespace DsHarness
 
         private static void Depths()
         {
-            int under = 0, over = 0, bad = 0, foggy = 0, far = 0; double least = 9, most = 0; int longest = 0;
+            int under = 0, over = 0, bad = 0, foggy = 0, far = 0; double least = 9, most = 0, least25 = 9, most25 = 0; int longest = 0;
             string first = null;
             foreach (var d in Seas(90, 3, 3000, 6))
             {
@@ -230,6 +235,7 @@ namespace DsHarness
                         int want = StepAt(v, z), is_ = Step(v, s.Name);
                         if (is_ < 0 || Math.Abs(is_ - want) > 1) { far++; first = first ?? string.Format("{0} at {1:0.00} m (player {2} m), wanted step {3}, got {4}", s.Name, z, m, want, is_); }
                         if (Math.Abs(by) < 10) { least = Math.Min(least, s.Strength); most = Math.Max(most, s.Strength); }
+                        else { least25 = Math.Min(least25, s.Strength); most25 = Math.Max(most25, s.Strength); }
                     }
                 }
                 foreach (var m in new[] { 0.05, 0.3, 1.7, 5, 30, 200, 1200 })
@@ -241,7 +247,7 @@ namespace DsHarness
                 }
             }
             Check(bad == 0 && far == 0, string.Format("under water every camera gets the haze of its depth: {0} cameras, {1} wrong, {2} players without a list. {3}", under, far, bad, first));
-            Check(least > 0.93 && most <= 1.0001, string.Format("the haze shows with {0:0.000} to {1:0.000} of its strength", least, most));
+            Check(least > 0.997 && most <= 1.0005 && least25 > 0.96 && most25 <= 1.0005, string.Format("the haze shows whole: {0:0.0000} to {1:0.0000} of its strength, 25 m above or below the player {2:0.000} to {3:0.000}", least, most, least25, most25));
             Check(foggy == 0, string.Format("nothing of it above the water: {0} cameras, {1} in fog", over, foggy));
             Check(longest < 110, "longest list " + longest + " entries");
 
@@ -275,27 +281,36 @@ namespace DsHarness
         private static void Behind()
         {
             var r = new Random(8);
-            int over = 0, foggy = 0, under = 0, clear = 0; double most = 0;
+            int over = 0, foggy = 0, under = 0, clear = 0, off = 0; double least = 9, most = 0; string worst = "";
             foreach (var d in Seas(60, 60, 3000, 9))
                 foreach (var back in new[] { 3.0, 10, 40, 120 })
                 {
                     double depth = r.NextDouble() * 60 - 20;
                     var head = _o.Center + d * (Drawn(d) - depth);
-                    var list = For(head, back, back * 0.6);
+                    var ahead = Vector3D.Normalize(Vector3D.Cross(Any1(r), d));
+                    var start = (d * 5 - ahead * 12) / 13;                 // where the camera is until he turns it
+                    var list = For(head, back, back * 0.6, null, start * back);
                     if (list == null) { clear++; continue; }
                     for (int i = 0; i < 12; i++)
                     {
-                        var way = Any1(r);
+                        var way = i == 0 ? start : Any1(r);
                         if (Vector3D.Dot(way, d) < -0.35) way = -way;          // hardly anybody looks up at his ship from far below
                         var cam = head + way * back;
                         double z = Drawn(Vector3D.Normalize(cam - _o.Center)) - (cam - _o.Center).Length();
                         var s = Game(list, cam);
                         if (z <= 0) { over++; if (s.Name != null) foggy++; }
-                        else if (z > 0.1 + 0.02 * back) { under++; if (!s.Water || s.Strength < (back > 50 ? 0.65 : 0.85)) clear++; most = Math.Max(most, s.Strength); }
+                        else if (z > 0.1 + 0.02 * back)
+                        {
+                            under++;
+                            if (!s.Water) { clear++; continue; }
+                            if (i == 0 && Math.Abs(s.Strength - 1) > 0.002) off++;
+                            if (s.Strength < least) worst = string.Format("{0} m behind, {1:0} m deep", back, z);
+                            least = Math.Min(least, s.Strength); most = Math.Max(most, s.Strength);
+                        }
                     }
                 }
             Check(foggy == 0 && over > 300, string.Format("camera behind the player, above the water: {0}, in fog: {1}", over, foggy));
-            Check(clear == 0 && under > 300 && most <= 1.0001, string.Format("camera behind the player, under water: {0}, without haze: {1}, strongest {2:0.000}", under, clear, most));
+            Check(clear == 0 && under > 300 && off == 0 && least > 0.85 && most < 1.06, string.Format("camera behind the player, under water: {0}, without haze: {1}, not whole where the camera normally is: {2}, turned away {3:0.000} ({4}) to {5:0.000}", under, clear, off, least, worst, most));
         }
 
         private static void Dry()
@@ -320,13 +335,19 @@ namespace DsHarness
             Check(wrong == 0 && mines == 25, "the dry pits, 25 mines under dry land and the sky stay clear: " + wrong + " wrong" + what);
             foreach (var d in Seas(25, 100, 3000, 13))
             {
-                holes++;
-                var head = _o.Center + d * (_o.SeaRadius + _w.Engine.TerrainHeight(_o, d) - 15);
-                var list = For(head);
-                var s = list == null ? new Seen() : Game(list, head);
-                if (!s.Water) clear++; else { least = Math.Min(least, s.Strength); most = Math.Max(most, s.Strength); }
+                foreach (var m in new[] { 5, 15, 35 })
+                {
+                    holes++;
+                    var head = _o.Center + d * (_o.SeaRadius + _w.Engine.TerrainHeight(_o, d) - m);
+                    var list = For(head);
+                    foreach (var by in new[] { 0, 0.5, -0.5 })
+                    {
+                        var s = list == null ? new Seen() : Game(list, head + d * by);
+                        if (!s.Water) clear++; else { least = Math.Min(least, s.Strength); most = Math.Max(most, s.Strength); }
+                    }
+                }
             }
-            Check(clear == 0 && least > 0.8 && most <= 1.0001, string.Format("a hole dug 15 m into the sea floor is full of water: {0} of {1}, {2:0.00} to {3:0.00} strong", holes - clear, holes, least, most));
+            Check(clear == 0 && least > 0.98 && most < 1.005, string.Format("holes dug 5, 15 and 35 m into the sea floor are full of water: {0}, {1} clear, {2:0.000} to {3:0.000} strong", holes, clear, least, most));
         }
 
         // A real storm over the sea: seen above the water, the haze below it.
@@ -416,6 +437,79 @@ namespace DsHarness
             // looked at every 20 ticks, near the surface every 8
             Check(ms * 40 / 8 < 0.5, string.Format("40 players at sea cost at most {0:0.000} ms per tick ({1:0.000} ms a look, {2:0.000} ms with a new list, {3} lists sent)", ms * 40 / 8, ms, each, sent));
             Log("a list has " + all.Average(x => x.Entries).ToString("0") + " entries");
+        }
+
+        // A submarine that dives, one that cruises over hills, and a swimmer who goes down and up: what the game shows just before
+        // each new list, and what that costs on the line.
+        private static void Moving()
+        {
+            int now = (int)Clock.GetValue(_h), tick = now;
+            foreach (var way in new[] { "a submarine dives with 10 m/s", "a submarine 100 m down cruises with 40 m/s", "a boat on the surface with 40 m/s", "a swimmer dives with 4 m/s" })
+            {
+                double least = 9, most = 0, seconds = 0; int lists = 0, looks = 0, wrong = 0; long bytes = 0;
+                foreach (var start in Seas(12, 700, 3000, 22))
+                {
+                    var d = start; var side = Vector3D.CalculatePerpendicularVector(d);
+                    bool swim = way.Contains("swimmer"), dive = way.Contains("dives"), boat = way.Contains("surface");
+                    double z = boat ? -2 : dive ? 1 : 100, speed = swim ? 4 : dive ? 10 : 40, back = swim ? 0 : 30;
+                    var v = new Haze.Viewer { Who = _who }; MyObjectBuilder_WeatherPlanetData[] list = null;
+                    for (int i = 0; i < 240; i++, seconds += 1 / 3.0)          // 80 s, a look every 20 ticks
+                    {
+                        if (dive) z += speed / 3; else d = Vector3D.Normalize(d + side * (speed / 3 / _o.SeaRadius));
+                        double top = _o.SeaRadius;
+                        if (z > top - (_o.SeaRadius + _w.Engine.TerrainHeight(_o, d)) - 20) break;
+                        var head = _o.Center + d * (top - z);
+                        var ahead = Vector3D.Normalize(Vector3D.Cross(Vector3D.Cross(d, side), d));
+                        var off = swim ? new Vector3D() : (d * 5 - ahead * 12) / 13 * back;
+                        if (list != null && z > 0)
+                        {
+                            var s = Game(list, head + off); looks++;
+                            if (!s.Water) { if (z > 12) wrong++; }
+                            else { least = Math.Min(least, s.Strength); most = Math.Max(most, s.Strength); }
+                        }
+                        Clock.SetValue(_h, tick += 20);
+                        var got = For(head, back, swim ? 0 : 20, v, off);
+                        if (got != null) { list = got; lists++; bytes += Size(got); }
+                    }
+                }
+                Check(wrong == 0 && (looks == 0 || (least > 0.97 && most < 1.03)), string.Format("{0}: {1:0.000} to {2:0.000} strong between two lists, {3} looks, {4} without haze, {5:0.0} lists and {6:0.0} kB a second", way, looks == 0 ? 0 : least, most, looks, wrong, lists / seconds, bytes / seconds / 1000));
+            }
+            Clock.SetValue(_h, now);
+        }
+
+        private static BitStream _line;
+        private static MyObjectBuilder_WeatherPlanetData[] Send(MyObjectBuilder_WeatherPlanetData[] list, out int bytes)
+        {
+            _line = _line ?? new BitStream();
+            _line.ResetWrite();
+            MySerializer.Write(_line, ref list);
+            bytes = _line.BytePosition;
+            _line.ResetRead();
+            MyObjectBuilder_WeatherPlanetData[] copy;
+            MySerializer.CreateAndRead(_line, out copy);
+            return copy;
+        }
+
+        private static int Size(MyObjectBuilder_WeatherPlanetData[] list) { int n; Send(list, out n); return n; }
+
+        // The list as it comes out at the other end of the line, through the game's own network code.
+        private static void Wire()
+        {
+            int n = 0, wrong = 0, biggest = 0; string what = "";
+            foreach (var d in Seas(20, 100, 3000, 23))
+                foreach (var z in new[] { 0.5, 20, 90 })
+                {
+                    var head = _o.Center + d * (Drawn(d) - z);
+                    int size; var list = For(head); var copy = Send(list, out size);
+                    biggest = Math.Max(biggest, size);
+                    foreach (var by in new[] { 0, -0.3, 3, 40 })
+                    {
+                        var cam = head - d * by; n++;
+                        Seen a = Game(list, cam), b = Game(copy, cam);
+                        if (a.Name != b.Name || Math.Abs(a.Strength - b.Strength) > 1e-6) { wrong++; what = string.Format(" {0} {1:0.000} became {2} {3:0.000}", a.Name, a.Strength, b.Name, b.Strength); }
+                    }
+                }
+            Check(n > 200 && wrong == 0 && biggest < 20000, string.Format("the haze is the same after it went over the line: {0} cameras, {1} wrong, biggest list {2} bytes{3}", n, wrong, biggest, what));
         }
 
         private static void Lights()
