@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [own, own-plus-planet26]
+        run: [b5-15mods, b5-14mods, xml-14mods]
     defaults:
       run:
         shell: pwsh
@@ -44,6 +44,10 @@ jobs:
           dotnet build repo/check/harness/DsHarness.csproj -c Release -o harness_out "-p:SEBin=$PWD/se_ds/DedicatedServer64"
           Copy-Item harness_out/DsHarness.exe, harness_out/0Harmony.dll se_ds/DedicatedServer64/
           Copy-Item se_ds/DedicatedServer64/SpaceEngineersDedicated.exe.config se_ds/DedicatedServer64/DsHarness.exe.config
+      - uses: actions/cache@v4
+        with:
+          path: world.zip
+          key: world-6635349
       - name: Load the uploaded world
         run: |
           python -I repo/check/world.py build-guy2 world_in world.json
@@ -51,11 +55,11 @@ jobs:
           $w = Get-Content world.json -Raw | ConvertFrom-Json -AsHashtable
           $list = if ($w.mods['Sandbox_config.sbc']) { $w.mods['Sandbox_config.sbc'] } else { $w.mods['Sandbox.sbc'] }
           $ids = @($list | ForEach-Object { "$($_[1])" })
-          if ('${{ matrix.run }}' -eq 'own-plus-planet26' -and $ids -notcontains '6494643') { $ids = @('6494643') + $ids }
+          if ('${{ matrix.run }}' -match '14mods') { $ids = @($ids | Where-Object { $_ -ne '6494643' }) }
           New-Item -ItemType Directory -Force inst/Mods, inst/Saves | Out-Null
           python -I repo/check/mods.py inst/Mods rep.json @ids
           $world = Join-Path $PWD 'inst/Saves/T'; Copy-Item -Recurse $w.root $world
-          Get-ChildItem $world -Recurse -Filter *B5 | Remove-Item
+          if ('${{ matrix.run }}' -match 'xml') { Get-ChildItem $world -Recurse -Filter *B5 | Remove-Item }
           repo/check/setmods.ps1 $world $ids
           "<?xml version=`"1.0`"?><MyConfigDedicated xmlns:xsd=`"http://www.w3.org/2001/XMLSchema`" xmlns:xsi=`"http://www.w3.org/2001/XMLSchema-instance`"><LoadWorld>$world</LoadWorld><IP>0.0.0.0</IP><SteamPort>8766</SteamPort><ServerPort>27016</ServerPort><ServerName>ci</ServerName><WorldName>T</WorldName><PauseGameWhenEmpty>false</PauseGameWhenEmpty><IgnoreLastSession>true</IgnoreLastSession></MyConfigDedicated>" | Set-Content -Encoding utf8 inst/SpaceEngineers-Dedicated.cfg
           repo/check/run.ps1 'uploaded-world' 'Game ready|Exception while loading world'
