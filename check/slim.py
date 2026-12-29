@@ -49,6 +49,7 @@ def slim(b):
         for _ in range(n): p += 4; _, p = text(b, p); _, p = text(b, p)
         end = p
     else: end = min(len(b), end + 16)
+    if "MeshParts" not in at or not arr: return b[:end], None   # movement only, nothing to draw
     n = {v[1] for v in arr.values()}; runs = indexruns(b, at, ver)
     if len(n) != 1: return b[:end], None
     for k in ("BlendIndices", "BlendWeights"):          # moving skins: leave the corners alone
