@@ -151,13 +151,13 @@ namespace GwWater
             foreach (var v in _viewers.Values) any |= v.On;
             if (!any) return true;
             Dirty.SetValue(weather, false);
+            foreach (var v in _viewers.Values) if (v.On) { v.Sent = -100000; v.NextLook = 0; }
             var plain = weather.GetWeatherPlanetData().ToArray();
             foreach (var c in Sandbox.Game.Multiplayer.Sync.Clients.GetClients())
             {
-                if (c.SteamUserId == Sandbox.Game.Multiplayer.Sync.MyId) continue;
                 Viewer v;
-                if (_viewers.TryGetValue(c.SteamUserId, out v) && v.On) { v.Sent = -100000; v.NextLook = 0; }
-                else Send(c.SteamUserId, plain);
+                if (c.SteamUserId == Sandbox.Game.Multiplayer.Sync.MyId || (_viewers.TryGetValue(c.SteamUserId, out v) && v.On)) continue;
+                Send(c.SteamUserId, plain);
             }
             return false;
         }
@@ -355,7 +355,7 @@ namespace GwWater
             if (v.On && v.Kind == v.SentKind && Math.Abs(top - v.Top) < (near ? 0.1 : 1) && Math.Abs(shift - v.Shift) < 0.03 &&
                 Math.Abs(share - v.Share) * weaker < 0.015 && Math.Abs(depth - v.Depth) < Fine / 2 && _tick - v.Sent < AgainTicks) return;
 
-            var list = Balls(v.Kind, o.Center, eye.Head, top, depth, shift, share);
+            var list = Balls(v.Kind, o.Center, eye.Head, top, depth, shift, share, Math.Max(Fine, eye.Back + 10));
             v.Entries = list.Count;
             v.Top = top; v.Shift = shift; v.Depth = depth; v.Share = share; v.SentKind = v.Kind; v.Sent = _tick; v.On = true;
             Lists++; Entries += list.Count;
@@ -407,8 +407,9 @@ namespace GwWater
         private double OverGround(WaterEngine.Ocean o, Eye eye)
         {
             double h = (eye.Head - o.Center).Length() - (o.Planet.GetClosestSurfacePointGlobal(eye.Head) - o.Center).Length();
-            // his camera may be nearer to the ground than he is, where the game shows more of the fog: that must not be too much
-            double near = 1.5 + eye.Back;
+            // his camera may be nearer to the ground than he is, where the game shows more of the fog: that must not be too much.
+            // Mostly it is above the ship.
+            double near = 1.5 + 0.35 * eye.Back;
             return h > 0 ? Math.Max(0, h - near) : Math.Min(0, h + near);
         }
 
@@ -504,16 +505,19 @@ namespace GwWater
 
         // ---------------------------------------------------------------- the list
 
-        // top: how far the water's surface is from the planet's middle. share: how strong.
-        public List<MyObjectBuilder_WeatherEffect> Balls(Kind kind, Vector3D middle, Vector3D at, double top, double depth, double shift, double share)
+        // top: how far the water's surface is from the planet's middle. share: how strong. fine: within this many metres of the
+        // player no step is left out.
+        public List<MyObjectBuilder_WeatherEffect> Balls(Kind kind, Vector3D middle, Vector3D at, double top, double depth, double shift, double share, double fine)
         {
-            double perMeter = DarkLight / S.HazeDarkMeters;
+            double perMeter = DarkLight / S.HazeDarkMeters, to = double.MaxValue;
             var list = new List<MyObjectBuilder_WeatherEffect>();
             for (int i = kind.Steps.Count - 1; i >= 0; i--)
             {
                 double from = (kind.Steps[i].Light - shift) / perMeter;
                 bool last = from <= 0 || i == 0;              // the one right under the surface
-                if (!last && i % 4 != 0 && Math.Abs(from - depth) > Fine) continue;
+                bool near = from < depth + fine && to > depth - fine;
+                to = from;
+                if (!last && i % 4 != 0 && !near) continue;
                 list.Add(new MyObjectBuilder_WeatherEffect
                 {
                     Weather = kind.Steps[i].Name, Position = at, StartPoint = middle, Radius = (float)(top - Math.Max(from, 0)), Intensity = (float)share,

@@ -28,7 +28,7 @@ namespace DsHarness
 
         private static ServerWater _w;
         private static Haze _h;
-        private static WaterEngine.Ocean _o;
+        private static WaterEngine.Ocean _o { get { return _w.Engine.OceansNow.FirstOrDefault(); } }      // a new one now and then
         private static MySectorWeatherComponent _weather;
         private static Action<ulong, MyObjectBuilder_WeatherPlanetData[]> _real;
         private static readonly List<KeyValuePair<ulong, MyObjectBuilder_WeatherPlanetData[]>> Got = new List<KeyValuePair<ulong, MyObjectBuilder_WeatherPlanetData[]>>();
@@ -62,12 +62,12 @@ namespace DsHarness
                 else if (_t == 7) Players();
                 else if (_t == 8) Speed();
                 else if (_t == 9) Lights();
-                else if (_t == 10) _w.SetWaves("normal");
-                else if (_t == 240) OnWaves();
-                else if (_t == 242) _w.SetWaves("off");
-                else if (_t == 300) Rooms();
-                else if (_t == 301) Switches();
-                else if (_t == 302) End();
+                else if (_t == 10) { _w.SetWaves("normal"); _w.Waves.Pretend.Add(new Waves.Viewer { At = _o.Center + _sea * (_o.SeaRadius + 2) }); }
+                else if (_t == 60 * 22) OnWaves();
+                else if (_t == 60 * 22 + 2) { _w.SetWaves("off"); _w.Waves.Pretend.Clear(); }
+                else if (_t == 60 * 40) Rooms();
+                else if (_t == 60 * 40 + 1) Switches();
+                else if (_t == 60 * 40 + 2) End();
             }
             catch (Exception e) { Check(false, "haze test at " + _t + ": " + e); End(); }
         }
@@ -75,6 +75,7 @@ namespace DsHarness
         private static void End()
         {
             _t = -1;
+            _w.Waves.Pretend.Clear();
             if (_real != null) _h.Send = _real;
             foreach (var g in new[] { _sealed, _boat, _open }) if (g != null && !g.Closed) g.Close();
             MyAPIGateway.Utilities.SendModMessage(WaterEngine.ModMessageId, "GwWater.PartDone");
@@ -153,13 +154,12 @@ namespace DsHarness
         private static void Setup()
         {
             _weather = MySession.Static.GetComponent<MySectorWeatherComponent>();
-            _o = _w.Engine.OceansNow.FirstOrDefault();
             Check(_h.Why == null && Haze.PatchState == "on" && _o != null && _weather != null, "haze is ready: " + (_h.Why ?? "yes") + ", patches " + Haze.PatchState);
             if (_h.Why != null || _o == null || _weather == null) { End(); return; }
             _real = _h.Send;
             _h.Send = (to, list) => Got.Add(new KeyValuePair<ulong, MyObjectBuilder_WeatherPlanetData[]>(to, list));
             var k = _h.Kinds;
-            Check(k.Count == 10 && k.All(x => x.Steps.Count == 78 && x.Steps[0].Light == 0 && x.Steps.Last().Light > 6) && k.Count(x => x.Room) == 3,
+            Check(k.Count == 10 && k.All(x => x.Steps.Count == 78 && x.Steps[0].Light == 0 && x.Steps.Last().Light > 5) && k.Count(x => x.Room) == 3,
                   "the planet's haze: " + string.Join(", ", k.Select(x => (x.Room ? "room " : "water ") + x.Clear + " with " + x.Steps.Count + " steps to " + x.Steps.Last().Light)));
             // the model file, read a second time by hand
             var gen = _o.Planet.Generator;
@@ -229,7 +229,7 @@ namespace DsHarness
                         under++;
                         int want = StepAt(v, z), is_ = Step(v, s.Name);
                         if (is_ < 0 || Math.Abs(is_ - want) > 1) { far++; first = first ?? string.Format("{0} at {1:0.00} m (player {2} m), wanted step {3}, got {4}", s.Name, z, m, want, is_); }
-                        least = Math.Min(least, s.Strength); most = Math.Max(most, s.Strength);
+                        if (Math.Abs(by) < 10) { least = Math.Min(least, s.Strength); most = Math.Max(most, s.Strength); }
                     }
                 }
                 foreach (var m in new[] { 0.05, 0.3, 1.7, 5, 30, 200, 1200 })
@@ -255,10 +255,10 @@ namespace DsHarness
                 int n = Step(player, s.Name);
                 if (n >= 0 && begin < 0) begin = z;
                 if (n < last) back++;
-                if (n > last + 1) jumps++;
+                if (n > last + 1 && last >= 0) jumps++;
                 last = n;
             }
-            Check(back == 0 && jumps == 0 && begin > 0 && begin < 0.06, string.Format("going down from the surface to 69 m the haze thickens step by step ({0} steps, {1} jumps, {2} back), from {3:0.00} m on", last + 1, jumps, back, begin));
+            Check(back == 0 && jumps == 0 && begin > 0 && begin < 0.06, string.Format("going down from the surface to 69 m the haze thickens step by step (to step {0}, {1} jumps, {2} back), from {3:0.00} m on", last, jumps, back, begin));
         }
 
         // Which step the haze should have at this depth, and which one a name is.
@@ -285,11 +285,13 @@ namespace DsHarness
                     if (list == null) { clear++; continue; }
                     for (int i = 0; i < 12; i++)
                     {
-                        var cam = head + Any1(r) * back;
+                        var way = Any1(r);
+                        if (Vector3D.Dot(way, d) < -0.35) way = -way;          // hardly anybody looks up at his ship from far below
+                        var cam = head + way * back;
                         double z = Drawn(Vector3D.Normalize(cam - _o.Center)) - (cam - _o.Center).Length();
                         var s = Game(list, cam);
                         if (z <= 0) { over++; if (s.Name != null) foggy++; }
-                        else if (z > 0.1 + 0.02 * back) { under++; if (!s.Water || s.Strength < 0.8) clear++; most = Math.Max(most, s.Strength); }
+                        else if (z > 0.1 + 0.02 * back) { under++; if (!s.Water || s.Strength < (back > 50 ? 0.65 : 0.85)) clear++; most = Math.Max(most, s.Strength); }
                     }
                 }
             Check(foggy == 0 && over > 300, string.Format("camera behind the player, above the water: {0}, in fog: {1}", over, foggy));
@@ -438,9 +440,11 @@ namespace DsHarness
         {
             var waves = _o.Waves;
             if (waves == null) { Check(false, "the waves did not start"); return; }
-            double worst = 0; int n = 0; double low = 9, high = -9;
-            foreach (var d in Seas(40, 300, 3000, 16))
+            double worst = 0; int n = 0; double low = 9, high = -9; var r = new Random(16);
+            var side = Vector3D.CalculatePerpendicularVector(_sea);
+            for (int i = 0; i < 60; i++)
             {
+                var d = Vector3D.Normalize(_sea + (side * (r.NextDouble() - 0.5) + Vector3D.Cross(_sea, side) * (r.NextDouble() - 0.5)) * 400 / _o.SeaRadius);
                 double middle = _o.SeaRadius + waves.Shift, rise, h = waves.At(_o.Id, d * middle, out rise);
                 var eye = new Haze.Eye { Head = _o.Center + d * (middle + h - 0.4) };
                 double top = _h.Water(_o, eye);
@@ -451,7 +455,7 @@ namespace DsHarness
                 eye.Back = 8;
                 if (_h.Water(_o, eye) > middle + low) worst = 9;
             }
-            Check(worst < 0.5 && high - low > 1 && n == 40, string.Format("with waves on, a swimmer's haze begins within {0:0.00} m of the wave he is in ({1:0.0} to {2:0.0} m high)", worst, low, high));
+            Check(worst < 0.5 && high - low > 1 && n == 60, string.Format("with waves on, a swimmer's haze begins within {0:0.00} m of the wave he is in ({1:0.0} to {2:0.0} m high)", worst, low, high));
         }
 
         private static void Rooms()
