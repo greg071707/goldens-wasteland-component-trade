@@ -47,7 +47,7 @@ namespace GoldensWasteland.Water
     // model, and calls Update() 60 times a second on the game thread.
     public class WaterEngine
     {
-        public const string Version = "1.6.0";
+        public const string Version = "1.7.0";
 
         // In-process message id shared by the plugin and the PC script, so they never both push things up.
         public const long ModMessageId = 4721347213L;
@@ -2062,7 +2062,8 @@ namespace GoldensWasteland.Water
                 "NoOxygenUnderwater {44}, CrushDepth {45}, CrushZoneMeters {46}, DeepestSeaFloorMeters {47}, CrushMinutes {48}, " +
                 "CrushGraceSeconds {49}, CrushWarnMeters {50}, CrushBlocksPerTick {51}, CrushBreaksPerTick {52}, " +
                 "CrushWhere {53}, CrushMinDepthMeters {54}, CrushBelowMeters {55}, " +
-                "Waves {56}, WaveSize {57}, WaveSpeed {58}, WaveRocking {59}, WaveShoreDepth {60}, WavePatches {61}",
+                "Waves {56}, WaveSize {57}, WaveSpeed {58}, WaveRocking {59}, WaveShoreDepth {60}, WavePatches {61}, " +
+                "Haze {62}, HazeLook {63}, HazeDarkMeters {64}",
                 s.Enabled, s.SeaLevelMeters, s.Buoyancy, s.SelfRighting, s.LinearDrag, s.QuadraticDrag, s.VerticalDrag,
                 s.AngularDrag, s.MinGridHeight, s.MaxFloatingMassKg, s.FloatPlayers, s.PlayerBuoyancy, s.PlayerDrag,
                 s.TopUpHydrogenInWater, s.FloatItems, s.MatchVisibleSurface, s.ScanIntervalTicks, s.DryUnderground,
@@ -2076,7 +2077,8 @@ namespace GoldensWasteland.Water
                 s.NoOxygenUnderwater, s.CrushDepth, s.CrushZoneMeters, s.DeepestSeaFloorMeters, s.CrushMinutes,
                 s.CrushGraceSeconds, s.CrushWarnMeters, s.CrushBlocksPerTick, s.CrushBreaksPerTick,
                 s.CrushWhere, s.CrushMinDepthMeters, s.CrushBelowMeters,
-                s.Waves, s.WaveSize, s.WaveSpeed, s.WaveRocking, s.WaveShoreDepth, s.WavePatches);
+                s.Waves, s.WaveSize, s.WaveSpeed, s.WaveRocking, s.WaveShoreDepth, s.WavePatches,
+                s.Haze, s.HazeLook, s.HazeDarkMeters);
         }
 
         // Changes one setting by name (no reflection, so it also works in a mod script).
@@ -2115,6 +2117,12 @@ namespace GoldensWasteland.Water
                 case "waverocking": if (!isD) break; s.WaveRocking = d; return null;
                 case "waveshoredepth": if (!isD) break; s.WaveShoreDepth = d; return null;
                 case "wavepatches": if (!isI) break; s.WavePatches = i; return null;
+                case "haze": if (!isB) break; s.Haze = b; return null;
+                case "hazelook":
+                    if (WaterSettings.HazeName(value) == null) return "HazeLook can be light, normal or thick.";
+                    s.HazeLook = WaterSettings.HazeName(value);
+                    return null;
+                case "hazedarkmeters": if (!isD) break; s.HazeDarkMeters = d; return null;
                 case "crushmindepthmeters": if (!isD) break; s.CrushMinDepthMeters = d; return null;
                 case "crushbelowmeters": if (!isD) break; s.CrushBelowMeters = d; return null;
                 case "crushzonemeters": if (!isD) break; s.CrushZoneMeters = d; return null;

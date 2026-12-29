@@ -4,7 +4,7 @@
 The sea is a cube blown up to a ball, 160 cells along every edge, drawn as three sheets that lie in the same place:
   tones  one picture of the whole planet: how the water looks from far away. Sand in the shallows, then green, then dark
   waves  running waves over deep water, one tile per cell
-  coast  the same waves in eight steps from sand to deep water, cut along the lines of equal colour
+  coast  the same waves in sixteen steps from sand to deep water, cut along the lines of equal colour
 The waves vanish by themselves where they would be smaller than a few pixels, and the tones stay.
 
 The cube is turned (TURN) so that the lines where the waves change their direction lie on land as far as possible.
@@ -34,14 +34,20 @@ CLEAR = np.array((1.3, 0.75, 0.85))              # how fast red, green and blue 
 SAND = np.array((0.2315, 0.1843, 0.1166))        # GW_ShoreGravel, three quarters of all shores
 GROUND = {10: (0.0449, 0.0593, 0.0417), 60: (0.308, 0.143, 0.027), 70: (0.642, 0.607, 0.51), 80: (0.072, 0.069, 0.067), 170: (0.433, 0.306, 0.153)}
 LUMA = np.array((0.2126, 0.7152, 0.0722))
-STEPS = 8                                        # colour steps between sand and deep water
+STEPS = 16                                       # colour steps between sand and deep water, 6 % each: too little to see a line
 EDGE = 0.05                                      # below this the water counts as deep
 
 # ---- places in the pictures
 TONES = 4096                                     # px, the tones: 3 x 2 sides, 8 x 12 px for a cell
 TONE_X, TONE_Y = 8, 12
 WAVES = (2, 1)                                   # tiles beside and above each other: plain waves, calm waves
-COAST = (2, 4)                                   # the eight steps
+ROWS = [*range(0, STEPS, 2), *range(STEPS - 1, 0, -2)]     # the sixteen steps one below the other, 0 = at the beach. The game
+                                                 # mixes in a little of the row above and below at the edge of a cell, so
+                                                 # neighbours are never more than two steps apart, the last and the first included
+GRID = 128                                       # cuts lie on this fine a grid in a cell: every picture place is then exact in
+                                                 # a 16-bit float, and the waves run on over a cut without a jump
+PATCHY = 0.035                                   # the lines of equal colour wander this much, in steps from 0 to 1: a long
+                                                 # straight line is easy to see, a wandering one is not
 
 
 def tone_corner(side):
@@ -67,7 +73,7 @@ def depth_of(step):
     return float(np.interp(-step, -step_of(colour(d)), d))
 
 
-LIMITS = [EDGE] + [k / STEPS for k in range(1, STEPS)]              # between deep, the outermost step, ... and the beach
+LIMITS = [EDGE + (1 - EDGE) * k / STEPS for k in range(STEPS)]      # between deep, the outermost step, ... and the beach
 
 
 class Planet:
@@ -131,6 +137,15 @@ def sag(side, i, j):
                  np.where((x + y <= 1)[..., None], a * (1 - x - y)[..., None] + b * x[..., None] + e * y[..., None],
                           d * (x + y - 1)[..., None] + e * (1 - x)[..., None] + b * (1 - y)[..., None]))
     return R * (1 - np.linalg.norm(p, axis=-1))
+
+
+def patches(p):
+    """Darker and lighter patches of water in these directions, 90 to 170 m wide, never more than PATCHY."""
+    v, rng = np.zeros(p.shape[:-1]), np.random.default_rng(23)
+    for metres, much in ((170, 0.62), (90, 0.5)):
+        n = 64
+        v += much * map_coordinates(rng.normal(size=(n, n, n)).astype(np.float32), [p[..., q] * R / metres for q in range(3)], order=1, mode='grid-wrap')
+    return PATCHY * np.clip(v / 0.75, -1, 1)
 
 
 def smooth_ground(planet, side, per=8, pad=5):

@@ -24,6 +24,8 @@
     <Compile Include="..\..\..\gwwater\src\DeepSea.cs" Link="Plugin\DeepSea.cs" />
     <Compile Include="..\..\..\gwwater\src\Waves.cs" Link="Plugin\Waves.cs" />
     <Compile Include="..\..\..\gwwater\src\SmoothPilot.cs" Link="Plugin\SmoothPilot.cs" />
+    <Compile Include="..\..\..\gwwater\src\SeaSkin.cs" Link="Plugin\SeaSkin.cs" />
+    <Compile Include="..\..\..\gwwater\src\Haze.cs" Link="Plugin\Haze.cs" />
     <Compile Include="..\..\mod\Data\Scripts\GwWater\WaterEngine.cs" Link="Shared\WaterEngine.cs" />
     <Compile Include="..\..\mod\Data\Scripts\GwWater\WaterSettings.cs" Link="Shared\WaterSettings.cs" />
     <Compile Include="..\..\mod\Data\Scripts\GwWater\SeaSurface.cs" Link="Shared\SeaSurface.cs" />

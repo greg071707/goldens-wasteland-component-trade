@@ -54,6 +54,7 @@ namespace DsHarness
                 WaveTests.Tick();
                 FloatTests.Tick();
                 PropTests.Tick();
+                HazeTests.Tick();
             }
             catch (Exception e)
             {
@@ -75,6 +76,7 @@ namespace DsHarness
             else if (cmd == "waves") WaveTests.Start(_water);
             else if (cmd == "float") FloatTests.Start(_water);
             else if (cmd == "props") PropTests.Start(_water);
+            else if (cmd == "haze") HazeTests.Start(_water);
             else if (cmd == "only?")
             {
                 // GWTEST_ONLY="float props": just those parts of the test (the workflow gives every part a server of its own)

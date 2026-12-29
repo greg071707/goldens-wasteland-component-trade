@@ -4,7 +4,7 @@
 usage: python paint_round_sea.py <planetdata folder> <mod folder> [tones|waves|coast ...]
   Textures/GW/Water/GW_Sea_cm.dds         the tones of the whole planet, from the real depth of its map
   Textures/GW/Water/GW_SeaWaves_cm.dds    running waves over deep water; beside them the same ones calmer
-  Textures/GW/Water/GW_SeaCoast_cm.dds    the waves in eight steps from sand to deep water
+  Textures/GW/Water/GW_SeaCoast_cm.dds    the waves in sixteen steps from sand to deep water
   ..._alphamask.dds                       where a sheet can be seen: the waves end where they would be too small to see
 
 sea_layout.py tells how the sheets work together. The game draws this sea as a cloud: a picture, lit by the sun, without shine
@@ -36,6 +36,7 @@ VANISH = 16.0                        # the waves are gone where a pixel is wider
 WIND = 0.6                           # where the waves run, in radians from the right side of a tile
 # waves of this length in metres, and how steep they are
 OCTAVES = ((64, .055), (40, .085), (24, .085), (14, .07), (8, .055), (4.5, .042), (2.4, .030), (1.3, .016))
+RIPPLES = ((3.4, .8), (2.0, 1), (1.25, .9), (.8, .5))      # small ripples from the wind: length in metres, how much of each
 # how much of the drawing is left in each smaller size, from 2048 px down
 KEEP = (1, 1, 1, .95, .8, .6, .4, .2)
 CALM = 0.35                          # beside the lines where the waves turn
@@ -85,6 +86,22 @@ def windy(res, seed):
     return map_coordinates(h, [v, u], order=1, mode='grid-wrap'), map_coordinates(press, [v, u], order=1, mode='grid-wrap')
 
 
+def ripples(res, seed):
+    """Small ripples on the big waves, seen from the wind's side: 1 = the usual steepness. Gusts make them rougher in patches."""
+    f = np.fft.fftfreq(res, 1 / res) / TILE
+    kz, kx = np.meshgrid(f, f, indexing='ij')
+    k = np.maximum(np.hypot(kx, kz), 1e-9)
+    rng = np.random.default_rng(seed)
+    along = (kx * np.cos(WIND) + kz * np.sin(WIND)) / k
+    q = 0
+    for metres, much in RIPPLES:
+        a = np.fft.fft2(rng.normal(size=(res, res))) * np.exp(-(np.log(k * metres) / .30) ** 2) * (.12 + np.abs(along) ** 1.5)
+        q = q + a * 1j * along * k * much / (np.sqrt((np.abs(a * k) ** 2).sum()) / res ** 2)
+    a = np.fft.ifft2(q).real
+    gust = np.fft.ifft2(np.fft.fft2(rng.normal(size=(res, res))) * np.exp(-(k * 55) ** 2)).real
+    return a / a.std() * np.clip(1 + .45 * gust / gust.std(), .3, 2)
+
+
 def relief(res=RES, seed=3):
     """The drawing of the waves as a factor for every pixel, 1 on average, for the colour of deep water."""
     h, press = windy(res, seed)
@@ -92,7 +109,7 @@ def relief(res=RES, seed=3):
     gx, gz = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / 2 / step, (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / 2 / step
     face = -(gx * np.cos(WIND) + gz * np.sin(WIND))
     face, high = face / face.std(), h / h.std()
-    b = np.exp(.84 * np.tanh(face / 2) + .10 * np.clip(high, -2, 2))
+    b = np.exp(.84 * np.tanh(face / 2) + .10 * np.clip(high, -2, 2) - .30 * np.tanh(ripples(res, seed + 1) / 1.6))
     b /= b.mean()
     c = L.DEEP * b[..., None] + np.array((.0007, .0012, .0016)) * np.maximum(b - 1, 0)[..., None]
     c = c + np.array((.0022, .0082, .0086)) * smooth(.8, 2.6, high)[..., None]
@@ -227,8 +244,8 @@ def main():
                 c = L.colour(np.array(L.depth_of((edges[k] + edges[k + 1]) / 2)))
                 # a tile is half as high as the waves' own: the waves are drawn at half the size along that way
                 tiles.append([c * weaker((a[::2] + a[1::2]) / 2, COAST[k]) for a in size if a.shape[0] > 1])
-            write(os.path.join(out, 'GW_SeaCoast_cm.dds'), pixels(sheet_of(tiles, L.COAST[0])), True, pool)
-            write(os.path.join(out, 'GW_SeaCoast_alphamask.dds'), mask(512, 1024, TILE / 512), False, pool)
+            write(os.path.join(out, 'GW_SeaCoast_cm.dds'), pixels(sheet_of([tiles[e] for e in L.ROWS], 1)), True, pool)
+            write(os.path.join(out, 'GW_SeaCoast_alphamask.dds'), mask(256, 256 * L.STEPS, TILE / 512), False, pool)
     print('%.0f s' % (time.time() - start))
 
 

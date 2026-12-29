@@ -1,0 +1,555 @@
+// Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Reflection;
+using GoldensWasteland.Water;
+using Sandbox.Definitions;
+using Sandbox.Engine.Multiplayer;
+using Sandbox.Game.Entities;
+using Sandbox.Game.Entities.Character;
+using Sandbox.Game.Multiplayer;
+using Sandbox.Game.SessionComponents;
+using Sandbox.Game.World;
+using VRage.Game;
+using VRage.Game.Entity;
+using VRage.Network;
+using VRageMath;
+
+namespace GwWater
+{
+    // 1.7: haze under water, thicker and darker the deeper you are, as in a real sea. Works on Xbox.
+    //
+    // The game knows no water, but it has weather with fog, and every player's game gets the list of weathers from the
+    // server. So a player near the sea gets a list of his own: balls around the middle of the planet, one inside the
+    // other, each with the fog of one depth (Data/GW_WaterHaze.sbc of the planet mod, written by
+    // gwwater-pc/sea/make_haze.py). His own game then takes the right one by the place of its camera, in every frame, so
+    // nothing lags behind. The server's own weather is never touched, and the real weathers stay in every list.
+    //
+    // How the game reads such a list (MySectorWeatherComponent):
+    //   which weather   the first entry whose region holds the camera, that is: nearer than Radius to the line from
+    //                   StartPoint to EndPoint. Here that line is a dot in the middle of the planet, so the deepest entry
+    //                   has to come first.
+    //   how strong      the first entry whose ball around Position holds the camera: Intensity, weaker towards the rim of
+    //                   that ball, and weaker far above the ground or deep inside it. Position is where the player is, so
+    //                   the rim is 60 km away.
+    public class Haze
+    {
+        public const string Prefix = "ZGwHaze_";
+        public const double DarkLight = 4.3;                  // DARK in make_haze.py: the light that is gone at HazeDarkMeters
+        public static Haze Current;                           // read by the patches
+        public static string PatchState = "not patched";
+
+        private const int LookTicks = 20, NearTicks = 8;      // how often a player is looked at; at the surface more often
+        private const int FadeTicks = 9;                      // for one step from clear to thick or back
+        private const int AgainTicks = 1200;                  // a list is sent again at least this often
+        private const double Reach = 1500;                    // metres above the sea
+        private const double Whole = 0.985;                   // how much of the fog shows; more than 1 would turn things dark
+        private const double Fine = 40;                       // every depth step this near to the player (m), every fourth beyond
+        private const double Around = 800;                    // a player this near to water already has the list
+        private const int Forever = 2000000000;               // MaxLife of our entries; nothing else has it
+        private const int MaxFaults = 5;
+
+        private readonly WaterEngine _e;
+        private readonly DeepSea _deep;
+        private readonly Action<string> _info, _warn;
+        private WaterSettings S { get { return _e.Settings; } }
+
+        // One look of the water: for swimmers, for ships of some size, or from a dry room.
+        public class Kind
+        {
+            public bool Room;                                 // a dry room under water
+            public int Clear;                                 // how far one can see, in percent of what a swimmer sees
+            public readonly List<Step> Steps = new List<Step>();     // from the surface down
+        }
+
+        public struct Step { public double Light; public string Name; }
+
+        // Where a player is and how he looks at it.
+        public struct Eye
+        {
+            public Vector3D Head;
+            public double Back;                               // how far the camera is behind him, m; 0 = he looks out of his own eyes
+            public double Ship;                               // from the middle of the ship he steers to its end, m; 0 = on foot
+        }
+
+        public class Viewer
+        {
+            public ulong Who;
+            public MyPlayer Player;
+            public bool On;                                   // his game has our list
+            public Kind Kind;
+            public int NextLook, Seen, Sent = -100000, Turned = -100000;
+            public double Top, Shift, Depth, Share;           // as sent
+            public Kind SentKind;
+            public int Entries;
+        }
+
+        private readonly List<Kind> _kinds = new List<Kind>();
+        private readonly Dictionary<ulong, Viewer> _viewers = new Dictionary<ulong, Viewer>();
+        private readonly List<ulong> _gone = new List<ulong>();
+        private MySectorWeatherComponent _weather;
+        private SeaSkin _skin;
+        private double _skinSize;
+        private string _why = "";                             // why there is no haze in this world; null = there is
+        private int _tick, _faults;
+        private bool _off;
+
+        public long Lists, Entries;                           // sent so far
+        public Action<ulong, MyObjectBuilder_WeatherPlanetData[]> Send;      // the tests listen here
+        public string Why { get { return _why; } }
+        public List<Kind> Kinds { get { return _kinds; } }
+        public Dictionary<ulong, Viewer> Viewers { get { return _viewers; } }
+
+        public Haze(WaterEngine engine, DeepSea deep, Action<string> info, Action<string> warn)
+        {
+            _e = engine; _deep = deep; _info = info; _warn = warn;
+            Send = SendList;
+        }
+
+        // ---------------------------------------------------------------- the game's own weather
+
+        private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+        public static readonly MethodInfo Sync = typeof(MySectorWeatherComponent).GetMethod("SyncIfDirty", Any, null, Type.EmptyTypes, null);
+        public static readonly MethodInfo Join = typeof(MySectorWeatherComponent).GetMethod("RequestWeathersUpdate_Implementation", Any, null, Type.EmptyTypes, null);
+        public static readonly MethodInfo SyncPrefix = typeof(Haze).GetMethod("BeforeSync", Any);
+        public static readonly MethodInfo JoinSuffix = typeof(Haze).GetMethod("AfterJoin", Any);
+        private static readonly FieldInfo Dirty = typeof(MySectorWeatherComponent).GetField("m_weatherDirty", Any);
+        private static readonly Func<IMyEventOwner, Action<MyObjectBuilder_WeatherPlanetData[]>> Tell = FindTell();
+        // where the server keeps how each player looks at things (his game tells it whenever he zooms or changes the view)
+        private static readonly FieldInfo Cameras = typeof(MySession).GetField("Cameras", Any);
+        private static readonly MethodInfo Camera = Cameras == null ? null : Cameras.FieldType.GetMethod("TryGetCameraSettings", Any);
+
+        public static bool Ready { get { return Sync != null && Join != null && Dirty != null && Tell != null; } }
+
+        private static Func<IMyEventOwner, Action<MyObjectBuilder_WeatherPlanetData[]>> FindTell()
+        {
+            var m = typeof(MySectorWeatherComponent).GetMethod("UpdateWeathersOnClient", Any, null, new[] { typeof(MyObjectBuilder_WeatherPlanetData[]) }, null);
+            if (m == null || !m.IsStatic) return null;
+            var d = (Action<MyObjectBuilder_WeatherPlanetData[]>)Delegate.CreateDelegate(typeof(Action<MyObjectBuilder_WeatherPlanetData[]>), m);
+            return x => d;                                    // one and the same for every call: the game remembers it
+        }
+
+        private static void SendList(ulong to, MyObjectBuilder_WeatherPlanetData[] list)
+        {
+            MyMultiplayer.RaiseStaticEvent(Tell, list, new EndpointId(to));
+        }
+
+        // The real weather changed and the game is about to send everybody the plain list. Players under haze get their own.
+        private static bool BeforeSync(MySectorWeatherComponent __instance)
+        {
+            var h = Current;
+            if (h == null) return true;
+            try { return h.Spread(__instance); }
+            catch (Exception) { return true; }
+        }
+
+        private bool Spread(MySectorWeatherComponent weather)
+        {
+            if (weather != _weather || !(bool)Dirty.GetValue(weather)) return true;
+            bool any = false;
+            foreach (var v in _viewers.Values) any |= v.On;
+            if (!any) return true;
+            Dirty.SetValue(weather, false);
+            var plain = weather.GetWeatherPlanetData().ToArray();
+            foreach (var c in Sandbox.Game.Multiplayer.Sync.Clients.GetClients())
+            {
+                if (c.SteamUserId == Sandbox.Game.Multiplayer.Sync.MyId) continue;
+                Viewer v;
+                if (_viewers.TryGetValue(c.SteamUserId, out v) && v.On) { v.Sent = -100000; v.NextLook = 0; }
+                else Send(c.SteamUserId, plain);
+            }
+            return false;
+        }
+
+        // A player's game asked for the weather (when he joins) and got the plain list.
+        private static void AfterJoin()
+        {
+            var h = Current;
+            if (h == null) return;
+            try
+            {
+                Viewer v;
+                if (h._viewers.TryGetValue(MyEventContext.Current.Sender.Value, out v)) { v.On = false; v.NextLook = 0; }
+            }
+            catch (Exception) { }
+        }
+
+        // When an admin changes the weather by chat, his game sends its whole list to the server. Near the sea that list holds
+        // our haze, which must not stay in the server's own, and his command hit the haze instead of the real weather.
+        public void Tidy()
+        {
+            MyObjectBuilder_WeatherEffect ours = null;
+            string put = null;
+            foreach (var d in _weather.GetWeatherPlanetData())
+            {
+                if (d == null || d.Weathers == null) continue;
+                for (int i = d.Weathers.Count - 1; i >= 0; i--)
+                {
+                    var w = d.Weathers[i];
+                    bool named = w != null && w.Weather != null && w.Weather.StartsWith(Prefix, StringComparison.Ordinal);
+                    if (w == null || (!named && w.MaxLife != Forever)) continue;
+                    ours = w;
+                    if (!named) put = w.Weather;
+                    d.Weathers.RemoveAt(i);
+                }
+            }
+            if (ours == null) return;
+            Dirty.SetValue(_weather, true);
+            if (put != null) _weather.ReplaceWeather(put, ours.Position);
+            else _weather.RemoveWeather(ours.Position);
+        }
+
+        // ---------------------------------------------------------------- session
+
+        public void SessionLoaded()
+        {
+            _viewers.Clear(); _kinds.Clear();
+            _tick = 0; _faults = 0; _off = false;
+            _weather = MySession.Static == null ? null : MySession.Static.GetComponent<MySectorWeatherComponent>();
+            foreach (var d in MyDefinitionManager.Static.GetWeatherDefinitions()) Add(d.Id.SubtypeName);
+            foreach (var k in _kinds) k.Steps.Sort((a, b) => a.Light.CompareTo(b.Light));
+            _kinds.RemoveAll(k => k.Steps[0].Light > 0);
+            _kinds.Sort((a, b) => a.Room != b.Room ? a.Room.CompareTo(b.Room) : a.Clear.CompareTo(b.Clear));
+            _why = !Ready ? "this version of the game works in another way"
+                 : _weather == null ? "the world has no weather"
+                 : !_kinds.Exists(k => !k.Room) ? "the planet mod has no haze (it needs 2.0 or newer)"
+                 : null;
+            Current = this;
+            if (Ready && _weather != null) Tidy();            // in case a world was saved in just that moment
+            if (_why != null) _info("GwWater: no haze under water: " + _why + ".");
+            else _info("GwWater: haze under water is ready: " + _kinds.Count + " looks, " + _kinds[0].Steps.Count + " depths, water surface " +
+                       (_skin == null ? "a plain ball" : "of " + _skin.Triangles + " triangles") + ".");
+        }
+
+        public void SessionUnloading() { if (Current == this) Current = null; _viewers.Clear(); }
+
+        // The sea as it is drawn: the model of the planet mod, and how large it is drawn.
+        public void Skin(SeaSkin skin, double size) { _skin = skin; _skinSize = size; }
+
+        // ZGwHaze_<W or A><clearness>_<light>
+        private void Add(string name)
+        {
+            if (name == null || !name.StartsWith(Prefix, StringComparison.Ordinal)) return;
+            var part = name.Substring(Prefix.Length).Split('_');
+            int clear, light;
+            if (part.Length != 2 || part[0].Length < 2 || (part[0][0] != 'W' && part[0][0] != 'A')) return;
+            if (!int.TryParse(part[0].Substring(1), NumberStyles.None, CultureInfo.InvariantCulture, out clear) || clear < 1) return;
+            if (!int.TryParse(part[1], NumberStyles.None, CultureInfo.InvariantCulture, out light)) return;
+            bool room = part[0][0] == 'A';
+            var kind = _kinds.Find(k => k.Room == room && k.Clear == clear);
+            if (kind == null) _kinds.Add(kind = new Kind { Room = room, Clear = clear });
+            kind.Steps.Add(new Step { Light = light / 1000.0, Name = name });
+        }
+
+        // ---------------------------------------------------------------- every tick
+
+        public void Update()
+        {
+            _tick++;
+            if (_why != null || _off) return;
+            try
+            {
+                if (_tick % 30 == 1) Tidy();
+                if (!S.Enabled || !S.Haze || _e.Suspended) { Clear(); return; }
+                if (_tick % 30 == 1) Gather();
+                foreach (var v in _viewers.Values)
+                {
+                    if (_tick < v.NextLook) continue;
+                    Eye eye;
+                    v.NextLook = _tick + LookTicks;
+                    if (See(v.Player, out eye)) Look(v, eye); else Off(v);
+                }
+            }
+            catch (Exception e)
+            {
+                if (++_faults < MaxFaults) { _warn("GwWater: haze under water failed (" + _faults + " of " + MaxFaults + "): " + e); return; }
+                _off = true;
+                _warn("GwWater: haze under water is off until the next restart: " + e);
+                try { Clear(); } catch (Exception) { _viewers.Clear(); }
+            }
+        }
+
+        // Everybody gets the plain weather back.
+        public void Clear()
+        {
+            if (_viewers.Count == 0) return;
+            foreach (var v in _viewers.Values) Off(v);
+            _viewers.Clear();
+        }
+
+        private void Off(Viewer v)
+        {
+            if (!v.On) return;
+            v.On = false;
+            Send(v.Who, _weather.GetWeatherPlanetData().ToArray());
+            Lists++;
+        }
+
+        private void Gather()
+        {
+            int n = 0;
+            foreach (var p in MySession.Static.Players.GetOnlinePlayers())
+            {
+                if (p == null || p.Id.SerialId != 0 || p.Id.SteamId == 0 || p.Id.SteamId == Sandbox.Game.Multiplayer.Sync.MyId) continue;
+                Viewer v;
+                if (!_viewers.TryGetValue(p.Id.SteamId, out v))
+                    _viewers[p.Id.SteamId] = v = new Viewer { Who = p.Id.SteamId, NextLook = _tick + n * 3 % LookTicks };
+                v.Player = p;
+                v.Seen = _tick;
+                n++;
+            }
+            _gone.Clear();
+            foreach (var v in _viewers.Values) if (v.Seen != _tick) _gone.Add(v.Who);
+            foreach (var id in _gone) _viewers.Remove(id);
+        }
+
+        private static bool See(MyPlayer p, out Eye eye)
+        {
+            eye = new Eye();
+            var c = p == null || p.Controller == null ? null : p.Controller.ControlledEntity;
+            var e = c == null ? null : c.Entity;
+            if (e == null || e.Closed || e.MarkedForClose) return false;
+            var m = e.PositionComp.WorldMatrixRef;
+            var man = e as MyCharacter;
+            var block = e as MyCubeBlock;
+            eye.Head = m.Translation + m.Up * (man != null ? 1.6 : 0.4);
+            if (block != null && block.CubeGrid != null) eye.Ship = Math.Max(1, block.CubeGrid.PositionComp.LocalVolume.Radius);
+            eye.Back = Behind(p, e.EntityId, man != null);
+            return eye.Head.IsValid();
+        }
+
+        private static double Behind(MyPlayer p, long entity, bool man)
+        {
+            if (Camera == null) return 0;
+            var a = new object[] { p.Id, entity, man, null };
+            if (!(bool)Camera.Invoke(Cameras.GetValue(MySession.Static), a)) return 0;
+            var s = a[3] as MyEntityCameraSettings;
+            return s == null || s.IsFirstPerson ? 0 : MathHelper.Clamp(s.Distance, 0, 500);
+        }
+
+        // ---------------------------------------------------------------- one player
+
+        public void Look(Viewer v, Eye eye)
+        {
+            var o = _e.OceanAt(eye.Head);
+            double top = o == null ? double.NaN : Water(o, eye);
+            if (double.IsNaN(top)) { Off(v); return; }
+
+            double depth = top - (eye.Head - o.Center).Length();
+            var want = Wanted(o, eye, depth);
+            // nobody sees a change while the camera is in the air; under water it goes step by step
+            if (!v.On || v.Kind == null || depth < -eye.Back - 1) v.Kind = want;
+            else if (v.Kind != want)
+            {
+                if (_tick - v.Turned >= FadeTicks) { v.Kind = Next(v.Kind, want); v.Turned = _tick; }
+                v.NextLook = _tick + FadeTicks;
+            }
+            bool near = Math.Abs(depth) < 6;
+            if (near) v.NextLook = Math.Min(v.NextLook, _tick + NearTicks);
+
+            double shift = SunShift(Vector3D.Dot(Vector3D.Normalize(eye.Head - o.Center), (Vector3D)MySector.DirectionToSunNormalized));
+            double weaker = Weaker(OverGround(o, eye), o.Planet.AtmosphereRadius), share = Whole / Math.Max(weaker, 0.1), storm;
+            if (depth < 0 && Storm(eye.Head, out storm)) share = storm;       // up there it is the real weather that shows
+
+            if (v.On && v.Kind == v.SentKind && Math.Abs(top - v.Top) < (near ? 0.1 : 1) && Math.Abs(shift - v.Shift) < 0.03 &&
+                Math.Abs(share - v.Share) * weaker < 0.015 && Math.Abs(depth - v.Depth) < Fine / 2 && _tick - v.Sent < AgainTicks) return;
+
+            var list = Balls(v.Kind, o.Center, eye.Head, top, depth, shift, share);
+            v.Entries = list.Count;
+            v.Top = top; v.Shift = shift; v.Depth = depth; v.Share = share; v.SentKind = v.Kind; v.Sent = _tick; v.On = true;
+            Lists++; Entries += list.Count;
+            Send(v.Who, With(o.Planet.EntityId, list));
+        }
+
+        // How far the visible water is from the planet's middle where he is (or next to him); NaN: no sea here, or one he is
+        // kept away from by dry land.
+        public double Water(WaterEngine.Ocean o, Eye eye)
+        {
+            double calm = o.Calm(eye.Head, _e.Surface);
+            if (!(calm < Reach) || calm < -3000 || o.DryZoneAt(eye.Head) != null) return double.NaN;
+            var rel = eye.Head - o.Center;
+            double r = rel.Length();
+            var dir = rel / r;
+            // a mine under dry land. A hole in the sea floor is full of water.
+            var ground = o.Planet.GetClosestSurfacePointGlobal(eye.Head);
+            if (r < (ground - o.Center).Length() - 2 && o.Calm(ground, _e.Surface) > 0) return double.NaN;
+
+            double drawn = Drawn(dir, o.SeaRadius);
+            if (double.IsNaN(drawn))
+            {
+                var side = Vector3D.CalculatePerpendicularVector(dir);
+                var other = Vector3D.Cross(dir, side);
+                for (int i = 0; i < 8 && double.IsNaN(drawn); i++)
+                {
+                    double a = i * Math.PI / 4;
+                    drawn = Drawn(Vector3D.Normalize(dir + (side * Math.Cos(a) + other * Math.Sin(a)) * (Around / r)), o.SeaRadius);
+                }
+                if (double.IsNaN(drawn)) return double.NaN;
+            }
+            var waves = o.Waves;
+            if (waves != null)
+            {
+                // the moving waves lie over the planet's own water. A swimmer's haze goes up and down with them, for everybody
+                // else it starts below the deepest trough.
+                double middle = o.SeaRadius + waves.Shift, rise, h = waves.At(o.Id, rel, out rise);
+                drawn = Math.Max(drawn, eye.Back <= 0 && Math.Abs(r - middle) < 8 ? middle + h + rise * 0.1 - 0.05 : middle - 0.7 * waves.Highest);
+            }
+            // a camera behind him looks at a place where the water may lie a little lower
+            return drawn - 0.03 - 0.01 * Math.Min(eye.Back, 100);
+        }
+
+        private double Drawn(Vector3D dir, double sea)
+        {
+            return _skin == null ? sea : _skin.At(dir) * _skinSize;
+        }
+
+        private double OverGround(WaterEngine.Ocean o, Eye eye)
+        {
+            double h = (eye.Head - o.Center).Length() - (o.Planet.GetClosestSurfacePointGlobal(eye.Head) - o.Center).Length();
+            // his camera may be nearer to the ground than he is, where the game shows more of the fog: that must not be too much
+            double near = 1.5 + eye.Back;
+            return h > 0 ? Math.Max(0, h - near) : Math.Min(0, h + near);
+        }
+
+        // The game shows less of a weather far above the ground and deep inside it.
+        public static double Weaker(double overGround, double air)
+        {
+            if (overGround < 0) { double q = 2 * Math.Min(-overGround, 100) / 100; return 1 - Math.Min(q * q, 1); }
+            return 1 - MathHelper.Clamp(overGround * overGround * 0.04 / air - 0.25, 0, 1);
+        }
+
+        // The lower the sun, the higher up it gets dark. sun: 1 = overhead, 0 = at the horizon. As light, see make_haze.py.
+        public static double SunShift(double sun)
+        {
+            double day = MathHelper.Clamp((sun + 0.06) / 0.5, 0, 1);
+            double s = Math.Min(4, -2 * Math.Log(Math.Max(day, 1e-6)));
+            return sun < 0 ? s + 2.2 * Math.Log(1 + 0.5 * sun) : s;           // the game itself darkens fog at night
+        }
+
+        // How strong the real weather is at a place; false when there is none.
+        private bool Storm(Vector3D p, out double strength)
+        {
+            strength = 0;
+            bool any = false;
+            foreach (var planet in _weather.GetWeatherPlanetData())
+            {
+                if (planet == null || planet.Weathers == null) continue;
+                foreach (var w in planet.Weathers)
+                {
+                    if (w == null || !(w.Radius > 0)) continue;
+                    double d = Vector3D.Distance(p, w.Position) / w.Radius;
+                    if (d < 1) { strength = (1 - d * d * d) * w.Intensity; return true; }
+                    // on the way of a storm that is somewhere else: the game would take this one, at no strength at all
+                    Vector3D a = w.StartPoint, b = w.EndPoint;
+                    if (a != b && Vector3D.Distance(p, VRage.Utils.MyUtils.GetClosestPointOnLine(ref a, ref b, ref p)) < w.Radius) any = true;
+                }
+            }
+            return any;
+        }
+
+        // ---------------------------------------------------------------- how clear the water is
+
+        private Kind Wanted(WaterEngine.Ocean o, Eye eye, double depth)
+        {
+            bool inside = depth > 0 && (eye.Back <= 0 || (eye.Ship <= 0 && eye.Back < 12)) && (Airtight(eye.Head) || _deep.HullKeepsDry(o, eye.Head));
+            double see = 50;                                  // a swimmer, m
+            if (eye.Ship > 0) see = 1.6 * eye.Ship + 45;      // a pilot has to see his own ship
+            if (eye.Back > 0) see = Math.Max(50, 3 * eye.Back + 15);
+            double much = S.HazeLook == "light" ? 1.5 : S.HazeLook == "thick" ? 0.67 : 1;
+            return Nearest(inside, inside ? 800 : see * 2 * much) ?? Nearest(false, see * 2 * much);
+        }
+
+        public Kind Nearest(bool room, double clear)
+        {
+            Kind best = null;
+            double off = double.MaxValue;
+            foreach (var k in _kinds)
+            {
+                double d = Math.Abs(Math.Log(k.Clear / clear));
+                if (k.Room == room && d < off) { off = d; best = k; }
+            }
+            return best;
+        }
+
+        // One step from the one towards the other. Between water and a room it changes where both are about as clear.
+        public Kind Next(Kind from, Kind to)
+        {
+            var goal = to;
+            if (from.Room != to.Room)
+            {
+                goal = Nearest(to.Room, from.Clear);
+                if (Math.Abs(Math.Log((double)goal.Clear / from.Clear)) < 0.25) return goal;
+            }
+            Kind best = null;
+            foreach (var k in _kinds)
+            {
+                if (k.Room != from.Room || k.Clear == from.Clear || (k.Clear > from.Clear) != (goal.Clear > from.Clear)) continue;
+                if (best == null || Math.Abs(k.Clear - from.Clear) < Math.Abs(best.Clear - from.Clear)) best = k;
+            }
+            return best ?? goal;
+        }
+
+        private bool Airtight(Vector3D p)
+        {
+            var grids = _e.GridsNow;
+            for (int i = 0; i < grids.Length; i++)
+            {
+                var g = grids[i] as MyCubeGrid;
+                if (g == null || g.MarkedForClose || g.Closed || g.PositionComp.WorldAABB.Contains(p) == ContainmentType.Disjoint) continue;
+                if (g.IsRoomAtPositionAirtight(g.WorldToGridInteger(p))) return true;
+            }
+            return false;
+        }
+
+        // ---------------------------------------------------------------- the list
+
+        // top: how far the water's surface is from the planet's middle. share: how strong.
+        public List<MyObjectBuilder_WeatherEffect> Balls(Kind kind, Vector3D middle, Vector3D at, double top, double depth, double shift, double share)
+        {
+            double perMeter = DarkLight / S.HazeDarkMeters;
+            var list = new List<MyObjectBuilder_WeatherEffect>();
+            for (int i = kind.Steps.Count - 1; i >= 0; i--)
+            {
+                double from = (kind.Steps[i].Light - shift) / perMeter;
+                bool last = from <= 0 || i == 0;              // the one right under the surface
+                if (!last && i % 4 != 0 && Math.Abs(from - depth) > Fine) continue;
+                list.Add(new MyObjectBuilder_WeatherEffect
+                {
+                    Weather = kind.Steps[i].Name, Position = at, StartPoint = middle, Radius = (float)(top - Math.Max(from, 0)), Intensity = (float)share,
+                    // EndPoint is StartPoint + Velocity * MaxLife / 60: a hundredth of a metre away, so the game measures from there.
+                    // In the middle of a long life the game leaves Intensity alone.
+                    Velocity = new Vector3D(3e-10, 0, 0), Life = 5000, MaxLife = Forever
+                });
+                if (last) break;
+            }
+            return list;
+        }
+
+        // The haze first, then the real weather.
+        private MyObjectBuilder_WeatherPlanetData[] With(long planet, List<MyObjectBuilder_WeatherEffect> haze)
+        {
+            var ours = new MyObjectBuilder_WeatherPlanetData { PlanetId = planet, Weathers = haze };
+            var all = new List<MyObjectBuilder_WeatherPlanetData> { ours };
+            foreach (var d in _weather.GetWeatherPlanetData())
+            {
+                if (d == null) continue;
+                if (d.PlanetId != planet) { all.Add(d); continue; }
+                ours.NextWeather = d.NextWeather;
+                if (d.Weathers != null) haze.AddRange(d.Weathers);
+            }
+            return all.ToArray();
+        }
+
+        public string StatusText()
+        {
+            if (_why != null) return "Haze under water: none, " + _why + ".";
+            if (_off) return "Haze under water: stopped after " + _faults + " errors (see the Torch log), until the next restart.";
+            if (!S.Haze) return "Haze under water: off.";
+            int on = 0, under = 0;
+            foreach (var v in _viewers.Values) { if (v.On) on++; if (v.On && v.Depth > 0) under++; }
+            return "Haze under water: " + S.HazeLook + ", dark from " + S.HazeDarkMeters.ToString("0", CultureInfo.InvariantCulture) + " m down, " +
+                   on + (on == 1 ? " player" : " players") + " near the sea, " + under + " under water.";
+        }
+    }
+}

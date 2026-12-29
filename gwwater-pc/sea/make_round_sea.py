@@ -4,7 +4,7 @@
 usage: python make_round_sea.py <planetdata folder> <out folder>
   Models/GW/GW_SeaSphere.mwm   the tones: every cell with water
   Models/GW/GW_SeaWaves.mwm    running waves: every cell with deep water, cut off where the shallows begin
-  Models/GW/GW_SeaCoast.mwm    the shallows: cells cut along the lines of equal colour, one of eight steps for each piece
+  Models/GW/GW_SeaCoast.mwm    the shallows: cells cut along the lines of equal colour, one of sixteen steps for each piece
 
 sea_layout.py tells what the sheets are for and where things lie in the pictures (paint_round_sea.py).
 
@@ -29,8 +29,9 @@ import numpy as np
 from contourpy import contour_generator
 from numba import njit, prange
 from scipy import ndimage
+from shapely import unary_union
 from shapely.geometry import LineString
-from shapely.ops import polygonize, unary_union
+from shapely.ops import polygonize
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import find_dry_cuts as dry  # noqa: E402
@@ -38,7 +39,8 @@ import sea_layout as L       # noqa: E402
 
 R, CELLS = L.R, L.CELLS
 FINE = 16                    # looks at the water in this many steps along a cell (37 m)
-SOFT = 0.012                 # lines of equal colour may be this far off, in cells (7 m): the steps are only 10 to 30 m wide
+SOFT = 0.012                 # lines of equal colour may be this far off, in cells (7 m), but never more than half a step
+NARROW = 0.011               # where a step is narrower than this, in cells (6.5 m), only every second line is cut, or every fourth
 UNDER = 0.35                 # the sheets go on this deep into the beach
 WARP = 0.6                   # a cell whose two triangles are this flat, in metres, is cut as one piece
 SHEETS = {'GW_SeaSphere': 'GW_Sea', 'GW_SeaWaves': 'GW_SeaWaves', 'GW_SeaCoast': 'GW_SeaCoast'}
@@ -96,6 +98,19 @@ def on_sheet(c, main, x, y):
     return np.where(x + y <= 1, a * (1 - x - y) + b * x + e * y, d * (x + y - 1) + e * (1 - x) + b * (1 - y))
 
 
+def moved(c, main, v, off):
+    """Where on the sheet a corner really is: stored in 16 bits it lies a few metres beside its place v, by off. Its place in the
+    picture has to go along, or the waves would be bent there."""
+    x, y = v[:, 0], v[:, 1]
+    a, b, d, e = c
+    first = (x >= y if main else x + y <= 1)[:, None]
+    right = np.where(first, b - a, d - e)
+    up = np.where(first, d - b if main else e - a, e - a if main else d - b)
+    xx, yy, xy = (right * right).sum(1), (up * up).sum(1), (right * up).sum(1)
+    p, q = (off * right).sum(1), (off * up).sum(1)
+    return v + np.stack([p * yy - q * xy, q * xx - p * xy], 1) / (xx * yy - xy * xy)[:, None]
+
+
 def look(args):
     """Depth and colour step of the water on a fine net over one side."""
     folder, side, at, main = args
@@ -106,7 +121,7 @@ def look(args):
     x, y = np.meshgrid(k / FINE - cell, k / FINE - cell)
     ci, cj = np.meshgrid(cell, cell)
     soft = L.smooth_ground(planet, side)
-    depth, step = np.zeros((n, n), np.float32), np.zeros((n, n), np.float32)
+    depth, step = (np.zeros((n, n), np.float32) for _ in range(2))
     for r in range(0, n, 512):
         s = np.s_[r:r + 512]
         xi, yi, a, b = x[s][..., None], y[s][..., None], ci[s], cj[s]
@@ -116,8 +131,15 @@ def look(args):
                      np.where(xi + yi <= 1, c0 * (1 - xi - yi) + c1 * xi + c3 * yi, c2 * (xi + yi - 1) + c3 * (1 - xi) + c1 * (1 - yi)))
         far = np.linalg.norm(p, axis=-1)
         depth[s] = far * R - R - planet.height(p / far[..., None])
-        step[s] = L.step_of(L.colour(depth[s], L.ground_at(soft, a + x[s], b + y[s])))
+        step[s] = L.step_of(L.colour(depth[s], L.ground_at(soft, a + x[s], b + y[s]))) + L.patches(p / far[..., None])
     return depth, step
+
+
+def apart(depth, step):
+    """How far apart the lines of equal colour are in this cell, in cells: the middle value of its shallows."""
+    y, x = np.gradient(step, 1 / FINE)
+    m = (step > L.EDGE) & (step < 1) & (depth > -UNDER)
+    return (L.LIMITS[1] - L.LIMITS[0]) / max(np.median(np.hypot(x, y)[m]), 1e-6) if m.any() else 1.0
 
 
 def between(a, x, y):
@@ -142,14 +164,14 @@ def cut(depth, step, main):
     lines = [LineString([(0, 0), (1, 0), (1, 1), (0, 1), (0, 0)])]
     if main is not None:
         lines.append(LineString([(0, 0), (1, 1)] if main else [(1, 0), (0, 1)]))
-    net = contour_generator(x=g, y=g, z=step)
-    for v in L.LIMITS:
-        lines += [LineString(q).simplify(SOFT) for q in net.lines(v) if len(q) > 1]
+    far = apart(depth, step)
+    every = 1 if far > NARROW else 2 if far > NARROW / 2 else 4
+    net, soft = contour_generator(x=g, y=g, z=step), min(SOFT, far * every / 2)
+    for v in L.LIMITS[::every]:
+        lines += [LineString(q).simplify(soft) for q in net.lines(v) if len(q) > 1]
     lines += [LineString(q).simplify(SOFT) for q in contour_generator(x=g, y=g, z=depth).lines(-UNDER) if len(q) > 1]
     out = []
-    for f in polygonize(unary_union(lines)):
-        if f.area < 2e-4:                                   # 70 m2: too small to see, the tones lie below
-            continue
+    for f in polygonize(unary_union(lines, grid_size=1 / L.GRID)):
         q = f.centroid if f.contains(f.centroid) else f.representative_point()
         if between(depth, q.x, q.y) < -UNDER:
             continue
@@ -375,7 +397,7 @@ def main():
                 uv = np.stack([(calm[j[k], i[k]][:, None] + np.array([0, 1, 1, 0])) / 2, jj.astype(float)], -1)
                 waves.cells(d[s, jj, ii], h[s, jj, ii], uv, t, r)
             jobs.append((depth, step, main_[s], [(j, i, warped((at[s, j, i], at[s, j, i + 1], at[s, j + 1, i + 1], at[s, j + 1, i])) < WARP)
-                                                 for j, i in zip(*np.nonzero(wet & ~deep))]))
+                                                        for j, i in zip(*np.nonzero(wet & ~deep))]))
             count += (wet.sum(), (wet & deep).sum(), (wet & ~deep).sum())
         clock('cells with water %d, all deep %d, at a coast %d' % tuple(count))
         for s, found in enumerate(pool.map(pieces, jobs)):
@@ -392,14 +414,18 @@ def main():
                 m = np.s_[n:n + len(v)]
                 n += len(v)
                 hh = q[m].copy()
+                at_ = hh[:, :3] * hh[:, 3:] - c
                 for w in np.nonzero(corner[m])[0]:                   # the cell's own corners stay exactly the same
-                    hh[w] = h[s, j + int(v[w, 1]), i + int(v[w, 0])]
+                    hh[w], at_[w] = h[s, j + int(v[w, 1]), i + int(v[w, 0])], 0
                 dd = c / np.linalg.norm(c, axis=1, keepdims=True)
+                x, y = moved([at[s, j, i], at[s, j, i + 1], at[s, j + 1, i + 1], at[s, j + 1, i]], main_[s][j, i], v, at_).T
                 if k == 0:
-                    waves.add(dd, hh, np.stack([(calm[j, i] + v[:, 0]) / 2, v[:, 1]], 1), t, r)
+                    waves.add(dd, hh, np.stack([(calm[j, i] + x) / 2, y], 1), t, r)
                 else:
-                    e = L.STEPS - k                                  # 0 at the beach
-                    coast.add(dd, hh, np.stack([(e % 2 + v[:, 0]) / 2, (e // 2 + v[:, 1]) / 4], 1), t, r)
+                    # from -0.5 to 0.5, where a 16-bit float has the finest steps
+                    row = L.ROWS.index(L.STEPS - k)
+                    row -= L.STEPS * (row >= L.STEPS // 2)
+                    coast.add(dd, hh, np.stack([x, (row + np.clip(y, 0, 1)) / L.STEPS], 1), t, r)
     clock('coast cut')
     files = {}
     for name, sheet in (('GW_SeaSphere', tones), ('GW_SeaWaves', waves), ('GW_SeaCoast', coast)):

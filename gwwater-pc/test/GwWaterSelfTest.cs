@@ -41,8 +41,8 @@ namespace GoldensWasteland.Water
         private bool _done, _partDone, _ok = true;
         // The parts of the test, in this order. "hull" is the list of times in Step, the others run in the plugin's
         // stand-in, one after the other. A run can be told to do only some of them.
-        private static readonly string[] Hosted = { "deep", "waves", "float", "props" };
-        private string[] _parts = { "hull", "deep", "waves", "float", "props" };
+        private static readonly string[] Hosted = { "deep", "waves", "float", "props", "haze" };
+        private string[] _parts = { "hull", "deep", "waves", "float", "props", "haze" };
         private string _part;
         private int _partFrom;
         private readonly List<Probe> _probes = new List<Probe>();

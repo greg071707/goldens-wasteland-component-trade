@@ -3,11 +3,13 @@
 
 usage: python -I build_planet.py <newest planet zip> <sea folder> <out zip> [new version]
 
-<sea folder> holds Models/GW/GW_SeaSphere.mwm (make_round_sea.py) and Textures/GW/Water/GW_Sea_*.dds (paint_round_sea.py).
-Only the sea changes: its model, its two pictures and its layer in the planet definition; the old foam and the pictures of
-the old looks go. COPYRIGHT.txt goes to the root, the same one as in the Ballast Tank mod. With a version, the two places
-that name the planet's version get it too. Every other file is copied as it is, and the result is checked against the input.
-Stops when the zip is not the planet the sea was made for (its heights decide where the sea has holes over the dry pits).
+<sea folder> holds the three models of the sea in Models/GW (make_round_sea.py) and their pictures in Textures/GW/Water
+(paint_round_sea.py). Only the sea changes: its models, its pictures, its layers in the planet definition, and the haze under
+water (make_haze.py, written here because it depends on the air of the planet); the old foam and the pictures of the old
+looks go. COPYRIGHT.txt goes to the root, the same one as in the Ballast Tank mod. With a version, the two places that name
+the planet's version get it too. Every other file is copied as it is, and the result is checked against the input.
+Stops when the zip is not the planet the sea was made for: its heights and its ground decide where the sea has holes over the
+dry pits and how the shallows look.
 """
 import hashlib
 import os
@@ -17,13 +19,15 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import make_haze      # noqa: E402
 import set_round_sea  # noqa: E402
 
 SBC = 'Data/GW_PlanetGeneratorDefinitions.sbc'
 MOD = 'metadata.mod'
 HEIGHTS = 'Data/PlanetDataFiles/GWWastelandS4/'
 OWNER = 'COPYRIGHT.txt'
-NEW = ('Models/GW/GW_SeaSphere.mwm', 'Textures/GW/Water/GW_Sea_cm.dds', 'Textures/GW/Water/GW_Sea_alphamask.dds')
+HAZE = 'Data/GW_WaterHaze.sbc'
+NEW = ['Models/GW/%s.mwm' % m for m, _ in set_round_sea.SHEETS] + ['Textures/GW/Water/%s_%s.dds' % (t, k) for _, t in set_round_sea.SHEETS for k in ('cm', 'alphamask')]
 
 
 def old(name):
@@ -41,9 +45,10 @@ def main():
     if scripts:
         sys.exit('this is the PC version with scripts, not the Xbox one: ' + ', '.join(scripts))
     for face in ('front', 'back', 'left', 'right', 'up', 'down'):
-        with open(os.path.join(HERE, '..', 'planetdata', HEIGHTS + face + '.png'), 'rb') as f:
-            if hashlib.sha256(f.read()).digest() != hashlib.sha256(z.read(names[HEIGHTS + face + '.png'])).digest():
-                sys.exit('the heights of %s.png changed: run make_round_sea.py again with the new ones first' % face)
+        for kind in ('', '_mat'):
+            with open(os.path.join(HERE, '..', 'planetdata', HEIGHTS + face + kind + '.png'), 'rb') as f:
+                if hashlib.sha256(f.read()).digest() != hashlib.sha256(z.read(names[HEIGHTS + face + kind + '.png'])).digest():
+                    sys.exit('%s%s.png changed: run make_round_sea.py and paint_round_sea.py again with the new maps first' % (face, kind))
 
     new = {}
     for n in NEW:
@@ -62,6 +67,7 @@ def main():
             new[n], times = re.subn(where, lambda m: m[1] + sys.argv[4].encode(), new[n])
             if times != 1:
                 sys.exit('%s names the version %d times' % (n, times))
+    new[HAZE] = make_haze.text(new[SBC].decode())[0].encode()
     kept = [n for n in names if n not in new and not old(n)]
     left = b'\n'.join(z.read(names[n]) for n in kept if n.lower().endswith('.sbc')) + new[SBC]
     for n in names:

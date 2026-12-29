@@ -23,6 +23,7 @@ namespace GwWater
 
         public readonly DeepSea Deep;
         public readonly Waves Waves;
+        public readonly Haze Haze;
 
         public string ConfigPath;
         public Func<WaterSettings, string> Serialize;
@@ -52,6 +53,7 @@ namespace GwWater
             Engine.Log = s => Info(s);
             Deep = new DeepSea(Engine, s => Info(s), s => Warn(s));
             Waves = new Waves(Engine, s => Info(s), s => Warn(s));
+            Haze = new Haze(Engine, Deep, s => Info(s), s => Warn(s));
         }
 
         // ---------------------------------------------------------------- settings
@@ -128,6 +130,7 @@ namespace GwWater
             Deep.Reset();
             DeepSea.Current = Deep;
             Waves.SessionLoaded();
+            Haze.SessionLoaded();
             Loaded = true;
             Info("GwWater " + WaterEngine.Version + ": water " + (Settings.Enabled ? "ON" : "OFF") + ", sea level " + Settings.SeaLevelMeters +
                  " m on " + (Settings.AllPlanets ? "all planets" : string.Join(", ", Settings.Planets)) + ", surface " + Engine.SurfaceInfo + ".");
@@ -140,6 +143,7 @@ namespace GwWater
             DeepSea.Current = null;
             Deep.Reset();
             try { Waves.SessionUnloading(); } catch (Exception) { }
+            Haze.SessionUnloading();
             try { Engine.HideAllHud(); } catch (Exception) { }
             SmoothPilot.Grids = null;
             try { SaveThrusters(); } catch (Exception) { }   // not switched back on: the saved world keeps them off
@@ -157,6 +161,7 @@ namespace GwWater
             Engine.Surface = null;
             Engine.WaterScale = 1;
             Waves.Base = 0;
+            Haze.Skin(null, 0);
             if (!Settings.MatchVisibleSurface) { Engine.SurfaceInfo = "perfect sphere (MatchVisibleSurface off)"; return; }
             if (RoundSea()) return;
             try
@@ -190,8 +195,10 @@ namespace GwWater
                     try
                     {
                         double size, top;
-                        if (!SeaSurface.IsRound(ReadFile(layer.Model), out size, out top)) continue;
+                        var model = ReadFile(layer.Model);
+                        if (!SeaSurface.IsRound(model, out size, out top)) continue;
                         Engine.WaterScale = size * drawn / planet.AverageRadius;
+                        Haze.Skin(new SeaSkin(model), drawn);
                         Waves.Base = (top - size) * drawn;
                         Engine.SurfaceInfo = "smooth sphere, " + Path.GetFileName(layer.Model) + " of the planet mod, " +
                                              ((Engine.WaterScale - 1) * planet.AverageRadius).ToString("0.0") + " m";
@@ -236,6 +243,7 @@ namespace GwWater
                 Waves.Update();
                 Engine.Update();
                 Deep.Update();
+                Haze.Update();
                 // PC players with the planet's water script work the water out themselves: leave their games alone
                 SmoothPilot.Grids = Settings.Enabled && Settings.SmoothPilotInWater && !ScriptPresent ? Engine.PilotedInWater : null;
                 if (_tick % 600 == 300 && Engine.ThrustersDirty) SaveThrusters();
@@ -289,7 +297,7 @@ namespace GwWater
         }
 
         // Called when the host stops driving the water while the session goes on.
-        public void Stop() { SmoothPilot.Grids = null; Engine.HideAllHud(); Waves.Clear(); }
+        public void Stop() { SmoothPilot.Grids = null; Engine.HideAllHud(); Waves.Clear(); Haze.Clear(); }
 
         public bool ScriptPresent { get { return _tick - _scriptSeenTick < 180; } }
 
@@ -300,6 +308,7 @@ namespace GwWater
             text += " Smooth piloting: " + (Settings.SmoothPilotInWater ? SmoothPilot.State : "off") + ".";
             text += " " + Waves.StatusText();
             text += " " + Deep.StatusText();
+            text += " " + Haze.StatusText();
             if (FaultText.Length > 0) text += " " + FaultText;
             return text;
         }
@@ -333,6 +342,21 @@ namespace GwWater
             return Settings.Waves
                 ? "Waves are ON, size " + Settings.WaveSize + ". They come up around players at sea within a few seconds."
                 : "Waves are OFF: the sea goes flat.";
+        }
+
+        // "!water haze on|off|light|normal|thick"
+        public string SetHaze(string what)
+        {
+            what = (what ?? "").Trim().ToLowerInvariant();
+            bool on;
+            if (what.Length == 0) return Haze.StatusText() + " Use !water haze on, off, light, normal or thick.";
+            if (WaterSettings.HazeName(what) != null) { Settings.HazeLook = WaterSettings.HazeName(what); Settings.Haze = true; }
+            else if (WaterEngine.ParseBool(what, out on)) Settings.Haze = on;
+            else return "Use !water haze on, off, light, normal or thick.";
+            SettingsChanged(false);
+            return Haze.Why != null ? Haze.StatusText()
+                : Settings.Haze ? "Haze under water is ON, " + Settings.HazeLook + ". Everybody at sea sees it within a second."
+                : "Haze under water is OFF: the sea is clear.";
         }
 
         public string Here(Vector3D pos) { return Engine.HereText(pos) + Deep.HereText(pos); }

@@ -141,16 +141,21 @@ namespace GwWater
             var ground = planet.GetClosestSurfacePointGlobal(p);
             double rGround = (ground - o.Center).Length();
             if ((p - o.Center).Length() < rGround - 2 && o.Height(ground, _e.Surface) > 0) return false;
-            // below deck on a ship that sticks out of the water: its hull keeps the sea out, open hatch or not
+            return !HullKeepsDry(o, p);
+        }
+
+        // Below deck on a ship that sticks out of the water: its hull keeps the sea out, open hatch or not.
+        public bool HullKeepsDry(WaterEngine.Ocean o, Vector3D p)
+        {
             var up = Vector3D.Normalize(p - o.Center);
             var grids = _e.GridsNow;
             for (int i = 0; i < grids.Length; i++)
             {
                 var g = grids[i];
                 if (g == null || g.MarkedForClose || g.Closed || g.WorldAABB.Contains(p) == ContainmentType.Disjoint) continue;
-                if (WaterEngine.Encloses(g, p, up) && Highest(g, o) > 0.5) return false;
+                if (WaterEngine.Encloses(g, p, up) && Highest(g, o) > 0.5) return true;
             }
-            return true;
+            return false;
         }
 
         private static void Corners(IMyCubeGrid g, Vector3D[] to)

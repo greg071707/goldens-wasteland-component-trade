@@ -337,7 +337,7 @@ namespace DsHarness
 
         private static void Build(string name, Vector3D pos, int sx, int sy, int sz, bool hollow, bool hatch = false) { BuildAt(name, pos, _dir, sx, sy, sz, hollow, hatch); }
 
-        private static void BuildAt(string name, Vector3D pos, Vector3D up, int sx, int sy, int sz, bool hollow, bool hatch = false)
+        public static MyCubeGrid BuildAt(string name, Vector3D pos, Vector3D up, int sx, int sy, int sz, bool hollow, bool hatch = false)
         {
             var ob = new MyObjectBuilder_CubeGrid
             {
@@ -357,8 +357,9 @@ namespace DsHarness
             // the game only works out rooms on grids with a block that uses gas
             if (hollow) ob.CubeBlocks.Add(new MyObjectBuilder_AirVent { SubtypeName = "", Min = new SerializableVector3I(-hx + 1, -hy + 1, -hz + 1), Enabled = false });
             var g = MyEntities.CreateFromObjectBuilderAndAdd(ob, false) as MyCubeGrid;
-            if (g == null) { Check(false, "could not build " + name); return; }
+            if (g == null) { Check(false, "could not build " + name); return null; }
             G[name] = g; Blocks[name] = g.BlocksCount;
+            return g;
         }
     }
 }

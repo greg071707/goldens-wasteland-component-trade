@@ -5,7 +5,7 @@
       <TypeId>PlanetGeneratorDefinition</TypeId>
       <SubtypeId>GWWastelandS4</SubtypeId>
     </Id>
-    <DisplayName>GW Wasteland S4 v1.5</DisplayName>
+    <DisplayName>GW Wasteland S4 v2.0</DisplayName>
     <Public>true</Public>
     <AllowSurfaceEconomyStations>false</AllowSurfaceEconomyStations>
     <AllowOrbitalEconomyStations>false</AllowOrbitalEconomyStations>
@@ -285,10 +285,56 @@
 				<FadeOutRelativeAltitudeStart>0</FadeOutRelativeAltitudeStart>
 				<FadeOutRelativeAltitudeEnd>0</FadeOutRelativeAltitudeEnd>
 				<Color>
-					<X>1</X>
+					<X>0.5371</X>
+					<Y>0.5371</Y>
+					<Z>0.5371</Z>
+					<W>10000000000000</W>
+				</Color>
+			</CloudLayer>
+			<CloudLayer>
+				<Model>Models/GW/GW_SeaWaves.mwm</Model>
+				<Textures>
+					<Texture>Textures/GW/Water/GW_SeaWaves.dds</Texture>
+				</Textures>
+				<RelativeAltitude>-1.0</RelativeAltitude>
+				<RotationAxis>
+					<X>0</X>
 					<Y>1</Y>
-					<Z>1</Z>
-					<W>1000000000</W>
+					<Z>0</Z>
+				</RotationAxis>
+				<AngularVelocity>0</AngularVelocity>
+				<InitialRotation>0</InitialRotation>
+				<ScalingEnabled>false</ScalingEnabled>
+				<FadeOutRelativeAltitudeStart>0</FadeOutRelativeAltitudeStart>
+				<FadeOutRelativeAltitudeEnd>0</FadeOutRelativeAltitudeEnd>
+				<Color>
+					<X>0.5371</X>
+					<Y>0.5371</Y>
+					<Z>0.5371</Z>
+					<W>10000000000000</W>
+				</Color>
+			</CloudLayer>
+			<CloudLayer>
+				<Model>Models/GW/GW_SeaCoast.mwm</Model>
+				<Textures>
+					<Texture>Textures/GW/Water/GW_SeaCoast.dds</Texture>
+				</Textures>
+				<RelativeAltitude>-1.0</RelativeAltitude>
+				<RotationAxis>
+					<X>0</X>
+					<Y>1</Y>
+					<Z>0</Z>
+				</RotationAxis>
+				<AngularVelocity>0</AngularVelocity>
+				<InitialRotation>0</InitialRotation>
+				<ScalingEnabled>false</ScalingEnabled>
+				<FadeOutRelativeAltitudeStart>0</FadeOutRelativeAltitudeStart>
+				<FadeOutRelativeAltitudeEnd>0</FadeOutRelativeAltitudeEnd>
+				<Color>
+					<X>0.5371</X>
+					<Y>0.5371</Y>
+					<Z>0.5371</Z>
+					<W>10000000000000</W>
 				</Color>
 			</CloudLayer>
 

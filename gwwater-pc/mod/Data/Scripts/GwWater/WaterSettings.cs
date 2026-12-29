@@ -133,6 +133,16 @@ namespace GoldensWasteland.Water
         // At most this many groups of players have waves around them at the same time.
         public int WavePatches = 4;
 
+        // ---- haze under water (new in 1.7, plugin only; needs planet 2.0)
+
+        // One sees a few dozen metres under water and no further, less the deeper it is, and it gets darker, as in a real
+        // sea. Pilots see further, so they can steer, and dry rooms stay clear.
+        public bool Haze = true;
+        // "light", "normal" or "thick".
+        public string HazeLook = "normal";
+        // No daylight is left at this depth, m.
+        public double HazeDarkMeters = 200;
+
         // ---- the deep (new in 1.5, plugin only)
 
         // No oxygen under the surface. Airtight rooms and cockpits, and closed helmets, work as usual.
@@ -263,6 +273,8 @@ namespace GoldensWasteland.Water
             WaveRocking = Range(WaveRocking, 0, 2, 1);
             WaveShoreDepth = Range(WaveShoreDepth, 0, 200, 10);
             WavePatches = Range(WavePatches, 0, 8);
+            HazeLook = HazeName(HazeLook) ?? "normal";
+            HazeDarkMeters = Range(HazeDarkMeters, 30, 2000, 200);
             CrushWhere = CrushPlace(CrushWhere) ?? "floor";
             CrushZoneMeters = Range(CrushZoneMeters, 0, 5000, 50);
             CrushMinDepthMeters = Range(CrushMinDepthMeters, 5, 5000, 40);
@@ -293,6 +305,14 @@ namespace GoldensWasteland.Water
             if (s == null) return null;
             s = s.Trim().ToLowerInvariant();
             return s == "calm" || s == "normal" || s == "storm" ? s : null;
+        }
+
+        // "light", "normal" or "thick"; null when it is none of them.
+        public static string HazeName(string s)
+        {
+            if (s == null) return null;
+            s = s.Trim().ToLowerInvariant();
+            return s == "light" || s == "normal" || s == "thick" ? s : null;
         }
 
         // "floor", "depth" or "deepest"; null when it is none of them.

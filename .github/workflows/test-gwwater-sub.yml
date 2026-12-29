@@ -26,7 +26,7 @@ jobs:
           MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           only=$(printf '%s' "$MESSAGE" | grep -oE '\[only [a-z ]+\]' | head -1 | sed -E 's/^\[only (.*)\]$/\1/')
-          printf '%s\n' ${only:-hull deep waves float props} | jq -R . | jq -cs . | sed 's/^/parts=/' | tee -a "$GITHUB_OUTPUT"
+          printf '%s\n' ${only:-hull deep waves float props haze} | jq -R . | jq -cs . | sed 's/^/parts=/' | tee -a "$GITHUB_OUTPUT"
 
   test:
     needs: parts

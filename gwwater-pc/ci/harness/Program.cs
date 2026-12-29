@@ -47,6 +47,14 @@ namespace DsHarness
             var room = GwWater.DeepSea.FindRoom();
             if (room != null) harmony.Patch(room, postfix: new HarmonyMethod(GwWater.DeepSea.RoomSuffix));
             Console.WriteLine("HARNESS: no air under water " + GwWater.DeepSea.OxygenState + ", open rooms " + (room != null));
+            // 1.7
+            if (GwWater.Haze.Ready)
+            {
+                harmony.Patch(GwWater.Haze.Sync, prefix: new HarmonyMethod(GwWater.Haze.SyncPrefix));
+                harmony.Patch(GwWater.Haze.Join, postfix: new HarmonyMethod(GwWater.Haze.JoinSuffix));
+                GwWater.Haze.PatchState = "on";
+            }
+            Console.WriteLine("HARNESS: haze under water " + GwWater.Haze.PatchState);
             var exe = Assembly.LoadFrom(Path.Combine(dir, "SpaceEngineersDedicated.exe"));
             var main = exe.EntryPoint;
             object ret = main.Invoke(null, main.GetParameters().Length == 0 ? null : new object[] { args });
