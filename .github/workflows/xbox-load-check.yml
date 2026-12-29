@@ -42,16 +42,16 @@ jobs:
         if: matrix.run == 'code'
         run: |
           $ErrorActionPreference = 'Continue'
-          Get-ChildItem se_ds/Content/Data -Recurse -Include *.resx, *.txt, *.sbc | Select-String -Pattern 'error occurred while loading|may be corrupted' -Context 2,1 | Where-Object { $_.Path -notmatch '\.[a-z]{2}(-[A-Z]{2})?\.resx' } | Select-Object -First 10 | ForEach-Object { $_.ToString() }
           dotnet tool install -g ilspycmd | Out-Null; $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
-          foreach ($f in Get-ChildItem se_ds/DedicatedServer64 -Filter *.dll | Where-Object Name -match '^(Sandbox.Game|VRage.*|SpaceEngineers.Game)\.dll$') { ilspycmd -p -o "src/$($f.BaseName)" $f.FullName 2>&1 | Out-Null }
-          $all = Get-ChildItem src -Recurse -Filter *.cs
-          function show($file, $pat, $a, $b) { "##### $file :: $pat"; $all | Where-Object Name -match $file | Select-String -Pattern $pat -Context $a, $b | ForEach-Object { $m = $_; ($m.Context.PreContext + ('>' + $m.Line) + $m.Context.PostContext) -join "`n"; '--' } }
-          "##### limit users"; $all | Select-String -Pattern 'LIMIT_LOCAL_STORAGE_CACHE|CACHE_BYTES|StorageCacheLimit|LocalStorageCache|filesize_uncompressed|FilesizeUncompressed|\.Size = |not enough space|DiskFull|FreeSpace' | ForEach-Object { "$($_.Filename):$($_.LineNumber) $($_.Line.Trim())" } | Select-Object -First 80
-          show 'MyGuiScreenLoading.cs' 'void OnLoadException|void UnloadOnException' 0 45
-          show 'MyModIo.*\.cs' 'LIMIT_LOCAL|DownloadModsBlocking|void Download|Unzip|ZipFile|ExtractTo|class .*Cache' 6 50
-          show 'MyWorkshop.cs' 'DownloadWorldModsBlockingInternal|LIMIT_LOCAL|DownloadModsBlockingUGC|bool UpdateMod|IsUpToDate' 2 60
-          show 'MyDefinitionManager.cs' 'IsDedicated' 6 14
+          $g = 'se_ds/DedicatedServer64/Sandbox.Game.dll'
+          function part($t, $pat, $a, $b, $dll = $g) { "##### $t"; ilspycmd -t $t $dll 2>&1 | Select-String -Pattern $pat -Context $a, $b | ForEach-Object { ($_.Context.PreContext + ('>' + $_.Line) + $_.Context.PostContext) -join "`n"; '--' } }
+          part 'Sandbox.Game.Gui.MyGuiScreenLoading' 'void OnLoadException|void UnloadOnException' 0 40
+          part 'Sandbox.Game.Entities.Planet.MyPlanet' 'throw |Generator == null' 8 6
+          part 'Sandbox.Game.Entities.MyPlanet' 'throw |Generator == null' 8 6
+          part 'Sandbox.Engine.Networking.MyWorkshop' 'LIMIT_LOCAL|DownloadWorldModsBlockingInternal\(|CacheFull|Cache|throw ' 4 40
+          part 'Sandbox.Game.World.MySession' 'throw ' 8 2
+          part 'Sandbox.Definitions.MyDefinitionManager' 'throw |IsDedicated' 8 6
+          ilspycmd -l c $g | Select-String 'MyGuiScreenLoading|\.MyPlanet$|MyWorkshop$' | ForEach-Object { $_.Line }
           exit 0
       - name: Build harness
         if: matrix.run != 'code'
