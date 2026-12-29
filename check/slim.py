@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved.
 # Test only: rewrites a mod's models without the empty padding and without corners stored more than once, checks that
-# every triangle still has exactly the same corners, and tells how much smaller the mod gets. usage: slim.py <mod.zip> ...
+# every triangle still has exactly the same corners, and tells how much smaller the mod gets.
+# usage: slim.py [--out folder] <mod.zip> ...   (--out writes the smaller mods there)
 import os, struct, sys, zipfile, zlib
 import numpy as np
 MB = 1048576
@@ -76,10 +77,18 @@ def slim(b):
     for (p, m), (q, _) in zip(runs, runs2):
         if not np.array_equal(a[np.frombuffer(b, dtype="<i4", count=m, offset=p)], a2[np.frombuffer(out, dtype="<i4", count=m, offset=q)]): raise SystemExit("a corner changed")
     return out, (n, len(keep))
-for f in sys.argv[1:]:
-    z = zipfile.ZipFile(f); was = zipped = now = nowz = same = files = corners = left = other = 0
+files_in = sys.argv[1:]; folder = None
+if files_in[0] == "--out": folder = files_in[1]; files_in = files_in[2:]; os.makedirs(folder, exist_ok=True)
+for f in files_in:
+    z = zipfile.ZipFile(f); w = zipfile.ZipFile(os.path.join(folder, os.path.basename(f)), "w", zipfile.ZIP_DEFLATED, compresslevel=6) if folder else None
+    was = zipped = now = nowz = same = files = corners = left = other = 0
     for i in z.infolist():
-        if not i.filename.lower().endswith(".mwm"): other += i.compress_size; continue
-        b = z.read(i); s, c = slim(b); files += 1; was += len(b); zipped += i.compress_size; now += len(s); nowz += len(zlib.compress(s, 9))
+        if not i.filename.lower().endswith(".mwm"):
+            other += i.compress_size
+            if w: w.writestr(i, z.read(i))
+            continue
+        b = z.read(i); s, c = slim(b); files += 1; was += len(b); zipped += i.compress_size; now += len(s); nowz += len(zlib.compress(s, 9 if not w else 1))
         if c: corners += c[0]; left += c[1]
+        if w: w.writestr(i.filename, s)
     print(f"{os.path.basename(f)}: {files} models checked, every triangle keeps its exact corners | unpacked {was / MB:.0f} MB to {now / MB:.0f} MB | zipped {zipped / MB:.1f} MB to {nowz / MB:.1f} MB | corners in the slimmed ones {corners:,} to {left:,} | whole mod zipped {(zipped + other) / MB:.0f} MB to {(nowz + other) / MB:.0f} MB")
+    if w: w.close(); print("  written:", os.path.getsize(os.path.join(folder, os.path.basename(f))) / MB, "MB")

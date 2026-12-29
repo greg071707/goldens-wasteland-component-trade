@@ -13,7 +13,5 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Get the mods with many models of our own
-        run: python3 -I check/get.py mods 6633491 6577441 1568642 6483494
-      - name: Slim the models without changing the picture
-        run: python3 -m venv v && v/bin/pip install -q numpy && v/bin/python -I check/slim.py mods/1568642.zip mods/6483494.zip mods/6577441.zip mods/6633491.zip
+      - name: Which file of each mod is live now
+        run: python3 -I check/live.py 6633491 6577441 6582918 6632387 6609814 6581987 6483494 1568642 6595113 6565455 6610189 6586776
