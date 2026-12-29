@@ -10,6 +10,7 @@ namespace DsHarness {
       var b = typeof(MyWorkshop).Assembly.GetType("Sandbox.Engine.Multiplayer.MyDedicatedServerBase");
       var set = b == null ? null : AccessTools.PropertySetter(b, "Mods");
       if (set != null) h.Patch(set, prefix: new HarmonyMethod(typeof(Program).GetMethod(nameof(Skip), S)));
+      Spawn.Hook(h);
       var main = Assembly.LoadFrom(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "SpaceEngineersDedicated.exe")).EntryPoint;
       object r = main.Invoke(null, main.GetParameters().Length == 0 ? null : new object[] { args });
       return r is int i ? i : 0;

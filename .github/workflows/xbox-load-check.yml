@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [code]
+        run: [oldplanet, s4planet]
     defaults:
       run:
         shell: pwsh
@@ -38,64 +38,29 @@ jobs:
           for ($i = 1; $i -le 3; $i++) { & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit; if (Test-Path $exe) { break } }
           if (-not (Test-Path $exe)) { throw "download failed" }
           exit 0
-      - name: What the error text means in the game code
-        if: matrix.run == 'code'
-        run: |
-          $ErrorActionPreference = 'Continue'
-          dotnet tool install -g ilspycmd | Out-Null; $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
-          $g = 'se_ds/DedicatedServer64/Sandbox.Game.dll'
-          function part($t, $pat, $a, $b, $dll = $g) { "##### $t"; ilspycmd -t $t $dll 2>&1 | Select-String -Pattern $pat -Context $a, $b | ForEach-Object { ($_.Context.PreContext + ('>' + $_.Line) + $_.Context.PostContext) -join "`n"; '--' } }
-          part 'Sandbox.Game.Entities.MyEntities' 'catch|static bool Load\(|LoadEntity\(' 25 12
-          part 'Sandbox.Game.World.MySession' 'LoadWorld\(|MyEntities.Load\(|ShowLoadingError\(' 6 14
-          part 'Sandbox.Game.World.MySession' 'public static void Load\(|static void LoadMembersFromWorld|void PrepareBaseSession\(' 0 110
-          Select-String -Path se_ds/Content/Data/Localization/Common/MyCommonTexts.resx -Pattern 'MessageBoxTextErrorLoadingEntities|WorldFileIsCorrupted|MessageBoxTextMemoryLimit' -Context 0,4 | ForEach-Object { ($_.Line + ' ' + ($_.Context.PostContext -join ' ')) }
-          Get-Content se_ds/Content/Data/Localization/Common/MyCommonTexts.resx | Select-String 'error occurred while loading' -Context 3,4 | ForEach-Object { $_.ToString() }
-          exit 0
       - name: Build harness
         if: matrix.run != 'code'
         run: |
           dotnet build repo/check/harness/DsHarness.csproj -c Release -o harness_out "-p:SEBin=$PWD/se_ds/DedicatedServer64"
           Copy-Item harness_out/DsHarness.exe, harness_out/0Harmony.dll se_ds/DedicatedServer64/
           Copy-Item se_ds/DedicatedServer64/SpaceEngineersDedicated.exe.config se_ds/DedicatedServer64/DsHarness.exe.config
-      - name: World with the mods
-        if: matrix.run != 'code'
+      - name: Save a world with a planet, then load it with the list from the photo
         run: |
-          $name = '${{ matrix.run }}'; $list = $name -replace '-reversed', ''
-          $want = (Get-Content repo/check/lists.json -Raw | ConvertFrom-Json).$list
+          $photo = (Get-Content repo/check/lists.json -Raw | ConvertFrom-Json).photo
           New-Item -ItemType Directory -Force inst/Mods, inst/Saves | Out-Null
-          python -I repo/check/mods.py inst/Mods rep.json @want
+          python -I repo/check/mods.py inst/Mods rep.json @photo 6494643
           if ($LASTEXITCODE -ne 0) { throw 'mods missing' }
           $rep = Get-Content rep.json -Raw | ConvertFrom-Json -AsHashtable
-          $ids = @($want | ForEach-Object { $rep[$_].id } | Where-Object { $_ })
-          if ($name -match 'reversed') { [array]::Reverse($ids) }
-          "order in the file: $ids"
+          $ids = @($photo | ForEach-Object { $rep[$_].id }); [array]::Reverse($ids)
           $src = Get-ChildItem se_ds/Content/CustomWorlds -Directory | Where-Object Name -match 'Empty' | Select-Object -First 1
           $world = Join-Path $PWD 'inst/Saves/T'; Copy-Item -Recurse $src.FullName $world
-          foreach ($f in 'Sandbox.sbc', 'Sandbox_config.sbc') {
-            $p = Join-Path $world $f; if (-not (Test-Path $p)) { continue }
-            [xml]$x = Get-Content $p; $root = $x.DocumentElement; $mods = $root.SelectSingleNode('Mods')
-            if ($null -eq $mods) { $mods = $x.CreateElement('Mods'); $root.AppendChild($mods) | Out-Null }
-            $mods.RemoveAll()
-            foreach ($i in $ids) { $mi = $x.CreateElement('ModItem'); $mi.SetAttribute('FriendlyName', "m$i")
-              foreach ($kv in @(@('Name', "m$i"), @('PublishedFileId', '0'), @('PublishedServiceName', 'Steam'))) { $e = $x.CreateElement($kv[0]); $e.InnerText = $kv[1]; $mi.AppendChild($e) | Out-Null }
-              $mods.AppendChild($mi) | Out-Null }
-            $x.Save($p)
-          }
           "<?xml version=`"1.0`"?><MyConfigDedicated xmlns:xsd=`"http://www.w3.org/2001/XMLSchema`" xmlns:xsi=`"http://www.w3.org/2001/XMLSchema-instance`"><LoadWorld>$world</LoadWorld><IP>0.0.0.0</IP><SteamPort>8766</SteamPort><ServerPort>27016</ServerPort><ServerName>ci</ServerName><WorldName>T</WorldName><PauseGameWhenEmpty>false</PauseGameWhenEmpty><IgnoreLastSession>true</IgnoreLastSession></MyConfigDedicated>" | Set-Content -Encoding utf8 inst/SpaceEngineers-Dedicated.cfg
-      - name: Load it
-        if: matrix.run != 'code'
-        run: |
-          $exe = Join-Path $PWD 'se_ds/DedicatedServer64/DsHarness.exe'
-          $p = Start-Process $exe -ArgumentList @('-console', '-ignorelastsession', '-path', "`"$PWD\inst`"") -WorkingDirectory (Split-Path $exe) -PassThru -RedirectStandardOutput stdout.txt
-          $end = (Get-Date).AddMinutes(12); $ok = $false; $peak = 0
-          while ((Get-Date) -lt $end -and -not $p.HasExited) {
-            Start-Sleep 5; $p.Refresh(); if (-not $p.HasExited) { $peak = [Math]::Max($peak, $p.PrivateMemorySize64) }
-            if (Select-String -Path stdout.txt -Pattern 'Game ready' -Quiet) { $ok = $true; Start-Sleep 45; break }
-          }
-          "RESULT ${{ matrix.run }} loaded=$ok exited=$($p.HasExited) peakMB=$([int]($peak/1MB))"
-          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
-          Start-Sleep 3
-          $log = Get-ChildItem inst -Recurse -Filter *.log | Get-Content
-          "log lines $($log.Count)"
-          $log | Select-String 'MOD_|Exception|Critical|corrupt|   at |Loading session|Game ready|List of used mods|Obtained|GC Memory|Definition|not found|missing' | Select-Object -First 400 | ForEach-Object { $_.Line }
-          "---- tail"; $log | Select-Object -Last 40
+          $old = '${{ matrix.run }}' -eq 'oldplanet'
+          $planet = if ($old) { $rep['6494643'].planets[0] } else { $rep['6577441'].planets[0] }
+          "planet: $planet (old mod has: $($rep['6494643'].planets), new mod has: $($rep['6577441'].planets))"
+          $first = if ($old) { @(6494643) + $ids } else { $ids }
+          repo/check/setmods.ps1 $world $first
+          $env:SPAWN_PLANET = $planet; repo/check/run.ps1 '1-place-and-save' 'HARNESS SAVED|SPAWN FAILED'; $env:SPAWN_PLANET = ''
+          Get-ChildItem $world | Select-Object Name, Length
+          repo/check/setmods.ps1 $world $ids;  repo/check/run.ps1 '2-load-with-photo-list' 'Game ready'
+          repo/check/setmods.ps1 $world $first; repo/check/run.ps1 '3-load-with-first-list' 'Game ready'

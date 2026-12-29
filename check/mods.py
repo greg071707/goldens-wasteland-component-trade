@@ -36,6 +36,7 @@ for want in sys.argv[3:]:
                     if n is None: continue
                     t = (n.findtext("TypeId") or n.get("Type") or "").replace("MyObjectBuilder_", ""); s = n.findtext("SubtypeId") or n.get("Subtype") or ""
                     defs.setdefault(kind.tag + "|" + t + "/" + s, []).append(hashlib.md5(ET.tostring(d)).hexdigest()[:6])
+        r["planets"] = [k.split("/", 1)[1] for k in defs if "PlanetGeneratorDefinition/" in k]
         r["badsbc"] = bad; r["defs"] = defs
         dest = os.path.join(out, "m" + str(m["id"])); z.extractall(dest)
         z.close()
