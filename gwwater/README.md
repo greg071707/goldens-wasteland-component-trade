@@ -1,4 +1,4 @@
-# GwWater 1.6 (Torch plugin)
+# GwWater 1.7 (Torch plugin)
 
 **New in 1.4: calmer water and propellers that push** (needs GW Ballast Tank mod 1.2 for the new propeller force):
 
@@ -103,6 +103,37 @@ The ocean for Golden's Wasteland Season 4 ("GW Wasteland S4" planet, subtype `GW
 Sea level is the planet's coastline: 0 m on the GW Wasteland S4 height maps (the planet's base radius). The
 ocean floor is about 900 to 1,000 m below it.
 
+## New in 1.7: haze under water
+
+- **The deeper, the closer and darker.** Under water everything fades out with distance, and the light goes with depth: red
+  first, then green, until it is almost black below 200 m. From a few metres down the sea floor is out of sight.
+- **Xbox and PC players see it, and nobody installs anything.** It is the game's own weather fog. The planet mod (2.0) holds
+  the haze for 78 depths, and the plugin tells every player near the sea which one belongs to his camera. It needs that
+  planet; with an older one the plugin says so and the water stays as it was.
+- **It starts right at the surface**, with the waves on too. The air above stays clear.
+- **Whoever steers a ship sees further** (about 3 times as far as a swimmer with a ship of 80 m), so that the ship stays in
+  view from behind.
+- **Rooms with air stay clear**, also cockpits and decks below the waterline, the three dry areas and mines under dry land.
+  Through a window the water still has its haze.
+- **Real weather is left alone.** Storms look as before above the sea and reach everybody. The haze is only in what the
+  players get, never in the server's own list of weathers.
+- An admin who changes the weather while he is at sea changes the real weather, as always.
+
+| Command (admin) | What it does |
+|---|---|
+| `!water haze` | How it is set and how many players see it |
+| `!water haze on` / `off` | Haze or clear water. Everybody at sea sees the change within a second |
+| `!water haze light` / `normal` / `thick` | A swimmer near the surface sees about 75, 50 or 33 m |
+
+| 1.7 setting | Default | Meaning |
+|---|---|---|
+| `Haze` | true | Haze under water |
+| `HazeLook` | normal | `light`, `normal` or `thick` |
+| `HazeDarkMeters` | 200 | How deep it is almost black by day (30 to 2000) |
+
+Limits, from the game: in the outer part of a storm the haze is thinner for the pilot of a boat who turns the camera under
+water, and holes dug deeper than 50 m into the sea floor have none.
+
 ## New in 1.6: waves
 
 - **Real moving waves** (`!water waves on|off|calm|normal|storm`, off by default). Xbox and PC players see them: they are
@@ -161,10 +192,10 @@ ocean floor is about 900 to 1,000 m below it.
 
 ## Install / upgrade
 
-1. Take `GwWater-1.6.0-plugin.zip` (manifest.xml + GwWater.dll). Upload it, as it is, to the Torch server's
+1. Take `GwWater-1.7.0-plugin.zip` (manifest.xml + GwWater.dll). Upload it, as it is, to the Torch server's
    `Plugins` folder and delete the old GwWater zip. Same plugin GUID, so Torch replaces 1.0-1.3.
 2. Add the **GW Ballast Tank** mod (1.3, before the plugin) to the server's mod list. It has the tanks, the propellers and
-   the waves. The waves also need planet 1.9, the one with the round sea.
+   the waves. The waves also need planet 1.9 or newer, the one with the round sea, and the haze needs planet 2.0.
 3. Restart. `Instance/GwWater.json` keeps your 1.0 settings; the new settings are added with their defaults.
 4. Optional: the planet 1.5.1 update cuts holes in the visible sea over the two mines and the chasm, so they no
    longer look flooded (the physics treats them as dry either way).

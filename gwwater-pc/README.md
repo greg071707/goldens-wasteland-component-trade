@@ -25,7 +25,7 @@ Build the PC upload with `make_pc_release.py` (in the project's `season4/gwwater
 
 ## CI test
 
-- `planetdata/` holds the planet's Data and Models (no textures) from 1.5, for the test.
+- `planetdata/` holds the Data and Models (no textures) of the newest planet with its sea and its haze (2.0), for the test.
 - `test/GwWaterSelfTest.cs` is CI-only (never shipped). On a real dedicated server it spawns the planet, then
   (1) with a stand-in for the plugin running checks that the script stands by and that rafts, submarines, an
   underwater base and a raft in the open-pit mine behave, and (2) with the stand-in off checks the same with the
