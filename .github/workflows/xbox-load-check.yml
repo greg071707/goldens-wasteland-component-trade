@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [code]
+        run: [own, own-plus-planet26]
     defaults:
       run:
         shell: pwsh
@@ -38,18 +38,24 @@ jobs:
           for ($i = 1; $i -le 3; $i++) { & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit; if (Test-Path $exe) { break } }
           if (-not (Test-Path $exe)) { throw "download failed" }
           exit 0
-      - name: Read the code
+      - name: Build harness
+        if: matrix.run != 'code'
         run: |
-          $ErrorActionPreference = 'Continue'
-          dotnet tool install -g ilspycmd | Out-Null; $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
-          $g = 'se_ds/DedicatedServer64/Sandbox.Game.dll'
-          function part($t, $pat, $a, $b) { "##### $t"; ilspycmd -t $t $g 2>&1 | Select-String -Pattern $pat -Context $a, $b | ForEach-Object { ($_.Context.PreContext + ('>' + $_.Line) + $_.Context.PostContext) -join "`n"; '--' } }
-          part 'Sandbox.Game.Entities.MyEntities' 'InitEntityData LoadEntity\(|MyEntity CreateFromObjectBuilderNoinit\(|CreateFromObjectBuilderParallel\(' 0 75
-          part 'Sandbox.Game.Entities.MyFloatingObject' 'override void Init\(|throw ' 0 60
-          part 'Sandbox.Game.Entities.MyCubeGrid' 'throw |void InitInternal\(' 6 25
-          part 'Sandbox.Game.Entities.MyVoxelMap' 'throw |override void Init\(' 6 25
-          part 'Sandbox.Game.Entities.Character.MyCharacter' 'throw ' 8 3
-          part 'Sandbox.Game.Entities.MyInventoryBagEntity' 'override void Init\(|throw ' 0 30
-          part 'Sandbox.Game.GUI.MyGuiScreenLoading' '_progressMap' 0 30
-          part 'Sandbox.Game.Gui.MyGuiScreenLoading' 'PROGRESS_STEP' 0 1
-          exit 0
+          dotnet build repo/check/harness/DsHarness.csproj -c Release -o harness_out "-p:SEBin=$PWD/se_ds/DedicatedServer64"
+          Copy-Item harness_out/DsHarness.exe, harness_out/0Harmony.dll se_ds/DedicatedServer64/
+          Copy-Item se_ds/DedicatedServer64/SpaceEngineersDedicated.exe.config se_ds/DedicatedServer64/DsHarness.exe.config
+      - name: Load the uploaded world
+        run: |
+          python -I repo/check/world.py build-guy2 world_in world.json
+          if ($LASTEXITCODE -ne 0) { throw 'world missing' }
+          $w = Get-Content world.json -Raw | ConvertFrom-Json -AsHashtable
+          $list = if ($w.mods['Sandbox_config.sbc']) { $w.mods['Sandbox_config.sbc'] } else { $w.mods['Sandbox.sbc'] }
+          $ids = @($list | ForEach-Object { "$($_[1])" })
+          if ('${{ matrix.run }}' -eq 'own-plus-planet26' -and $ids -notcontains '6494643') { $ids = @('6494643') + $ids }
+          New-Item -ItemType Directory -Force inst/Mods, inst/Saves | Out-Null
+          python -I repo/check/mods.py inst/Mods rep.json @ids
+          $world = Join-Path $PWD 'inst/Saves/T'; Copy-Item -Recurse $w.root $world
+          Get-ChildItem $world -Recurse -Filter *B5 | Remove-Item
+          repo/check/setmods.ps1 $world $ids
+          "<?xml version=`"1.0`"?><MyConfigDedicated xmlns:xsd=`"http://www.w3.org/2001/XMLSchema`" xmlns:xsi=`"http://www.w3.org/2001/XMLSchema-instance`"><LoadWorld>$world</LoadWorld><IP>0.0.0.0</IP><SteamPort>8766</SteamPort><ServerPort>27016</ServerPort><ServerName>ci</ServerName><WorldName>T</WorldName><PauseGameWhenEmpty>false</PauseGameWhenEmpty><IgnoreLastSession>true</IgnoreLastSession></MyConfigDedicated>" | Set-Content -Encoding utf8 inst/SpaceEngineers-Dedicated.cfg
+          repo/check/run.ps1 'uploaded-world' 'Game ready|Exception while loading world'
