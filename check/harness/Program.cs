@@ -1,0 +1,64 @@
+// Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved.
+// CI only. Starts the dedicated server with local mods (no workshop download) and times the load.
+using System;
+using System.IO;
+using System.Reflection;
+using HarmonyLib;
+using Sandbox.Engine.Networking;
+using Sandbox.Game.World;
+using VRage.FileSystem;
+using VRage.GameServices;
+using VRage.Library.Utils;
+using VRage.Utils;
+
+namespace DsHarness
+{
+    public static class Program
+    {
+        private static ZipProbe _probe;
+        private static int _ticks;
+
+        [STAThread]
+        public static int Main(string[] args)
+        {
+            const BindingFlags S = BindingFlags.NonPublic | BindingFlags.Static;
+            var h = new Harmony("load.time.check");
+            h.Patch(typeof(MyWorkshop).GetMethod("DownloadWorldModsBlockingInternal", BindingFlags.Public | BindingFlags.Static),
+                prefix: new HarmonyMethod(typeof(Program).GetMethod(nameof(SkipDownload), S)));
+            var b = typeof(MyWorkshop).Assembly.GetType("Sandbox.Engine.Multiplayer.MyDedicatedServerBase");
+            var set = b == null ? null : AccessTools.PropertySetter(b, "Mods");
+            if (set != null) h.Patch(set, prefix: new HarmonyMethod(typeof(Program).GetMethod(nameof(Skip), S)));
+            h.Patch(AccessTools.Method(typeof(MySession), "Update", new[] { typeof(MyTimeSpan) }),
+                postfix: new HarmonyMethod(typeof(Program).GetMethod(nameof(Tick), S)));
+
+            _probe = new ZipProbe(Environment.GetEnvironmentVariable("ZIPMODE") == "remember");
+            MyFileSystem.ReplaceFileProvider<MyZipFileProvider>(_probe);
+
+            var main = Assembly.LoadFrom(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "SpaceEngineersDedicated.exe")).EntryPoint;
+            object r = main.Invoke(null, main.GetParameters().Length == 0 ? null : new object[] { args });
+            return r is int i ? i : 0;
+        }
+
+        private static bool Skip() { return false; }
+
+        private static bool SkipDownload(ref MyWorkshop.ResultData __result)
+        {
+            __result = new MyWorkshop.ResultData(MyGameServiceCallResult.OK, false);
+            return false;
+        }
+
+        private static void Tick()
+        {
+            if (MySession.Static == null || !MySession.Static.Ready || ++_ticks != 30) return;
+            try
+            {
+                foreach (var line in _probe.Report()) Log(line);
+                foreach (var line in _probe.Bench()) Log(line);
+            }
+            catch (Exception e) { Log("FAILED " + e); }
+            Log("DONE");
+        }
+
+        private static void Log(string s) { MyLog.Default.WriteLineAndConsole("HARNESS " + s); }
+    }
+}
