@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [oldplanet, s4planet]
+        run: [code]
     defaults:
       run:
         shell: pwsh
@@ -38,29 +38,18 @@ jobs:
           for ($i = 1; $i -le 3; $i++) { & ./steamcmd/steamcmd.exe +force_install_dir $dir +login anonymous +app_update 298740 validate +quit; if (Test-Path $exe) { break } }
           if (-not (Test-Path $exe)) { throw "download failed" }
           exit 0
-      - name: Build harness
-        if: matrix.run != 'code'
+      - name: Read the code
         run: |
-          dotnet build repo/check/harness/DsHarness.csproj -c Release -o harness_out "-p:SEBin=$PWD/se_ds/DedicatedServer64"
-          Copy-Item harness_out/DsHarness.exe, harness_out/0Harmony.dll se_ds/DedicatedServer64/
-          Copy-Item se_ds/DedicatedServer64/SpaceEngineersDedicated.exe.config se_ds/DedicatedServer64/DsHarness.exe.config
-      - name: Save a world with a planet, then load it with the list from the photo
-        run: |
-          $photo = (Get-Content repo/check/lists.json -Raw | ConvertFrom-Json).photo
-          New-Item -ItemType Directory -Force inst/Mods, inst/Saves | Out-Null
-          python -I repo/check/mods.py inst/Mods rep.json @photo 6494643
-          if ($LASTEXITCODE -ne 0) { throw 'mods missing' }
-          $rep = Get-Content rep.json -Raw | ConvertFrom-Json -AsHashtable
-          $ids = @($photo | ForEach-Object { $rep[$_].id }); [array]::Reverse($ids)
-          $src = Get-ChildItem se_ds/Content/CustomWorlds -Directory | Where-Object Name -match 'Empty' | Select-Object -First 1
-          $world = Join-Path $PWD 'inst/Saves/T'; Copy-Item -Recurse $src.FullName $world
-          "<?xml version=`"1.0`"?><MyConfigDedicated xmlns:xsd=`"http://www.w3.org/2001/XMLSchema`" xmlns:xsi=`"http://www.w3.org/2001/XMLSchema-instance`"><LoadWorld>$world</LoadWorld><IP>0.0.0.0</IP><SteamPort>8766</SteamPort><ServerPort>27016</ServerPort><ServerName>ci</ServerName><WorldName>T</WorldName><PauseGameWhenEmpty>false</PauseGameWhenEmpty><IgnoreLastSession>true</IgnoreLastSession></MyConfigDedicated>" | Set-Content -Encoding utf8 inst/SpaceEngineers-Dedicated.cfg
-          $old = '${{ matrix.run }}' -eq 'oldplanet'
-          $planet = if ($old) { $rep['6494643'].planets[0] } else { $rep['6577441'].planets[0] }
-          "planet: $planet (old mod has: $($rep['6494643'].planets), new mod has: $($rep['6577441'].planets))"
-          $first = if ($old) { @(6494643) + $ids } else { $ids }
-          repo/check/setmods.ps1 $world $first
-          $env:SPAWN_PLANET = $planet; repo/check/run.ps1 '1-place-and-save' 'HARNESS SAVED|SPAWN FAILED'; $env:SPAWN_PLANET = ''
-          Get-ChildItem $world | Select-Object Name, Length
-          repo/check/setmods.ps1 $world $ids;  repo/check/run.ps1 '2-load-with-photo-list' 'Game ready'
-          repo/check/setmods.ps1 $world $first; repo/check/run.ps1 '3-load-with-first-list' 'Game ready'
+          $ErrorActionPreference = 'Continue'
+          dotnet tool install -g ilspycmd | Out-Null; $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
+          $g = 'se_ds/DedicatedServer64/Sandbox.Game.dll'
+          function part($t, $pat, $a, $b) { "##### $t"; ilspycmd -t $t $g 2>&1 | Select-String -Pattern $pat -Context $a, $b | ForEach-Object { ($_.Context.PreContext + ('>' + $_.Line) + $_.Context.PostContext) -join "`n"; '--' } }
+          part 'Sandbox.Game.Entities.MyEntities' 'InitEntityData LoadEntity\(|MyEntity CreateFromObjectBuilderNoinit\(|CreateFromObjectBuilderParallel\(' 0 75
+          part 'Sandbox.Game.Entities.MyFloatingObject' 'override void Init\(|throw ' 0 60
+          part 'Sandbox.Game.Entities.MyCubeGrid' 'throw |void InitInternal\(' 6 25
+          part 'Sandbox.Game.Entities.MyVoxelMap' 'throw |override void Init\(' 6 25
+          part 'Sandbox.Game.Entities.Character.MyCharacter' 'throw ' 8 3
+          part 'Sandbox.Game.Entities.MyInventoryBagEntity' 'override void Init\(|throw ' 0 30
+          part 'Sandbox.Game.GUI.MyGuiScreenLoading' '_progressMap' 0 30
+          part 'Sandbox.Game.Gui.MyGuiScreenLoading' 'PROGRESS_STEP' 0 1
+          exit 0
