@@ -15,6 +15,7 @@ using VRageMath;
 using BallastBlock = SpaceEngineers.Game.ModAPI.IMySpaceBall;
 using IngameBallastBlock = SpaceEngineers.Game.ModAPI.Ingame.IMySpaceBall;
 using LandingGear = SpaceEngineers.Game.ModAPI.IMyLandingGear;
+using TimerBlock = SpaceEngineers.Game.ModAPI.IMyTimerBlock;
 
 namespace GoldensWasteland.Water
 {
@@ -47,7 +48,7 @@ namespace GoldensWasteland.Water
     // model, and calls Update() 60 times a second on the game thread.
     public class WaterEngine
     {
-        public const string Version = "1.7.1";
+        public const string Version = "1.8.0";
 
         // In-process message id shared by the plugin and the PC script, so they never both push things up.
         public const long ModMessageId = 4721347213L;
@@ -231,6 +232,8 @@ namespace GoldensWasteland.Water
             public bool HasPlane;       // 1.6: the water as this ship feels it right now (its own flat piece of a wave)
             public Vector3D Plane;
             public double PlaneOffset;
+            public bool HasLift;        // 1.8: the water pushes it up right now, at LiftAt (grid-local, from the centre of mass)
+            public Vector3D LiftAt;
             public int Phase;           // fixed turn order under lag protection (from the entity id, so a rescan keeps it)
         }
 
@@ -330,6 +333,7 @@ namespace GoldensWasteland.Water
         {
             if (_attached || MyAPIGateway.Entities == null) return;
             MyAPIGateway.Entities.OnEntityAdd += OnEntityAdded;
+            MyVisualScriptLogicProvider.TimerBlockTriggeredEntityName += OnTimer;
             _attached = true;
         }
 
@@ -337,6 +341,7 @@ namespace GoldensWasteland.Water
         {
             if (!_attached) return;
             if (MyAPIGateway.Entities != null) MyAPIGateway.Entities.OnEntityAdd -= OnEntityAdded;
+            MyVisualScriptLogicProvider.TimerBlockTriggeredEntityName -= OnTimer;
             _attached = false;
         }
 
@@ -961,6 +966,82 @@ namespace GoldensWasteland.Water
             return "DIVE (full)";
         }
 
+        // ------------------------------------------------------------------ timer blocks (1.8)
+
+        // A timer block with [Ballast 150] in its name sets the slider of all Ballast Tanks of its ship to 150 when it
+        // goes off. Also [Ballast +20] and [Ballast -20], and the words blow (0), float (100), hold (150) and dive (200),
+        // alone or after "Ballast". It works through the name because an Xbox player's game can't get new buttons from
+        // a server. false when there is nothing of this in the name.
+        public static bool TimerOrder(string name, out double value, out bool change)
+        {
+            value = 0; change = false;
+            for (int from = 0; name != null; )
+            {
+                int a = name.IndexOf('[', from), b = a < 0 ? -1 : name.IndexOf(']', a);
+                if (b < 0) return false;
+                from = a + 1;
+                var s = name.Substring(a + 1, b - a - 1).Trim().ToLowerInvariant();
+                bool named = s.StartsWith("ballast", StringComparison.Ordinal);
+                if (named) s = s.Substring(7).Trim(' ', ':', '=');
+                switch (s)
+                {
+                    case "blow": value = 0; return true;
+                    case "float": value = 100; return true;
+                    case "hold": value = 150; return true;
+                    case "dive": value = 200; return true;
+                }
+                if (!named) continue;
+                if (s.EndsWith("kg", StringComparison.Ordinal)) s = s.Substring(0, s.Length - 2).Trim();
+                double v;
+                if (!double.TryParse(s, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out v) || double.IsNaN(v)) continue;
+                change = s[0] == '+' || s[0] == '-';
+                value = MathHelper.Clamp(v, change ? -200 : 0, 200);
+                return true;
+            }
+            return false;
+        }
+
+        private readonly List<IMyCubeGrid> _timerGrids = new List<IMyCubeGrid>();
+
+        // The game calls this on the server right after a timer block went off (name: the entity's name, which is its id
+        // unless a world maker gave it another one).
+        private void OnTimer(string name, string gridName, string type, string subtype)
+        {
+            if (!IsServer || Suspended || Settings == null || !Settings.Enabled || !Settings.Ballast) return;
+            try
+            {
+                long id;
+                IMyEntity e;
+                if (!(long.TryParse(name, out id) && MyAPIGateway.Entities.TryGetEntityById(id, out e)) && !MyAPIGateway.Entities.TryGetEntityByName(name, out e)) return;
+                var timer = e as TimerBlock;
+                double value; bool change;
+                if (timer != null && TimerOrder(timer.CustomName, out value, out change)) SetBallast(timer, value, change);
+            }
+            catch (Exception x) { Log("GwWater: a timer block could not set the ballast: " + x.Message); }
+        }
+
+        // The tanks of the timer's own ship with its rotors, pistons and hinges, not of a ship docked to it, and only the
+        // ones its owner may use. Returns how many there were.
+        public int SetBallast(IMyTerminalBlock by, double value, bool change)
+        {
+            _timerGrids.Clear();
+            MyAPIGateway.GridGroups.GetGroup(by.CubeGrid, GridLinkTypeEnum.Mechanical, _timerGrids);
+            if (_timerGrids.Count == 0) _timerGrids.Add(by.CubeGrid);
+            int n = 0;
+            foreach (var g in _timerGrids)
+                foreach (var t in TanksOf(g))
+                {
+                    if (t == null || t.Closed || t.MarkedForClose || !t.HasPlayerAccess(by.OwnerId)) continue;
+                    if (change && !t.IsWorking) continue;       // a tank that is off reads 0: nothing to add to
+                    var tank = (IngameBallastBlock)t;
+                    n++;
+                    float want = (float)MathHelper.Clamp(change ? SliderOf(t) + value : value, 0, 200);
+                    if (Math.Abs(tank.VirtualMass - want) > 0.02f) tank.VirtualMass = want;
+                }
+            _timerGrids.Clear();
+            return n;
+        }
+
         private List<BallastBlock> TanksOf(IMyCubeGrid g)
         {
             var mg = g as MyCubeGrid;
@@ -1053,6 +1134,49 @@ namespace GoldensWasteland.Water
             half = Vector3D.Min(half, tc.HullHalf);
         }
 
+        // 1.6: where the water sees the hull: its middle straight above or below the centre of mass (up to 0.3 of its
+        // height, so a deck cargo does not tip it over), and the way from there to its top.
+        private void HullAt(IMyCubeGrid grid, Vector3D com, Vector3D up, out Vector3D middle, out Vector3D half, out Vector3D mast, out int upright)
+        {
+            var wm = grid.WorldMatrix;
+            HullOf(grid, out middle, out half);
+            Vector3D weight = grid.Physics.CenterOfMassLocal;
+            double ax = Vector3D.Dot(up, wm.Right), ay = Vector3D.Dot(up, wm.Up), az = Vector3D.Dot(up, wm.Backward);
+            upright = Math.Abs(ay) >= Math.Abs(ax) && Math.Abs(ay) >= Math.Abs(az) ? 1 : Math.Abs(ax) >= Math.Abs(az) ? 0 : 2;
+            double tall = upright == 0 ? half.X : upright == 1 ? half.Y : half.Z, above = upright == 0 ? middle.X - weight.X : upright == 1 ? middle.Y - weight.Y : middle.Z - weight.Z;
+            mast = upright == 0 ? wm.Right : upright == 1 ? wm.Up : wm.Backward;
+            middle = com + mast * MathHelper.Clamp(above, -0.3 * tall, 0.3 * tall);
+            mast *= tall * Math.Sign(upright == 0 ? ax : upright == 1 ? ay : az);           // from the middle to the top
+        }
+
+        private const double Keel = 0.2;
+
+        // 1.8: the centre of gravity and the centre of buoyancy of a grid, in the world. Afloat it is the very point the
+        // water pushes at. On land (or in a dry dock) it is where the water would push with the whole hull under water.
+        public bool Centers(IMyCubeGrid grid, out Vector3D gravity, out Vector3D buoyancy, out Vector3D up, out bool afloat)
+        {
+            gravity = buoyancy = up = Vector3D.Zero;
+            afloat = false;
+            if (grid == null || grid.MarkedForClose || grid.Closed || grid.IsStatic || grid.Physics == null) return false;
+            var com = grid.Physics.CenterOfMassWorld;
+            var o = OceanAt(com);
+            if (o == null || !Finite(com)) return false;
+            gravity = com;
+            up = UpAt(com, o);
+            GridFloater f;
+            if (_floaterById.TryGetValue(grid.EntityId, out f) && f.InWater && f.HasLift)
+            {
+                afloat = true;
+                buoyancy = com + Vector3D.TransformNormal(f.LiftAt, grid.WorldMatrix);
+                return true;
+            }
+            Vector3D middle, half, mast;
+            int upright;
+            HullAt(grid, com, up, out middle, out half, out mast, out upright);
+            buoyancy = com + (middle - com + mast * Keel) * MathHelper.Clamp(Settings.SelfRighting, 0, 1);
+            return true;
+        }
+
         private bool AddToHull(IMySlimBlock b)
         {
             var def = b.BlockDefinition as MyCubeBlockDefinition;
@@ -1104,7 +1228,7 @@ namespace GoldensWasteland.Water
             if (steps < 1) steps = 1;
             float dt = Dt * steps;
             double factor = bg != null ? bg.Current : Settings.Buoyancy;
-            f.InWater = false; f.Submerged = 0; f.HasPlane = false;
+            f.InWater = false; f.Submerged = 0; f.HasPlane = false; f.HasLift = false;
             if (grid.MarkedForClose || grid.Closed || grid.Physics == null || grid.IsStatic || !grid.Physics.Enabled) return false;
             if (f.Dry != null) return false;
             var phys = grid.Physics;
@@ -1123,15 +1247,9 @@ namespace GoldensWasteland.Water
             // 1.6: the hull as the water sees it. It lies level however the weight lies in it: its middle is right above
             // or below the centre of mass (up to 0.3 of its height, so a deck cargo does not tip it over).
             var wm = grid.WorldMatrix;
-            Vector3D middle, half;
-            HullOf(grid, out middle, out half);
-            Vector3D weight = phys.CenterOfMassLocal;
-            double ax = Vector3D.Dot(plane, wm.Right), ay = Vector3D.Dot(plane, wm.Up), az = Vector3D.Dot(plane, wm.Backward);
-            int upright = Math.Abs(ay) >= Math.Abs(ax) && Math.Abs(ay) >= Math.Abs(az) ? 1 : Math.Abs(ax) >= Math.Abs(az) ? 0 : 2;
-            double tall = upright == 0 ? half.X : upright == 1 ? half.Y : half.Z, above = upright == 0 ? middle.X - weight.X : upright == 1 ? middle.Y - weight.Y : middle.Z - weight.Z;
-            Vector3D mast = upright == 0 ? wm.Right : upright == 1 ? wm.Up : wm.Backward;
-            middle = com + mast * MathHelper.Clamp(above, -0.3 * tall, 0.3 * tall);
-            mast *= tall * Math.Sign(upright == 0 ? ax : upright == 1 ? ay : az);           // from the middle to the top
+            Vector3D middle, half, mast;
+            int upright;
+            HullAt(grid, com, plane, out middle, out half, out mast, out upright);
             double rise = 0;                    // 1.6: how the water itself moves under the ship, m/s and rad/s
             Vector3 sway = Vector3.Zero;
             bool waves = o.Waves != null && Math.Abs(calm) < vol.Radius + 10;    // deeper down the sea is calm
@@ -1220,7 +1338,9 @@ namespace GoldensWasteland.Water
                     arm += (_corners[i] - com) * w;
                 }
                 if (wSum > 1e-6) pushAt += arm * (lift * spread / wSum);
-                pushAt += mast * (lift * spread * 0.2);     // a little like a keel: deep under water it still turns a ship level
+                pushAt += mast * (lift * spread * Keel);    // a little like a keel: deep under water it still turns a ship level
+                f.LiftAt = Vector3D.TransformNormal(pushAt / lift, MatrixD.Transpose(wm));
+                f.HasLift = true;
             }
 
             // the game pulls every working tank down with its "virtual mass" (the slider value in kg) as if it
@@ -1984,7 +2104,8 @@ namespace GoldensWasteland.Water
         public static string SliderHelp()
         {
             return "Ballast Tank slider: 0 = blow tanks (most lift), 100 = normal boat, 140-160 = hold depth (trims itself), 200 = dive. " +
-                   "A 3x3x3 tank lifts 64 times a 1x1x1 tank. Only Ballast Tanks float a ship, thrusters stop under water: use propellers.";
+                   "A 3x3x3 tank lifts 64 times a 1x1x1 tank. Only Ballast Tanks float a ship, thrusters stop under water: use propellers. " +
+                   "Timer block: put [Ballast 150] in its name (any number 0-200, or [Blow], [Float], [Hold], [Dive]) and it sets all tanks when it goes off.";
         }
 
         public string ZonesText()

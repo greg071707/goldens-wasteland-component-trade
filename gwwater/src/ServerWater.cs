@@ -24,6 +24,7 @@ namespace GwWater
         public readonly DeepSea Deep;
         public readonly Waves Waves;
         public readonly Haze Haze;
+        public readonly BuoyancyMarks Marks;
 
         public string ConfigPath;
         public Func<WaterSettings, string> Serialize;
@@ -54,6 +55,7 @@ namespace GwWater
             Deep = new DeepSea(Engine, s => Info(s), s => Warn(s));
             Waves = new Waves(Engine, s => Info(s), s => Warn(s));
             Haze = new Haze(Engine, Deep, s => Info(s), s => Warn(s));
+            Marks = new BuoyancyMarks(Engine);
         }
 
         // ---------------------------------------------------------------- settings
@@ -131,6 +133,7 @@ namespace GwWater
             DeepSea.Current = Deep;
             Waves.SessionLoaded();
             Haze.SessionLoaded();
+            try { Marks.RemoveOld(); } catch (Exception e) { Warn("GwWater: could not take away old buoyancy markers: " + e.Message); }
             Loaded = true;
             Info("GwWater " + WaterEngine.Version + ": water " + (Settings.Enabled ? "ON" : "OFF") + ", sea level " + Settings.SeaLevelMeters +
                  " m on " + (Settings.AllPlanets ? "all planets" : string.Join(", ", Settings.Planets)) + ", surface " + Engine.SurfaceInfo + ".");
@@ -145,6 +148,7 @@ namespace GwWater
             try { Waves.SessionUnloading(); } catch (Exception) { }
             Haze.SessionUnloading();
             try { Engine.HideAllHud(); } catch (Exception) { }
+            try { Marks.Clear(); } catch (Exception) { }
             SmoothPilot.Grids = null;
             try { SaveThrusters(); } catch (Exception) { }   // not switched back on: the saved world keeps them off
             try { Engine.Detach(); } catch (Exception) { }
@@ -244,6 +248,7 @@ namespace GwWater
                 Engine.Update();
                 Deep.Update();
                 Haze.Update();
+                Marks.Update();
                 // PC players with the planet's water script work the water out themselves: leave their games alone
                 SmoothPilot.Grids = Settings.Enabled && Settings.SmoothPilotInWater && !ScriptPresent ? Engine.PilotedInWater : null;
                 if (_tick % 600 == 300 && Engine.ThrustersDirty) SaveThrusters();
@@ -297,7 +302,7 @@ namespace GwWater
         }
 
         // Called when the host stops driving the water while the session goes on.
-        public void Stop() { SmoothPilot.Grids = null; Engine.HideAllHud(); Waves.Clear(); Haze.Clear(); }
+        public void Stop() { SmoothPilot.Grids = null; Engine.HideAllHud(); Waves.Clear(); Haze.Clear(); Marks.Clear(); }
 
         public bool ScriptPresent { get { return _tick - _scriptSeenTick < 180; } }
 

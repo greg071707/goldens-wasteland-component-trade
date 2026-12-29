@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- GW Ballast Tank: a Space Ball block whose Virtual Mass slider sets a submarine's buoyancy.
      Data only (works on Xbox). The GwWater server plugin (or the PC water planet's script) reads the slider:
-       0 = blow tanks (most lift), 100 = normal boat (default), 140-160 = hold depth, 200 = dive.
+       0 = blow tanks (most lift), 100 = normal boat (default), 140-160 = hold depth, 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off.
      1.1: Ballast Tanks are the only blocks that make a ship float. The 3x3x3 tanks and the electric Propellers
      are in GW_WaterBlocks_Generated.sbc (built from the game's own blocks by tools/make_water_blocks.py).
      Without GwWater it does nothing. -->
@@ -14,7 +14,7 @@
       </Id>
       <DisplayName>Ballast Tank</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTankLarge.dds</Icon>
-      <Description>Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Lifts 40 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
+      <Description>Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Lifts 40 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
       <CubeSize>Large</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -63,7 +63,7 @@
       </Id>
       <DisplayName>Ballast Tank</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTankSmall.dds</Icon>
-      <Description>Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Lifts 1 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
+      <Description>Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Lifts 1 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
       <CubeSize>Small</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>

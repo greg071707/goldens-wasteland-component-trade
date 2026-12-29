@@ -9,7 +9,7 @@
       </Id>
       <DisplayName>Ballast Tank, Germany (Type VII)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_DE_L1.dds</Icon>
-      <Description>Looks like a German Type VII U-boat: round pressure hull, saddle tanks on the sides, narrow planked deck. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Lifts 40 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
+      <Description>Looks like a German Type VII U-boat: round pressure hull, saddle tanks on the sides, narrow planked deck. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Lifts 40 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
       <CubeSize>Large</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -57,7 +57,7 @@
       </Id>
       <DisplayName>Ballast Tank 3x3x3, Germany (Type VII)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_DE_L3.dds</Icon>
-      <Description>Looks like a German Type VII U-boat: round pressure hull, saddle tanks on the sides, narrow planked deck. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 2,560 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
+      <Description>Looks like a German Type VII U-boat: round pressure hull, saddle tanks on the sides, narrow planked deck. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 2,560 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
       <CubeSize>Large</CubeSize>
       <GuiVisible>true</GuiVisible>
       <Size x="3" y="3" z="3" />
@@ -111,7 +111,7 @@
       </Id>
       <DisplayName>Ballast Tank, USA (Fleet Boat)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_US_L1.dds</Icon>
-      <Description>Looks like an American fleet submarine: full round double hull, wide planked deck with half round drain holes. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Lifts 40 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
+      <Description>Looks like an American fleet submarine: full round double hull, wide planked deck with half round drain holes. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Lifts 40 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
       <CubeSize>Large</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -159,7 +159,7 @@
       </Id>
       <DisplayName>Ballast Tank 3x3x3, USA (Fleet Boat)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_US_L3.dds</Icon>
-      <Description>Looks like an American fleet submarine: full round double hull, wide planked deck with half round drain holes. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 2,560 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
+      <Description>Looks like an American fleet submarine: full round double hull, wide planked deck with half round drain holes. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 2,560 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
       <CubeSize>Large</CubeSize>
       <GuiVisible>true</GuiVisible>
       <Size x="3" y="3" z="3" />
@@ -213,7 +213,7 @@
       </Id>
       <DisplayName>Ballast Tank, Britain (T Class)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_UK_L1.dds</Icon>
-      <Description>Looks like a British T class submarine: riveted saddle tanks, valve wheels, tall narrow casing. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Lifts 40 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
+      <Description>Looks like a British T class submarine: riveted saddle tanks, valve wheels, tall narrow casing. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Lifts 40 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
       <CubeSize>Large</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -261,7 +261,7 @@
       </Id>
       <DisplayName>Ballast Tank 3x3x3, Britain (T Class)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_UK_L3.dds</Icon>
-      <Description>Looks like a British T class submarine: riveted saddle tanks, valve wheels, tall narrow casing. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 2,560 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
+      <Description>Looks like a British T class submarine: riveted saddle tanks, valve wheels, tall narrow casing. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 2,560 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
       <CubeSize>Large</CubeSize>
       <GuiVisible>true</GuiVisible>
       <Size x="3" y="3" z="3" />
@@ -315,7 +315,7 @@
       </Id>
       <DisplayName>Ballast Tank, Soviet Union (Double Hull)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_SU_L1.dds</Icon>
-      <Description>Looks like a Soviet double hull submarine: smooth hull covered in black rubber tiles, some fallen off. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Lifts 40 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
+      <Description>Looks like a Soviet double hull submarine: smooth hull covered in black rubber tiles, some fallen off. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Lifts 40 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
       <CubeSize>Large</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -363,7 +363,7 @@
       </Id>
       <DisplayName>Ballast Tank 3x3x3, Soviet Union (Double Hull)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_SU_L3.dds</Icon>
-      <Description>Looks like a Soviet double hull submarine: smooth hull covered in black rubber tiles, some fallen off. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 2,560 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
+      <Description>Looks like a Soviet double hull submarine: smooth hull covered in black rubber tiles, some fallen off. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 2,560 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
       <CubeSize>Large</CubeSize>
       <GuiVisible>true</GuiVisible>
       <Size x="3" y="3" z="3" />
@@ -417,7 +417,7 @@
       </Id>
       <DisplayName>Ballast Tank, Japan (I-400)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_JP_L1.dds</Icon>
-      <Description>Looks like the Japanese I-400: two pressure hulls side by side and a black coat below the waterline. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Lifts 40 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
+      <Description>Looks like the Japanese I-400: two pressure hulls side by side and a black coat below the waterline. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Lifts 40 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
       <CubeSize>Large</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -465,7 +465,7 @@
       </Id>
       <DisplayName>Ballast Tank 3x3x3, Japan (I-400)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_JP_L3.dds</Icon>
-      <Description>Looks like the Japanese I-400: two pressure hulls side by side and a black coat below the waterline. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 2,560 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
+      <Description>Looks like the Japanese I-400: two pressure hulls side by side and a black coat below the waterline. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 2,560 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
       <CubeSize>Large</CubeSize>
       <GuiVisible>true</GuiVisible>
       <Size x="3" y="3" z="3" />
@@ -519,7 +519,7 @@
       </Id>
       <DisplayName>Ballast Tank, Netherlands (Dolfijn)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_NL_L1.dds</Icon>
-      <Description>Looks like the Dutch Dolfijn: three pressure hulls in a triangle. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Lifts 40 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
+      <Description>Looks like the Dutch Dolfijn: three pressure hulls in a triangle. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Lifts 40 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
       <CubeSize>Large</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -567,7 +567,7 @@
       </Id>
       <DisplayName>Ballast Tank 3x3x3, Netherlands (Dolfijn)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_NL_L3.dds</Icon>
-      <Description>Looks like the Dutch Dolfijn: three pressure hulls in a triangle. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 2,560 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
+      <Description>Looks like the Dutch Dolfijn: three pressure hulls in a triangle. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 2,560 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
       <CubeSize>Large</CubeSize>
       <GuiVisible>true</GuiVisible>
       <Size x="3" y="3" z="3" />
@@ -621,7 +621,7 @@
       </Id>
       <DisplayName>Ballast Tank, Germany (Type VII)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_DE_S1.dds</Icon>
-      <Description>Looks like a German Type VII U-boat: round pressure hull, saddle tanks on the sides, narrow planked deck. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Lifts 1 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
+      <Description>Looks like a German Type VII U-boat: round pressure hull, saddle tanks on the sides, narrow planked deck. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Lifts 1 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
       <CubeSize>Small</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -669,7 +669,7 @@
       </Id>
       <DisplayName>Ballast Tank 3x3x3, Germany (Type VII)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_DE_S3.dds</Icon>
-      <Description>Looks like a German Type VII U-boat: round pressure hull, saddle tanks on the sides, narrow planked deck. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 64 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
+      <Description>Looks like a German Type VII U-boat: round pressure hull, saddle tanks on the sides, narrow planked deck. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 64 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
       <CubeSize>Small</CubeSize>
       <GuiVisible>true</GuiVisible>
       <Size x="3" y="3" z="3" />
@@ -724,7 +724,7 @@
       </Id>
       <DisplayName>Ballast Tank, USA (Fleet Boat)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_US_S1.dds</Icon>
-      <Description>Looks like an American fleet submarine: full round double hull, wide planked deck with half round drain holes. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Lifts 1 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
+      <Description>Looks like an American fleet submarine: full round double hull, wide planked deck with half round drain holes. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Lifts 1 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
       <CubeSize>Small</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -772,7 +772,7 @@
       </Id>
       <DisplayName>Ballast Tank 3x3x3, USA (Fleet Boat)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_US_S3.dds</Icon>
-      <Description>Looks like an American fleet submarine: full round double hull, wide planked deck with half round drain holes. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 64 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
+      <Description>Looks like an American fleet submarine: full round double hull, wide planked deck with half round drain holes. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 64 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
       <CubeSize>Small</CubeSize>
       <GuiVisible>true</GuiVisible>
       <Size x="3" y="3" z="3" />
@@ -827,7 +827,7 @@
       </Id>
       <DisplayName>Ballast Tank, Britain (T Class)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_UK_S1.dds</Icon>
-      <Description>Looks like a British T class submarine: riveted saddle tanks, valve wheels, tall narrow casing. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Lifts 1 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
+      <Description>Looks like a British T class submarine: riveted saddle tanks, valve wheels, tall narrow casing. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Lifts 1 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
       <CubeSize>Small</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -875,7 +875,7 @@
       </Id>
       <DisplayName>Ballast Tank 3x3x3, Britain (T Class)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_UK_S3.dds</Icon>
-      <Description>Looks like a British T class submarine: riveted saddle tanks, valve wheels, tall narrow casing. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 64 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
+      <Description>Looks like a British T class submarine: riveted saddle tanks, valve wheels, tall narrow casing. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 64 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
       <CubeSize>Small</CubeSize>
       <GuiVisible>true</GuiVisible>
       <Size x="3" y="3" z="3" />
@@ -930,7 +930,7 @@
       </Id>
       <DisplayName>Ballast Tank, Soviet Union (Double Hull)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_SU_S1.dds</Icon>
-      <Description>Looks like a Soviet double hull submarine: smooth hull covered in black rubber tiles, some fallen off. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Lifts 1 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
+      <Description>Looks like a Soviet double hull submarine: smooth hull covered in black rubber tiles, some fallen off. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Lifts 1 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
       <CubeSize>Small</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -978,7 +978,7 @@
       </Id>
       <DisplayName>Ballast Tank 3x3x3, Soviet Union (Double Hull)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_SU_S3.dds</Icon>
-      <Description>Looks like a Soviet double hull submarine: smooth hull covered in black rubber tiles, some fallen off. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 64 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
+      <Description>Looks like a Soviet double hull submarine: smooth hull covered in black rubber tiles, some fallen off. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 64 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
       <CubeSize>Small</CubeSize>
       <GuiVisible>true</GuiVisible>
       <Size x="3" y="3" z="3" />
@@ -1033,7 +1033,7 @@
       </Id>
       <DisplayName>Ballast Tank, Japan (I-400)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_JP_S1.dds</Icon>
-      <Description>Looks like the Japanese I-400: two pressure hulls side by side and a black coat below the waterline. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Lifts 1 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
+      <Description>Looks like the Japanese I-400: two pressure hulls side by side and a black coat below the waterline. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Lifts 1 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
       <CubeSize>Small</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -1081,7 +1081,7 @@
       </Id>
       <DisplayName>Ballast Tank 3x3x3, Japan (I-400)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_JP_S3.dds</Icon>
-      <Description>Looks like the Japanese I-400: two pressure hulls side by side and a black coat below the waterline. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 64 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
+      <Description>Looks like the Japanese I-400: two pressure hulls side by side and a black coat below the waterline. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 64 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
       <CubeSize>Small</CubeSize>
       <GuiVisible>true</GuiVisible>
       <Size x="3" y="3" z="3" />
@@ -1136,7 +1136,7 @@
       </Id>
       <DisplayName>Ballast Tank, Netherlands (Dolfijn)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_NL_S1.dds</Icon>
-      <Description>Looks like the Dutch Dolfijn: three pressure hulls in a triangle. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. Lifts 1 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
+      <Description>Looks like the Dutch Dolfijn: three pressure hulls in a triangle. Works exactly like the plain tank of this size. Submarine ballast tank. Set its Virtual Mass slider: 0 = blow tanks (rise fast), 100 = normal boat, 140 to 160 = hold depth (trims itself), 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Lifts 1 t fully under water (slider 0); the 3x3x3 Ballast Tank lifts 64 times more. Only Ballast Tanks make ships float. Wrecked tanks flood. Works on servers running the GwWater plugin (Golden's Wasteland).</Description>
       <CubeSize>Small</CubeSize>
       <GuiVisible>true</GuiVisible>
       <BlockTopology>TriangleMesh</BlockTopology>
@@ -1184,7 +1184,7 @@
       </Id>
       <DisplayName>Ballast Tank 3x3x3, Netherlands (Dolfijn)</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank_NL_S3.dds</Icon>
-      <Description>Looks like the Dutch Dolfijn: three pressure hulls in a triangle. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 64 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
+      <Description>Looks like the Dutch Dolfijn: three pressure hulls in a triangle. Works exactly like the plain tank of this size. Big submarine ballast tank (3x3x3). Lifts 64 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
       <CubeSize>Small</CubeSize>
       <GuiVisible>true</GuiVisible>
       <Size x="3" y="3" z="3" />

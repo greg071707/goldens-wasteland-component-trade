@@ -55,7 +55,7 @@ def logo(w, h, icons):
     for i, s in enumerate(lines):
         text(d, (tx, int(h * (0.44 + 0.075 * i))), s, int(h * 0.05), (230, 236, 240), bold=False, max_width=room)
     d.rounded_rectangle([tx - 10, int(h * 0.76), int(w * 0.97), int(h * 0.90)], 12, fill=(150, 30, 30))
-    text(d, (tx + 8, int(h * 0.83)), 'Needs GwWater 1.7.1 (server plugin)', int(h * 0.05), (255, 255, 255), anchor='lm', max_width=room - 20)
+    text(d, (tx + 8, int(h * 0.83)), 'Needs GwWater 1.8 (server plugin)', int(h * 0.05), (255, 255, 255), anchor='lm', max_width=room - 20)
     text(d, (int(w * 0.98), int(h * 0.965)), "Golden's Wasteland", int(h * 0.035), (170, 200, 220), bold=False, anchor='rs')
     return img
 

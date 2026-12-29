@@ -9,7 +9,7 @@
       </Id>
       <DisplayName>Ballast Tank 3x3x3</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank3x3Large.dds</Icon>
-      <Description>Big submarine ballast tank (3x3x3). Lifts 2,560 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
+      <Description>Big submarine ballast tank (3x3x3). Lifts 2,560 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
       <CubeSize>Large</CubeSize>
       <GuiVisible>true</GuiVisible>
       <Size x="3" y="3" z="3" />
@@ -63,7 +63,7 @@
       </Id>
       <DisplayName>Ballast Tank 3x3x3</DisplayName>
       <Icon>Textures\GUI\Icons\GW_BallastTank3x3Small.dds</Icon>
-      <Description>Big submarine ballast tank (3x3x3). Lifts 64 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
+      <Description>Big submarine ballast tank (3x3x3). Lifts 64 t when fully under water with its slider at 0: 64 times a 1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, 140 to 160 = hold depth, 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], [Hold], [Dive]) sets all tanks when it goes off. Wrecked tanks flood. Only Ballast Tanks make ships float. Works on servers running GwWater (Golden's Wasteland).</Description>
       <CubeSize>Small</CubeSize>
       <GuiVisible>true</GuiVisible>
       <Size x="3" y="3" z="3" />

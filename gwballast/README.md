@@ -4,6 +4,18 @@
 German, American, British, Soviet, Japanese and Dutch submarines. They lift exactly as much as the plain tank of the same size.
 An older GwWater does not know the new ids: those tanks then give no lift. See `MODELS.md`.
 
+With GwWater 1.8 a **timer block** sets the tanks through its name. When it goes off, all Ballast Tanks of its ship that its
+owner may use get the new slider value (a ship docked to it does not):
+
+| In the timer's name | Slider |
+|---|---|
+| `[Ballast 150]` | that number, 0 to 200 |
+| `[Ballast +20]`, `[Ballast -20]` | that much more or less |
+| `[Blow]`, `[Float]`, `[Hold]`, `[Dive]` | 0, 100, 150, 200 |
+
+The slider's own +/- toolbar actions still work with timers, buttons and cockpits. `!water cob` in chat shows markers at the
+center of buoyancy and the center of gravity of your ship.
+
 **1.3** (for GwWater 1.6):
 
 * **Real waves.** `Data/GW_Waves.sbc` and the models `Models/GW/GW_Wave*.mwm` are the moving water that the GwWater

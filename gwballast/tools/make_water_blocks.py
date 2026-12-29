@@ -33,7 +33,8 @@ PROPELLER_FORCE = {'Large': 1200000, 'Small': 180000}
 
 TANK_DESC = ('Big submarine ballast tank (3x3x3). Lifts {lift} when fully under water with its slider at 0: 64 times a '
              '1x1x1 Ballast Tank, so one big tank beats many small ones. Slider: 0 = blow tanks, 100 = normal boat, '
-             '140 to 160 = hold depth, 200 = dive. Wrecked tanks flood. Only Ballast Tanks make ships float. '
+             '140 to 160 = hold depth, 200 = dive. A timer block with [Ballast 150] in its name (or [Blow], [Float], '
+             '[Hold], [Dive]) sets all tanks when it goes off. Wrecked tanks flood. Only Ballast Tanks make ships float. '
              'Works on servers running GwWater (Golden\'s Wasteland).')
 PROP_DESC = ('Electric propeller. Pushes a ship through water. Near the sea it only runs under water (it switches '
              'itself off above the water), and under water every other thruster stops, so boats and submarines need '

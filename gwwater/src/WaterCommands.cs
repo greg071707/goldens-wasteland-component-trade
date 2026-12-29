@@ -22,6 +22,7 @@ namespace GwWater
             Context.Respond("!water here - how high above (or deep under) the sea you are. " +
                             "!water sub - ballast tanks of the grid you sit in (or the nearest one with tanks). " +
                             "!water hud on|off - the Submarine panel while you pilot a grid with ballast tanks. " +
+                            "!water cob - markers at your ship's center of buoyancy and center of gravity. " +
                             "Admins: !water status, deep, waves on|off|calm|normal|storm, haze on|off|light|normal|thick, on, off, sealevel <m>, set <name> <value>, reload, dryzones, dryhere <radius m> [name], dryremove <number>.");
         }
 
@@ -79,6 +80,15 @@ namespace GwWater
                 LastHud[p.SteamUserId] = now;
             }
             Context.Respond(W.Hud(p.SteamUserId, p.IdentityId, onOff));
+        }
+
+        [Command("cob", "Shows the center of buoyancy and the center of gravity of your ship: !water cob (again to switch it off)")]
+        [Permission(MyPromoteLevel.None)]
+        public void Cob(string onOff = "")
+        {
+            var p = Context.Player;
+            if (p == null) { Context.Respond("Run this in game."); return; }
+            Context.Respond(W.Marks.Command(p, onOff));
         }
 
         [Command("sealevel", "Moves sea level: !water sealevel <metres> (0 = the planet's coastline). Use !water here to check.")]
