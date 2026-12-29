@@ -35,7 +35,7 @@ CLEAR = np.array((1.3, 0.75, 0.85))              # how fast red, green and blue 
 SAND = np.array((0.2315, 0.1843, 0.1166))        # GW_ShoreGravel, three quarters of all shores
 LUMA = np.array((0.2126, 0.7152, 0.0722))
 STEPS = 16                                       # colour steps between sand and deep water, 6 % each: too little to see a line
-EDGE = 0.05                                      # below this the water counts as deep
+EDGE = 0.03                                      # below this the water counts as deep: the step to deep water is as small as all others
 
 # ---- places in the pictures
 TONES = 4096                                     # px, the tones: 3 x 2 sides, 8 x 12 px for a cell

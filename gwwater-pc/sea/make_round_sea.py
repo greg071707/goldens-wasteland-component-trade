@@ -133,7 +133,8 @@ def look(args):
                      np.where(xi + yi <= 1, c0 * (1 - xi - yi) + c1 * xi + c3 * yi, c2 * (xi + yi - 1) + c3 * (1 - xi) + c1 * (1 - yi)))
         far = np.linalg.norm(p, axis=-1)
         depth[s] = far * R - R - planet.height(p / far[..., None])
-        step[s] = L.step_of(L.colour(depth[s], L.ground_at(soft, a + x[s], b + y[s]))) + L.patches(p / far[..., None])
+        plain = L.step_of(L.colour(depth[s], L.ground_at(soft, a + x[s], b + y[s])))
+        step[s] = plain + L.patches(p / far[..., None]) * np.clip(plain / 0.06, 0, 1)       # no patches over deep water
     return depth, step
 
 
@@ -385,6 +386,11 @@ def check(files, planet, ground):
             n, len(p2), len(t2), len(files[n]) / 1e6, r.min(), r.max(), uv.min(), uv.max()))
         tile = uv[t2] * ((2, 0) if n == 'GW_SeaWaves' else (0, L.STEPS))
         assert (tile.max(1) - np.floor(tile.min(1) + 1e-4) < 1 + 1e-4).all(), 'a triangle reaches into the next picture'
+        # where pieces meet the waves have to run on: the same place in the tile, or its other end
+        at, first, back = np.unique(p2, axis=0, return_index=True, return_inverse=True)
+        place = uv * ((2, 1) if n == 'GW_SeaWaves' else (1, L.STEPS))
+        jump = np.abs((place - place[first][back.ravel()] + 0.5) % 1 - 0.5).max(1) * 589
+        print('   corners where the waves jump: %.2f %% by more than 0.3 m, %.2f %% by more than 1 m' % (100 * (jump > 0.3).mean(), 100 * (jump > 1).mean()))
         assert r.max() < L.LEVEL + LIFT + 0.3 and r.min() > L.LEVEL + LIFT - 2.2, 'a corner lies too high or too low'
     print('sea %.0f km2, waves on %.0f km2, coast on %.0f km2' % (whole, parts['GW_SeaWaves'], parts['GW_SeaCoast']))
     return whole, parts
@@ -453,7 +459,10 @@ def main():
                 for w in np.nonzero(corner[m])[0]:                   # the cell's own corners stay exactly the same
                     hh[w], at_[w] = high[s, j + int(v[w, 1]), i + int(v[w, 0])], 0
                 dd = c / np.linalg.norm(c, axis=1, keepdims=True)
-                x, y = moved(around(j, i), main_[s][j, i], v, at_).T
+                # On the edge of a cell both neighbours take the corner as lying right on it, although it is stored a metre or two
+                # beside it: a jump of the waves there would show as a line, the small stretch does not.
+                # The coarsest steps that a 16-bit float has anywhere in the pictures are used in all of them, so two pieces round alike.
+                x, y = (np.rint(np.where(np.isin(v, (0, 1)), v, moved(around(j, i), main_[s][j, i], v, at_)) * (1024, 256)) / (1024, 256)).T
                 if k == 0:
                     waves.add(dd, hh, np.stack([(calm[j, i] + np.clip(x, 0, 1)) / 2, y], 1), t, r)     # or a hair of the other tile shows
                 else:
