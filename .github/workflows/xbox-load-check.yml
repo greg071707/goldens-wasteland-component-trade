@@ -8,24 +8,13 @@ env:
   MODIO_API_KEY: ${{ secrets.MODIO_API_KEY }}
   MODIO_API_BASE: https://g-264.modapi.io/v1
 jobs:
-  look:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - run: |
-          for l in photo server; do
-            echo "##### $l"
-            python3 -I check/mods.py "$RUNNER_TEMP/$l" "$RUNNER_TEMP/$l.json" $(jq -r ".\"$l\"[]" check/lists.json)
-            python3 -I check/overlap.py "$RUNNER_TEMP/$l.json"
-          done
   server:
     runs-on: windows-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        run: [photo, photo-reversed, server, photo-no-pack, pack-only, photo-no-old]
+        run: [photo, photo-reversed, server, photo-no-pack, pack-only, photo-no-old, code]
     defaults:
       run:
         shell: pwsh
@@ -50,27 +39,34 @@ jobs:
           if (-not (Test-Path $exe)) { throw "download failed" }
           exit 0
       - name: What the error text means in the game code
-        if: matrix.run == 'pack-only'
+        if: matrix.run == 'code'
         run: |
           $ErrorActionPreference = 'Continue'
-          Select-String -Path se_ds/Content/Data/Localization/*.resx -Pattern 'may be corrupted' -Context 2,1 | Select-Object -First 6 | ForEach-Object { $_.ToString() }
+          Get-ChildItem se_ds/Content/Data -Recurse -Include *.resx, *.txt, *.sbc | Select-String -Pattern 'error occurred while loading|may be corrupted' -Context 2,1 | Where-Object { $_.Path -notmatch '\.[a-z]{2}(-[A-Z]{2})?\.resx' } | Select-Object -First 10 | ForEach-Object { $_.ToString() }
           dotnet tool install -g ilspycmd | Out-Null; $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
-          foreach ($t in @('Sandbox.Game.World.MySessionLoader', 'Sandbox.Game.Screens.MyGuiScreenMods', 'Sandbox.Game.Gui.MyGuiScreenMods', 'Sandbox.Game.Screens.MyGuiScreenWorkshop')) {
-            $c = ilspycmd -t $t se_ds/DedicatedServer64/Sandbox.Game.dll 2>&1
-            "== $t $($c.Count)"; $c | Select-String -Pattern 'Corrupt|ErrorWorld|CouldNotBeLoaded|catch|Reverse|OutOfMemory|Insert\(0|worldMods|WorldMods' -Context 3,6 | Select-Object -First 45 | ForEach-Object { $_.ToString() }
-          }
+          foreach ($d in 'Sandbox.Game', 'SpaceEngineers.Game', 'VRage.Game') { ilspycmd -p -o "src/$d" "se_ds/DedicatedServer64/$d.dll" 2>&1 | Out-Null }
+          Get-ChildItem src -Recurse -Filter *.cs | Select-String -Pattern 'CheckTotalModsSizeForConsoleCompatible|WorldFileIsCorruptedAndCouldNotBeLoaded|ErrorLoadingWorld|WorldLoad\w*Error|LoadingError|TextError\w*World|OutOfMemory|ModsSizeLimit|TotalModsSize|MAX_MODS|3221225472|3072' | ForEach-Object { "$($_.Filename):$($_.LineNumber) $($_.Line.Trim())" } | Select-Object -First 80
+          "##### size check"
+          Get-ChildItem src -Recurse -Filter MySandboxGame.cs | Select-String -Pattern 'void CheckTotalModsSizeForConsoleCompatible' -Context 0,40 | ForEach-Object { $_.ToString() }
+          "##### loading screen"
+          Get-ChildItem src -Recurse -Filter MyGuiScreenLoading.cs | Select-String -Pattern 'catch|Exception|MessageBox' -Context 2,12 | ForEach-Object { $_.ToString() }
+          "##### mods screen"
+          Get-ChildItem src -Recurse -Filter MyGuiScreenMods.cs | Select-String -Pattern 'void RefreshModList|void GetWorldMods|GetWorldMods\(|Mods(List)?ToEdit|for \(int' -Context 1,16 | ForEach-Object { $_.ToString() }
           exit 0
       - name: Build harness
+        if: matrix.run != 'code'
         run: |
           dotnet build repo/check/harness/DsHarness.csproj -c Release -o harness_out "-p:SEBin=$PWD/se_ds/DedicatedServer64"
           Copy-Item harness_out/DsHarness.exe, harness_out/0Harmony.dll se_ds/DedicatedServer64/
           Copy-Item se_ds/DedicatedServer64/SpaceEngineersDedicated.exe.config se_ds/DedicatedServer64/DsHarness.exe.config
       - name: World with the mods
+        if: matrix.run != 'code'
         run: |
           $name = '${{ matrix.run }}'; $list = $name -replace '-reversed', ''
           $want = (Get-Content repo/check/lists.json -Raw | ConvertFrom-Json).$list
           New-Item -ItemType Directory -Force inst/Mods, inst/Saves | Out-Null
           python -I repo/check/mods.py inst/Mods rep.json @want
+          if ($LASTEXITCODE -ne 0) { throw 'mods missing' }
           $rep = Get-Content rep.json -Raw | ConvertFrom-Json -AsHashtable
           $ids = @($want | ForEach-Object { $rep[$_].id } | Where-Object { $_ })
           if ($name -match 'reversed') { [array]::Reverse($ids) }
@@ -89,6 +85,7 @@ jobs:
           }
           "<?xml version=`"1.0`"?><MyConfigDedicated xmlns:xsd=`"http://www.w3.org/2001/XMLSchema`" xmlns:xsi=`"http://www.w3.org/2001/XMLSchema-instance`"><LoadWorld>$world</LoadWorld><IP>0.0.0.0</IP><SteamPort>8766</SteamPort><ServerPort>27016</ServerPort><ServerName>ci</ServerName><WorldName>T</WorldName><PauseGameWhenEmpty>false</PauseGameWhenEmpty><IgnoreLastSession>true</IgnoreLastSession></MyConfigDedicated>" | Set-Content -Encoding utf8 inst/SpaceEngineers-Dedicated.cfg
       - name: Load it
+        if: matrix.run != 'code'
         run: |
           $exe = Join-Path $PWD 'se_ds/DedicatedServer64/DsHarness.exe'
           $p = Start-Process $exe -ArgumentList @('-console', '-ignorelastsession', '-path', "`"$PWD\inst`"") -WorkingDirectory (Split-Path $exe) -PassThru -RedirectStandardOutput stdout.txt
@@ -102,5 +99,5 @@ jobs:
           Start-Sleep 3
           $log = Get-ChildItem inst -Recurse -Filter *.log | Get-Content
           "log lines $($log.Count)"
-          $log | Select-String 'MOD_CRITICAL|MOD_ERROR|Exception|Critical|corrupt|   at |Loading session|Game ready' | Select-Object -First 400 | ForEach-Object { $_.Line }
-          "---- tail"; $log | Select-Object -Last 25
+          $log | Select-String 'MOD_|Exception|Critical|corrupt|   at |Loading session|Game ready|List of used mods|Obtained|GC Memory|Definition|not found|missing' | Select-Object -First 400 | ForEach-Object { $_.Line }
+          "---- tail"; $log | Select-Object -Last 40

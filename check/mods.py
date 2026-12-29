@@ -38,9 +38,11 @@ for want in sys.argv[3:]:
                     defs.setdefault(kind.tag + "|" + t + "/" + s, []).append(hashlib.md5(ET.tostring(d)).hexdigest()[:6])
         r["badsbc"] = bad; r["defs"] = defs
         dest = os.path.join(out, "m" + str(m["id"])); z.extractall(dest)
+        z.close()
         # a zip with one folder around everything
         r["wrapped"] = not any(re.match(r"(?i)data[/\\]", i.filename) for i in names)
         os.remove(zp); rep[want] = r
     except Exception as e: rep[want] = {"error": repr(e)}
     print(want, json.dumps({k: v for k, v in rep[want].items() if k != "defs"}), "defs", len(rep[want].get("defs", {})), flush=True)
 json.dump(rep, open(sys.argv[2], "w"))
+if any("error" in r for r in rep.values()): sys.exit("a mod did not download")
