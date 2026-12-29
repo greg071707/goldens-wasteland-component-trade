@@ -1,89 +1,205 @@
 # Copyright (c) 2026 Golden's Wasteland (Greg, Napoleon and Golden/Agginreggin). All rights reserved. See LICENSE.txt.
-"""Builds the round sea of the planet mod: one smooth ball of small triangles.
+"""Builds the round sea of the planet mod: three sheets of small triangles that lie in the same place.
 
-usage: python -I make_round_sea.py <planetdata folder> <out GW_SeaSphere.mwm>
+usage: python make_round_sea.py <planetdata folder> <out folder>
+  Models/GW/GW_SeaSphere.mwm   the tones: every cell with water
+  Models/GW/GW_SeaWaves.mwm    running waves: every cell with deep water, cut off where the shallows begin
+  Models/GW/GW_SeaCoast.mwm    the shallows: cells cut along the lines of equal colour, one of eight steps for each piece
 
-The old sea was the game's cloud ball: 4,000 flat plates of up to 5.9 km. Their edges were a hard line on the water, and
-between them the sea lay up to 149 m too low, which laid bare sea bed on every beach. This one is a cube blown up to a
-ball, 160 cells along every edge. Between two corners the water is never more than 1.5 m lower than a perfect ball, and
-the GwWater plugin sees that and floats everything on a plain sphere.
+sea_layout.py tells what the sheets are for and where things lie in the pictures (paint_round_sea.py).
 
-LEVEL: the water lies this far from the 0 m of the height maps. The moving waves (gwwater-pc/waves) lie on top of it, and
-the middle of normal waves is 2.48 m higher, so with waves the sea is at 0 m.
+Every sheet is a part of the same ball: a cube blown up to a ball, 160 cells along every edge, corners at LEVEL. Between two
+corners the water is never more than 1.5 m lower than a perfect ball, and the GwWater plugin sees that on the first sheet and
+floats everything on a plain sphere.
 
-Picture coordinates: one tile per cell, so all of them are small whole numbers, which a 16-bit float holds exactly. Where
-two sides of the cube meet, the tiles of one side are turned by a quarter; the picture (paint_round_sea.py) looks the
-same after a quarter turn, so no seam can be seen anywhere.
+LEVEL: the moving waves (gwwater-pc/waves) lie on top of it, and the middle of normal waves is 2.48 m higher, so with waves
+the sea is at 0 m.
 
-Over the planet's three dry pits the sea has holes: whole triangles are left out. The land around each pit is more than
-2 km wide, so the edges of the holes are always inside the ground.
+Over the planet's three dry pits the sea has holes: whole triangles are left out. The land around each pit is more than 2 km
+wide, so the edges of the holes are always inside the ground. Cells that hold no water at all are left out too.
 """
 import os
 import struct
 import sys
+import time
+from concurrent.futures import ProcessPoolExecutor
 
+import mapbox_earcut
 import numpy as np
+from contourpy import contour_generator
+from numba import njit, prange
 from scipy import ndimage
+from shapely.geometry import LineString
+from shapely.ops import polygonize, unary_union
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import find_dry_cuts as dry  # noqa: E402
+import sea_layout as L       # noqa: E402
 
-R = 60000.0
-CELLS = 160
-LEVEL = -2.5
-PICTURES = [('ColorMetalTexture', 'Textures\\GW\\Water\\GW_Sea_cm.dds'), ('AlphamaskTexture', 'Textures\\GW\\Water\\GW_Sea_alphamask.dds')]
-# the six sides: right, up, out. right x up = out for all of them, so a side is never mirrored
-SIDES = [((0, 0, -1), (0, 1, 0), (1, 0, 0)), ((0, 0, 1), (0, 1, 0), (-1, 0, 0)), ((1, 0, 0), (0, 0, -1), (0, 1, 0)),
-         ((1, 0, 0), (0, 0, 1), (0, -1, 0)), ((1, 0, 0), (0, 1, 0), (0, 0, 1)), ((-1, 0, 0), (0, 1, 0), (0, 0, -1))]
+R, CELLS = L.R, L.CELLS
+FINE = 16                    # looks at the water in this many steps along a cell (37 m)
+SOFT = 0.012                 # lines of equal colour may be this far off, in cells (7 m): the steps are only 10 to 30 m wide
+UNDER = 0.35                 # the sheets go on this deep into the beach
+WARP = 0.6                   # a cell whose two triangles are this flat, in metres, is cut as one piece
+SHEETS = {'GW_SeaSphere': 'GW_Sea', 'GW_SeaWaves': 'GW_SeaWaves', 'GW_SeaCoast': 'GW_SeaCoast'}
 
 
-def stored(p):
+@njit(parallel=True, cache=True)
+def nearest(p, aside, high):
     """The game keeps x, y, z and a common factor as 16-bit floats. With the factor 1 a corner is up to 15 m off. Here every
-    factor from 1 to 2 is tried and the one that puts the corner nearest to its height above the planet's middle is kept."""
-    want = np.linalg.norm(p, axis=1)
-    factors = (1 + np.arange(1024) / 1024.0)
-    best, out = np.full(len(p), np.inf), np.zeros((len(p), 4), '<f2')
-    for w in factors:
-        q = (p / w).astype(np.float16).astype(np.float64)
-        d = q * w
-        err = np.abs(np.linalg.norm(d, axis=1) - want) + 0.002 * np.linalg.norm(d - p, axis=1)
-        k = err < best
-        best[k] = err[k]
-        out[k, :3] = q[k]
-        out[k, 3] = w
+    factor from 1 to 2 is tried and the best place is kept: first the height above the planet's middle, then, by the weight
+    aside, the place itself. high: it may not lie more than this many metres too high."""
+    out = np.zeros((len(p), 4))
+    for n in prange(len(p)):
+        want = np.sqrt(p[n, 0] ** 2 + p[n, 1] ** 2 + p[n, 2] ** 2)
+        best = 1e18
+        q = np.zeros(3)
+        for k in range(1024):
+            f = 1 + k / 1024.0
+            for c in range(3):
+                x = p[n, c] / f
+                e = max(np.floor(np.log2(max(abs(x), 1e-12))), -14.0) - 10
+                s = 2.0 ** e
+                q[c] = np.rint(x / s) * s
+            d = np.sqrt(q[0] ** 2 + q[1] ** 2 + q[2] ** 2) * f - want
+            far = np.sqrt((q[0] * f - p[n, 0]) ** 2 + (q[1] * f - p[n, 1]) ** 2 + (q[2] * f - p[n, 2]) ** 2)
+            err = abs(d) + aside * far + (1.0 if d * R > high else 0.0)
+            if err < best:
+                best = err
+                out[n, 0], out[n, 1], out[n, 2], out[n, 3] = q[0], q[1], q[2], f
     return out
 
 
-def ball():
-    a = np.tan(np.linspace(-1, 1, CELLS + 1) * np.pi / 4)
-    j, i = np.meshgrid(np.arange(CELLS + 1), np.arange(CELLS + 1), indexing='ij')
-    i, j = i.ravel(), j.ravel()
-    pos, uv, tri, right = [], [], [], []
-    k = (np.arange(CELLS)[:, None] * (CELLS + 1) + np.arange(CELLS)[None]).ravel()
-    for n, (r, u, o) in enumerate(SIDES):
-        r, u, o = (np.array(v, float) for v in (r, u, o))
-        assert np.allclose(np.cross(r, u), o)
-        p = o + a[i][:, None] * r + a[j][:, None] * u
-        pos.append(p / np.linalg.norm(p, axis=1, keepdims=True))
-        right.append(np.broadcast_to(r, p.shape))
-        uv.append(np.stack([i, j], 1).astype(float))
-        a0, b0, c0, d0 = k, k + 1, k + CELLS + 2, k + CELLS + 1
-        # the shorter diagonal of every cell
-        q = pos[-1]
-        ac = np.linalg.norm(q[a0] - q[c0], axis=1) <= np.linalg.norm(q[b0] - q[d0], axis=1)
-        one = np.where(ac[:, None], np.stack([a0, b0, c0], 1), np.stack([a0, b0, d0], 1))
-        two = np.where(ac[:, None], np.stack([a0, c0, d0], 1), np.stack([b0, c0, d0], 1))
-        # turned like the game's own ball: (b-a) x (c-a) points inward
-        tri.append(np.stack([one, two], 1).reshape(-1, 3)[:, ::-1] + n * (CELLS + 1) ** 2)
-    pos = np.concatenate(pos)
-    # corners on the cube's edges belong to two or three sides: they must be stored exactly alike
-    _, first, back = np.unique(np.round(pos * 1e7).astype(np.int64), axis=0, return_index=True, return_inverse=True)
-    one = stored(pos[first] * (1 + LEVEL / R))
-    return pos, one[back.ravel()], np.concatenate(uv), np.concatenate(tri), np.concatenate(right)
+def corners():
+    """All corners of the ball: directions, and what the game stores for them. Corners on the cube's edges belong to two or
+    three sides and are stored exactly alike."""
+    g = np.arange(CELLS + 1.0)
+    i, j = np.meshgrid(g, g)
+    d = np.stack([L.directions(s, i, j) for s in range(6)])
+    flat = d.reshape(-1, 3)
+    _, first, back = np.unique(np.round(flat * 1e7).astype(np.int64), axis=0, return_index=True, return_inverse=True)
+    one = nearest(flat[first] * (1 + L.LEVEL / R), 0.002, 1e9)
+    return d, one[back.ravel()].reshape(d.shape[:3] + (4,))
 
 
-def over_pits(pos, tri, planetdata):
-    ground = dry.Ground(planetdata)
+def shorter(d):
+    """True where the diagonal from the first corner of a cell to the third is the shorter one."""
+    return np.linalg.norm(d[:-1, :-1] - d[1:, 1:], axis=-1) <= np.linalg.norm(d[:-1, 1:] - d[1:, :-1], axis=-1)
+
+
+def on_sheet(c, main, x, y):
+    """Places on the two flat triangles of a cell with the corners c (4, first to fourth, around the cell)."""
+    x, y = np.asarray(x)[..., None], np.asarray(y)[..., None]
+    a, b, d, e = c
+    if main:
+        return np.where(x >= y, a * (1 - x) + b * (x - y) + d * y, a * (1 - y) + e * (y - x) + d * x)
+    return np.where(x + y <= 1, a * (1 - x - y) + b * x + e * y, d * (x + y - 1) + e * (1 - x) + b * (1 - y))
+
+
+def look(args):
+    """Depth and colour step of the water on a fine net over one side."""
+    folder, side, at, main = args
+    planet = L.Planet(folder)
+    n = CELLS * FINE + 1
+    k = np.arange(n)
+    cell = np.minimum(k // FINE, CELLS - 1)
+    x, y = np.meshgrid(k / FINE - cell, k / FINE - cell)
+    ci, cj = np.meshgrid(cell, cell)
+    soft = L.smooth_ground(planet, side)
+    depth, step = np.zeros((n, n), np.float32), np.zeros((n, n), np.float32)
+    for r in range(0, n, 512):
+        s = np.s_[r:r + 512]
+        xi, yi, a, b = x[s][..., None], y[s][..., None], ci[s], cj[s]
+        c0, c1, c2, c3 = at[b, a], at[b, a + 1], at[b + 1, a + 1], at[b + 1, a]
+        p = np.where(main[b, a][..., None],
+                     np.where(xi >= yi, c0 * (1 - xi) + c1 * (xi - yi) + c2 * yi, c0 * (1 - yi) + c3 * (yi - xi) + c2 * xi),
+                     np.where(xi + yi <= 1, c0 * (1 - xi - yi) + c1 * xi + c3 * yi, c2 * (xi + yi - 1) + c3 * (1 - xi) + c1 * (1 - yi)))
+        far = np.linalg.norm(p, axis=-1)
+        depth[s] = far * R - R - planet.height(p / far[..., None])
+        step[s] = L.step_of(L.colour(depth[s], L.ground_at(soft, a + x[s], b + y[s])))
+    return depth, step
+
+
+def between(a, x, y):
+    """A value of a cell's net at a place."""
+    x, y = min(max(x, 0), 0.99999) * FINE, min(max(y, 0), 0.99999) * FINE
+    i, j = int(x), int(y)
+    f, g = x - i, y - j
+    return (a[j, i] * (1 - f) + a[j, i + 1] * f) * (1 - g) + (a[j + 1, i] * (1 - f) + a[j + 1, i + 1] * f) * g
+
+
+def warped(c):
+    """How far the fourth corner of a cell lies off the plane of the other three, in metres."""
+    a, b, d, e = c
+    n = np.cross(b - a, d - a)
+    return abs(np.dot(e - a, n)) / np.linalg.norm(n) * R
+
+
+def cut(depth, step, main):
+    """Cuts one cell along the lines of equal colour and along the beach. main: which diagonal parts its two triangles, None when
+    the cell is flat. Gives pieces: step (0 = deep), corners, triangles."""
+    g = np.linspace(0, 1, FINE + 1)
+    lines = [LineString([(0, 0), (1, 0), (1, 1), (0, 1), (0, 0)])]
+    if main is not None:
+        lines.append(LineString([(0, 0), (1, 1)] if main else [(1, 0), (0, 1)]))
+    net = contour_generator(x=g, y=g, z=step)
+    for v in L.LIMITS:
+        lines += [LineString(q).simplify(SOFT) for q in net.lines(v) if len(q) > 1]
+    lines += [LineString(q).simplify(SOFT) for q in contour_generator(x=g, y=g, z=depth).lines(-UNDER) if len(q) > 1]
+    out = []
+    for f in polygonize(unary_union(lines)):
+        if f.area < 2e-4:                                   # 70 m2: too small to see, the tones lie below
+            continue
+        q = f.centroid if f.contains(f.centroid) else f.representative_point()
+        if between(depth, q.x, q.y) < -UNDER:
+            continue
+        k = int(np.searchsorted(L.LIMITS, between(step, q.x, q.y)))
+        rings = [np.array(f.exterior.coords)[:-1]] + [np.array(h.coords)[:-1] for h in f.interiors]
+        v = np.concatenate(rings)
+        t = mapbox_earcut.triangulate_float64(v, np.cumsum([len(r) for r in rings]).astype(np.uint32)).reshape(-1, 3).astype(int)
+        a, b, c = v[t[:, 0]], v[t[:, 1]], v[t[:, 2]]
+        size = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
+        t[size > 0] = t[size > 0][:, ::-1]                  # turned like the game's own ball: (b-a) x (c-a) points inward
+        out.append((k, v, t[np.abs(size) > 1e-7]))
+    return out
+
+
+def pieces(args):
+    """The coast cells of one side: for each piece the cell, its step, its corners and triangles."""
+    depth, step, main, cells = args
+    out = []
+    for j, i, flat in cells:
+        s = np.s_[j * FINE:(j + 1) * FINE + 1, i * FINE:(i + 1) * FINE + 1]
+        out += [(j, i) + q for q in cut(depth[s], step[s], None if flat else main[j, i])]
+    return out
+
+
+class Sheet:
+    """Collects triangles: directions, stored places, picture places."""
+
+    def __init__(self):
+        self.d, self.h, self.uv, self.t, self.r, self.n = [], [], [], [], [], 0
+
+    def add(self, d, h, uv, t, r):
+        self.d.append(d), self.h.append(h), self.uv.append(uv), self.t.append(t + self.n), self.r.append(np.broadcast_to(r, d.shape))
+        self.n += len(d)
+
+    def cells(self, d, h, uv, t, r):
+        """Whole cells: four corners each, the same two triangles in every one."""
+        n = len(d)
+        self.add(d.reshape(-1, 3), h.reshape(-1, 4), uv.reshape(-1, 2), (t[None] + 4 * np.arange(n)[:, None, None]).reshape(-1, 3), r)
+
+    def done(self):
+        """Joins corners that are exactly alike."""
+        d, h, uv, t, r = (np.concatenate(q) for q in (self.d, self.h, self.uv, self.t, self.r))
+        key = np.concatenate([h.astype('<f2'), uv.astype('<f2')], 1).view(np.uint16)
+        _, first, back = np.unique(key, axis=0, return_index=True, return_inverse=True)
+        t = back.ravel()[t]
+        t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
+        return d[first], h[first].astype('<f2'), uv[first], t, r[first]
+
+
+def over_pits(pos, tri, ground, loud=True):
     a, b, c = (pos[tri[:, k]] for k in range(3))
     gone = np.zeros(len(tri), bool)
     for name, middle, radius, _ in dry.ZONES:
@@ -122,9 +238,10 @@ def over_pits(pos, tri, planetdata):
                 hit |= ok & (to_pit[iy, ix] < 250)
                 sea = np.minimum(sea, np.where(ok, to_sea[iy, ix], 1e9))
         gone[ids[hit]] = True
-        print('%s: %.1f km2 of pit, %d triangles left out, the nearest real sea is %.0f m from them' % (
-            name, pit.sum() * step * step / 1e6, hit.sum(), sea[hit].min()))
-        assert sea[hit].min() > 300, 'a hole reaches into the sea'
+        if loud:
+            print('%s: %.1f km2 of pit, %d triangles left out, the nearest real sea is %.0f m from them' % (
+                name, pit.sum() * step * step / 1e6, hit.sum(), sea[hit].min()))
+        assert not hit.any() or sea[hit].min() > 300, 'a hole reaches into the sea'
     return gone
 
 
@@ -139,16 +256,17 @@ def pack(n):
     return (q[:, 0] | (n[:, 2] > 0).astype(np.uint32) << 15 | q[:, 1] << 16).astype('<u4').tobytes()
 
 
-def model(pos, half, uv, tri, right):
+def model(name, pos, half, uv, tri, right):
     keep, new = np.unique(tri.ravel(), return_inverse=True)
     pos, half, uv, right, tri = pos[keep], half[keep], uv[keep], right[keep], new.reshape(-1, 3)
     x = right - pos * (right * pos).sum(1, keepdims=True)
     x /= np.linalg.norm(x, axis=1, keepdims=True)
+    pictures = [('ColorMetalTexture', 'Textures\\GW\\Water\\%s_cm.dds' % SHEETS[name]), ('AlphamaskTexture', 'Textures\\GW\\Water\\%s_alphamask.dds' % SHEETS[name])]
     count, none = struct.pack('<i', len(pos)), struct.pack('<i', 0)
-    part = struct.pack('<iii', 1, 1, tri.size) + tri.astype('<i4').tobytes() + b'\1' + string('GW_SeaSurface')
-    part += struct.pack('<i', len(PICTURES)) + b''.join(string(k) + string(v) for k, v in PICTURES) + struct.pack('<i', 0) + string('CLOUD_LAYER')
+    part = struct.pack('<iii', 1, 1, tri.size) + tri.astype('<i4').tobytes() + b'\1' + string('GW_SeaSurface' if name == 'GW_SeaSphere' else name)
+    part += struct.pack('<i', len(pictures)) + b''.join(string(k) + string(v) for k, v in pictures) + struct.pack('<i', 0) + string('CLOUD_LAYER')
     tags = [
-        ('Dummies', none), ('Vertices', count + half.tobytes()), ('Normals', count + pack(pos)),
+        ('Dummies', none), ('Vertices', count + half.astype('<f2').tobytes()), ('Normals', count + pack(pos)),
         ('TexCoords0', count + uv.astype('<f2').tobytes()), ('Binormals', count + pack(np.cross(pos, x))), ('Tangents', count + pack(x)),
         ('TexCoords1', none), ('BlendIndices', none), ('BlendWeights', none), ('MeshParts', part),
         ('RescaleFactor', struct.pack('<f', 0.01)), ('UseChannelTextures', b'\0'),
@@ -166,41 +284,134 @@ def model(pos, half, uv, tri, right):
     return head + struct.pack('<i', len(tags)) + index + body
 
 
-def check(data):
+def read(data):
+    """Corners (in planet radii), picture places and triangles of a finished model."""
     import make_sea
     m = make_sea.Mwm(data)
     v = np.frombuffer(m.body['Vertices'][4:], '<f2').reshape(-1, 4).astype(float)
-    p = v[:, :3] * v[:, 3:]
     b = m.body['MeshParts']
     t = np.frombuffer(b[12:12 + 4 * struct.unpack_from('<i', b, 8)[0]], '<i4').reshape(-1, 3)
+    return v[:, :3] * v[:, 3:], np.frombuffer(m.body['TexCoords0'][4:], '<f2').reshape(-1, 2).astype(float), t
+
+
+def area(p, t):
+    return np.linalg.norm(np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]), axis=1).sum() / 2 * R * R / 1e6
+
+
+def check(files, planet, ground):
+    """Reads the finished models back: a true ball, water everywhere it belongs, and no water where none belongs."""
+    p, _, t = read(files['GW_SeaSphere'])
     r = np.linalg.norm(p, axis=1) * R - R
-    print('%d vertices, %d triangles, %.1f MB' % (len(p), len(t), len(data) / 1e6))
-    print('corners %.3f to %.3f m from the 0 m level' % (r.min(), r.max()))
+    print('tones: %d corners, %d triangles, %.1f MB; corners %.3f to %.3f m from the 0 m level' % (len(p), len(t), len(files['GW_SeaSphere']) / 1e6, r.min(), r.max()))
     a, b, c = (p[t[:, k]] for k in range(3))
-    n = np.cross(b - a, c - a)
-    size = np.linalg.norm(n, axis=1) / 2
-    assert ((n * a).sum(1) < 0).all(), 'a triangle is the wrong way round'
-    # the lowest point of a flat triangle is the one nearest to the planet's middle
+    assert ((np.cross(b - a, c - a) * a).sum(1) < 0).all(), 'a triangle is the wrong way round'
     low = np.minimum.reduce([np.linalg.norm(a * (1 - u - w) + b * u + c * w, axis=1) for u in np.linspace(0, 1, 9) for w in np.linspace(0, 1 - u, 9)])
-    print('lowest water %.2f m, triangles %.2f to %.2f km2' % (low.min() * R - R, size.min() * R * R / 1e6, size.max() * R * R / 1e6))
-    # no gaps: outside the holes every edge has exactly two triangles, corner for corner the same
-    _, at = np.unique(p, axis=0, return_inverse=True)
+    print('lowest water %.2f m' % (low.min() * R - R))
+    print('corners more than 0.1 m off: %d' % (np.abs(r - L.LEVEL) > 0.1).sum())
+    assert np.abs(r - L.LEVEL).max() < 0.4 and (np.abs(r - L.LEVEL) > 0.1).mean() < 0.01 and low.min() * R - R > L.LEVEL - 1.7, 'not a true ball any more: the plugin floats things on a sphere'
+    # a rim of the sheet may only lie inside the ground: over land or around a pit
+    _, at = np.unique(p, axis=0, return_index=True, return_inverse=True)[1:]
     q = at.ravel()[t]
     e = np.sort(np.concatenate([q[:, [0, 1]], q[:, [1, 2]], q[:, [2, 0]]]), axis=1)
-    _, times = np.unique(e, axis=0, return_counts=True)
-    print('edges with one triangle (around the three holes): %d, with more than two: %d' % ((times == 1).sum(), (times > 2).sum()))
-    return (times == 1).sum()
+    e, times = np.unique(e, axis=0, return_counts=True)
+    assert times.max() == 2, 'an edge with three triangles'
+    first = np.unique(p, axis=0, return_index=True)[1]
+    rim, bare = e[times == 1], 0
+    for u in np.linspace(0, 1, 9):
+        m = p[first[rim[:, 0]]] * (1 - u) + p[first[rim[:, 1]]] * u
+        f = np.linalg.norm(m, axis=1)
+        bare += (planet.height(m / f[:, None]) < f * R - R).sum()
+    print('rim of the sheet: %d edges, %d of their %d places without ground above them' % (len(rim), bare, len(rim) * 9))
+    assert bare == 0, 'the sea ends in the open'
+    whole = area(p, t)
+    parts = {}
+    for n in ('GW_SeaWaves', 'GW_SeaCoast'):
+        p2, uv, t2 = read(files[n])
+        r = np.linalg.norm(p2, axis=1) * R - R
+        parts[n] = area(p2, t2)
+        print('%s: %d corners, %d triangles, %.1f MB; corners %.2f to %.2f m; picture places %.3f to %.3f' % (
+            n, len(p2), len(t2), len(files[n]) / 1e6, r.min(), r.max(), uv.min(), uv.max()))
+        assert r.max() < L.LEVEL + 0.2 and r.min() > L.LEVEL - 2.2, 'a corner lies too high or too low'
+    print('sea %.0f km2, waves on %.0f km2, coast on %.0f km2' % (whole, parts['GW_SeaWaves'], parts['GW_SeaCoast']))
+    return whole, parts
 
 
 def main():
-    pos, half, uv, tri, right = ball()
-    data = model(pos, half, uv, tri, right)
-    assert check(data) == 0, 'the ball has gaps'
-    tri = tri[~over_pits(pos, tri, sys.argv[1])]
-    data = model(pos, half, uv, tri, right)
-    check(data)
-    with open(sys.argv[2], 'wb') as f:
-        f.write(data)
+    folder, out = sys.argv[1:3]
+    start = time.time()
+
+    def clock(what):
+        print('%4.0f s  %s' % (time.time() - start, what), flush=True)
+
+    ground, planet = dry.Ground(folder), L.Planet(folder)
+    d, h = corners()
+    at = h[..., :3] * h[..., 3:]
+    main_ = [shorter(d[s]) for s in range(6)]
+    with ProcessPoolExecutor(4) as pool:
+        seen = list(pool.map(look, [(folder, s, at[s], main_[s]) for s in range(6)]))
+        clock('the water of all six sides looked at')
+        tones, waves, coast = Sheet(), Sheet(), Sheet()
+        jobs, count = [], np.zeros(3, int)
+        for s, (depth, step) in enumerate(seen):
+            top = np.full((CELLS, CELLS), -1e9)
+            edge = np.full((CELLS, CELLS), -1e9)
+            for v in range(FINE + 1):
+                for u in range(FINE + 1):
+                    k = np.s_[v:v + CELLS * FINE:FINE, u:u + CELLS * FINE:FINE]
+                    top = np.maximum(top, depth[k][:CELLS, :CELLS])
+                    edge = np.maximum(edge, np.where(depth[k][:CELLS, :CELLS] > -UNDER, step[k][:CELLS, :CELLS], -1e9))
+            wet, deep = top > -1.5, edge < L.EDGE
+            x0, y0 = L.tone_corner(s)
+            r = np.array(L.SIDES[s][0], float) @ L.TURN.T
+            calm = L.turning(s)
+            for main_way, order in ((True, [[0, 1, 2], [0, 2, 3]]), (False, [[0, 1, 3], [1, 2, 3]])):
+                j, i = np.nonzero(wet & (main_[s] == main_way))
+                jj, ii = np.stack([j, j, j + 1, j + 1], 1), np.stack([i, i + 1, i + 1, i], 1)
+                t = np.array(order)[:, ::-1]
+                uv = np.stack([(x0 + L.TONE_X * ii) / L.TONES, (y0 + L.TONE_Y * jj) / L.TONES], -1)
+                tones.cells(d[s, jj, ii], h[s, jj, ii], uv, t, r)
+                k = deep[j, i]
+                jj, ii = jj[k], ii[k]
+                uv = np.stack([(calm[j[k], i[k]][:, None] + np.array([0, 1, 1, 0])) / 2, jj.astype(float)], -1)
+                waves.cells(d[s, jj, ii], h[s, jj, ii], uv, t, r)
+            jobs.append((depth, step, main_[s], [(j, i, warped((at[s, j, i], at[s, j, i + 1], at[s, j + 1, i + 1], at[s, j + 1, i])) < WARP)
+                                                 for j, i in zip(*np.nonzero(wet & ~deep))]))
+            count += (wet.sum(), (wet & deep).sum(), (wet & ~deep).sum())
+        clock('cells with water %d, all deep %d, at a coast %d' % tuple(count))
+        for s, found in enumerate(pool.map(pieces, jobs)):
+            r = np.array(L.SIDES[s][0], float) @ L.TURN.T
+            calm = L.turning(s)
+            places = [on_sheet([at[s, j, i], at[s, j, i + 1], at[s, j + 1, i + 1], at[s, j + 1, i]], main_[s][j, i], v[:, 0], v[:, 1]) for j, i, _, v, _ in found]
+            if not places:
+                continue
+            p = np.concatenate(places)
+            q = nearest(p, 0.05, 0.05)
+            corner = np.concatenate([np.isin(v, (0, 1)).all(1) for _, _, _, v, _ in found])
+            n = 0
+            for (j, i, k, v, t), c in zip(found, places):
+                m = np.s_[n:n + len(v)]
+                n += len(v)
+                hh = q[m].copy()
+                for w in np.nonzero(corner[m])[0]:                   # the cell's own corners stay exactly the same
+                    hh[w] = h[s, j + int(v[w, 1]), i + int(v[w, 0])]
+                dd = c / np.linalg.norm(c, axis=1, keepdims=True)
+                if k == 0:
+                    waves.add(dd, hh, np.stack([(calm[j, i] + v[:, 0]) / 2, v[:, 1]], 1), t, r)
+                else:
+                    e = L.STEPS - k                                  # 0 at the beach
+                    coast.add(dd, hh, np.stack([(e % 2 + v[:, 0]) / 2, (e // 2 + v[:, 1]) / 4], 1), t, r)
+    clock('coast cut')
+    files = {}
+    for name, sheet in (('GW_SeaSphere', tones), ('GW_SeaWaves', waves), ('GW_SeaCoast', coast)):
+        pos, half, uv, tri, right = sheet.done()
+        tri = tri[~over_pits(pos, tri, ground, name == 'GW_SeaSphere')]
+        files[name] = model(name, pos, half, uv, tri, right)
+        clock(name)
+    check(files, planet, ground)
+    os.makedirs(os.path.join(out, 'Models', 'GW'), exist_ok=True)
+    for name, data in files.items():
+        with open(os.path.join(out, 'Models', 'GW', name + '.mwm'), 'wb') as f:
+            f.write(data)
 
 
 if __name__ == '__main__':

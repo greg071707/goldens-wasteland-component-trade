@@ -89,8 +89,8 @@ def encode(img):
     return b''.join(out)
 
 
-def dds(levels, srgb):
-    """levels: h x w x 4 byte pictures from large to small (down to 1 x 1). Returns the .dds file."""
+def dds(levels, srgb, pool=None):
+    """levels: h x w x 4 byte pictures from large to small (down to 1 x 1). Returns the .dds file. pool: works on strips at once."""
     h, w = levels[0].shape[:2]
     head = struct.pack('<4s7I44x', b'DDS ', 124, 0xA1007, h, w, max(1, w // 4) * max(1, h // 4) * 16, 0, len(levels))
     head += struct.pack('<2I4s5I', 32, 4, b'DX10', 0, 0, 0, 0, 0) + struct.pack('<5I', 0x401008, 0, 0, 0, 0)
@@ -100,7 +100,7 @@ def dds(levels, srgb):
         hh, ww = im.shape[:2]
         if hh % 4 or ww % 4:
             im = np.tile(im, (4 // hh if hh < 4 else 1, 4 // ww if ww < 4 else 1, 1))
-        body.append(encode(im))
+        body += (pool.map if pool else map)(encode, [im[r:r + 256] for r in range(0, im.shape[0], 256)])
     return head + b''.join(body)
 
 
