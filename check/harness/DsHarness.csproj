@@ -5,7 +5,7 @@
     <TargetFramework>net48</TargetFramework>
     <PlatformTarget>x64</PlatformTarget>
     <OutputType>Exe</OutputType>
-    <LangVersion>7.3</LangVersion>
+    <LangVersion>10.0</LangVersion>
     <AssemblyName>DsHarness</AssemblyName>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <SEBin Condition="'$(SEBin)' == ''">..\..\..\..\se_ds\DedicatedServer64</SEBin>

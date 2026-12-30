@@ -19,12 +19,14 @@ namespace DsHarness
     public static class Program
     {
         private static ZipProbe _probe;
+        private static GwFastLoad.FastZips _fast;
         private static int _ticks;
 
         [STAThread]
         public static int Main(string[] args)
         {
             if (args.Length == 3 && args[0] == "-models") return ModelCheck.Run(args[1], args[2]);
+            if (args.Length == 2 && args[0] == "-answers") return Answers.Run(args[1]);
             const BindingFlags S = BindingFlags.NonPublic | BindingFlags.Static;
             var h = new Harmony("load.time.check");
             h.Patch(typeof(MyWorkshop).GetMethod("DownloadWorldModsBlockingInternal", BindingFlags.Public | BindingFlags.Static),
@@ -35,8 +37,10 @@ namespace DsHarness
             h.Patch(AccessTools.Method(typeof(MySession), "Update", new[] { typeof(MyTimeSpan) }),
                 postfix: new HarmonyMethod(typeof(Program).GetMethod(nameof(Tick), S)));
 
-            _probe = new ZipProbe(Environment.GetEnvironmentVariable("ZIPMODE") == "remember");
-            MyFileSystem.ReplaceFileProvider<MyZipFileProvider>(_probe);
+            if (Environment.GetEnvironmentVariable("ZIPMODE") == "fast")
+                MyFileSystem.ReplaceFileProvider<MyZipFileProvider>(_fast = new GwFastLoad.FastZips(new MyZipFileProvider(), Log));
+            else
+                MyFileSystem.ReplaceFileProvider<MyZipFileProvider>(_probe = new ZipProbe(Environment.GetEnvironmentVariable("ZIPMODE") == "remember"));
 
             var main = Assembly.LoadFrom(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "SpaceEngineersDedicated.exe")).EntryPoint;
             object r = main.Invoke(null, main.GetParameters().Length == 0 ? null : new object[] { args });
@@ -56,9 +60,10 @@ namespace DsHarness
             if (MySession.Static == null || !MySession.Static.Ready || ++_ticks != 30) return;
             try
             {
-                foreach (var line in _probe.Report()) Log(line);
+                if (_probe != null) foreach (var line in _probe.Report()) Log(line);
+                if (_fast != null) foreach (var z in _fast.Zips) Log("FAST " + z.Name + " files " + z.Files.Count + " remembered " + z.Good + " looks " + z.Looks + " searches " + z.Searches + " opened " + z.Opens + " in " + (z.Ticks * 1.0 / System.Diagnostics.Stopwatch.Frequency).ToString("0.00") + " s, one look the game's way " + z.GameMs.ToString("0.0") + " ms");
                 Definitions();
-                foreach (var line in _probe.Bench()) Log(line);
+                if (_probe != null) foreach (var line in _probe.Bench()) Log(line);
             }
             catch (Exception e) { Log("FAILED " + e); }
             Log("DONE");

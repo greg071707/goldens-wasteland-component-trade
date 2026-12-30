@@ -40,42 +40,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'build failed' }
           Copy-Item harness_out/DsHarness.exe, harness_out/0Harmony.dll se_ds/DedicatedServer64/
           Copy-Item se_ds/DedicatedServer64/SpaceEngineersDedicated.exe.config se_ds/DedicatedServer64/DsHarness.exe.config
-      - uses: actions/checkout@v4
-        with: { path: tool, ref: pack-cutter }
-      - name: Try the cutter on a made-up mod
-        run: |
-          python --version
-          python -I tool/selftest.py
-          if ($LASTEXITCODE -ne 0) { throw 'selftest failed' }
-      - name: What the mod.io pages say
-        run: python -I repo/check/page.py 6633491 6582918 6609814 6581987 6577441 6595113 6610189 6632387 6483494 6565455 6586776 1568642
       - name: Get the server's 12 mods
         run: |
-          New-Item -ItemType Directory -Force inst/Mods, inst/Saves, 'GW mods' | Out-Null
+          New-Item -ItemType Directory -Force inst/Mods, inst/Saves | Out-Null
           python -I repo/check/get.py inst/Mods 6565455 6581987 6586776 6577441 6582918 6595113 6633491 6609814 1568642 6483494 6610189 6632387
           if ($LASTEXITCODE -ne 0) { throw 'mods missing' }
-          Copy-Item inst/Mods/6633491.zip 'GW mods/GW Pack.zip'
-      - name: Cut the pack the way the guide says, by dropping it on the .bat file
+      - name: Ask the game's reader and ours the same questions about every file of every mod
         run: |
-          cmd /c "`"tool\Cut the pack.bat`" `"$PWD\GW mods\GW Pack.zip`" < nul"
-          Get-ChildItem 'GW mods', 'GW mods/cut' | Format-Table Length, Name -AutoSize
-          'UNUSED FILES'; Get-Content 'GW mods/cut/unused-files.txt'
-          'NOT IN DATA OR A FOLDER, AND OTHER DATA FILES'
-          python -I -c "import zipfile; z=zipfile.ZipFile('GW mods/GW Pack.zip'); print([i.filename for i in z.infolist() if '/' not in i.filename or (i.filename.lower().startswith('data/') and not i.filename.lower().endswith('.sbc'))])"
-      - name: Say that the parts are uploaded, unpack the pack, and cut the folder
-        run: |
-          cmd /c "`"tool\The parts are uploaded.bat`" `"$PWD\GW mods\GW Pack.zip`" < nul"
-          Expand-Archive 'GW mods/GW Pack.zip' 'GW mods/GW Pack'
-          python -I tool/cut_pack.py 'GW mods/GW Pack'
-          if ($LASTEXITCODE -ne 0) { throw 'cutting the folder failed' }
-      - name: Change one block and add one
-        run: |
-          python -I repo/check/change.py 'GW mods/GW Pack'
-          python -I tool/cut_pack.py 'GW mods/GW Pack' --out 'GW mods/cut2'
-          if ($LASTEXITCODE -ne 0) { throw 'cutting the changed pack failed' }
-      - name: Load the world with the one pack (lists kept in memory, only to get its definitions)
-        run: repo/check/run.ps1 one-pack remember @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name); Remove-Item inst/Mods/6633491.zip
-      - name: Load the world with the 8 parts, as the game does it
-        run: |
-          Copy-Item 'GW mods/cut/GW-Pack-part-*.zip' inst/Mods/
-          repo/check/run.ps1 8-parts game @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name)
+          & "$PWD/se_ds/DedicatedServer64/DsHarness.exe" -answers "$PWD\inst\Mods" | Out-Host
+          if ($LASTEXITCODE -ne 0) { throw 'the answers differ' }
+      - name: Load the world with the one pack, first version of the memory (known to give the game's result)
+        run: repo/check/run.ps1 first-version remember @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name)
+      - name: Load the world with the one pack, the module's reader
+        run: repo/check/run.ps1 module fast @(Get-ChildItem inst/Mods -Filter *.zip | ForEach-Object Name)
