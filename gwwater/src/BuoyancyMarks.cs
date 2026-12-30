@@ -116,7 +116,7 @@ namespace GwWater
             double high = Vector3D.Dot(d, up), aside = (d - up * high).Length();
             string s = string.Format(CultureInfo.InvariantCulture, "{0}: the blue marker is the center of buoyancy (the water pushes up there), the yellow one the center of gravity. Buoyancy is {1:0.0} m {2} the weight{3}{4}. ",
                 grid.DisplayName, Math.Abs(high), high >= 0 ? "above" : "below", aside >= 0.1 ? string.Format(CultureInfo.InvariantCulture, " and {0:0.0} m to the side", aside) : "", afloat ? "" : " (shown for the whole ship under water, because the water does not push it up right now)");
-            s += balance >= 0.05 ? "Good balance: it stays upright under water, too." : "Top-heavy: it can roll over under water. Put heavy blocks lower.";
+            s += balance >= 0.05 ? "Good balance: it stays upright under water, too." : "Top-heavy: it can roll over under water. Put heavy cargo lower.";
             if (afloat && high < 0) s += " (At the surface it is normal that the push is below the weight.)";
             return s + " Type !water cob again to switch the markers off.";
         }

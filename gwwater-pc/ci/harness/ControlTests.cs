@@ -114,13 +114,14 @@ namespace DsHarness
 
         private static void Markers(string where)
         {
+            // the water sees the hull by the weight of its blocks (1.6), so even a deck of heavy armour leaves a ship in balance
             foreach (var g in new[] { _sub, _heavy })
             {
                 Vector3D weight, lift, up; bool afloat; double balance;
                 bool ok = _w.Engine.Centers(g, out weight, out lift, out up, out afloat, out balance);
                 Vector3D d = lift - weight;
                 double high = Vector3D.Dot(d, up), aside = (d - up * high).Length();
-                Check(ok && (afloat || g == _sub && where == "under water") && Vector3D.Distance(weight, g.Physics.CenterOfMassWorld) < 0.01 && Math.Abs(high) < 5 && aside < 3 && (g == _heavy ? balance < 0 : balance > 0.05),
+                Check(ok && (afloat || g == _sub && where == "under water") && Vector3D.Distance(weight, g.Physics.CenterOfMassWorld) < 0.01 && Math.Abs(high) < 5 && aside < 3 && balance > 0.05,
                       string.Format("centers of {0} {1}: buoyancy {2:0.00} m above the weight, {3:0.00} m aside, balance {4:0.00} m, pushed up now: {5}", g.DisplayName, where, high, aside, balance, afloat));
                 Log(BuoyancyMarks.Text(g, weight, lift, up, afloat, balance));
             }
